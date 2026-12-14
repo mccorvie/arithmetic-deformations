@@ -1,0 +1,337 @@
+\usepackage[latin1]{inputenc}
+\usepackage{amsmath, amscd, amsfonts, amssymb, amsthm, eucal, latexsym, color, url, todonotes, bm, framed, rotating}
+
+\definecolor{red}{rgb}{1,0,0}
+\definecolor{lblue}{rgb}{0.3,0.4,1}
+\definecolor{orange}{rgb}{1,0.6,0.2}
+\definecolor{green}{rgb}{0.1,0.7,0.1}
+
+\usepackage{graphicx}
+\usepackage{geometry}
+\geometry{lmargin=1in,rmargin=1in}
+\usepackage[colorlinks=true,hyperindex,citecolor=blue,linkcolor=black]{hyperref}
+\usepackage{relsize} 
+\newif\ifseriesbbold
+\IfFileExists{Ubbold.fd}{\seriesbboldtrue}{\IfFileExists{ubbold.fd}{\seriesbboldtrue}{}}
+\ifseriesbbold\usepackage[bbgreekl]{mathbbol}\fi 
+\usepackage{etoolbox}
+   \topmargin=0in
+   \oddsidemargin=0in
+   \evensidemargin=0in
+   \textwidth=6.5in
+   \textheight=8.5in
+
+\patchcmd{\thebibliography}{*}{}{}{}
+\pretocmd\thebibliography{\csname c@secnumdepth\endcsname=-2 }{}{}
+
+\DeclareSymbolFontAlphabet{\mathbb}{AMSb}
+\ifseriesbbold
+\DeclareSymbolFontAlphabet{\mathbbl}{bbold}
+\else
+\let\mathbbl\mathbb
+\fi 
+
+\ifseriesbbold
+\newcommand{\Prism}{{\mathlarger{\mathbbl{\Delta}}}}
+\else
+\newcommand{\Prism}{{\mathlarger{\Delta}}}
+\fi
+
+\setlength{\marginparwidth}{1in}
+
+\IfFileExists{cjhebrew.sty}{%
+\DeclareFontFamily{U}{rcjhbltx}{}
+\DeclareFontShape{U}{rcjhbltx}{m}{n}{<->rcjhbltx}{}
+\DeclareSymbolFont{hebrewletters}{U}{rcjhbltx}{m}{n}
+
+\let\aleph\relax\let\beth\relax
+\let\gimel\relax\let\daleth\relax
+
+\DeclareMathSymbol{\aleph}{\mathord}{hebrewletters}{39}
+\DeclareMathSymbol{\beth}{\mathord}{hebrewletters}{98}\let\bet\beth
+\DeclareMathSymbol{\gimel}{\mathord}{hebrewletters}{103}
+\DeclareMathSymbol{\daleth}{\mathord}{hebrewletters}{100}\let\dalet\daleth
+\DeclareMathSymbol{\lamed}{\mathord}{hebrewletters}{108}
+\DeclareMathSymbol{\peh}{\mathord}{hebrewletters}{112}
+\DeclareMathSymbol{\mem}{\mathord}{hebrewletters}{109}\let\mim\mem
+\DeclareMathSymbol{\ayin}{\mathord}{hebrewletters}{96}
+\DeclareMathSymbol{\tsadi}{\mathord}{hebrewletters}{118}
+\DeclareMathSymbol{\qof}{\mathord}{hebrewletters}{114}
+\DeclareMathSymbol{\shin}{\mathord}{hebrewletters}{152}
+}{}
+
+% RAVI's FONT.
+%\usepackage{mathpazo}
+%\usepackage{euler}
+
+\setlength{\marginparwidth}{1in}
+
+\DeclareFontFamily{OT1}{rsfs}{}
+\DeclareFontShape{OT1}{rsfs}{n}{it}{<-> rsfs10}{}
+\DeclareMathAlphabet{\mathscr}{OT1}{rsfs}{n}{it}
+
+\IfFileExists{ot2enc.def}{\usepackage[OT2,T1]{fontenc}}{\usepackage[T1]{fontenc}}
+\usepackage[english]{babel}
+\usepackage{fancyhdr}
+\usepackage[all,cmtip]{xy}
+\CompileMatrices
+\usepackage{blindtext}
+%\usepackage{parskip}
+\usepackage{mathrsfs}
+\usepackage{tikz}
+\usepackage{verbatim}
+\usepackage{setspace}
+
+\newcommand{\nocontentsline}[3]{}
+\newcommand{\tocless}[2]{\bgroup\let\addcontentsline=\nocontentsline#1{#2}\egroup}
+
+\DeclareMathOperator*{\rdet}{\rm Det}
+\DeclareMathOperator*{\rdim}{\rm Dim}
+
+\renewcommand\contentsname{}
+\setcounter{tocdepth}{1}
+
+\theoremstyle{plain}
+\newtheorem{thm}{Theorem}[section]
+\newtheorem{expectation}{Expectation}[section]
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{lemma}[thm]{Lemma}
+\newtheorem{caveat}[thm]{Caveat}
+
+\theoremstyle{remark}
+\newtheorem{rem}[thm]{Remark}
+\newtheorem{eg}[thm]{Example}
+\newtheorem{claim}[thm]{Claim}
+\newtheorem{conj}[thm]{Conjecture}
+
+\theoremstyle{definition}
+\newtheorem{defin}[thm]{Definition}
+\newtheorem{situation}[thm]{Situation}
+\newtheorem{notation}[thm]{Notation}
+\newtheorem{terminology}[thm]{Terminology}
+\newtheorem{construction}[thm]{Construction}
+
+\numberwithin{equation}{section}
+
+
+\newcommand\Fg{{{\mathscr Fg}}}
+
+\newcommand\ab{{\rm ab}}
+\newcommand\ad{{\rm ad}}
+\newcommand\aff{{\rm aff}}
+\newcommand\alg{{\rm alg}}
+\newcommand\ant{{\rm ant}}
+\newcommand\codim{{\rm codim}}
+\newcommand\diag{{\rm diag}}
+%\DeclareMathOperator{\et}{\acute{e}t}
+\newcommand\gr{{\rm gr}}
+\newcommand\gp{{\rm gp}}
+\newcommand\coker{{\rm coker}}
+\newcommand\id{{\rm id}}
+\newcommand\colim{{\rm colim}}
+\renewcommand\log{{\rm log}}
+\newcommand\op{{\rm op}}
+\newcommand\ord{{\rm ord}}
+\newcommand\red{{\rm red}}
+\newcommand\reg{{\rm reg}}
+\newcommand\rk{{\rm rk}}
+\newcommand\Aff{{\rm Aff}}
+\newcommand\Aut{{\rm Aut}}
+\newcommand\Bl{{\rm Bl}}
+\newcommand\End{{\rm End}}
+\newcommand\GL{{\rm GL}}
+\newcommand\Ga{{\mathbb G}_a}
+\newcommand\Gm{{\mathbb G}_m}
+\newcommand\Gal{{\rm Gal}}
+\newcommand\Gr{{\rm Gr}}
+\newcommand\Div{{\rm Div}}
+\newcommand\Pic{{\rm Pic}}
+%\DeclareSymbolFont{cyrletters}{OT2}{wncyr}{m}{n}
+%\DeclareMathSymbol{\Sha}{\mathalpha}{cyrletters}{"58}
+\newcommand\Hilb{{\rm Hilb}}
+\newcommand\Quot{{\rm Quot}}
+\newcommand\fX{{\mathfrak{X}}}
+\newcommand\fY{{\mathfrak{Y}}}
+\newcommand\ccF{\mathcal{F}}
+\newcommand\ccK{{\mathcal K}}
+\newcommand\cK{{\mathscr K}}
+\newcommand\ccD{{\rm \mathcal{D}}}
+\newcommand\ccO{{\mathcal{O}}}
+\newcommand\ccQ{{\mathcal{Q}}}
+\newcommand\ccI{{\rm \mathcal{I}}}
+\newcommand\Spf{{\rm Spf}}
+\newcommand\cSpec{\underline{{Spec}}}
+\newcommand\disc{{{disc}}}
+\newcommand\Frob{{{Frob}}}
+\newcommand\rR{{{\rm R}}}
+\newcommand\Tate{{{Tate}}}
+\newcommand\fG{{\mathfrak{G}}}
+\newcommand\fH{{\mathfrak{H}}}
+\newcommand\Ann{{\rm Ann}}
+\newcommand\Spv{{\rm Spv}}
+\newcommand\RZ{{\rm RZ}}
+\newcommand\Cont{{\rm Cont}}
+\newcommand\supp{{\rm supp}}
+\newcommand\Hom{{\rm Hom}}
+\newcommand\Ind{{\rm Ind}}
+\newcommand\Irr{{\rm Irr}}
+\newcommand\Lie{{\rm Lie}}
+\newcommand\M{{\rm M}}
+\newcommand\Mor{{\rm Mor}}
+\newcommand\varpic{{\rm Pic}}
+\newcommand\Proj{{\rm Proj}}
+\newcommand\bProj{{\mathbf{Proj}}}
+\newcommand\PGL{{\rm PGL}}
+\newcommand\PSL{{\rm PSL}}
+\newcommand\SL{{\rm SL}}
+\newcommand\Spec{{\rm Spec}}
+\newcommand\Spa{{\rm Spa}}
+\newcommand\Sp{{\rm Sp}}
+\newcommand\Supp{{\rm Supp}}
+\newcommand\Sym{{\rm Sym}}
+\newcommand\Univ{{\rm Univ}}
+\newcommand\Ass{{\rm Ass}}
+\newcommand\Frac{{\rm Frac}}
+\newcommand\Tor{{\rm Tor}}
+\newcommand\cTor{{\mathcal Tor}}
+\newcommand\cHom{{{\mathscr Hom}}}
+\newcommand\bHom{\mathbf{Hom}}
+\newcommand\cCont{{{\mathscr Cont}}}
+\newcommand\RSchemes{{\bfseries aff} $R$-{\bfseries Sch}}
+\newcommand\Schemes{{\mathbf{Sch}}}
+%\newcommand\Top{{\mathbf{Top}}}
+\newcommand\Cov{{{Cov}}}
+\newcommand\Sets{\mathbf{Set}}
+\newcommand\Func{\mathbf{Func}}
+\newcommand\Sheaf{{\mathbf{She}}_X}
+\newcommand\Shv{\mathbf{Shv}}
+\newcommand\Mod{\mathbf{Mod}}
+\newcommand\PShv{\mathbf{PShv}}
+\newcommand\Open{{\mathbf{Op}}_X}
+\newcommand\Ab{{\mathbf{Ab}}}
+\newcommand\Grps{\mathbf{Grp}}
+\newcommand\RMod{\mathbf{Mod}_R}
+\newcommand\RAlg{\mathbf{Alg}_R}
+\newcommand\Ob{\textup{Ob}}
+\newcommand\bA{{\mathbf A}}
+\newcommand\bbA{{\mathbb A}}
+\newcommand\bC{{\mathbf C}}
+\newcommand\bF{{\mathbf F}}
+\newcommand\bG{{\mathbf G}}
+\newcommand\bI{{\mathbf I}}
+\newcommand\bi{{\sqrt{-1}}}
+\newcommand\bN{{\mathbf N}}
+\newcommand\bP{{\mathbf P}}
+\newcommand\bQ{{\mathbf Q}}
+\newcommand\bR{{\mathbf R}}
+\newcommand\bbR{{\mathbb R}}
+\newcommand\bS{{\mathbf S}}
+\newcommand\bT{{\mathbf T}}
+\newcommand\bbS{{\mathbb S}}
+\newcommand\bbF{{\mathbb F}}
+\newcommand\bbT{{\mathbb T}}
+\newcommand\bbZ{{\mathbb Z}}
+\newcommand\bV{{\mathbf V}}
+\newcommand\ccV{{\mathcal V}}
+\newcommand\ccS{{\mathcal S}}
+\newcommand\ccH{{\mathcal H}}
+\newcommand\bX{{\mathbf X}}
+\newcommand\bZ{{\mathbf Z}}
+\newcommand\bmu{\pmb{\mu}}
+\newcommand\cA{{\mathscr A}}
+\newcommand\ccA{{\mathcal A}}
+\newcommand\cB{{\mathscr B}}
+\newcommand\ccB{{\mathcal B}}
+\newcommand\cC{{\mathscr C}}
+\newcommand\cD{{\mathscr D}}
+\newcommand\cE{{\mathscr E}}
+\newcommand\ccE{{\mathcal E}}
+\newcommand\cF{{\mathscr F}}
+\newcommand\cG{{\mathscr G}}
+\newcommand\cH{{\mathscr H}}
+\newcommand\cI{{\mathscr I}}
+\newcommand\cJ{{\mathscr J}}
+\newcommand\ccL{{\mathcal L}}
+\newcommand\cL{{\mathscr L}}
+\newcommand\cM{{\mathscr M}}
+\newcommand\ccM{{\mathcal M}}
+\newcommand\ccN{{\mathcal N}}
+\newcommand\cO{{\mathscr O}}
+\newcommand\cQ{{\mathscr Q}}
+\newcommand\bbQ{{\mathbb Q}}
+\newcommand\cR{{\mathscr R}}
+\newcommand\ccR{{\mathcal R}}
+\newcommand\ccW{{\mathcal W}}
+\newcommand\bbW{{\mathbb W}}
+\newcommand\cS{{\mathscr S}}
+\newcommand\cT{{\mathscr T}}
+\newcommand\ccT{{\mathcal T}}
+\newcommand\cV{{\mathscr V}}
+\newcommand\cW{{\mathscr W}}
+\newcommand\cX{{\mathscr X}}
+\newcommand\ccX{{\mathcal X}}
+\newcommand\cY{{\mathscr Y}}
+\newcommand\ccY{{\mathcal Y}}
+\newcommand\ccP{{\mathcal P}}
+\newcommand\cZ{{\mathscr Z}}
+\newcommand\ccZ{{\mathcal Z}}
+\newcommand\cProj{{\mathcal Proj}}
+\newcommand\fg{{\mathfrak g}}
+\newcommand\fh{{\mathfrak h}}
+\newcommand\ft{{\mathfrak t}}
+\newcommand\fD{{\mathfrak D}}
+\newcommand\fS{{\mathfrak S}}
+\newcommand\fm{{\mathfrak m}}
+\newcommand\fn{{\mathfrak n}}
+\newcommand\fp{{\mathfrak p}}
+\newcommand\fq{{\mathfrak q}}
+\newcommand\ccU{{\mathcal U}}
+\newcommand\cU{{\mathscr U}}
+\newcommand\bJ{{\mathbf J}}
+\newcommand\bbJ{{\mathbb J}}
+\newcommand\bfeta{\pmb{\eta}}
+\newcommand\bbH{{\mathbb H}}
+\newcommand\bH{{\mathbf H}}
+\newcommand\fA{{\mathfrak A}}
+\newcommand\fB{{\mathfrak B}}
+\newcommand\fC{{\mathfrak C}}
+\newcommand\SR{{\fS(R_{{fpqc}})}} % descent 1
+\newcommand{\fAb}{{\mathfrak{Ab}}}
+\newcommand\tg{\tilde{g}}
+\renewcommand\th{\tilde{h}}
+\newcommand\tlambda{\tilde{\lambda}}
+\newcommand\tp{\tilde{p}}
+\newcommand\tq{\tilde{q}}
+\newcommand\tG{\tilde{G}}
+\newcommand\tM{\tilde{M}}
+\newcommand\tV{\tilde{V}}
+\newcommand\tX{\tilde{X}}
+\newcommand\tY{\tilde{Y}}
+\newcommand\tZ{\tilde{Z}}
+\newcommand\tcZ{\tilde{\mathcal Z}}
+\newcommand\ualpha{\underline{\alpha}}
+\newcommand\ulambda{\underline{\lambda}}
+\newcommand\BT{\mathbf{BT}}
+\newcommand\Nilp{\mathrm{Nilp}}
+\newcommand\MM{\mathbb{M}}
+\newcommand\qlog{\mathrm{qlog}}
+\newcommand\fotimes{{\, \widehat{\otimes}\, }}
+\newcommand\ootimes{{\, \overline{\otimes}\, }}
+\newcommand\Inf{{{Inf}}}
+\newcommand\uomega{{\underline{\omega}}}
+\newcommand\Ext{{{\rm Ext}}}
+\newcommand\rH{{\rm H}}
+\newcommand\rV{{\rm V}}
+\newcommand\rT{{\rm T}}
+\newcommand\fa{{\mathfrak a}}
+\newcommand\rad{{{rad}}}
+\newcommand\bbD{{\mathbb{D}}}
+\newcommand\ccG{{\mathcal{G}}}
+\newcommand\bbC{{\mathbb{C}}}
+\newcommand\ccC{{\mathcal{C}}}
+\newcommand\ob{{\rm ob}}
+\newcommand\bL{{\mathbf{L}}}
+\newcommand\bbI{{\mathbb I}}
+\providecommand{\Z}{\bZ}
+\providecommand{\C}{\bC}
