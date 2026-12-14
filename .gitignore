@@ -1,0 +1,45 @@
+# Lean 4 / Lake build outputs & packages
+/.lake/
+/build/
+
+# Formalization tooling / runtime state & telemetry
+/.agent/
+/.formalizer/
+/telemetry/
+/paper-local/
+
+# LaTeX intermediate & auxiliary build files (PDFs are intentionally tracked)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.log
+*.lot
+*.nav
+*.out
+*.ps
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.vrb
+*.xdv
+*.xyc
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# OS & editor files
+.DS_Store
+*.swp
+*.swo
+*~
