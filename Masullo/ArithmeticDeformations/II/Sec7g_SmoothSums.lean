@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_SmoothSite
-public import Masullo.ArithmeticDeformations.II.Sec7g_BarYoneda
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.SmoothSite
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.BarYoneda
 public import Mathlib.CategoryTheory.Sites.LocallyBijective
-import Masullo.ArithmeticDeformations.II.Sec7g_SmoothSums_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.SmoothSums_Imports
 
 /-!
 # Products of sections on the smooth affine site
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 947 and 951).
+Theorem I.3.2.1.4, p. 84.
 A map from a disconnected test chart to a disjoint union may meet several
 summands. The coproduct of the restricted representables maps to the
 restricted representable of the disjoint union by a *local* bijection.
@@ -129,7 +129,7 @@ private theorem restrict_bijective {ι : Type} (Y : ι → Scheme.{0}) :
     L.map (R.map (Sigma.ι Y i)) ≫ x
   rw [← Category.assoc, ← L.map_comp, ι_comp_sigmaComparison]
 
-/-- Paper: Theorem 7.3.1, p. 16. For a sheaf on smooth affine charts,
+/-- Paper: Theorem I.3.2.1.4, p. 84. For a sheaf on smooth affine charts,
 restriction from a scheme coproduct to its summands is an isomorphism. -/
 theorem isIso_restrictedSections_sigma {ι : Type} (Y : ι → Scheme.{0}) :
     IsIso (Pi.lift (fun i => (restrictedSections U I.obj).map (Sigma.ι Y i).op)) :=
@@ -144,7 +144,7 @@ section Families
 
 variable (I : Sheaf etaleTopology AddCommGrpCat.{0}) (P : FormalCoproduct.{0} Aff)
 
-/-- Paper: Theorem 7.3.1, p. 16. Restrict a section on the realized family
+/-- Paper: Theorem I.3.2.1.4, p. 84. Restrict a section on the realized family
 to the individual smooth affine schemes. -/
 @[expose] def restrictedSectionsFamilyMap :
     (restrictedSections U I.obj).obj (op (realizeFamily.obj P)) ⟶
@@ -159,7 +159,7 @@ theorem restrictedSectionsFamilyMap_π (i : P.I) :
       (restrictedSections U I.obj).map (Sigma.ι (fun j => (spec).obj (P.obj j)) i).op :=
   Pi.lift_comp_π _ i
 
-/-- Paper: Theorem 7.3.1, p. 16. The canonical map to the product of
+/-- Paper: Theorem I.3.2.1.4, p. 84. The canonical map to the product of
 sections of all the components is an isomorphism for every abelian sheaf. -/
 instance isIso_restrictedSectionsFamilyMap : IsIso (restrictedSectionsFamilyMap I P) :=
   isIso_restrictedSections_sigma I (fun j => (spec).obj (P.obj j))
@@ -202,7 +202,7 @@ private theorem piLift_naturality {ι κ : Type} {Y : ι → Scheme.{0}} {Z : κ
   rw [Category.assoc, Pi.lift_comp_π, Category.assoc, Pi.map'_comp_π,
     Pi.lift_comp_π_assoc, ← F.map_comp, ← F.map_comp, ← op_comp, ← op_comp, comm]
 
-/-- Paper: Theorem 7.3.1, p. 16. Pullback along a map of families reindexes
+/-- Paper: Theorem I.3.2.1.4, p. 84. Pullback along a map of families reindexes
 by the map on indices and pulls back by the indicated affine maps. -/
 @[reassoc]
 theorem restrictedSectionsFamilyIso_naturality (g : P ⟶ Q) :
@@ -296,7 +296,7 @@ private def specComparison :
 
 variable (I : Sheaf etaleTopology AddCommGrpCat.{0})
 
-/-- Paper: Theorem 7.3.1, p. 16. The comparison with the product of the
+/-- Paper: Theorem I.3.2.1.4, p. 84. The comparison with the product of the
 actual sheaf values on the small charts chosen for the affine components. -/
 def restrictedSectionsChartFamilyIso :
     realizeFamily.op ⋙ restrictedSections U I.obj ≅ onFamilies (equiv.inverse.rightOp ⋙ I.obj) :=

@@ -9,10 +9,10 @@ names = config["theorem_names"]
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 if len(set(names)) != 4 or set(config["permitted_axioms"]) != allowed:
     raise SystemExit("Unexpected target configuration")
-subprocess.run(["lake", "env", "lean", "--run", "scripts/lean/KernelCheck.lean",
+subprocess.run(["lake", "lean", "scripts/lean/KernelCheck.lean", "--", "--run", "scripts/lean/KernelCheck.lean",
                 "--lib", "Masullo", "--forbid-new-axioms",
                 "--module", "Statements", "--module", "Main"], cwd=root, check=True)
-out = subprocess.check_output(["lake", "env", "lean", "--run",
+out = subprocess.check_output(["lake", "lean", "scripts/lean/TargetAxioms.lean", "--", "--run",
                                "scripts/lean/TargetAxioms.lean", *names],
                               cwd=root, text=True)
 seen = set()

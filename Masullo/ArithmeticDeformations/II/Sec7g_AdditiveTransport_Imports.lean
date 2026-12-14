@@ -1,8 +1,5 @@
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.AB
-public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
-public import StacksFrontier.Algebra.Homology.DerivedCategory.Products
-public import StacksFrontier.Algebra.Homology.TotalComplexQuasiIso
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.AdditiveTransport_Imports
 
-/-! Proof-only imports for additive coefficient transport in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

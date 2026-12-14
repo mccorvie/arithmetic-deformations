@@ -3,12 +3,12 @@ module
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ExtensionByZero.Basic
-import Masullo.ArithmeticDeformations.II.Sec7g_EtaleSlice_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.EtaleSlice_Imports
 
 /-!
 # Cohomology on an étale slice
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955, especially 951).
+Theorem I.3.2.1.4, p. 84.
 To use affine vanishing for one term of a complex, we compare cohomology over
 an étale object with cohomology on the small étale site of its source.
 The comparison works for any abelian sheaf and any étale object.
@@ -114,7 +114,7 @@ end Comparison
 
 variable {X : Scheme.{0}} (U : X.Etale)
 
-/-- Paper: Theorem 7.3.1, p. 16. Restriction from the small étale site of `X`
+/-- Paper: Theorem I.3.2.1.4, p. 84. Restriction from the small étale site of `X`
 to that of the source of `U`, by composition with the étale map `U.hom`. -/
 @[expose] def restrict :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{0} ⥤
@@ -131,7 +131,7 @@ variable (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{0})
 theorem restrict_presheaf :
     ((restrict U).obj F).obj = (smallEtaleCompose U.hom).op ⋙ F.obj := rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. Sections on a test scheme are the original
+/-- Paper: Theorem I.3.2.1.4, p. 84. Sections on a test scheme are the original
 sections for its composite structure morphism. -/
 theorem restrict_obj (V : U.left.Etale) :
     ((restrict U).obj F).obj.obj (op V) =
@@ -148,14 +148,14 @@ theorem restrict_map_app {G : Sheaf X.smallEtaleTopology AddCommGrpCat.{0}}
     ((restrict U).map a).hom.app (op V) =
       a.hom.app (op (Scheme.Etale.mk (V.hom ≫ U.hom))) := rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. Cohomology over an étale object of the
+/-- Paper: Theorem I.3.2.1.4, p. 84. Cohomology over an étale object of the
 slice agrees with cohomology over the corresponding object of the base. -/
 def cohomologyIso (n : ℕ) (V : U.left.Etale) :
     Sheaf.H'.{0} F n (Scheme.Etale.mk (V.hom ≫ U.hom)) ≅
       Sheaf.H'.{0} ((restrict U).obj F) n V :=
   compareSections U.hom F n V
 
-/-- Paper: Theorem 7.3.1, p. 16. Cohomology over `U` is cohomology of
+/-- Paper: Theorem I.3.2.1.4, p. 84. Cohomology over `U` is cohomology of
 the restriction over the identity of its underlying scheme. -/
 def cohomologyIdIso (n : ℕ) :
     Sheaf.H'.{0} F n U ≅ Sheaf.H'.{0} ((restrict U).obj F) n (Scheme.Etale.mk (𝟙 U.left)) :=
@@ -163,7 +163,7 @@ def cohomologyIdIso (n : ℕ) :
     MorphismProperty.Over.isoMk (Iso.refl _) rfl
   (F.cohomologyPresheaf.{0} n).mapIso e.op ≪≫ cohomologyIso U F n (Scheme.Etale.mk (𝟙 U.left))
 
-/-- Paper: Theorem 7.3.1, p. 16. Vanishing on the small étale site of the
+/-- Paper: Theorem I.3.2.1.4, p. 84. Vanishing on the small étale site of the
 source of a chart implies vanishing over the chart on the original site. -/
 theorem isZero_H'_of_restrict (n : ℕ)
     (h : IsZero (Sheaf.H'.{0} ((restrict U).obj F) n (Scheme.Etale.mk (𝟙 U.left)))) :

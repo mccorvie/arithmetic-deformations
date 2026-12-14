@@ -1,11 +1,11 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_Additive
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Additive
 import Mathlib.CategoryTheory.Adjunction.Additive
 import StacksFrontier.Algebra.Homology.MapTotalComplex
 import StacksFrontier.AlgebraicGeometry.CechPushforwardComplex.Basic
 
-/-! ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–947).
+/-! Theorem I.3.2.1.4, p. 84.
 Reduction along the completed base augmentation on the first-quadrant
 additive complex and its pullbacks. -/
 
@@ -41,7 +41,7 @@ private def totalComparison :
   NatIso.ofComponents (fun B => TotalMap.totalIso (c₁₂ := upN) base B)
     (fun {B _} f => TotalMap.totalMap_naturality (c₁₂ := upN) base B f)
 
-/-- Paper: Theorem 7.3.1, p. 16. Reduction of the first-quadrant simple
+/-- Paper: Theorem I.3.2.1.4, p. 84. Reduction of the first-quadrant simple
 complex is naturally isomorphic to totalizing the termwise reduction.
 The horizontal differential is the alternating sum of cofaces and the
 vertical differential has the sign `(-1)^p` in column `p`. -/
@@ -114,7 +114,7 @@ section Augmentation
 variable {D : SimplexCategory ⥤ CochainComplex (ModuleCat.{0} Sh) ℕ}
     {K : CochainComplex (ModuleCat.{0} Sh) ℕ}
 
-/-- Paper: Theorem 7.3.1, p. 16. Reducing the edge map of an augmented
+/-- Paper: Theorem I.3.2.1.4, p. 84. Reducing the edge map of an augmented
 diagram gives the edge map of the reduced diagram. -/
 theorem additiveTotalReductionIso_augmentation (a : (Functor.const SimplexCategory).obj K ⟶ D) :
     (red).map (totalAugmentation a) ≫ (additiveTotalReductionIso.app D).hom =
@@ -157,7 +157,7 @@ attribute [local instance] cochainProducts reducedFamilies_isIso
 
 variable (U : SimplicialObject (FormalCoproduct.{0} Aff))
 
-/-- Paper: Theorem 7.3.1, p. 16. Reduce the total and then use the
+/-- Paper: Theorem I.3.2.1.4, p. 84. Reduce the total and then use the
 canonical product comparison at every level of the simplicial family. -/
 def additiveSectionsReductionIso :
     (red).obj (additiveSections cochains U) ≅ additiveSections reduced U :=
@@ -196,7 +196,7 @@ private theorem comparison_pullback (g : U ⟶ V) :
   refine NatTrans.ext (funext fun a => ?_)
   exact (onFamiliesComparison cochains red).naturality (g.rightOp.app a)
 
-/-- Paper: Theorem 7.3.1, p. 16. The comparison intertwines pullback
+/-- Paper: Theorem I.3.2.1.4, p. 84. The comparison intertwines pullback
 for every simplicial family map, without a hypercover hypothesis. -/
 theorem additiveSectionsReductionIso_naturality (g : U ⟶ V) :
     (red).map (additivePullback cochains g) ≫ (additiveSectionsReductionIso U).hom =
@@ -208,7 +208,7 @@ theorem additiveSectionsReductionIso_naturality (g : U ⟶ V) :
     comparison_pullback, Functor.map_comp]
   rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. The reduction isomorphism carries
+/-- Paper: Theorem I.3.2.1.4, p. 84. The reduction isomorphism carries
 the given affine augmentation to that for the reduced coefficients. -/
 theorem additiveSectionsReductionIso_augmentation (A : Sm)
     (W : AffineHypercover (Scheme.Spec.obj (op A.obj))) :

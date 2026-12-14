@@ -4,7 +4,7 @@
 
 Start with a printed number or page. Each chapter lists the results, definitions, examples, remarks and terminology in reading order. Follow an earlier paper reference to see the Lean declarations that cite it. A dash means this index has no result link. Differences in hypotheses, coefficient rings or conclusions can prevent reuse.
 
-**[What has been formalized](COVERAGE.md)** · [28 priority results](PRIORITIES.md) · [Audited statements](../../Statements.lean) · [Proofs of those statements](../../Main.lean)
+[Proof coverage](COVERAGE.md) · **[28 priority results](PRIORITIES.md)** · [Lean modules](MODULES.md) · [Audited statements](../../Statements.lean) · [Proofs of those statements](../../Main.lean)
 
 
 ## Part I · Global q-crystalline cohomology
@@ -50,6 +50,6 @@ Start with a printed number or page. Each chapter lists the results, definitions
 
 [ADI](ADI.md) · [ADII](ADII.md) · [ADIII](ADIII.md) · [ADIV](ADIV.md) · [GB](GB.md)
 
-The earlier paper IDs remain in the Lean sources. **GB** is the separate paper on general bases. **ADIV** is the earlier paper on prismatic cohomology. Part IV of the complete manuscript covers arithmetic crystals.
+The Lean namespaces retain the earlier paper IDs. **GB** is the separate paper on general bases. **ADIV** is the earlier paper on prismatic cohomology. Part IV of the complete manuscript covers arithmetic crystals.
 
 The 754 items include 447 theorems, propositions, lemmas and corollaries. Of these, 304 have links to at least one of the 355 earlier results in the concordance. These figures describe the index. Use the explicit Lean statements to assess coverage.

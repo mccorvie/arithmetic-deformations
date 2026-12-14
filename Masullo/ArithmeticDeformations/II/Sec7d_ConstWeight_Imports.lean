@@ -1,8 +1,5 @@
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.DerivedCategory.KProjective
-public import Mathlib.Algebra.Homology.Functor
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexSingle
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.ConstWeight_Imports
 
-/-! Proof-only imports for the constant diagram comparison. -/
+/-! Compatibility import for the Taylor model in §I.1.6.4. -/

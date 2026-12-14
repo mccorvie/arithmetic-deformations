@@ -1,5 +1,5 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g
-public import Masullo.ArithmeticDeformations.II.Sec7g_AdditiveNormalization
-public import Masullo.ArithmeticDeformations.II.Sec7g_EilenbergZilber
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.DiagonalTotal_Imports
+
+/-! Compatibility import for étale descent in §I.3.2.1. -/

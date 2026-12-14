@@ -1,8 +1,8 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Rows
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Rows
 
-/-! ADII v1, Proposition 7.2.2, p. 15. Naturality of the augmented rows of W
+/-! Proposition I.1.7.2.1, p. 50. Naturality of the augmented rows of W
 for simultaneous maps of smooth rings and semilinear maps on the coefficients. -/
 
 public section
@@ -34,7 +34,7 @@ variable {A B C : SmoothZ} {M : ModuleCat.{0} A.obj} {N : ModuleCat.{0} B.obj}
 
 variable (g : M →ₛₗ[f.hom.hom] N)
 
-/-- Paper: Proposition 7.2.2, p. 15. Both tensor factors vary with the algebra. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. Both tensor factors vary with the algebra. -/
 @[expose] def rowPull (k : ℕ) : rowTerm A M k →ₛₗ[f.hom.hom] rowTerm B N k :=
   TensorProduct.map (slotPull f k) g
 
@@ -80,7 +80,7 @@ private def normalizedPull (n : ℕ) : normalizedRow A M n →ₗ[ℤ] normalize
   (((rowPull f g (n+1)).comp (normalizedRow A M n).subtype).codRestrict _
     (rowPull_mem f g n)).toAddMonoidHom.toIntLinearMap
 
-/-- Paper: Proposition 7.2.2, p. 15. Pullback on normalized cochains in a fixed row. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. Pullback on normalized cochains in a fixed row. -/
 def rowComplexMap : rowComplex A M ⟶ rowComplex B N :=
   CochainComplex.ofHom (fun n => ModuleCat.ofHom (normalizedPull f g n)) (fun n => by
     apply ModuleCat.hom_ext
@@ -141,7 +141,7 @@ theorem rowPull_constants (x : M) :
   have e : slotPull f 1 a = b := map_one (map f (id : Fin (1+1) → _)).hom
   exact congrArg (fun z => z ⊗ₜ[B.obj] g x) e
 
-/-- Paper: Proposition 7.2.2, p. 15. The row augmentation is natural as a
+/-- Paper: Proposition I.1.7.2.1, p. 50. The row augmentation is natural as a
 cochain map for every algebra map and compatible pullback of forms. -/
 theorem rowAugmentation_naturality (p : ModuleCat.of ℤ M ⟶ ModuleCat.of ℤ N)
     (hp : ∀ x, p x = g x) :

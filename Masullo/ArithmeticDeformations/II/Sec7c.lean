@@ -1,10 +1,15 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7b
-import Masullo.ArithmeticDeformations.II.Sec7c_Imports
-import Masullo.ArithmeticDeformations.II.Sec7c_Transport
+public import Masullo.PartI.Chapter1.TaylorModel.Presentations.Common
+import Masullo.PartI.Chapter3.EtaleFrames.Comparison_Imports
+import Masullo.PartI.Chapter3.EtaleFrames.Transport
 
-/-! ADII v1, Lemma 7.1.2 and Theorem 7.1.3. The affine zigzag and change of framing. -/
+/-! Lemma I.1.6.4.2 and Theorem I.3.2.4.1, pp. 45 and 88. The affine zigzag and change of framing.
+
+These computations use the Taylor model over Ŝ. The affine comparison
+works with ordinary derived categories. The Habiro comparison and the
+higher compatibilities of the completed structure sheaf require separate
+arguments. -/
 
 public section
 noncomputable section
@@ -19,7 +24,7 @@ local notation "SmoothZ" => smoothRings.FullSubcategory
 local notation "H" => ToricPresentation.hCompletion.mapHomologicalComplex (ComplexShape.up ℕ)
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Paper: Theorem 7.1.3, p. 14. The fibre at q = 1 of a smooth S-algebra is smooth over ℤ. -/
+/-- Paper: Theorem I.3.2.4.1, p. 88. The fibre at q = 1 of a smooth S-algebra is smooth over ℤ. -/
 theorem smooth_specialFiber (R : CommAlgCat.{0} S) (hr : Algebra.Smooth S R) :
     Algebra.Smooth ℤ (red(R)) := by
   let J : Ideal S := Ideal.span {h}
@@ -46,10 +51,10 @@ theorem smooth_specialFiber (R : CommAlgCat.{0} S) (hr : Algebra.Smooth S R) :
     RingHom.ext_int (algebraMap ℤ (red(R))) (g.comp e₄.symm.toRingHom)]
   exact hc
 
-/-- Paper: Theorem 7.1.3, p. 14. Smooth S-algebras with arbitrary algebra maps. -/
+/-- Paper: Theorem I.3.2.4.1, p. 88. Smooth S-algebras with arbitrary algebra maps. -/
 @[expose] def smoothLifts : ObjectProperty (CommAlgCat.{0} S) := fun R => Algebra.Smooth S R
 
-/-- Paper: Theorem 7.1.3, p. 14. Quotienting by h is strictly functorial. -/
+/-- Paper: Theorem I.3.2.4.1, p. 88. Quotienting by h is strictly functorial. -/
 @[expose] def specialFiber : smoothLifts.FullSubcategory ⥤ SmoothZ where
   obj R := ⟨CommRingCat.of (red(R.obj)), smooth_specialFiber _ R.property⟩
   map {X Y} f := ObjectProperty.homMk (CommRingCat.ofHom
@@ -74,7 +79,7 @@ theorem smooth_specialFiber (R : CommAlgCat.{0} S) (hr : Algebra.Smooth S R) :
 
 variable {R : Type} [CommRing R] [Algebra S R] {d k l : ℕ}
 
-/-- Paper: Lemma 7.1.2, p. 14. Every finite lift presentation admits target
+/-- Paper: Lemma I.1.6.4.2, p. 45. Every finite lift presentation admits target
 labels compatible with its given identification of the special fibre. -/
 theorem exists_liftLabels (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :
     ∃ (W : generatingSets A.obj) (v : Fin l → Fin W.val.card), ∀ i,
@@ -125,7 +130,7 @@ private theorem lift_enlarge (U : ToricPresentation l R) (A : SmoothZ) (φ : red
 
 end
 
-/-- Paper: Lemma 7.1.2, p. 14. The canonical comparison from a finite
+/-- Paper: Lemma I.1.6.4.2, p. 45. The canonical comparison from a finite
 polynomial presentation of any smooth lift is specified by its special-fibre
 labels in every target stage containing them. -/
 theorem exists_liftMap (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :
@@ -149,12 +154,12 @@ theorem exists_liftMap (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R) �
   subst w'
   exact he.trans he'.symm
 
-/-- Paper: Lemma 7.1.2, p. 14. The comparison for a lift with a specified
+/-- Paper: Lemma I.1.6.4.2, p. 45. The comparison for a lift with a specified
 identification of its special fibre. -/
 def liftMap (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :=
   (exists_liftMap U A φ).exists.choose
 
-/-- Paper: Lemma 7.1.2, p. 14. The normalized comparison for an arbitrary
+/-- Paper: Lemma I.1.6.4.2, p. 45. The normalized comparison for an arbitrary
 finite polynomial presentation of a smooth lift is a quasi-isomorphism. -/
 theorem quasiIso_lift (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :
     QuasiIso (normalizeMap (liftMap U A φ)) := by
@@ -278,8 +283,8 @@ private theorem sweep181_completed_d {l : ℕ} {R : Type} [CommRing R] [Algebra 
 
 end Sweep181Identification
 
-/-- Paper: Theorem 7.1.3, p. 14. On a finite presentation the completed-base
-complex of §6 agrees with normalization using the §4 action of completed scalars.
+/-- Paper: Theorem I.3.2.4.1, p. 88. On a finite presentation the completed-base
+complex of §I.1.7.1 agrees with normalization using the §I.1.4.2 action of completed scalars.
 The identification fixes every normalized coefficient. -/
 theorem exists_finiteIdentification (U : ToricPresentation l R) :
     ∃! e : (H).obj (normalizedCochains U.cech) ≅ normalize (finiteCech U),
@@ -332,8 +337,8 @@ theorem exists_finiteIdentification (U : ToricPresentation l R) :
 
 section LiftComparison
 
-/-- The component formula for the chosen normalized map in §7.1.
-The proof in Sec7b is private to that module. -/
+/-- The component formula for the chosen normalized map in §I.1.6.4.
+The proof in the common presentation module is private. -/
 @[expose] def NormalizationFormula : Prop :=
   ∀ {D E : SimplexCategory ⥤ CommAlgCat.{0} Sh} (f : D ⟶ E) (a : ℕ)
     (x : normalizedTerm D a), ((normalizeMap f).f a x).val = f.app ⦋a⦌ x.val
@@ -404,7 +409,7 @@ private theorem composite_components {D E : SimplexCategory ⥤ CommAlgCat.{0} S
   subst p
   exact (hn a (m.f a x)).trans (congrArg (fun z => g.app ⦋a⦌ z) (hm a x))
 
-/-- Paper: Lemma 7.1.2, pp. 13–14. For presentations with the same set of
+/-- Paper: Lemma I.1.6.4.2, p. 45. For presentations with the same set of
 special-fibre labels, repetitions may be collapsed after normalization.
 The reverse substitution need only recover the label of each variable. -/
 theorem quasiIso_substitution_surjective {T : Type} [CommRing T] [Algebra S T]
@@ -489,7 +494,7 @@ private theorem exists_surjective_liftLabels (U : ToricPresentation l R) (A : Sm
     simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
       RingEquiv.apply_symm_apply, Equiv.symm_apply_apply, a]
 
-/-- Paper: Lemma 7.1.2, p. 14. To compare a lift with the common complex
+/-- Paper: Lemma I.1.6.4.2, p. 45. To compare a lift with the common complex
 it suffices to compare one normalized label substitution and the corresponding
 structure map. Only the chosen stage is needed. -/
 theorem quasiIso_lift_of_substitution (U : ToricPresentation l R) (A : SmoothZ)
@@ -503,7 +508,7 @@ theorem quasiIso_lift_of_substitution (U : ToricPresentation l R) (A : SmoothZ)
   erw [liftMap, (exists_liftMap U A φ).exists.choose_spec W v hv, normalizeMap_comp]
   exact @quasiIso_comp _ _ _ _ _ _ _ _ _ _ _ _ _ hsub hst
 
-/-- Paper: Lemma 7.1.2, p. 14. Take precisely the special-fibre values of
+/-- Paper: Lemma I.1.6.4.2, p. 45. Take precisely the special-fibre values of
 the variables as the finite stage. The lift factors through this stage by
 a substitution whose componentwise normalization is a quasi-isomorphism. -/
 theorem exists_liftStage (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :
@@ -520,7 +525,7 @@ theorem exists_liftStage (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R) 
   exact ⟨W, v, hv, hs, (exists_liftMap U A φ).exists.choose_spec W v hv,
     quasiIso_substitution_surjective U (stage A W) (φ.trans (fiberEquiv A).symm) v hv hs⟩
 
-/-- Paper: Lemma 7.1.2, p. 14. With the component formula in Sec7b,
+/-- Paper: Lemma I.1.6.4.2, p. 45. With the component formula for the common presentation,
 it suffices to know the structure map for the stage of actual variable values. -/
 theorem quasiIso_lift_of_normalization (hN : NormalizationFormula)
     (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :
@@ -531,14 +536,14 @@ theorem quasiIso_lift_of_normalization (hN : NormalizationFormula)
 
 end LiftComparison
 
-/-- Paper: Equation (7.1.1), p. 14. The last cochain arrow, from the §6
+/-- Paper: Theorem I.3.2.4.1, p. 88. The last cochain arrow, from the §I.1.7.1
 presentation cochains to the common complex. -/
 def lastArrow (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :
     (H).obj (normalizedCochains U.cech) ⟶ cochains.obj A :=
   (exists_finiteIdentification U).exists.choose.hom ≫ normalizeMap (liftMap U A φ)
 
-/-- Paper: Lemma 7.1.2, p. 14. With its completed-base scalar action, the
-last arrow of (7.1.1) is a quasi-isomorphism for each lift presentation. -/
+/-- Paper: Lemma I.1.6.4.2, p. 45. With its completed-base scalar action, the
+last arrow of the zigzag of Theorem I.3.2.4.1 is a quasi-isomorphism for each lift presentation. -/
 theorem quasiIso_lastArrow (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :
     QuasiIso (lastArrow U A φ) := by
   have h₂ := quasiIso_lift U A φ
@@ -546,7 +551,7 @@ theorem quasiIso_lastArrow (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R
   have h₁ : QuasiIso (exists_finiteIdentification U).exists.choose.hom := quasiIso_of_isIso _
   exact @quasiIso_comp _ _ _ _ _ _ _ _ _ _ _ _ _ h₁ h₂
 
-/-- Paper: Theorem 7.1.3, p. 14. Every étale frame on a smooth lift extends
+/-- Paper: Theorem I.3.2.4.1, p. 88. Every étale frame on a smooth lift extends
 to a finite presentation with the frame as its first coordinates. -/
 theorem exists_framedPresentation (hr : Algebra.Smooth S R) (E : EtaleFrame d R) :
     ∃ (k : ℕ) (F : FramedPresentation d k R), F.toEtaleFrame = E := by
@@ -567,7 +572,7 @@ theorem exists_framedPresentation (hr : Algebra.Smooth S R) (E : EtaleFrame d R)
   rw [hU]
   simp only [ε, MvPolynomial.aeval_X, Fin.append_left]
 
-/-- Paper: Theorem 7.1.3, p. 14. The four specified arrows in (7.1.1)
+/-- Paper: Theorem I.3.2.4.1, p. 88. The four specified arrows in the zigzag
 are integral quasi-isomorphisms over the completed base. -/
 theorem affine_zigzag (F : FramedPresentation d k R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :
     QuasiIso ((H).map F.comparison) ∧ QuasiIso ((H).map F.presentation.eta) ∧
@@ -577,8 +582,8 @@ theorem affine_zigzag (F : FramedPresentation d k R) (A : SmoothZ) (φ : red(R) 
 
 local notation "Qh" => ComplexShape.embeddingUpNat.extendFunctor (ModuleCat Sh) ⋙ DerivedCategory.Q
 
-/-- Paper: Theorem 7.1.3, p. 14. The framed equivalence in the derived category
-is characterized by composing (7.1.1), inverting only the incoming arrow to the total. -/
+/-- Paper: Theorem I.3.2.4.1, p. 88. The framed equivalence in the derived category
+is characterized by composing the zigzag of Theorem I.3.2.4.1, inverting only the incoming arrow to the total. -/
 theorem exists_framedEquiv (F : FramedPresentation d k R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :
     ∃! e : (Qh).obj ((H).obj F.L) ≅ (Qh).obj (cochains.obj A),
       ∃ m : (Qh).obj ((H).obj F.presentation.affineTotal) ⟶ (Qh).obj (cochains.obj A),
@@ -601,10 +606,31 @@ theorem exists_framedEquiv (F : FramedPresentation d k R) (A : SmoothZ) (φ : re
   ext1
   rw [he, asIso_hom, (IsIso.eq_inv_comp _).mpr hm']
 
-/-- Paper: Theorem 7.1.3, p. 14. The specified equivalence through the chosen
+/-- Paper: Theorem I.3.2.4.1, p. 88. The specified equivalence through the chosen
 presentation from the framed complex to the common object. -/
 def framedEquiv (F : FramedPresentation d k R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :=
   (exists_framedEquiv F A φ).exists.choose
+
+/-- Paper: Theorem I.3.2.4.1, p. 88. On coefficients the final arrow in
+the comparison is precisely the substitution specified by the lift. -/
+theorem lastArrow_apply_val (U : ToricPresentation l R) (A : SmoothZ) (φ : red(R) ≃+* A.obj)
+    (n : ℕ) (x : normalizedCoeff U.cech n) :
+    (((lastArrow U A φ).f n)
+      (AdicCompletion.of (Ideal.span {h}) ((normalizedCochains U.cech).X n) x)).val =
+      (liftMap U A φ).app ⦋n⦌ x.val := by
+  let e := (exists_finiteIdentification U).exists.choose
+  let y := AdicCompletion.of (Ideal.span {h}) ((normalizedCochains U.cech).X n) x
+  exact (normalizeMap_apply_val (liftMap U A φ) n (e.hom.f n y)).trans
+    (congrArg ((liftMap U A φ).app ⦋n⦌) ((exists_finiteIdentification U).exists.choose_spec n x))
+
+/-- Paper: Theorem I.3.2.4.1, p. 88. The chosen framed equivalence is the
+composite of the four arrows in the zigzag of Theorem I.3.2.4.1, with the incoming arrow inverted. -/
+theorem framedEquiv_spec (F : FramedPresentation d k R) (A : SmoothZ) (φ : red(R) ≃+* A.obj) :
+    ∃ m : (Qh).obj ((H).obj F.presentation.affineTotal) ⟶ (Qh).obj (cochains.obj A),
+      (Qh).map ((H).map F.presentation.iota) ≫ m = (Qh).map (lastArrow F.presentation A φ) ∧
+      (framedEquiv F A φ).hom = (Qh).map ((H).map F.comparison) ≫
+        (Qh).map ((H).map F.presentation.eta) ≫ m :=
+  (exists_framedEquiv F A φ).exists.choose_spec
 
 section Enlargement
 
@@ -753,7 +779,7 @@ private theorem framedEquiv_enlarge (hN : NormalizationFormula) (F : FramedPrese
 
 end Enlargement
 
-/-- Paper: Theorem 7.1.3, p. 14. With the component formula in Sec7b,
+/-- Paper: Theorem I.3.2.4.1, p. 88. With the component formula for the common presentation,
 the actual comparison squares give the same derived arrow for both lists. -/
 theorem framedEquiv_independent_of_normalization (hN : NormalizationFormula) {k' : ℕ}
     (F : FramedPresentation d k R)
@@ -766,7 +792,7 @@ theorem framedEquiv_independent_of_normalization (hN : NormalizationFormula) {k'
   rw [framedEquiv_enlarge hN F J hF s hs hcs, framedEquiv_enlarge hN G J (hg.symm.trans hF) t ht hct,
     eqToHom_trans_assoc]
 
-/-- Paper: Theorem 7.1.3, p. 14. Two auxiliary presentations extending the same
+/-- Paper: Theorem I.3.2.4.1, p. 88. Two auxiliary presentations extending the same
 étale coordinates give the same derived arrow to the common complex. -/
 theorem framedEquiv_independent {k' : ℕ} (F : FramedPresentation d k R)
     (G : FramedPresentation d k' R) (hg : F.toEtaleFrame = G.toEtaleFrame)
@@ -777,7 +803,7 @@ theorem framedEquiv_independent {k' : ℕ} (F : FramedPresentation d k R)
   exact framedEquiv_independent_of_normalization
     (fun {_ _} f => normalizeMap_apply_val f) F G hg A φ
 
-/-- Paper: Theorem 7.1.3, p. 14. Through the common functor the comparison
+/-- Paper: Theorem I.3.2.4.1, p. 88. Through the common functor the comparison
 along two successive morphisms of smooth lifts equals the comparison along
 their composite. Identity morphisms give the change-of-framing cocycle. -/
 theorem framed_pullback_comp {R₁ R₂ R₃ : smoothLifts.FullSubcategory} {d₁ k₁ d₂ k₂ d₃ k₃ : ℕ}
@@ -792,7 +818,7 @@ theorem framed_pullback_comp {R₁ R₂ R₃ : smoothLifts.FullSubcategory} {d�
   intro e e' e'' K
   simp only [Category.assoc, Iso.inv_hom_id_assoc, Functor.map_comp]
 
-/-- Paper: Theorem 7.1.3, p. 14. The translation presentation of §6 gives
+/-- Paper: Theorem I.3.2.4.1, p. 88. The translation presentation gives
 an instance of all four comparisons whose framed degree-zero coordinate
 has nonzero Jackson derivative. -/
 theorem framed_line_witness :

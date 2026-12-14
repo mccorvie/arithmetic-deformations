@@ -1,5 +1,5 @@
 module
 
-public import Mathlib.Algebra.Homology.Functor
-public import Mathlib.AlgebraicTopology.ExtraDegeneracy
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.TotalResolution_Imports
+
+/-! Compatibility import for étale descent in §I.3.2.1. -/

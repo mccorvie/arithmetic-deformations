@@ -2,6 +2,7 @@ module
 
 public import Masullo.ArithmeticDeformations.II.Sec10g
 import Masullo.ArithmeticDeformations.II.Sec10h_Imports
+import Masullo.ArithmeticDeformations.II.Sec10h_Regular
 
 /-! ADII v1, §10.5, p. 37 (TeX lines 2879–2904). The décalage `η_c` and its derived
 functor `Lη_c`, and the Bockstein complex of (10.5.1). The cyclotomic points, Theorem 10.5.1
@@ -967,7 +968,11 @@ theorem bms_decalage_quotient {c : R} (hc : IsSMulRegular R c) (K : CochainCompl
         ((DerivedCategory.singleFunctor (ModuleCat.{0} R) 0).obj
           (ModuleCat.of R (R ⧸ Ideal.span {c}))) ≅
       DerivedCategory.Q.obj (bockstein c K hK)) := by
-  sorry
+  have hη : ∀ i, IsSMulRegular ((decalage c K hK).X i) c :=
+    fun i => IsSMulRegular.submodule (decalageCycles c K i) c (hK i)
+  obtain ⟨e⟩ := derivedTensor_regular_quotient hc (decalage c K hK) hη
+  obtain ⟨π, hπ, -⟩ := bockstein_projection hc K hK
+  exact ⟨e ≪≫ asIso (DerivedCategory.Q.map π)⟩
 
 end DerivedDecalage
 

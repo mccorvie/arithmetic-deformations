@@ -1,9 +1,9 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7e_WeightSymmetry
-import Masullo.ArithmeticDeformations.II.Sec7d_ConstWeight_Imports
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.WeightSymmetry
+import Masullo.PartI.Chapter1.TaylorModel.Weights.ConstWeight_Imports
 
-/-! ADII v1, Theorem 7.2.1, pp. 14–15. The units of the input algebras
+/-! Theorem I.1.6.4.3, p. 46. The units of the input algebras
 give a cocycle on the empty weight by precomposition with its augmentation. -/
 
 public section
@@ -176,7 +176,7 @@ end Products
 open IAlgebra Masullo.ADII.Affine
 local notation "Sh" => AdicCompletion (Ideal.span (Set.singleton h)) (Polynomial ℤ)
 
-/-- Paper: Theorem 7.2.1, pp. 14–15. Reduction to identities on the
+/-- Paper: Theorem I.1.6.4.3, p. 46. Reduction to identities on the
 projective resolutions of the constant scalar diagram. -/
 theorem totalization_of_pairings (E : WeightDiagram (CommRingCat.of Sh)) (P : E.Products)
     (hn : P.Compatible) (hu : P.Unital) (hc : P.Symmetric) (ha : P.Associative)

@@ -1,9 +1,9 @@
 module
 
 public import Masullo.ArithmeticDeformations.II.Sec7a
-import Masullo.ArithmeticDeformations.II.Sec9a_Fractions
+import Masullo.PartI.Chapter3.Absolute.Frobenius.Fractions
 
-/-! ADII v1, Proposition 9.1.2. The actual fractional p-factor controls
+/-! Proposition I.3.5.2.2. The actual fractional p-factor controls
 the finite (p,h)-adic quotients of each toric coefficient algebra. -/
 
 noncomputable section

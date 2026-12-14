@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Classical
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Classical
 public import Masullo.GeneralBases.Sec4_Contraction
 public import Mathlib.RingTheory.TensorProduct.Maps
 
 /-!
 # The relative polynomial calculation before completion
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX line 916).
+Proposition I.1.7.2.1, p. 50.
 For an arbitrary ideal I of R, pull I back to R ⊗ ℤ[X] by substitution X ↦ s(X).
 The PD envelope along this pullback is the PD polynomial ring over the old
 envelope along I, with variables 1 ⊗ X - s(X) ⊗ 1. Both the coefficient
@@ -239,7 +239,7 @@ private theorem relative_ext (f g : F.object ⟶ F.object)
 
 end
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Polynomial case of the relative
+/-- Paper: Proposition I.1.7.2.1, p. 50. Polynomial case of the relative
 calculation. For any old ring and ideal, adjoining the extra polynomial factor
 with its prescribed residues adjoins free divided powers of the differences.
 The result holds before completion. -/

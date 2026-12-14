@@ -6,12 +6,12 @@ public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HasExt
 public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import Mathlib.CategoryTheory.Preadditive.Injective.Resolution
-import Masullo.ArithmeticDeformations.II.Sec7g_ModuleAcyclic_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.ModuleAcyclic_Imports
 
 /-!
 # Evaluating an injective resolution on an acyclic étale object
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955, especially 951).
+Theorem I.3.2.1.4, p. 84.
 
 The proof uses affine vanishing separately for each sheaf of forms. Given this
 vanishing for the underlying abelian sheaf, we compare sections in degree zero
@@ -71,7 +71,7 @@ variable {X : Scheme.{0}} {F : Sheaf X.smallEtaleTopology ModZ}
 
 local notation "Γₘ" => sheafSections X.smallEtaleTopology ModZ
 
-/-- Paper: Theorem 7.3.1, p. 16. The homology of the evaluated resolution,
+/-- Paper: Theorem I.3.2.1.4, p. 84. The homology of the evaluated resolution,
 viewed as an abelian group, computes sheaf cohomology over `U`. The `Ext`
 universe is the one used by `isZero_sheafCohomology_succ_smallEtaleAffine`. -/
 noncomputable def moduleResolutionHomologyIso (n : ℕ) :
@@ -88,7 +88,7 @@ noncomputable def moduleResolutionHomologyIso (n : ℕ) :
     Stacks.Cohomology.FreeYonedaUnivLE.rightDerivedSheafToPresheafEvaluationIsoSheafCohomology
       X.smallEtaleTopology (T.obj F) n U
 
-/-- Paper: Theorem 7.3.1, p. 16. The canonical cochain map from `F(U)[0]`
+/-- Paper: Theorem I.3.2.1.4, p. 84. The canonical cochain map from `F(U)[0]`
 to the sections of the chosen injective resolution over `U`. -/
 @[expose] noncomputable def moduleResolutionSectionsMap :
     (CochainComplex.single₀ ModZ).obj (F.obj.obj (op U)) ⟶
@@ -96,7 +96,7 @@ to the sections of the chosen injective resolution over `U`. -/
   let G := (Γₘ).obj (op U)
   (singleMapHomologicalComplex G upN 0).inv.app F ≫ (G.mapHomologicalComplex upN).map I.ι
 
-/-- Paper: Theorem 7.3.1, p. 16. In degree zero the comparison is the
+/-- Paper: Theorem I.3.2.1.4, p. 84. In degree zero the comparison is the
 resolution map evaluated at `U`. -/
 @[simp] theorem moduleResolutionSectionsMap_f_zero :
     (moduleResolutionSectionsMap I U).f 0 = (I.ι.f 0).hom.app (op U) := by
@@ -104,7 +104,7 @@ resolution map evaluated at `U`. -/
     CochainComplex.single₀ObjXSelf, Iso.refl_hom, Iso.refl_inv, Category.id_comp]
   rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. The comparison commutes with restriction
+/-- Paper: Theorem I.3.2.1.4, p. 84. The comparison commutes with restriction
 along every morphism of étale objects. -/
 theorem moduleResolutionSectionsMap_naturality {U W : X.Etale} (f : W ⟶ U) :
     (CochainComplex.single₀ ModZ).map (F.obj.map f.op) ≫ moduleResolutionSectionsMap I W =
@@ -115,7 +115,7 @@ theorem moduleResolutionSectionsMap_naturality {U W : X.Etale} (f : W ⟶ U) :
     CochainComplex.single₀_map_f_zero]
   exact (I.ι.f 0).hom.naturality f.op
 
-/-- Paper: Theorem 7.3.1, p. 16. If the underlying abelian sheaf has zero
+/-- Paper: Theorem I.3.2.1.4, p. 84. If the underlying abelian sheaf has zero
 higher cohomology over `U`, the canonical map from sections in degree zero
 to the evaluated resolution is a quasi-isomorphism of complexes of ℤ-modules. -/
 theorem quasiIso_moduleResolutionSectionsMap
@@ -132,7 +132,7 @@ theorem quasiIso_moduleResolutionSectionsMap
     have h' := (h (n + 1) (Nat.succ_pos _)).of_iso (moduleResolutionHomologyIso I U (n + 1))
     exact ModuleCat.isZero_iff_subsingleton.mpr (AddCommGrpCat.isZero_iff_subsingleton.mp h')
 
-/-- Paper: Theorem 7.3.1, p. 16. The same quasi-isomorphism with source
+/-- Paper: Theorem I.3.2.1.4, p. 84. The same quasi-isomorphism with source
 given by evaluating the single sheaf complex itself. -/
 theorem quasiIso_map_moduleResolution_ι
     (h : ∀ n : ℕ, 0 < n →
@@ -144,7 +144,7 @@ theorem quasiIso_map_moduleResolution_ι
   exact quasiIso_of_comp_left ((singleMapHomologicalComplex G upN 0).inv.app F)
     ((G.mapHomologicalComplex upN).map I.ι)
 
-/-- Paper: Theorem 7.3.1, p. 16. It suffices to know vanishing for an
+/-- Paper: Theorem I.3.2.1.4, p. 84. It suffices to know vanishing for an
 isomorphic abelian sheaf. This form accepts vanishing in any `Ext` universe,
 including the larger universe of objects of the small étale site. -/
 theorem quasiIso_moduleResolutionSectionsMap_of_iso.{w}

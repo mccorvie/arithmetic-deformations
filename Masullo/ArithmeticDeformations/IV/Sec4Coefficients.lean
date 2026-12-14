@@ -92,42 +92,6 @@ theorem lift_criterion (hc : B.prism.IsICrystalline)
 
 end Lifting
 
-/-- Paper: Corollary 4.1.5, p. 21. The special-fibre connection of Theorem
-4.1.4 computes reduced derived sections on every open. Its twisted de Rham
-complex specifies the restriction of each exterior monomial and the
-differential induced by this same connection. The base acts on its
-coefficient factor. -/
-theorem coefficient_deRham (B : CrystalSpace.{u}) (hc : B.prism.IsICrystalline)
-    (F : (PrismaticOpen.IsBundleCrystal B.toBase B.normalization).FullSubcategory) :
-    let M := (specialFibre_connection B hc F).choose
-    let conn := (specialFibre_connection B hc F).choose_spec.choose
-    Nonempty (CoefficientSheaf F) ∧ ∀ H : CoefficientSheaf F,
-    Nonempty (GlobalCris.TwistedDeRham conn) ∧ ∀ T : GlobalCris.TwistedDeRham conn,
-    let f := B.toBase
-    let N := B.normalization
-    let Gs := PrismaticOpen.sectionsOnOpens f N
-    letI := PrismaticOpen.sectionsOnOpens_preservesZero f N
-    letI : Limits.HasZeroObject (Sheaf (PrismaticOpen.topology f N) (ModuleCat.{u} B.ring)) :=
-      Limits.hasZeroObject_of_hasTerminal_object
-    let U := baseModulePresheaf f
-    letI := baseModulePresheaf_preservesZero f
-    let V := SheafOfModules.toSheaf.{u} (deRhamBaseRing f)
-    letI : V.PreservesZeroMorphisms := ⟨fun _ _ => rfl⟩
-    ∃ (I : InjectiveResolution H.sheaf)
-      (Ω : CochainComplex (_root_.SheafOfModules.{u} (deRhamBaseRing f)) ℕ)
-      (ψ : (V.mapHomologicalComplex _).obj Ω ≅ T.complex),
-      (∀ (C : DiagonalChart f) (k : ℕ) (m : (specialFibreChart B C).sections M)
-        (t : Fin k → Γ(B.scheme, C.U)) (z : B.ring ⧸ B.prism.I),
-        let c := specialFibreChart B C
-        let readForm := fun m' => ((ψ.inv.f k).hom.app (op C.U)) ((T.sections c k).symm (c.monomial M m' t))
-        readForm ((show c.base.R from openScalars f C.U z) • m) =
-          z • (show (U.obj (Ω.X k)).obj (op C.U) from readForm m)) ∧
-      ∃ (L : CochainComplex (_root_.SheafOfModules.{u} (deRhamBaseRing f)) ℕ) (q : Ω ⟶ L),
-        QuasiIso q ∧ (∀ n, Injective (L.X n)) ∧
-        let K := ((Gs.mapHomologicalComplex _).obj (I.cocomplex.extend ComplexShape.embeddingUpNat)).asFunctor
-        let D := ((U.mapHomologicalComplex _).obj (L.extend ComplexShape.embeddingUpNat)).asFunctor
-        Nonempty (K ⋙ DerivedCategory.Q ⋙ derivedReduction B.prism ≅ D ⋙ DerivedCategory.Q) := by sorry
-
 /-- Paper: Example 4.1.1, p. 21. The unit crystal provides both an
 identified lift and an identified adic extension for the same special-fibre
 connection, with its twisted de Rham complex. -/

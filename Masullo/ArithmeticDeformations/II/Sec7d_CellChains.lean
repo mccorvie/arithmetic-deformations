@@ -5,7 +5,7 @@ public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
 
 /-!
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`, TeX lines 838–855).
+Theorem I.1.6.4.3, p. 46.
 The proof invokes the usual resolution of the constant diagram on Δ.
 Here we construct the complexes for its finite tensor powers on the
 unnormalized model. A basis cell is a tuple of simplices, with the sum
@@ -29,7 +29,7 @@ namespace Masullo.ADII.Higher.Weighted.Cell
 open CategoryTheory SimplexCategory
 open scoped Simplicial
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: basis of the tensor power at `b` in total degree `n`. -/
 @[expose] def Cells (I : Type) [Fintype I] (b : SimplexCategory) (n : ℕ) :=
   Σ d : {d : I → ℕ // ∑ i, d i = n}, ∀ i, ⦋d.val i⦌ ⟶ b
@@ -313,7 +313,7 @@ theorem axis_naturality (i : I) (n : ℕ) (g : b ⟶ c) :
     simp only [map_smul, map_sum, map_gen, post_face]
     rfl
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: total differential on the unnormalized tensor power. -/
 @[expose] def differential (n : ℕ) : modules R I (n + 1) ⟶ modules R I n where
   app b := ∑ i, axis R r i n b
@@ -487,7 +487,7 @@ theorem differential_sq (n : ℕ) :
   · exact fun i ↦ axis_sq R r i n b
   · exact fun i j ↦ axis_anticomm R r i j n b
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: the free chain complex of products of simplices. The explicit
 order `r` determines the Koszul signs of the tensor differential. -/
 @[expose] def chains : ChainComplex (SimplexCategory ⥤ ModuleCat.{0} R) ℕ :=

@@ -2,13 +2,13 @@ module
 
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import TauCeti.RingTheory.DeltaRing.Completion
-import Masullo.ArithmeticDeformations.IV.Sec5_RelativeFrob_Imports
+import Masullo.PartII.Chapter3.PrimewiseComparison.RelativeFrob_Imports
 
 /-!
 # Relative Frobenius on the crystalline fibre
 
-ADIV v1, Theorem 5.1.2, pp. 28–29 (TeX `thm:p-comparison`, lines 1572–1626).
-To implement the relative Frobenius step on p. 29, adjoin variables whose
+Theorem II.3.7.1.2, pp. 202–204.
+To implement the relative Frobenius step on pp. 203–204, adjoin variables whose
 Frobenius images are the specified coordinates and all their δ-iterates.
 The coefficient map uses constant polynomials, with no Frobenius twist.
 The calculation is degreewise and allows arbitrary repeated coordinates.
@@ -70,7 +70,7 @@ private theorem polynomial_regular (p : ℕ) (hp : IsLeftRegular (p : A)) :
   exact (coeff_C_mul m _ f).symm.trans
     ((congrArg (fun b : MvPolynomial W A => b.coeff m) h).trans (coeff_C_mul m _ g))
 
--- As in the variable test in ADIV §2, evaluate at the original variable to
+-- As in the variable test in §II.3.6.4, evaluate at the original variable to
 -- recover the quotient map. This tests regularity without choosing a basis.
 private theorem cancel_fresh (p : ℕ) (hp : p ≠ 0) (y : W → A)
     (t : W → MvPolynomial W A) (s : Set W) (w : W) (hw : w ∉ s) :

@@ -1,5 +1,5 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7b_RelativeLift
-public import Masullo.ForMathlib.RingTheory.DividedPowers.PrimePowerEnvelope
-public import Mathlib.RingTheory.TensorProduct.Maps
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.ColumnRetraction_Imports
+
+/-! Compatibility import for the Taylor model in §I.1.7.2. -/

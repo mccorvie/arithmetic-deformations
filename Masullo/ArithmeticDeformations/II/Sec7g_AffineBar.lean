@@ -8,7 +8,7 @@ public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Products
 /-!
 # The cosimplicial replacement over all affine charts
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, lines 926–956).
+Theorem I.3.2.1.4, p. 84.
 For the functorial pullbacks in this theorem, take a small category of charts `C` with
 a realization `U : C ⥤ D`. A string of charts over `Y` is determined by its underlying
 chain and the map of its last chart to `Y`. Keeping all strings gives strictly functorial
@@ -137,7 +137,7 @@ variable {Y Z W : D} {a b : SimplexCategory}
     erw [h]
     rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. The product diagram on all affine chains, with
+/-- Paper: Theorem I.3.2.1.4, p. 84. The product diagram on all affine chains, with
 strict contravariant functoriality in the base. -/
 @[expose] def bar : Dᵒᵖ ⥤ SimplexCategory ⥤ E where
   obj Y := atBase U F Y.unop
@@ -211,7 +211,7 @@ the first vertex's structure map to the base. -/
     erw [Pi.lift_comp_π, Pi.lift_comp_π_assoc, ← F.map_comp, ← op_comp]
     erw [← s.first_base θ, Functor.preimage_comp, Functor.preimage_map]
 
-/-- Paper: Theorem 7.3.1, p. 16. The augmentation of the product diagram on
+/-- Paper: Theorem I.3.2.1.4, p. 84. The augmentation of the product diagram on
 affine bases, natural for all maps between charts. -/
 @[expose] def augmentation :
     F ⋙ Functor.const SimplexCategory ⟶ U.op ⋙ bar U F where

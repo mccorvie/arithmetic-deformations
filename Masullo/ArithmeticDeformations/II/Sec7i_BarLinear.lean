@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_AdditiveNormalization
-public import Masullo.ArithmeticDeformations.II.Sec7i_BarAffine
-import Masullo.ArithmeticDeformations.II.Sec7i_BarLinear_Imports
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.AdditiveNormalization
+public import Masullo.PartI.Chapter3.EtaleDescent.Global.BarAffine
+import Masullo.PartI.Chapter3.EtaleDescent.Global.BarLinear_Imports
 
 /-!
 # Cochain comparisons for the bar on affine charts
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955).
+Theorem I.3.2.1.4, p. 84.
 
 The normalized diagonal and the total of the bar of normalized coefficients
 both map to the alternating diagonal. These are natural transformations of
@@ -164,7 +164,7 @@ public theorem quasiIso_barMap_app (hτ : ∀ X, QuasiIso (τ.app X)) (Y : Dᵒ�
     (fun s : Index U Y.unop a => τ.app (op (s.chain.obj 0)))
     (fun s => hτ (op (s.chain.obj 0)))
 
-/-- Paper: Theorem 7.3.1, p. 16. The total bar construction sends
+/-- Paper: Theorem I.3.2.1.4, p. 84. The total bar construction sends
 objectwise quasi-isomorphisms of presheaves to objectwise quasi-isomorphisms. -/
 public theorem quasiIso_additiveFunctor_map (hτ : ∀ X, QuasiIso (τ.app X)) (Y : Dᵒᵖ) :
     QuasiIso (((additiveFunctor U R).map τ).app Y) :=
@@ -204,7 +204,7 @@ private def curryIso :
   Functor.isoWhiskerRight Functor.currying.unitIso
     ((rows).obj alternatingModuleCochains ⋙ additiveTotal Sh)
 
-/-- Paper: Theorem 7.3.1, p. 16. Include the normalized rows into alternating
+/-- Paper: Theorem I.3.2.1.4, p. 84. Include the normalized rows into alternating
 cochains, apply the currying unit and compare the simple complex with the
 alternating diagonal by Eilenberg–Zilber. -/
 public def rowsToDiagonal :
@@ -236,7 +236,7 @@ public theorem productComparison_normalization_isIso :
 
 attribute [local instance] productComparison_normalization_isIso
 
-/-- Paper: Theorem 7.3.1, p. 16. The additive bar of normalized coefficients
+/-- Paper: Theorem I.3.2.1.4, p. 84. The additive bar of normalized coefficients
 maps naturally to the alternating diagonal of the algebra bar. Only the
 product comparison needs to be inverted. -/
 public def totalToDiagonal :
@@ -294,7 +294,7 @@ public theorem transfer_bar (P : (Dᵒᵖ ⥤ Cx) → Prop)
 
 end Diagonal
 
-/-- Paper: Theorem 7.3.1, p. 16. On all schemes, any predicate invariant
+/-- Paper: Theorem I.3.2.1.4, p. 84. On all schemes, any predicate invariant
 under natural objectwise quasi-isomorphisms holds for the normalized bar
 diagonal exactly when it holds for the additive bar of the affine cochains. -/
 public theorem transfer (P : (Scheme.{0}ᵒᵖ ⥤ Cx) → Prop)

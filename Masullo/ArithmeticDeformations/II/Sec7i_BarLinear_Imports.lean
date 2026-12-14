@@ -1,8 +1,5 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7e_NormalizedProducts
-public import Masullo.ArithmeticDeformations.II.Sec7g_EilenbergZilber
-public import Mathlib.Algebra.Category.ModuleCat.AB
-public import StacksFrontier.Algebra.Homology.DerivedCategory.Products
+public import Masullo.PartI.Chapter3.EtaleDescent.Global.BarLinear_Imports
 
-/-! Proof-only imports for the cochain comparison of the affine bar in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

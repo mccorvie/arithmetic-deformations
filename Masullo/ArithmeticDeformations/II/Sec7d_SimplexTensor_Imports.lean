@@ -1,9 +1,5 @@
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Abelian
-public import Mathlib.Algebra.Category.ModuleCat.Projective
-public import Mathlib.Algebra.Homology.HomologicalComplexLimits
-public import Mathlib.AlgebraicTopology.DoldKan.Equivalence
-public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.SimplexTensor_Imports
 
-/-! Proof-only imports for projectivity of cosimplicial modules via Dold–Kan. -/
+/-! Compatibility import for the Taylor model in §I.1.6.4. -/

@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_TotalResolution_Basic
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.TotalResolution_Basic
 public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 public import Mathlib.CategoryTheory.Abelian.FunctorCategory
-import Masullo.ArithmeticDeformations.II.Sec7g_TotalResolution_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.TotalResolution_Imports
 
 /-!
 # The projective resolution for simple cochains
 
-ADII v1, Theorem 7.3.1, p. 16 (thm:descent). At a pair of simplices
+Theorem I.3.2.1.4, p. 84. At a pair of simplices
 `(a, b)`, contract horizontally by prepending the vertex zero of `a`.
 On the horizontal degree-zero summand also project onto that vertex
 and prepend the vertex zero of `b`. These maps need only be defined
@@ -381,7 +381,7 @@ theorem quasiIso_augmentation : QuasiIso (augmentation R) := by
     (HomologicalComplex.isZero_single_obj_X D 0 (constant R) (n + 1) (Nat.succ_ne_zero n)))
     (section₀ R a) hσ (s R a) h₀ (contraction_succ R a)).quasiIso_hom
 
-/-- Paper: ADII v1, Theorem 7.3.1, p. 16 (thm:descent). The simple complex
+/-- Paper: Theorem I.3.2.1.4, p. 84. The simple complex
 of free covariant representables resolves the constant diagram on Δ × Δ.
 This is the double-complex side of the additive comparison of totalizations. -/
 @[expose] def resolution : ProjectiveResolution (constant R) where

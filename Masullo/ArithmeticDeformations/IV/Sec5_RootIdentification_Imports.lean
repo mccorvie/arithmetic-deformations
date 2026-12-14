@@ -1,6 +1,5 @@
 module
 
-public import Masullo.ArithmeticDeformations.IV.Sec5_Toric
-public import Mathlib.RingTheory.AdicCompletion.LocalRing
+public import Masullo.PartII.Chapter3.PrimewiseComparison.RootIdentification_Imports
 
-/-! Proof-only imports for the relative Frobenius identification in ADIV §5.1. -/
+/-! Compatibility import for §II.3.7.1. -/

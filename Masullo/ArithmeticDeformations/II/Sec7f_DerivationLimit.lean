@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7b_PDCompletion
-public import Masullo.ArithmeticDeformations.II.Sec7f_PDUniversal
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PDCompletion
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PDUniversal
 
 /-!
 # Extending a PD derivation to the factorial completion
 
-ADII v1, Proposition 7.2.2, pp. 15–16 (`prop:classfun`, TeX lines 898–920).
+Proposition I.1.7.2.1, p. 50.
 Use the kernels of the original quotient projections on the completed ring.
 Finite projective coefficients are complete and separated for the induced
 module filtration, by taking a retract of a finite free module. A representative
@@ -96,7 +96,7 @@ theorem moduleLevel_ext {x y : M} (h : ∀ n, x ≡ y [SMOD moduleLevel D M n]) 
   funext j
   exact (pdProjection_isLimit D).ext fun n ↦ coord_congr (h n) ((LinearMap.proj j).comp i)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. A compatible sequence of
+/-- Paper: Proposition I.1.7.2.1, p. 50. A compatible sequence of
 approximations in a finite projective module over the completion has a
 unique limit. Compute each coordinate in a finite free module and retract. -/
 theorem existsUnique_moduleLimit (s : ℕ → M)
@@ -203,7 +203,7 @@ variable (D : DividedPowerRing.{u}) {M : Type v} [AddCommGroup M] [Module (pdCom
   (d : letI := Module.compHom M (toPDCompletion D).toRingHom
        DividedPowerDerivation ℤ D (algebraMap ℤ D) M)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 16. Differentiating two representatives
+/-- Paper: Proposition I.1.7.2.1, p. 50. Differentiating two representatives
 of the same class at order `n + 1` gives the same result at order `n`. -/
 theorem pdDerivation_congr (n : ℕ) {a b : D}
     (h : Ideal.Quotient.mk ((pdSystem D.dividedPowers).level (n + 1)) a =
@@ -220,7 +220,7 @@ theorem pdDerivation_congr (n : ℕ) {a b : D}
 
 variable [Module.Finite (pdCompletion D) M] [Module.Projective (pdCompletion D) M]
 
-/-- Paper: ADII v1, Proposition 7.2.2, pp. 15–16. There is a unique value
+/-- Paper: Proposition I.1.7.2.1, p. 50. There is a unique value
 of the differential at `x` whose class at every level `n` is obtained by
 differentiating any representative of `x` at level `n + 1`. -/
 theorem existsUnique_approximation (x : pdCompletion D) :
@@ -277,13 +277,13 @@ variable (D : DividedPowerRing.{u}) {M : Type v} [AddCommGroup M] [Module (pdCom
        DividedPowerDerivation ℤ D (algebraMap ℤ D) M)
 variable [Module.Finite (pdCompletion D) M] [Module.Projective (pdCompletion D) M]
 
-/-- Paper: ADII v1, Proposition 7.2.2, pp. 15–16. The continuous ℤ-derivation
+/-- Paper: Proposition I.1.7.2.1, p. 50. The continuous ℤ-derivation
 on the completed ring with the given PD derivation on the original ring. -/
 def limitDerivation : Derivation ℤ (pdCompletion D) M :=
   Derivation.mk' (AddMonoidHom.mk' (value D d) (value_add D d)).toIntLinearMap
     (value_leibniz D d)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 16. A representative at level
+/-- Paper: Proposition I.1.7.2.1, p. 50. A representative at level
 `n + 1` computes the derivative modulo the `n`-th projection kernel times `M`. -/
 theorem limitDerivation_rep (n : ℕ) {x : pdCompletion D} {a : D}
     (ha : Ideal.Quotient.mk ((pdSystem D.dividedPowers).level (n + 1)) a =
@@ -295,7 +295,7 @@ theorem limitDerivation_rep (n : ℕ) {x : pdCompletion D} {a : D}
 @[simp] theorem limitDerivation_of (a : D) : limitDerivation D d (toPDCompletion D a) = d a :=
   moduleLevel_ext fun n ↦ limitDerivation_rep D d n (pdProjection_of D _ a).symm
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 16. On the completion the
+/-- Paper: Proposition I.1.7.2.1, p. 50. On the completion the
 differential still loses at most one level of precision. -/
 theorem limitDerivation_congr (n : ℕ) {x y : pdCompletion D}
     (h : pdProjection D (n + 1) x = pdProjection D (n + 1) y) :
@@ -334,7 +334,7 @@ variable (D : DividedPowerRing.{u}) {M : Type v} [AddCommGroup M] [Module (pdCom
        DividedPowerDerivation ℤ D (algebraMap ℤ D) M)
 variable [Module.Finite (pdCompletion D) M] [Module.Projective (pdCompletion D) M]
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The chain rule holds on the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The chain rule holds on the
 whole completed PD ideal. Choose representatives in the original ideal at
 the precision required for differentiating. -/
 theorem limitDerivation_map_dpow (k : ℕ) (hk : 0 < k) (x : pdCompletion D)
@@ -393,7 +393,7 @@ theorem completionRingHom_projection_zero (φ : DividedPowers.DPMorphism D.divid
   rw [pdProjection_apply] at hx ⊢
   exact (congrArg (Ideal.quotientMap _ φ.toRingHom (pd_le φ.isDPMorphism n)) hx).trans (map_zero _)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Compatibility with a PD map
+/-- Paper: Proposition I.1.7.2.1, p. 50. Compatibility with a PD map
 and a semilinear coefficient map passes to the continuous extensions. -/
 theorem limitDerivation_natural (φ : DividedPowers.DPMorphism D.dividedPowers E.dividedPowers)
     (F : M →ₛₗ[completionRingHom φ] N)

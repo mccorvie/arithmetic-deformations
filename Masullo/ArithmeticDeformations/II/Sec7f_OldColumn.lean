@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_OldRow
-public import Masullo.ArithmeticDeformations.II.Sec7f_Vertical
-import Masullo.ArithmeticDeformations.II.Sec7f_OldColumn_Imports
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.OldRow
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Vertical
+import Masullo.PartI.Chapter1.TaylorModel.DeRham.OldColumn_Imports
 
 /-!
-# ADII v1, Proposition 7.2.2, p. 15. The old copies in the mixed bicomplex
+# Proposition I.1.7.2.1, p. 50. The old copies in the mixed bicomplex
 
-In the proof of `prop:classfun` (TeX lines 898–916), the map from NV to the
+In the proof of Proposition I.1.7.2.1, the map from NV to the
 total complex inserts the old coefficients in form degree zero. We assume the
 connection kills those coefficients before normalization. The dual Dold–Kan
 projector in the old copies commutes with both differentials and with insertion.
@@ -94,7 +94,7 @@ local notation "rowZero" =>
 
 variable (c : SlotConnections)
 
-/-- Paper: Proposition 7.2.2, p. 15. The partial connection in the distinguished
+/-- Paper: Proposition I.1.7.2.1, p. 50. The partial connection in the distinguished
 copy vanishes on the whole image of the completed old envelope in each degree. -/
 @[expose] def KillsOld : Prop :=
   ∀ (A : SmoothZ) (p : ℕ) (x : (nerve A).obj ⦋p⦌),
@@ -116,7 +116,7 @@ theorem oldRow_closed (hc : c.KillsOld) (A : SmoothZ) :
   refine (c.vertical_apply A 0 p ((oldRowForms A).f p x)).trans ?_
   exact (congrArg (c.termD A 0 (p+1)) (oldRowForms_apply A p x)).trans (c.termD_old hc A p x.val)
 
-/-- Paper: Proposition 7.2.2, p. 15. Insertion of NV into the zeroth row of W,
+/-- Paper: Proposition I.1.7.2.1, p. 50. Insertion of NV into the zeroth row of W,
 as a map of bicomplexes natural in the smooth algebra. -/
 def oldInclude (hc : c.KillsOld) : integral ⋙ rowZero ⟶ c.vertical.bicomplex :=
   c.vertical.liftRow oldRowFormsNat (c.oldRow_closed hc)
@@ -126,7 +126,7 @@ theorem oldInclude_zero (hc : c.KillsOld) (A : SmoothZ) (p : ℕ) :
     (((c.oldInclude hc).app A).f p).f 0 = (oldRowForms A).f p :=
   c.vertical.liftRow_zero oldRowFormsNat (c.oldRow_closed hc) A p
 
-/-- Paper: Proposition 7.2.2, p. 15. A normalized coefficient is inserted
+/-- Paper: Proposition I.1.7.2.1, p. 50. A normalized coefficient is inserted
 on the first p+1 vertices and tensored with the unit zero-form. -/
 theorem oldInclude_apply (hc : c.KillsOld) (A : SmoothZ) (p : ℕ)
     (x : normalizedTerm (nerve A) p) :
@@ -141,7 +141,7 @@ theorem oldInclude_succ (hc : c.KillsOld) (A : SmoothZ) (p q : ℕ) :
   (HomologicalComplex.isZero_single_obj_X upN 0 ((integral.obj A).X p) (q+1)
     (Nat.succ_ne_zero q)).eq_of_src _ _
 
-/-- Paper: Proposition 7.2.2, p. 15. The full vertical column with p+1 old
+/-- Paper: Proposition I.1.7.2.1, p. 50. The full vertical column with p+1 old
 copies, before taking the joint kernel of the horizontal codegeneracies. -/
 @[expose] def fullColumn (A : SmoothZ) (p : ℕ) : CochainComplex (ModuleCat.{0} ℤ) ℕ :=
   CochainComplex.of (fun q => ModuleCat.of ℤ (rowTerm A (forms A q) (p+1)))
@@ -154,7 +154,7 @@ theorem fullColumn_d (A : SmoothZ) (p q : ℕ) :
   CochainComplex.of_d (fun q => ModuleCat.of ℤ (rowTerm A (forms A q) (p+1)))
     (fun q => ModuleCat.ofHom (c.termD A q (p+1))) q
 
-/-- Paper: Proposition 7.2.2, p. 15. The column augmentation for the relative
+/-- Paper: Proposition I.1.7.2.1, p. 50. The column augmentation for the relative
 divided power Poincaré calculation, on all completed old coefficients. -/
 def fullInclude (hc : c.KillsOld) (A : SmoothZ) (p : ℕ) :
     (CochainComplex.single₀ (ModuleCat ℤ)).obj (ModuleCat.of ℤ ((nerve A).obj ⦋p⦌)) ⟶
@@ -417,7 +417,7 @@ def fullStep (p : ℕ) : c.fullColumn A p ⟶ c.fullColumn A (p+1) :=
       rw [c.fullColumn_d, c.fullColumn_d]
       exact ModuleCat.hom_ext (LinearMap.ext (c.rowStep_d A q p)))
 
-/-- Paper: Proposition 7.2.2, p. 15. W with the alternating coface
+/-- Paper: Proposition I.1.7.2.1, p. 50. W with the alternating coface
 differential in the old copies, before normalization. -/
 @[expose] def fullBicomplex : HomologicalComplex₂ (ModuleCat.{0} ℤ) upN upN :=
   CochainComplex.of (c.fullColumn A) (c.fullStep A) (fun p => by
@@ -574,14 +574,14 @@ def oldIncludeBicomplexRetract (hc : c.KillsOld) (A : SmoothZ) :
     Arrow.homMk s.r t.r (HomologicalComplex.hom_ext _ _ (c.oldInclude_proj hc A)),
     Arrow.hom_ext _ _ s.retract t.retract⟩
 
-/-- Paper: Proposition 7.2.2, p. 15. In each horizontal degree the normalized
+/-- Paper: Proposition I.1.7.2.1, p. 50. In each horizontal degree the normalized
 column augmentation is a retract of the full augmentation in the arrow category
 of vertical complexes. This includes the splitting on the source NV. -/
 def oldIncludeRetract (hc : c.KillsOld) (A : SmoothZ) (p : ℕ) :
     RetractArrow (((c.oldInclude hc).app A).f p) (c.fullInclude hc A p) :=
   RetractArrow.map (c.oldIncludeBicomplexRetract hc A) (HomologicalComplex.eval _ upN p)
 
-/-- Paper: Proposition 7.2.2, p. 15. The relative divided power Poincaré
+/-- Paper: Proposition I.1.7.2.1, p. 50. The relative divided power Poincaré
 comparison for the full column suffices for the normalized column in degree p. -/
 theorem oldInclude_quasiIso (hc : c.KillsOld) (A : SmoothZ) (p : ℕ)
     (h : QuasiIso (c.fullInclude hc A p)) : QuasiIso (((c.oldInclude hc).app A).f p) :=
@@ -589,7 +589,7 @@ theorem oldInclude_quasiIso (hc : c.KillsOld) (A : SmoothZ) (p : ℕ)
 
 attribute [local instance] AffineCris.cochainSigns
 
-/-- Paper: Proposition 7.2.2, p. 15. The full column comparisons give the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The full column comparisons give the
 natural quasi-isomorphism from NV into the total mixed complex. -/
 theorem fromRow_oldInclude_quasiIso (hc : c.KillsOld)
     (h : ∀ (A : SmoothZ) (p : ℕ), QuasiIso (c.fullInclude hc A p)) (A : SmoothZ) :

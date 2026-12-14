@@ -2,7 +2,7 @@
 
 [All chapters](README.md) · [Priorities](PRIORITIES.md)
 
-Source revision `9e29d9aab6fd`. The declaration index groups theorems by the paper, kind and number in their citation. It includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
+Source revision `6d15a24a9cb2`. The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
 
 <a id="r-gb-2-1-1"></a>
 
@@ -90,6 +90,7 @@ This result belongs to the separate paper on general bases.
 
 | Lean declaration | Dependency scan |
 |---|---|
+| [`ADII.Site.FirstComparison.gb_lift`](../../Masullo/ArithmeticDeformations/II/Sec8d_FirstComparison_Envelopes.lean#L223) | No gap found |
 | [`AffineCris.exists_coefficientEdge`](../../Masullo/GeneralBases/Sec5.lean#L224) | No gap found |
 | [`AffineCris.exists_restriction`](../../Masullo/GeneralBases/Sec5.lean#L586) | No gap found |
 | [`AffineCris.ordinary_quasiIso`](../../Masullo/GeneralBases/Sec5.lean#L1944) | No gap found |
@@ -116,6 +117,7 @@ This result belongs to the separate paper on general bases.
 
 | Lean declaration | Dependency scan |
 |---|---|
+| [`ADIV.horizontalHomEquiv_eq_iff`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_Horizontal.lean#L804) | No gap found |
 | [`GlobalCris.globalmic`](../../Masullo/GeneralBases/Sec6a.lean#L3989) | No gap found |
 | [`GlobalCris.associatedCrystal_exists`](../../Masullo/GeneralBases/Sec6b.lean#L3336) | No gap found |
 | [`GlobalCris.associatedCrystal_unique`](../../Masullo/GeneralBases/Sec6b.lean#L4017) | No gap found |
@@ -138,6 +140,7 @@ This result belongs to the separate paper on general bases.
 
 | Lean declaration | Dependency scan |
 |---|---|
+| [`ADIV.CoefficientReduction.crystallineComparison`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Crystalline.lean#L37) | No gap found |
 | [`GlobalCris.proper_forms_finite`](../../Masullo/GeneralBases/Sec6.lean#L835) | No gap found |
 | [`GlobalCris.proper_form_bounds`](../../Masullo/GeneralBases/Sec6.lean#L860) | No gap found |
 | [`GlobalCris.proper_forms_vanishing`](../../Masullo/GeneralBases/Sec6.lean#L878) | No gap found |
@@ -185,6 +188,10 @@ This result belongs to the separate paper on general bases.
 
 | Lean declaration | Dependency scan |
 |---|---|
+| [`GlobalCris.ADIVComparison.resolution_on_tower`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L549) | No gap found |
+| [`GlobalCris.ADIVComparison.row_edge_modules`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L924) | No gap found |
+| [`GlobalCris.ADIVComparison.affine_slice_restriction`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L1233) | No gap found |
+| [`GlobalCris.ADIVComparison.affine_restriction_edge`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L1264) | No gap found |
 | [`GlobalCris.resolution_on_tower`](../../Masullo/GeneralBases/Sec6.lean#L2619) | No gap found |
 | [`GlobalCris.row_edge_modules`](../../Masullo/GeneralBases/Sec6.lean#L2994) | No gap found |
 | [`GlobalCris.affine_slice_restriction`](../../Masullo/GeneralBases/Sec6.lean#L3303) | No gap found |
@@ -206,6 +213,10 @@ This result belongs to the separate paper on general bases.
 
 | Lean declaration | Dependency scan |
 |---|---|
+| [`GlobalCris.ADIVComparison.evaluateSelf`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L1402) | No gap found |
+| [`GlobalCris.ADIVComparison.selfDirect`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L1456) | No gap found |
+| [`GlobalCris.ADIVComparison.linear_positive_forms`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Projection.lean#L273) | No gap found |
+| [`GlobalCris.ADIVComparison.projected`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Projection.lean#L288) | No gap found |
 | [`GlobalCris.linear_positive_forms`](../../Masullo/GeneralBases/Sec6.lean#L2265) | No gap found |
 | [`GlobalCris.linear_forms_projection`](../../Masullo/GeneralBases/Sec6.lean#L2280) | No gap found |
 | [`GlobalCris.linear_forms_restriction`](../../Masullo/GeneralBases/Sec6.lean#L3470) | No gap found |

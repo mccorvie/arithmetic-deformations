@@ -5,7 +5,7 @@ public import Masullo.GeneralBases.Sec4_Contraction
 /-!
 # Relative PD polynomial forms in the joint factorial completion
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX lines 898–916).
+Proposition I.1.7.2.1, p. 50.
 In the column calculation the variables are differences from the old copy.
 The relative differential and homotopy are those for the augmentation powers
 `PDPoly.gamma`. The completion, however, uses `PDPoly.Mixed.jointPowers` on the
@@ -79,13 +79,13 @@ private theorem map_jointLevel {p q m n : ℕ} (hnm : n ≤ m) (f : ΩD p →ₗ
   apply map_coefficients _ f y
   exact Submodule.smul_mono (Ideal.map_mono ((pdSystem D.dividedPowers).anti hnm)) le_rfl hy
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. An input at joint factorial
+/-- Paper: Proposition I.1.7.2.1, p. 50. An input at joint factorial
 level `2 * (n + 1)` differentiates into joint level `n`. -/
 theorem differential_mem_jointLevel (n q : ℕ) (x : Ω q) (hx : x ∈ level q (2 * (n + 1))) :
     ofD (q + 1) ((DeRham.complex D d).differential q (toD q x)) ∈ level (q + 1) n :=
   map_jointLevel D d (Nat.le_succ n) _ (DeRham.differential_mem_level D d n q) x hx
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The relative polynomial homotopy
+/-- Paper: Proposition I.1.7.2.1, p. 50. The relative polynomial homotopy
 sends joint factorial level `2 * n` into joint level `n`. -/
 theorem homotopy_mem_jointLevel (n q : ℕ) (x : Ω (q + 1)) (hx : x ∈ level (q + 1) (2 * n)) :
     ofD q (DeRham.homotopy D d q (toD (q + 1) x)) ∈ level q n :=
@@ -270,12 +270,12 @@ local notation:max "homotopyExtension" q:arg =>
   exists_jointExtension D d (fun n ↦ 2 * n) (DeRham.homotopy D d q)
     (fun _ _ h ↦ Nat.mul_le_mul_left 2 h) (fun n ↦ homotopy_mem_jointLevel D d n q)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The relative de Rham differential
+/-- Paper: Proposition I.1.7.2.1, p. 50. The relative de Rham differential
 on compatible families for the joint factorial filtration. -/
 def jointDifferential (q : ℕ) : Ωhat q →ₗ[D] Ωhat (q + 1) :=
   (diffExtension q).choose
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Relative integration in the
+/-- Paper: Proposition I.1.7.2.1, p. 50. Relative integration in the
 variable differences, extended to the joint factorial completion. -/
 def jointHomotopy (q : ℕ) : Ωhat (q + 1) →ₗ[D] Ωhat q :=
   (homotopyExtension q).choose
@@ -314,7 +314,7 @@ end Operators
 
 section Identities
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Consecutive relative
+/-- Paper: Proposition I.1.7.2.1, p. 50. Consecutive relative
 differentials compose to zero on the joint factorial completions. -/
 theorem jointDifferential_squared (q : ℕ) :
     (jointDifferential D d (q + 1)).comp (jointDifferential D d q) = 0 := by
@@ -329,7 +329,7 @@ theorem jointDifferential_squared (q : ℕ) :
     DFunLike.congr_fun ((DeRham.complex D d).differential_squared q) y
   rw [jointDifferential_toJointCompletion, jointDifferential_toJointCompletion, h, map_zero]
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. In every positive degree the
+/-- Paper: Proposition I.1.7.2.1, p. 50. In every positive degree the
 two composites of differentiation and integration sum to the identity on
 the joint factorial completion of relative PD polynomial forms. -/
 theorem joint_contraction (q : ℕ) (x : Ωhat (q + 1)) :
@@ -345,7 +345,7 @@ theorem joint_contraction (q : ℕ) (x : Ωhat (q + 1)) :
     jointDifferential_toJointCompletion, jointHomotopy_toJointCompletion, ← map_add,
     DeRham.differential_homotopy_add_homotopy_differential]
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Integration gives an explicit
+/-- Paper: Proposition I.1.7.2.1, p. 50. Integration gives an explicit
 primitive of each positive-degree cycle in the completed relative column. -/
 theorem joint_cycle_boundary (q : ℕ) (x : Ωhat (q + 1))
     (hx : jointDifferential D d (q + 1) x = 0) :
@@ -418,7 +418,7 @@ local notation "constantExtension" =>
   exists_jointExtension D d (fun n ↦ 2 * n) (constantForm D d)
     (fun _ _ h ↦ Nat.mul_le_mul_left 2 h) (constantForm_mem_jointLevel D d)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Evaluation at zero followed by
+/-- Paper: Proposition I.1.7.2.1, p. 50. Evaluation at zero followed by
 inclusion of constants, extended as an endomorphism of jointly completed zero-forms. -/
 def jointConstantTerm : Ωhat 0 →ₗ[D] Ωhat 0 :=
   (constantExtension).choose
@@ -441,7 +441,7 @@ at exponent zero and includes it back into the polynomial ring. -/
   rw [← constantForm_apply]
   exact (constantExtension).choose_spec.2 x
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. In degree zero, integrating
+/-- Paper: Proposition I.1.7.2.1, p. 50. In degree zero, integrating
 the differential subtracts the constant term on the joint factorial completion. -/
 theorem jointHomotopy_differential_zero (x : Ωhat 0) :
     jointHomotopy D d 0 (jointDifferential D d 0 x) = x - jointConstantTerm D d x := by

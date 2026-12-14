@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Classical
-public import Masullo.ArithmeticDeformations.II.Sec7f_PDUniversal
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Classical
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PDUniversal
 
-import Masullo.ArithmeticDeformations.II.Sec7f_LastDerivation_Imports
+import Masullo.PartI.Chapter1.TaylorModel.DeRham.LastDerivation_Imports
 
 /-!
 # The distinguished derivation on the ordinary Čech envelope
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, lines 898–916).
+Proposition I.1.7.2.1, p. 50.
 The coefficient module can have any size. For the distinguished derivation, the
 smooth ring acts on it through the last vertex.
 
@@ -267,7 +267,7 @@ private theorem vertex_zero {M : Type*} [AddCommGroup M] [Module E M]
     hi ((hl _).trans ((h a x).trans (map_zero i).symm))) y
   exact (hl y).symm.trans ((congrArg i hz).trans (map_zero i))
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Two PD derivations of the
+/-- Paper: Proposition I.1.7.2.1, p. 50. Two PD derivations of the
 ordinary Čech envelope agree if they agree on every copy of the algebra. -/
 theorem vertexDerivation_ext {M : Type*} [AddCommGroup M] [Module E M]
     {D D' : DividedPowerDerivation ℤ E (algebraMap ℤ E) M}
@@ -541,7 +541,7 @@ private theorem retraction_comp (j : A ⟶ B) (p : B ⟶ A)
 
 end Retraction
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Derivations prescribed independently
+/-- Paper: Proposition I.1.7.2.1, p. 50. Derivations prescribed independently
 on the copies of a smooth algebra extend uniquely to a PD derivation.
 Each copy acts on the coefficients by its own vertex. -/
 theorem existsUnique_vertexDerivation (A : SmoothZ) (n : ℕ)
@@ -578,7 +578,7 @@ variable (A : SmoothZ) (n : ℕ) {M : Type*} [AddCommGroup M]
        Derivation ℤ A.obj M)
 local notation "E" => DividedPowerEnvelope.object (envelope A n)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. A derivation on the last copy
+/-- Paper: Proposition I.1.7.2.1, p. 50. A derivation on the last copy
 extends uniquely by killing all the earlier copies. This includes degree zero,
 where there are no earlier copies. -/
 theorem existsUnique_lastDerivation :
@@ -606,7 +606,7 @@ theorem existsUnique_lastDerivation :
     · rw [ho i hi, hD'.2 i hi]
       rfl
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The partial PD derivation in the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The partial PD derivation in the
 distinguished factor of the ordinary Čech envelope, before completion. -/
 def lastDerivation : DividedPowerDerivation ℤ E (algebraMap ℤ E) M :=
   (existsUnique_lastDerivation A n d).exists.choose
@@ -637,7 +637,7 @@ theorem lastDerivation_unique (D : DividedPowerDerivation ℤ E (algebraMap ℤ 
   (existsUnique_lastDerivation A n d).unique ⟨hlast, hold⟩
     (existsUnique_lastDerivation A n d).exists.choose_spec
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The divided power chain rule
+/-- Paper: Proposition I.1.7.2.1, p. 50. The divided power chain rule
 for the partial derivation, indexed by the predecessor of the positive order. -/
 theorem lastDerivation_dpow (k : ℕ) (x : E) (hx : x ∈ (envelope A n).object.ideal) :
     lastDerivation A n d ((envelope A n).object.dividedPowers.dpow (k + 1) x) =
@@ -652,7 +652,7 @@ variable {A B : SmoothZ} {n m : ℕ} (f : A ⟶ B) (u : Fin (n+1) → Fin (m+1))
   {M N : Type*} [AddCommGroup M] [AddCommGroup N]
   [Module (envelope A n).object M] [Module (envelope B m).object N]
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. A simultaneous relabelling and
+/-- Paper: Proposition I.1.7.2.1, p. 50. A simultaneous relabelling and
 algebra map commutes with the distinguished derivations whenever the last
 vertex is preserved, no other vertex lands there, and the semilinear
 coefficient map intertwines the prescribed derivations. -/
@@ -686,7 +686,7 @@ theorem lastDerivation_natural
   exact congrArg (fun D : DividedPowerDerivation ℤ (envelope A n).object
     (algebraMap ℤ (envelope A n).object) N ↦ D x) h
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. If every source vertex maps to
+/-- Paper: Proposition I.1.7.2.1, p. 50. If every source vertex maps to
 an old copy, the entire image of the source PD envelope is constant. -/
 theorem lastDerivation_zero_on_image (hold : ∀ i, u i ≠ Fin.last m)
     (d : letI := Module.compHom N (vertex B (Fin.last m))

@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_CellChains
-public import Masullo.ArithmeticDeformations.II.Sec7d_SimplexChains
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.CellChains
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.SimplexChains
 public import Mathlib.AlgebraicTopology.ExtraDegeneracy
-import Masullo.ArithmeticDeformations.II.Sec7d_CellAugmentation_Imports
+import Masullo.PartI.Chapter1.TaylorModel.Weights.CellAugmentation_Imports
 
 /-!
 # Augmentation of finite tensor powers of simplex chains
 
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`, TeX lines 838–855).
+Theorem I.1.6.4.3, p. 46.
 We use the usual resolution of the constant diagram on Δ. The augmentation
 is natural in the target simplex. After evaluation, prepending the initial
 vertex gives a homotopy in each factor. Their composition contracts the
@@ -81,7 +81,7 @@ theorem d_augmentation₀ : (chains R r).d 1 0 ≫ augmentation₀ R I = 0 := by
     ModuleCat.hom_zero, LinearMap.zero_apply]
   exact Finset.sum_eq_zero fun i _ ↦ aug_axis_gen R r x i
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: the natural augmentation of the unnormalized cell complex
 to the constant unit diagram in homological degree zero. -/
 def augmentation : chains R r ⟶ (ChainComplex.single₀ _).obj (simplexUnit R) :=
@@ -582,7 +582,7 @@ def augmentationHomotopy (b : SimplexCategory) :
     Homotopy (evaluatedAugmentation R r b ≫ pointSection R r b) (𝟙 _) :=
   Classical.choice (contraction_exists R r b)
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: the evaluated augmentation is a homotopy equivalence,
 with the all-initial vertex as a section. -/
 def augmentationHomotopyEquiv (b : SimplexCategory) :
@@ -600,7 +600,7 @@ def augmentationHomotopyEquiv (b : SimplexCategory) :
 
 end Equivalence
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: the augmentation of every finite ordered cell complex
 is a quasi-isomorphism of diagrams, detected at each simplex. -/
 instance quasiIso_augmentation : QuasiIso (augmentation R r) := by

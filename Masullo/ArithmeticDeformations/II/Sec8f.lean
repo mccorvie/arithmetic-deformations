@@ -311,7 +311,7 @@ instance instCategoryConnectionSec8 : Category F.Connection where
     (g.horizontal i _)⟩
 
 /-- Paper: §8.3, p. 19. The dilation of a coefficient module is 1 + h xᵢ Dᵢ. -/
-def Connection.dilate (M : F.Connection) (i : Fin F.dim) (v : M.M) : M.M :=
+@[expose] def Connection.dilate (M : F.Connection) (i : Fin F.dim) (v : M.M) : M.M :=
   v + (hh * F.x i) • M.D i v
 
 /-- Paper: Theorem 8.3.1, p. 19. Forget the operators, retaining each

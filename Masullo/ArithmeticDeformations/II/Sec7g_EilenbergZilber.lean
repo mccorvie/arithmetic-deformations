@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_Additive
-public import Masullo.ArithmeticDeformations.II.Sec7g_DiagonalResolution
-public import Masullo.ArithmeticDeformations.II.Sec7g_TotalResolution
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Additive
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.DiagonalResolution
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.TotalResolution
 
 /-!
 # Eilenberg–Zilber for bicosimplicial modules
 
-Paper: ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–956).
+Paper: Theorem I.3.2.1.4, p. 84.
 For the additive totalization in the hypercover argument, compare the simple
 complex with the unnormalized alternating cochains of the diagonal.
 The outer degree is the hypercover degree. We take cochains in the inner
@@ -461,7 +461,7 @@ theorem resolutionEquiv_hom_π :
   ProjectiveResolution.homotopyEquiv_hom_π (DiagonalResolution.resolution R)
     (TotalResolution.resolution R)
 
-/-- Paper: ADII v1, Theorem 7.3.1, p. 16. Additive comparison from simple
+/-- Paper: Theorem I.3.2.1.4, p. 84. Additive comparison from simple
 cochains to diagonal cochains, natural in the bicosimplicial module. -/
 @[expose] def comparison : simple R ⟶ diagonal R :=
   (simpleNatIso R).inv ≫ precomp (resolutionEquiv R).hom ≫
@@ -476,7 +476,7 @@ section Equivalence
 
 variable {R} (F : J ⥤ ModuleCat.{0} R)
 
-/-- Paper: ADII v1, Theorem 7.3.1, p. 16. The additive Eilenberg–Zilber
+/-- Paper: Theorem I.3.2.1.4, p. 84. The additive Eilenberg–Zilber
 homotopy equivalence. Both maps and both homotopies are natural. -/
 def homotopyEquiv : HomotopyEquiv ((simple R).obj F) ((diagonal R).obj F) where
   hom := (comparison R).app F
@@ -779,7 +779,7 @@ theorem augmentationHomotopy_naturality {Z : SimplexCategory ⥤ ModuleCat.{0} R
   exact paste_squares (edgeHomotopy_naturality X f i j) e
     (augmentationHomotopy_hom a i j) (augmentationHomotopy_hom b i j)
 
-/-- Paper: ADII v1, Theorem 7.3.1, p. 16. On unnormalized cochains the
+/-- Paper: Theorem I.3.2.1.4, p. 84. On unnormalized cochains the
 diagonal augmentation is a quasi-isomorphism exactly when the simple
 augmentation is. -/
 theorem augmentation_quasiIso_iff (a : (outerConstant R).obj X ⟶ F) :

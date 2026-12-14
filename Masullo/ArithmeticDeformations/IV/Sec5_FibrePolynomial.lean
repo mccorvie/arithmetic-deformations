@@ -1,10 +1,10 @@
 module
 
-public import Masullo.ArithmeticDeformations.IV.Sec5_FreePD
-public import Masullo.ArithmeticDeformations.IV.Sec5_RootBasis
+public import Masullo.PartII.Chapter3.PrimewiseComparison.FreePD
+public import Masullo.PartII.Chapter3.PrimewiseComparison.RootBasis
 import Mathlib.Algebra.MvPolynomial.Equiv
 
-/-! ADIV v1, Theorem 5.1.2, pp. 28–29 (`thm:p-comparison`, lines 1572–1626).
+/-! Theorem II.3.7.1.2, pp. 202–204.
 
 Transport the modulo `p` polynomial description `freePDModPEquiv` of the completed free divided
 power envelope along a ring equivalence `e : D ≃+* hat Dt` from a reduced diagonal ring `D` to
@@ -55,7 +55,7 @@ local notation:max "π" R:arg => Ideal.Quotient.mk (pI R)
 
 variable {D : Type u} [CommRing D]
 
-/-- Paper: ADIV v1, Theorem 5.1.2, p. 29. Modulo `p`, transport the polynomial presentation
+/-- Paper: Theorem II.3.7.1.2, pp. 203–204. Modulo `p`, transport the polynomial presentation
 `freePDModPEquiv` of the completed free divided power envelope along `e.symm` to coefficients
 in `D / (p)`. -/
 def fibrePolynomialEquiv (e : D ≃+* hat Dt) :
@@ -295,7 +295,7 @@ theorem fibreRootEquiv_X (e : D ≃+* hat Dt)
       Ideal.Quotient.mk (rootIdeal p w) (X (i, j + 1)) := by
   rw [← fibrePolynomialEquiv_X_succ p S J e i j, fibreRootEquiv_fibrePolynomialEquiv, hr]
 
-/-- Paper: ADIV v1, Theorem 5.1.2, p. 29. Package the bridge between the polynomial model over
+/-- Paper: Theorem II.3.7.1.2, pp. 203–204. Package the bridge between the polynomial model over
 `D / (p)` and the root quotient model over `R`: returns the coefficient map `j` and the ring
 equivalence `φ` together with the four compatibility formulas on `j`, representatives, zeroth
 variables, and positive variables. -/

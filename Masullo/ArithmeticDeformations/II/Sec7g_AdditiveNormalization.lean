@@ -1,10 +1,10 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_Additive
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Additive
 public import Masullo.ArithmeticDeformations.II.Sec7i_Complete
-import Masullo.ArithmeticDeformations.II.Sec7g_AdditiveNormalization_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.AdditiveNormalization_Imports
 
-/-! ADII v1, Theorem 7.3.1, p. 16 (thm:descent, lines 926–947).
+/-! Theorem I.3.2.1.4, p. 84.
 Compare the product of normalized affine cochains with alternating cochains of
 the product algebra in the coefficient direction of the simple complex.
 
@@ -225,7 +225,7 @@ attribute [local instance] cochainProducts
     (forget₂ (CommAlgCat.{0} Sh) (AlgCat.{0} Sh) ⋙ forget₂ (AlgCat.{0} Sh) (ModuleCat.{0} Sh)) ⋙
     alternatingCofaceMapComplex (ModuleCat Sh)
 
-/-- Paper: Theorem 7.3.1, p. 16. The canonical projections identify normalization
+/-- Paper: Theorem I.3.2.1.4, p. 84. The canonical projections identify normalization
 of a product of common algebras with the product of the normalized cochains. -/
 theorem normalizedFamilies_isIso : IsIso (onFamiliesComparison commonFunctor normalization) := by
   apply +allowSynthFailures NatIso.isIso_of_isIso_app
@@ -236,7 +236,7 @@ theorem normalizedFamilies_isIso : IsIso (onFamiliesComparison commonFunctor nor
 
 attribute [local instance] normalizedFamilies_isIso
 
-/-- Paper: Theorem 7.3.1, p. 16. Assemble the normalized terms on a family,
+/-- Paper: Theorem I.3.2.1.4, p. 84. Assemble the normalized terms on a family,
 then include them into the alternating complex of the product algebra. -/
 def coefficientNormalization :
     onFamilies cochains ⟶ onFamilies commonFunctor ⋙ alternatingModuleCochains :=
@@ -274,14 +274,14 @@ section Simplicial
 
 variable {U V : SimplicialObject (FormalCoproduct.{0} Aff)}
 
-/-- Paper: Theorem 7.3.1, p. 16. Change the coefficient direction of the simple
+/-- Paper: Theorem I.3.2.1.4, p. 84. Change the coefficient direction of the simple
 complex from normalized affine cochains to alternating cochains on the products. -/
 @[expose] def additiveNormalization (U : SimplicialObject (FormalCoproduct.{0} Aff)) :
     additiveSections cochains U ⟶
       (additiveTotal Sh).obj ((U.rightOp ⋙ onFamilies commonFunctor) ⋙ alternatingModuleCochains) :=
   (additiveTotal Sh).map (Functor.whiskerLeft U.rightOp coefficientNormalization)
 
-/-- Paper: Theorem 7.3.1, p. 16. The coefficient inclusion induces a
+/-- Paper: Theorem I.3.2.1.4, p. 84. The coefficient inclusion induces a
 quasi-isomorphism of simple complexes, without a covering hypothesis. -/
 theorem quasiIso_additiveNormalization (U : SimplicialObject (FormalCoproduct.{0} Aff)) :
     QuasiIso (additiveNormalization U) :=
@@ -336,7 +336,7 @@ theorem coefficientNormalization_augmentation :
   erw [← normalize_affineAugmentation, Category.assoc, coefficientNormalization_comp, Category.id_comp]
   exact normalizationInclusion.naturality _
 
-/-- Paper: Theorem 7.3.1, p. 16. The edge map agrees with the alternating
+/-- Paper: Theorem I.3.2.1.4, p. 84. The edge map agrees with the alternating
 edge map after including the normalized affine cochains. -/
 theorem additiveNormalization_augmentation :
     totalAugmentation (augmentFamilies cochains A U) ≫ additiveNormalization U.U =

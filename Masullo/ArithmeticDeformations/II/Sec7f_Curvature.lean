@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Connection
-public import Masullo.ArithmeticDeformations.II.Sec7f_DerivationLimit
-public import Masullo.ArithmeticDeformations.II.Sec7f_LastDerivation
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Connection
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.DerivationLimit
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.LastDerivation
 
 /-!
 # Curvature of a divided power derivation
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX lines 898–916).
+Proposition I.1.7.2.1, p. 50.
 The partial derivation in the last copy of `A` satisfies the divided power
 chain rule. To check that the vertical differential squares to zero, we show
 that curvature satisfies this rule as well. Antisymmetry cancels the product
@@ -148,7 +148,7 @@ theorem curvature_algebraMap (h : ∀ x, c.toLinearMap x = δ x) (a : A) :
   have h1 : c.toLinearMap 1 = 0 := (h 1).trans δ.toDerivation.map_one_eq_zero
   rw [Algebra.algebraMap_eq_smul_one, map_smul, c.curvature_eq_zero_of_horizontal h1, smul_zero]
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Differentiating the divided
+/-- Paper: Proposition I.1.7.2.1, p. 50. Differentiating the divided
 power rule again yields the same rule for curvature. The additional term
 contains the wedge of the derivative of `x` with itself. -/
 theorem curvature_map_dpow (h : ∀ x, c.toLinearMap x = δ x)
@@ -162,7 +162,7 @@ theorem curvature_map_dpow (h : ∀ x, c.toLinearMap x = δ x)
     h, δ.map_dpow _ hk' x hx, LinearMap.map_smul₂, wedge_self, smul_zero, add_zero,
     curvature_eq_dOne, h]
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The curvature of a connection
+/-- Paper: Proposition I.1.7.2.1, p. 50. The curvature of a connection
 given by a PD derivation is a PD derivation into coefficient-valued two-forms,
 with the action of `C` through the first tensor factor. -/
 def curvaturePDDerivation (h : ∀ x, c.toLinearMap x = δ x) :
@@ -215,7 +215,7 @@ private theorem zero_on_envelope {M : Type} [AddCommGroup M] [Module T M]
 
 end Restriction
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Curvature vanishes on the image
+/-- Paper: Proposition I.1.7.2.1, p. 50. Curvature vanishes on the image
 of the ordinary envelope if the last vertex acts as the base and all earlier
 vertices are horizontal. Restrict the curvature derivation to the envelope
 and test it on the vertices. -/
@@ -235,7 +235,7 @@ theorem curvature_toPDCompletion [Algebra A.obj T] (c : Connection A.obj T)
 
 open PDVertical
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The extension of a derivation
+/-- Paper: Proposition I.1.7.2.1, p. 50. The extension of a derivation
 in the last factor kills the earlier vertices. Its curvature therefore vanishes
 on the image of the ordinary envelope. -/
 theorem curvature_limitDerivation_toPDCompletion [Algebra A.obj T] (c : Connection A.obj T)

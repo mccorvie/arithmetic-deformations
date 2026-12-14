@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Connection
-public import Masullo.ArithmeticDeformations.II.Sec7f_RowMaps
-public import Masullo.ArithmeticDeformations.II.Sec7f_Total
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Connection
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.RowMaps
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Total
 public import Masullo.ArithmeticDeformations.II.Sec7f_Core
 
 /-!
-# ADII v1, Proposition 7.2.2, p. 15. The vertical differential on normalized rows
+# Proposition I.1.7.2.1, p. 50. The vertical differential on normalized rows
 
-In the proof of `prop:classfun` (TeX lines 898–916), the old copies give the
+In the proof of Proposition I.1.7.2.1, the old copies give the
 horizontal cosimplicial structure and the last copy supplies the differential.
 We take the flat coefficient connections and their compatibilities as input.
 Only maps of the old copies extended by fixing the last copy are required to be
@@ -66,7 +66,7 @@ theorem formPull_eq {A B : SmoothZ} (f : A ⟶ B) (q : ℕ) :
     formPull f q = Connection.mapForms f.hom.hom q :=
   LinearMap.ext (deRhamMap_apply f q)
 
-/-- Paper: Proposition 7.2.2, p. 15. The normalized horizontal row of W in
+/-- Paper: Proposition I.1.7.2.1, p. 50. The normalized horizontal row of W in
 form degree `q`, functorial for all maps between smooth rings. -/
 @[expose] def formRows (q : ℕ) : SmoothZ ⥤ CochainComplex (ModuleCat.{0} ℤ) ℕ where
   obj A := rowComplex A (forms A q)
@@ -76,7 +76,7 @@ form degree `q`, functorial for all maps between smooth rings. -/
   map_comp f g := rowComplexMap_comp _ _ _ _ _ fun x =>
     ConcreteCategory.congr_hom (HomologicalComplex.congr_hom (deRhamMap_comp f g) q) x
 
-/-- Paper: Proposition 7.2.2, p. 15. Ordinary forms included as constants
+/-- Paper: Proposition I.1.7.2.1, p. 50. Ordinary forms included as constants
 in the old copies. -/
 @[expose] def formAugmentation (q : ℕ) :
     deRham ⋙ HomologicalComplex.eval (ModuleCat ℤ) (.up ℕ) q ⋙ CochainComplex.single₀ _ ⟶
@@ -86,7 +86,7 @@ in the old copies. -/
 
 end Vertical
 
-/-- Paper: Proposition 7.2.2, p. 15. Hypotheses on differentiation in the last
+/-- Paper: Proposition I.1.7.2.1, p. 50. Hypotheses on differentiation in the last
 copy of the completed envelope, before extension to forms or normalization. -/
 structure SlotConnections where
   /-- The connection for the action through the last vertex. -/
@@ -149,7 +149,7 @@ theorem rowStep_d (A : SmoothZ) (q n : ℕ) (x : rowTerm A (forms A q) (n+1)) :
       c.termD A q (n+2) (rowStep A (forms A q) (n+1) x) := by
   simp only [rowStep, LinearMap.sum_apply, LinearMap.smul_apply, map_sum, map_zsmul, coface_d]
 
-/-- Paper: Proposition 7.2.2, p. 15. Compatibility with the codegeneracies
+/-- Paper: Proposition I.1.7.2.1, p. 50. Compatibility with the codegeneracies
 makes the connection differential preserve the intersection of their kernels. -/
 theorem d_mem (A : SmoothZ) (q n : ℕ) (x : normalizedRow A (forms A q) n) :
     c.termD A q (n+1) x.val ∈ normalizedRow A (forms A (q+1)) n := by
@@ -170,7 +170,7 @@ private def normalizedD (A : SmoothZ) (q n : ℕ) :
 
 end
 
-/-- Paper: Proposition 7.2.2, p. 15. Differentiating in the distinguished
+/-- Paper: Proposition I.1.7.2.1, p. 50. Differentiating in the distinguished
 copy gives a cochain map between consecutive normalized horizontal rows. -/
 def rowD (A : SmoothZ) (q : ℕ) :
     rowComplex A (forms A q) ⟶ rowComplex A (forms A (q+1)) :=
@@ -229,7 +229,7 @@ theorem termD_constants (A : SmoothZ) (q : ℕ) (ω : forms A q) :
   rw [c.one, map_zero, zero_add]
   rfl
 
-/-- Paper: Proposition 7.2.2, p. 15. The vertical cochain maps extend the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The vertical cochain maps extend the
 ordinary de Rham differential through the row augmentations. -/
 theorem rowD_comm (A : SmoothZ) (q : ℕ) :
     (CochainComplex.single₀ _).map ((deRham.obj A).d q (q+1)) ≫
@@ -249,7 +249,7 @@ theorem rowD_comm (A : SmoothZ) (q : ℕ) :
   exact (congrArg (c.termD A q 1) (rowAugmentation_zero A (forms A q) ω)).trans
     ((c.termD_constants A q ω).trans (rowAugmentation_zero A (forms A (q+1)) _).symm)
 
-/-- Paper: Proposition 7.2.2, p. 15. The vertical differential of W, natural
+/-- Paper: Proposition I.1.7.2.1, p. 50. The vertical differential of W, natural
 on smooth rings, on the normalized rows augmented by the de Rham complex. -/
 def vertical : VerticalDifferential deRham formRows formAugmentation where
   d q :=

@@ -4,9 +4,9 @@ public import StacksFrontier.RingTheory.DeRham.Complex
 public import StacksFrontier.LinearAlgebra.ExteriorPower.Wedge
 
 /-!
-# ADII v1, Proposition 7.2.2, p. 15. The vertical differential with coefficients
+# Proposition I.1.7.2.1, p. 50. The vertical differential with coefficients
 
-In the proof of `prop:classfun` (TeX lines 898–916), the distinguished copy of the
+In the proof of Proposition I.1.7.2.1, the distinguished copy of the
 ring acts on the coefficient module, and the ordinary forms follow it in the tensor
 product. This file treats the algebraic extension of a given connection, independently
 of completion and of the construction of the partial derivation on the envelope.
@@ -23,7 +23,7 @@ open Crystalline (leftWedge)
 open exteriorPower (ιMulti)
 open CategoryTheory
 
-/-- Paper: Proposition 7.2.2, p. 15. The input for the vertical differential is a
+/-- Paper: Proposition I.1.7.2.1, p. 50. The input for the vertical differential is a
 connection over `ℤ` for the action of the distinguished ring `A` on `M`. -/
 structure Connection (A M : Type) [CommRing A] [AddCommGroup M] [Module A M] where
   /-- The coefficient derivative, with the module factor first. -/
@@ -39,7 +39,7 @@ variable {A M : Type} [CommRing A] [AddCommGroup M] [Module A M]
 local notation "Ω^[" R "," q "]" => (⋀[R]^q (Ω[R⁄ℤ]))
 
 open Stacks.DeRham.DifferentialDescent in
-/-- Paper: Proposition 7.2.2, p. 15. Extend the connection using the ordinary de Rham
+/-- Paper: Proposition I.1.7.2.1, p. 50. Extend the connection using the ordinary de Rham
 differential. The balanced lift uses the identity quotient of Kähler differentials. -/
 def d (c : Connection A M) (q : ℕ) :
     M ⊗[A] Ω^[A,q] →ₗ[ℤ] M ⊗[A] Ω^[A,q+1] :=
@@ -267,7 +267,7 @@ theorem d_d_tmul_ιMulti_D (c : Connection A M) (q : ℕ) (x : M) (a : Fin q →
   rw [d_tmul_ιMulti_D, curvature_apply]
   exact d_wedge_ιMulti_D c q a (c.toLinearMap x)
 
-/-- Paper: Proposition 7.2.2, p. 15. Flatness on the coefficients makes the
+/-- Paper: Proposition I.1.7.2.1, p. 50. Flatness on the coefficients makes the
 vertical differential square to zero in every degree. -/
 theorem d_comp_d (c : Connection A M) (hc : c.IsFlat) (q : ℕ) :
     c.d (q+1) ∘ₗ c.d q = 0 := by
@@ -277,7 +277,7 @@ theorem d_comp_d (c : Connection A M) (hc : c.IsFlat) (q : ℕ) :
 
 end Curvature
 
-/-- Paper: Proposition 7.2.2, p. 15. The column associated with a flat connection,
+/-- Paper: Proposition I.1.7.2.1, p. 50. The column associated with a flat connection,
 as a cochain complex of abelian groups. -/
 @[expose] def complex (c : Connection A M) (hc : c.IsFlat) :
     CochainComplex (ModuleCat.{0} ℤ) ℕ :=
@@ -449,7 +449,7 @@ theorem IsHorizontal.comp [RingHomCompTriple f g h] {u : M →ₛₗ[f] N} {v : 
   intro x
   rw [mapKaehler_comp (f := f) (g := g), ← TensorProduct.map_map, hu x, hv, LinearMap.comp_apply]
 
-/-- Paper: Proposition 7.2.2, p. 15. Semilinear maps preserving the given
+/-- Paper: Proposition I.1.7.2.1, p. 50. Semilinear maps preserving the given
 connections commute with the vertical differential in every degree. -/
 theorem map_d {u : M →ₛₗ[f] N} (hu : c.IsHorizontal c' u) (q : ℕ) :
     map u (q+1) ∘ₗ c.d q = c'.d q ∘ₗ map u q := by
@@ -484,7 +484,7 @@ theorem map_d_linear {L : Type} [AddCommGroup L] [Module A L]
   simpa only [LinearMap.comp_apply, map_apply, mapForms_id] using
     LinearMap.congr_fun (map_d ((isHorizontal_iff_linear c e u).mpr hu) q) z
 
-/-- Paper: Proposition 7.2.2, p. 15. A horizontal map induces a cochain map
+/-- Paper: Proposition I.1.7.2.1, p. 50. A horizontal map induces a cochain map
 on the columns of the two flat connections. -/
 def complexMap (hc : c.IsFlat) (hc' : c'.IsFlat) {u : M →ₛₗ[f] N}
     (hu : c.IsHorizontal c' u) : c.complex hc ⟶ c'.complex hc' :=

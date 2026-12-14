@@ -6,10 +6,10 @@ public import Mathlib.Algebra.Homology.HomotopyCategory.KProjective
 public import Mathlib.AlgebraicTopology.SimplexCategory.Defs
 public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Linear.FunctorCategory
-import Masullo.ArithmeticDeformations.II.Sec7d_WeightedHom_Imports
+import Masullo.PartI.Chapter1.TaylorModel.Weights.WeightedHom_Imports
 
 /-!
-ADII v1, Theorem 7.2.1 (`thm:infty`, pp. 14–15) uses a resolution of the constant
+The Taylor model for Theorem I.1.6.4.3 uses a resolution of the constant
 diagram on Δ to compute the underlying totalization. Here the weight is a parameter.
 For an unbounded input the Hom complex uses all families of components in each
 total degree. Its cohomology is computed by maps into shifts in the homotopy
@@ -234,7 +234,7 @@ variable {K' K'' : CochainComplex (SimplexCategory ⥤ ModuleCat.{0} R) ℤ}
 variable (X : SimplexCategory ⥤ CochainComplex (ModuleCat.{0} R) ℤ)
 variable {Y : SimplexCategory ⥤ CochainComplex (ModuleCat.{0} R) ℤ}
 
-/-- Paper: Theorem 7.2.1, p. 14. The weighted total of an unbounded
+/-- Paper: Theorem I.1.6.4.3, p. 46. The weighted total of an unbounded
 cosimplicial complex. The intended weight resolves the constant diagram on Δ.
 As for `linearHomComplex`, implicit reducibility lets the component formulas
 rewrite nested maps on cochains. -/

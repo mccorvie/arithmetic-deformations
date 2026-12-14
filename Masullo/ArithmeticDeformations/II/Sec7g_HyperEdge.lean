@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_HyperYoneda
-import Masullo.ArithmeticDeformations.II.Sec7g_HyperEdge_Imports
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.HyperYoneda
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.HyperEdge_Imports
 
 /-!
 # Ordinary sections of an injective sheaf on an affine étale hypercover
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955, especially 947 and 951).
+Theorem I.3.2.1.4, p. 84.
 This is the injective coefficient calculation for the hypercover spectral sequence.
 The cochains take sections on each entire represented level. Their augmentation
 is restriction along the structure map in degree zero.
@@ -36,7 +36,7 @@ section Sections
 
 variable (U : AffineHypercover X) (A : Type*) [Category* A] [Abelian A]
 
-/-- Paper: Theorem 7.3.1, p. 16. The ordinary alternating cochain complex of
+/-- Paper: Theorem I.3.2.1.4, p. 84. The ordinary alternating cochain complex of
 sections on the represented levels, in the original coefficient category. -/
 @[expose] def sectionCochains : Sheaf X.smallEtaleTopology A ⥤ CochainComplex A ℕ :=
   sheafToPresheaf X.smallEtaleTopology A ⋙
@@ -85,7 +85,7 @@ private theorem restriction_closed (F : Sheaf X.smallEtaleTopology A) :
     (F.obj.map (toBase ((levels U) _⦋1⦌)).op)
     (fun i => restriction_comp U F ((levels U).map (SimplexCategory.δ i).op))
 
-/-- Paper: Theorem 7.3.1, p. 16. The augmentation from ordinary sections over
+/-- Paper: Theorem I.3.2.1.4, p. 84. The augmentation from ordinary sections over
 the identity étale object to the cochains of the hypercover. -/
 def sectionAugmentation (F : Sheaf X.smallEtaleTopology A) :
     (CochainComplex.single₀ A).obj (F.obj.obj (op (Scheme.Etale.mk (𝟙 X)))) ⟶
@@ -180,7 +180,7 @@ theorem freeAbelianSheafEpsNat_sectionAugmentation
     CochainComplex.single₀ObjXSelf, Iso.refl_hom]
   erw [Category.id_comp]
 
-/-- Paper: Theorem 7.3.1, p. 16. The augmentation for an injective abelian
+/-- Paper: Theorem I.3.2.1.4, p. 84. The augmentation for an injective abelian
 sheaf is a quasi-isomorphism in the original universe of sections. -/
 theorem quasiIso_sectionAugmentation_ab (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{0})
     [Injective F] : QuasiIso (sectionAugmentation U F) := by
@@ -308,7 +308,7 @@ private theorem quasiIso_of_adjunction {A : Type*} [Category* A] [Abelian A]
 
 variable {B : Type} [CommRing B]
 
-/-- Paper: Theorem 7.3.1, p. 16. For any small commutative coefficient ring,
+/-- Paper: Theorem I.3.2.1.4, p. 84. For any small commutative coefficient ring,
 the augmentation from sections over the base to ordinary alternating cochains
 on the represented hypercover is a quasi-isomorphism on injective sheaves. -/
 theorem quasiIso_sectionAugmentation (U : AffineHypercover X)

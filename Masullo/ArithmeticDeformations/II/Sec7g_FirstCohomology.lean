@@ -1,11 +1,11 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_Additive
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Additive
 
 /-!
 # First possible cohomology of additive hypercover sections
 
-Paper: ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–956).
+Paper: Theorem I.3.2.1.4, p. 84.
 For the additive part of the hypercover argument, the projection to the
 zero simplices detects a class in degree `n` if all columns have vanishing
 cohomology below `n`. We prove this edge property directly. Subtracting a
@@ -231,7 +231,7 @@ section Projection
 variable {B : Type} [CommRing B]
     (K : SimplexCategory ⥤ CochainComplex (ModuleCat.{0} B) ℕ)
 
-/-- Paper: ADII v1, Theorem 7.3.1, p. 16. Projection of the additive
+/-- Paper: Theorem I.3.2.1.4, p. 84. Projection of the additive
 hypercover complex to its column of zero simplices. -/
 def totalProjection : (additiveTotal B).obj K ⟶ K.obj ⦋0⦌ :=
   columnZero (additiveBicomplex K)
@@ -285,7 +285,7 @@ theorem mono_homologyMap_totalProjection_of_diagonal (n : ℕ)
     Mono (homologyMap (totalProjection K) n) :=
   mono_columnZero (additiveBicomplex K) n hex
 
-/-- Paper: ADII v1, Theorem 7.3.1, p. 16. In the first possible
+/-- Paper: Theorem I.3.2.1.4, p. 84. In the first possible
 nonvanishing degree, cohomology of the additive total complex injects
 into cohomology on the zero simplices. -/
 theorem mono_homologyMap_totalProjection (n : ℕ)

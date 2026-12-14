@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7b_PDCompletion
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PDCompletion
 public import Masullo.GeneralBases.Sec4_Contraction
 public import Mathlib.RingTheory.Kaehler.Polynomial
-import Masullo.ArithmeticDeformations.II.Sec7f_PolynomialFrame_Imports
+import Masullo.PartI.Chapter1.TaylorModel.DeRham.PolynomialFrame_Imports
 
 /-!
 # Polynomial coordinates for the classical Čech column
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX lines 898–916).
+Proposition I.1.7.2.1, p. 50.
 In the polynomial case, base change both frames of one-forms to the joint
 factorial completion. The distinguished polynomial variables may map to the
 difference variables plus old coefficients. The frame comparison only uses
@@ -162,7 +162,7 @@ scoped instance polynomialCompletionModule (M : Type) [AddCommGroup M] [Module B
     Module T ((F).moduleLimit M) :=
   (F).instModuleLimitModule M
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Tensoring relative PD one-forms
+/-- Paper: Proposition I.1.7.2.1, p. 50. Tensoring relative PD one-forms
 with the joint completion gives their module completion. -/
 def pdOneFormLimitEquiv : T ⊗[B] Ω¹ ≃ₗ[T] (F).moduleLimit Ω¹ :=
   finiteFreeCompletion (PDPoly.DeRham.exists_coordinateBasis D d).choose F
@@ -179,7 +179,7 @@ theorem pdOneFormLimitEquiv_toPDCompletion_tmul_val (b : B) (ω : Ω¹) (n : ℕ
   rw [pdOneFormLimitEquiv_tmul_val]
   exact Module.Quotient.mk_smul_mk Ω¹ ((F).level n) b ω
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The relative PD forms are
+/-- Paper: Proposition I.1.7.2.1, p. 50. The relative PD forms are
 finite free in every degree, so they can be tensored before or after the
 factorial completion for the joint PD ideal. -/
 def pdFormsLimitEquiv (q : ℕ) : T ⊗[B] (ΩB q) ≃ₗ[T] (F).moduleLimit (ΩB q) :=
@@ -202,7 +202,7 @@ section Frame
 variable [Algebra (MvPolynomial (Fin d) ℤ)
   (pdCompletion (DividedPowerRing.of (PDPoly D d) _ (PDPoly.Mixed.jointPowers D d)))]
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Match the ordinary coordinate
+/-- Paper: Proposition I.1.7.2.1, p. 50. Match the ordinary coordinate
 differentials with the relative PD variable differentials after base change. -/
 def polynomialOneFormEquiv : T ⊗[P] Ω[P⁄ℤ] ≃ₗ[T] T ⊗[B] Ω¹ :=
   ((KaehlerDifferential.mvPolynomialBasis ℤ (Fin d)).baseChange T).equiv
@@ -216,7 +216,7 @@ theorem polynomialOneFormEquiv_tmul (t : T) (i : Fin d) :
     basisEquiv_tmul (KaehlerDifferential.mvPolynomialBasis ℤ (Fin d))
       (PDPoly.DeRham.exists_coordinateBasis D d).choose t i
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. In each exterior degree, identify
+/-- Paper: Proposition I.1.7.2.1, p. 50. In each exterior degree, identify
 forms in the distinguished polynomial copy with relative PD forms in the differences. -/
 def polynomialFrame (q : ℕ) : T ⊗[P] (⋀[P]^q Ω[P⁄ℤ]) ≃ₗ[T] T ⊗[B] (ΩB q) :=
   exteriorFrame (polynomialOneFormEquiv D d) q
@@ -239,7 +239,7 @@ theorem polynomialFrame_tmul_wedgeBasis (q : ℕ) (t : T) (s : Set.powersetCard 
     (PDPoly.DeRham.exists_coordinateBasis D d).choose_spec]
   exact polynomialFrame_tmul_ιMulti D d q t (Set.powersetCard.ofFinEmbEquiv.symm s)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Identify the polynomial column in
+/-- Paper: Proposition I.1.7.2.1, p. 50. Identify the polynomial column in
 degree `q` directly with the joint module limit of relative PD forms. -/
 @[expose] def polynomialFrameLimit (q : ℕ) : T ⊗[P] (⋀[P]^q Ω[P⁄ℤ]) ≃ₗ[T] (F).moduleLimit (ΩB q) :=
   (polynomialFrame D d q).trans (pdFormsLimitEquiv D d q)

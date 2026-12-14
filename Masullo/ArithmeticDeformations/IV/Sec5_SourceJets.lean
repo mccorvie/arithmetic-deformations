@@ -1,17 +1,17 @@
 module
 
-public import Masullo.ArithmeticDeformations.IV.Sec5_Division
-public import Masullo.ArithmeticDeformations.IV.Sec5_Reduced
+public import Masullo.PartII.Chapter3.PrimewiseComparison.Division
+public import Masullo.PartII.Chapter3.PrimewiseComparison.Reduced
 public import TauCeti.RingTheory.Prismatic.Orientation
 public import Mathlib.Algebra.Polynomial.Monic
 public import Mathlib.RingTheory.Regular.RegularSequence
 public import Mathlib.RingTheory.RingHom.Flat
-import Masullo.ArithmeticDeformations.IV.Sec5_SourceJets_Imports
+import Masullo.PartII.Chapter3.PrimewiseComparison.SourceJets_Imports
 
 /-!
 # Raw source equations on the closed fibre
 
-ADIV v1, Theorem 5.1.2, pp. 28–29 (`thm:p-comparison`, lines 1572–1626).
+Theorem II.3.7.1.2, pp. 202–204.
 For the source the numerator is the lifted equation itself. Work with actual
 δ-iterates, allowing the new coordinate jets in the coefficients. The leading
 coefficient at order `n+1` is the image of `δ(d)^(p^n)`. An orientation gives a
@@ -636,7 +636,7 @@ theorem boxedSourceJet_regular_step (a : Ideal B) (ha : (p : B) ∈ a) (hd : d �
 
 end
 
--- Flat transport and the local criterion follow the argument in ADIV Sec2b.
+-- Flat transport and the local criterion follow the argument in the local comparison in §II.3.6.
 section
 open RingTheory.Sequence
 
@@ -1229,7 +1229,7 @@ local notation "Y" => fun i : V => (FreeDeltaAlgebra.X (Sum.inl i) 0 : P)
 local notation "I" => deltaSaturation p.val (algebraMap B P d) (divisionRelations p.val d g)
 local notation "U" => P ⧸ I
 
-/-- Specialization to the normalized §5 base with the δ-structure supplied by
+/-- Specialization to the normalized base of §II.3.7.1 with the δ-structure supplied by
 `completedBase_delta`. At every point over (p,d) where the lifted equations
 form a regular chart, the saturated algebra is flat over both B and A. -/
 theorem normalizedSourceJets_flatAt [Finite V] [Finite E]

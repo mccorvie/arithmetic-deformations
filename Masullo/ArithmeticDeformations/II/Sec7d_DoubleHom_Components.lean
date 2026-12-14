@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_DoubleHom_Rows
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.DoubleHom_Rows
 
 /-!
 # Components of the two Hom complexes

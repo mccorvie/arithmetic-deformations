@@ -1,14 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_SmoothSums
-public import Masullo.ArithmeticDeformations.II.Sec7g_SmoothSatisfies
-import Masullo.ArithmeticDeformations.II.Sec7g_SmoothInjective_Imports
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.SmoothSums
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.SmoothSatisfies
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.SmoothInjective_Imports
 
 /-!
 # Injective coefficients on the smooth affine site
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–956,
-especially 947, 951 and 955). Sheafification identifies the Hom complex
+Theorem I.3.2.1.4, p. 84. Sheafification identifies the Hom complex
 of the free abelian sheaf nerve with alternating restricted sections.
 Restriction to the summands yields the product formula over any scheme.
 On a chart, Yoneda identifies the augmentation with the test projections.
@@ -82,7 +81,7 @@ private def restrictedCochainsIso :
       obtain rfl : i + 1 = j := hij
       exact freeSectionsIso_d I V i)
 
-/-- Paper: Theorem 7.3.1, p. 16. The augmentation into alternating
+/-- Paper: Theorem I.3.2.1.4, p. 84. The augmentation into alternating
 restricted sections on the entire schemes of the hypercover. -/
 def restrictedSectionsAugmentation :
     (CochainComplex.single₀ _).obj ((restrictedSections U I.obj).obj (op X)) ⟶
@@ -107,14 +106,14 @@ theorem restrictedSectionsAugmentation_f_zero :
   erw [restrictedSectionsAugmentation, HomologicalComplex.comp_f, HomologicalComplex.comp_f,
     CochainComplex.single₀_map_f_zero, eps_restriction, Iso.inv_hom_id_assoc]
 
-/-- Paper: Theorem 7.3.1, p. 16. Injective abelian sheaves compute
+/-- Paper: Theorem I.3.2.1.4, p. 84. Injective abelian sheaves compute
 restricted sections over an arbitrary scheme from its realized levels. -/
 theorem quasiIso_restrictedSectionsAugmentation [Injective I] :
     QuasiIso (restrictedSectionsAugmentation I V) := by
   erw [restrictedSectionsAugmentation, quasiIso_iff_comp_left, quasiIso_iff_comp_right]
   exact SmallCharts.quasiIso_freeAbelianSheafEpsNat V I
 
-/-- Paper: Theorem 7.3.1, p. 16. The augmentation into alternating
+/-- Paper: Theorem I.3.2.1.4, p. 84. The augmentation into alternating
 cochains of the products of restricted sections on affine components. -/
 def restrictedSectionsFamilyAugmentation :
     (CochainComplex.single₀ _).obj ((restrictedSections U I.obj).obj (op X)) ⟶
@@ -150,7 +149,7 @@ theorem restrictedSectionsFamilyAugmentation_f_zero_π (i : (V.U.obj (op ⦋0⦌
       ((restrictedSections U I.obj).map_comp (V.augmentation.app (op ⦋0⦌)).op
         (Sigma.ι (fun j => (spec).obj (P.obj j)) i).op).symm)
 
-/-- Paper: Theorem 7.3.1, p. 16. For every affine étale hypercover of
+/-- Paper: Theorem I.3.2.1.4, p. 84. For every affine étale hypercover of
 any scheme and every injective abelian sheaf on smooth charts, the
 canonical map to alternating cochains of component sections is a
 quasi-isomorphism. -/
@@ -184,7 +183,7 @@ theorem restrictedSectionsChartFamilyIso_test_π (p : SimplexCategory) (i : (V.U
   exact chart_pullback_comp I _ (V.augmentation.app (op p)) ((test V).π p i)
     ((Category.assoc _ _ _).trans (test_π_spec V p i).symm)
 
-/-- Paper: Theorem 7.3.1, p. 16. On a chart the augmentation takes
+/-- Paper: Theorem I.3.2.1.4, p. 84. On a chart the augmentation takes
 sections of the sheaf itself to alternating cochains of chart values. -/
 def chartSectionsAugmentation :
     (CochainComplex.single₀ _).obj (I.obj.obj (op X)) ⟶
@@ -206,7 +205,7 @@ theorem chartSectionsAugmentation_f_zero_π (i : (V.U.obj (op ⦋0⦌)).I) :
     (restrictedSectionsChartFamilyIso_test_π I V ⦋0⦌ i)).trans
       ((restrictedSectionsChartIso I.obj).inv_hom_id_app_assoc _ _)
 
-/-- Paper: Theorem 7.3.1, p. 16. An injective abelian sheaf satisfies the
+/-- Paper: Theorem I.3.2.1.4, p. 84. An injective abelian sheaf satisfies the
 alternating cochain test on every smooth affine chart. -/
 theorem quasiIso_chartSectionsAugmentation [Injective I] :
     QuasiIso (chartSectionsAugmentation I V) := by
@@ -278,7 +277,7 @@ section Resolution
 local notation "Sh" => AdicCompletion (Ideal.span (Set.singleton h)) (Polynomial ℤ)
 local notation "ModSh" => (ModuleCat Sh : Type 1)
 
-/-- Paper: Theorem 7.3.1, p. 16. Each coefficient degree of an injective
+/-- Paper: Theorem I.3.2.1.4, p. 84. Each coefficient degree of an injective
 complex on the smooth site satisfies the alternating hypercover test. -/
 theorem quasiIso_rowAugmentation_test_injective
     (J : CochainComplex (Sheaf etaleTopology ModSh) ℕ) (hJ : ∀ q, Injective (J.X q))
@@ -292,7 +291,7 @@ theorem quasiIso_rowAugmentation_test_injective
     (chartSectionsAugmentation I V) (chartSectionsAugmentation_f_zero_π I V)
     (quasiIso_chartSectionsAugmentation I V)
 
-/-- Paper: Theorem 7.3.1, p. 16. Every termwise injective nonnegative
+/-- Paper: Theorem I.3.2.1.4, p. 84. Every termwise injective nonnegative
 complex of module sheaves on the smooth affine site satisfies every
 affine étale hypercover test on its underlying presheaf complex. -/
 theorem test_satisfies_injective
@@ -303,7 +302,7 @@ theorem test_satisfies_injective
   ((test V).satisfies_iff _).mpr
     (totalAugmentation_quasiIso _ (quasiIso_rowAugmentation_test_injective J hJ X V))
 
-/-- Paper: Theorem 7.3.1, p. 16. The affine cochains admit a
+/-- Paper: Theorem I.3.2.1.4, p. 84. The affine cochains admit a
 quasi-isomorphism of presheaf complexes to the underlying complex of a
 nonnegative complex of injective module sheaves on the smooth site. -/
 theorem exists_injective_resolution_cochains :

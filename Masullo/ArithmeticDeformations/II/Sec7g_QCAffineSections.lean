@@ -6,7 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.Topologies.FpqcQuasicoherentAffin
 /-!
 # Quasi-coherent sections on the small étale site of an affine scheme
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955, especially 951).
+Theorem I.3.2.1.4, p. 84.
 For each module `M` over `A` we restrict the fpqc sheaf of pullback sections of
 `tilde M` to the small étale site of `Spec A`. The affine comparison identifies
 its restriction maps with base change on the coefficient of a tensor. This
@@ -27,14 +27,14 @@ open Stacks.Sites Stacks.AlgebraicGeometry.SectionsColimit
 
 variable {A B C : CommRingCat.{0}} (M : ModuleCat.{0} A)
 
-/-- Paper: Theorem 7.3.1, p. 16. The small étale abelian sheaf associated to
+/-- Paper: Theorem I.3.2.1.4, p. 84. The small étale abelian sheaf associated to
 the quasi-coherent module `tilde M` on `Spec A`. -/
 @[expose] def qcEtaleSheaf : Sheaf (Spec A).smallEtaleTopology AddCommGrpCat.{0} :=
   ((Scheme.Etale.forget (Spec A)).sheafPushforwardContinuous AddCommGrpCat.{0}
     (Spec A).smallEtaleTopology (Scheme.fpqcTopology.over (Spec A))).obj
     (fpqcOverAssociatedSheaf (Spec A) (tilde M))
 
-/-- Paper: Theorem 7.3.1, p. 16. All positive cohomology groups of the
+/-- Paper: Theorem I.3.2.1.4, p. 84. All positive cohomology groups of the
 associated sheaf vanish on every étale object with affine total space. -/
 theorem isZero_qcEtaleSheaf_H' (U : (Spec A).Etale) [hU : IsAffine U.left]
     (p : ℕ) (hp : 0 < p) : IsZero (Sheaf.H'.{0} (qcEtaleSheaf M) p U) :=
@@ -47,7 +47,7 @@ variable {f : A ⟶ B} {k : A ⟶ C}
   letI : Etale (Spec.map f) := (HasRingHomProperty.Spec_iff (P := @Etale)).mpr hf
   Scheme.Etale.mk (Spec.map f)
 
-/-- Paper: Theorem 7.3.1, p. 16. Affine vanishing for the object given by `Spec f`. -/
+/-- Paper: Theorem I.3.2.1.4, p. 84. Affine vanishing for the object given by `Spec f`. -/
 theorem isZero_qcEtaleSheaf_H'_spec (hf : f.hom.Etale) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H'.{0} (qcEtaleSheaf M) p (qcEtaleSpec hf)) :=
   isZero_qcEtaleSheaf_H' M (qcEtaleSpec hf) (hU := inferInstanceAs (IsAffine (Spec B))) p hp
@@ -58,7 +58,7 @@ triangle of ring maps. Only the two structure maps need étaleness hypotheses. -
     (g : B ⟶ C) (h : f ≫ g = k) : qcEtaleSpec hk ⟶ qcEtaleSpec hf :=
   MorphismProperty.Over.homMk (Spec.map g) (spec_map_comp_eq f g k h)
 
-/-- Paper: Theorem 7.3.1, p. 16. Sections over `Spec B` are the additive group
+/-- Paper: Theorem I.3.2.1.4, p. 84. Sections over `Spec B` are the additive group
 of `B ⊗[A] M`, with the algebra structure induced by the given map `f`. The
 comparison is obtained by taking global sections of the affine pullback of `tilde M`. -/
 def qcEtaleSectionsIso (hf : f.hom.Etale) :
@@ -113,7 +113,7 @@ theorem qcEtaleSectionsIso_inv_tmul (hf : f.hom.Etale) (b : B) (m : M) :
     (specSectionsMap f ((tilde.functor A).obj M) (tilde.adjunction.unit.app M m))
     (tildeSectionsPullbackIso_specSectionsMap f M m)
 
-/-- Paper: Theorem 7.3.1, p. 16. Along `Spec g` over `Spec A`, restriction
+/-- Paper: Theorem I.3.2.1.4, p. 84. Along `Spec g` over `Spec A`, restriction
 carries the section represented by `b ⊗ m` to the one represented by `g b ⊗ m`. -/
 theorem qcEtaleSectionsIso_map_tmul (hf : f.hom.Etale) (hk : k.hom.Etale)
     (g : B ⟶ C) (h : f ≫ g = k) (b : B) (m : M) :
@@ -179,7 +179,7 @@ theorem qcEtaleSectionsIso_inv_naturality (hf : f.hom.Etale) (hk : k.hom.Etale)
     ((qcEtaleSheaf M).obj.map (qcEtaleSpecMap hf hk g h).op)
     (qcEtaleSectionsIso_map_tmul M hf hk g h)
 
-/-- Paper: Theorem 7.3.1, p. 16. The canonical section isomorphisms
+/-- Paper: Theorem I.3.2.1.4, p. 84. The canonical section isomorphisms
 intertwine restriction and `g ⊗ id` for every triangle over `A`. -/
 theorem qcEtaleSectionsIso_naturality (hf : f.hom.Etale) (hk : k.hom.Etale)
     (g : B ⟶ C) (h : f ≫ g = k) :
@@ -214,7 +214,7 @@ of a presheaf on the small étale site. -/
   map_id U := by exact tensor_hom_ext M (U := U) fun _ _ => rfl
   map_comp {U V W} g h := by exact tensor_hom_ext M (U := U) fun _ _ => rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. The restriction of the associated sheaf
+/-- Paper: Theorem I.3.2.1.4, p. 84. The restriction of the associated sheaf
 to spectra of étale algebras is naturally isomorphic to the tensor product functor. -/
 def qcEtaleSectionsNatIso :
     qcEtaleSpecFunctor A ⋙ (qcEtaleSheaf M).obj ≅
@@ -315,7 +315,7 @@ theorem qcEtaleRestrictionOfAlgHom_eq (hf : (algebraMap A R).Etale)
       (TensorProduct.map g.toLinearMap (LinearMap.id (R := A) (M := M))).toAddMonoidHom := by
   rw [qcEtaleRestrictionOfAlgHom, qcEtaleSectionsIsoOfAlgebra_naturality, Iso.inv_hom_id_assoc]
 
-/-- Paper: Theorem 7.3.1, p. 16. Restriction along an algebra homomorphism
+/-- Paper: Theorem I.3.2.1.4, p. 84. Restriction along an algebra homomorphism
 acts on the coefficient of a pure tensor for the given algebra structures. -/
 theorem qcEtaleRestrictionOfAlgHom_tmul (hf : (algebraMap A R).Etale)
     (hk : (algebraMap A T).Etale) (g : R →ₐ[A] T) (r : R) (m : M) :

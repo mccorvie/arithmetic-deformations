@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_WeightedHom
-public import Masullo.ArithmeticDeformations.II.Sec7d_SimplexChains
-import Masullo.ArithmeticDeformations.II.Sec7d_ConstWeight_Imports
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.WeightedHom
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.SimplexChains
+import Masullo.PartI.Chapter1.TaylorModel.Weights.ConstWeight_Imports
 
 /-!
 # Weighted totalization of a constant diagram
 
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`, TeX lines 838–854).
+Theorem I.1.6.4.3, p. 46.
 For the usual resolution of the constant diagram, we verify the comparison
 on constant inputs, allowing unbounded complexes. Since `⦋0⦌` is terminal in Δ,
 evaluation there computes the colimit of a weight. Thus maps to a constant
@@ -208,7 +208,7 @@ section Comparison
 
 variable {K K' : CochainComplex (SimplexCategory ⥤ ModuleCat.{0} R) ℤ}
 
-/-- Paper: Theorem 7.2.1, p. 14. The natural comparison from a complex to
+/-- Paper: Theorem I.1.6.4.3, p. 46. The natural comparison from a complex to
 the weighted total of its constant diagram, induced by the augmentation. -/
 def constComparison (ε : K ⟶ (CochainComplex.singleFunctor _ 0).obj (simplexUnit R)) :
     𝟭 (CochainComplex (ModuleCat.{0} R) ℤ) ⟶ Functor.const SimplexCategory ⋙ total K where
@@ -259,7 +259,7 @@ theorem quasiIso_constComparison_app [K.IsKProjective] (hε : QuasiIso ε) :
   exact (quasiIso_iff_comp_left (unitApp X) _).mpr
     (quasiIso_precomp_const_augmentation X ε hε)
 
-/-- Paper: Theorem 7.2.1, pp. 14–15. The standard simplex resolution gives
+/-- Paper: Theorem I.1.6.4.3, p. 46. The standard simplex resolution gives
 a quasi-isomorphism from any complex to the total of its constant diagram. -/
 theorem quasiIso_constComparison_simplexChains :
     QuasiIso ((constComparison (simplexChainsAugmentation R)).app X) :=

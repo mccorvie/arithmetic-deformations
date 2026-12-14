@@ -1,3 +1,5 @@
 module
 
-/-! Proof-only imports for ADII §9.1. -/
+public import Masullo.PartI.Chapter3.Absolute.TaylorComplex_Imports
+
+/-! Compatibility import for the absolute Taylor model. -/

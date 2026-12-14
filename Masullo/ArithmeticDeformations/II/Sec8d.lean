@@ -4,6 +4,9 @@ public import Masullo.ArithmeticDeformations.II.Sec8c
 public import Masullo.GeneralBases.Sec6
 public import StacksFrontier.AlgebraicGeometry.Crystalline.BigSite.TrivialDividedPowers
 import Masullo.ArithmeticDeformations.II.Sec8d_Imports
+import Masullo.ArithmeticDeformations.II.Sec8d_AffineOpenLimit
+import Masullo.ArithmeticDeformations.II.Sec8d_PrecisionLimit
+import Masullo.ArithmeticDeformations.II.Sec8d_OpenRestriction
 
 /-! Derived sections of the labelled site and its first parameter level. -/
 
@@ -49,6 +52,15 @@ def derivedSections (Y : SmSch) : DerivedCategory (ModuleCat.{0} Sh) :=
   let Γ := sheafToPresheaf (zariski Y) (ModuleCat.{0} Sh) ⋙ lim
   let K := (Γ.mapHomologicalComplex (.up ℕ)).obj (exists_resolution Y).choose
   DerivedCategory.Q.obj (K.extend ComplexShape.embeddingUpNat)
+
+/-- Paper: Equation (8.2.2), p. 18. Compute derived sections with the
+chosen sheaf resolution. -/
+theorem derivedSections_def (Y : SmSch) :
+    derivedSections Y =
+      let Γ := sheafToPresheaf (zariski Y) (ModuleCat.{0} Sh) ⋙ lim
+      let K := (Γ.mapHomologicalComplex (.up ℕ)).obj (exists_resolution Y).choose
+      DerivedCategory.Q.obj (K.extend ComplexShape.embeddingUpNat) :=
+  by rfl
 
 /-- Paper: Equation (8.2.2), p. 18. Include all opens of a single thickening
 in the total site, with identity index and ordinary inclusions. -/
@@ -276,44 +288,8 @@ theorem fiber_limits (Y : SmSch) (E : Sheaf (zariski Y) AddCommGrpCat.{0}) :
 cones to the discrete finite chart algebras. This is the multiplicative
 total-site formula (8.2.2) on the structure sheaf. -/
 theorem algebra_sections {M : DiscreteModel} {T : Totalization M} (G : GlobalModel T) (Y : SmSch) :
-    IsHomotopyLimit weakEquivalences (finiteDiagram Y ⋙ M.embed) (G.value.obj (op Y)) := by sorry
-
-/-- Paper: Theorem 8.2.1, p. 18. The underlying comparison identifies the two
-actual derived global section objects. -/
-theorem site_etale (Y : SmSch) : Nonempty (derivedSections Y ≅ etaleSections Y cochains) := by sorry
-
-/-- Paper: Theorem 8.2.1, p. 18. Normalizing any one finite generating stage
-computes the structure sheaf on the affine scheme. -/
-theorem affine_sections (A : smoothRings.FullSubcategory) (Y : SmSch) (_ : Y.obj ≅ Spec A.obj)
-    (V : generatingSets A.obj) : Nonempty (derivedSections Y ≅ DerivedCategory.Q.obj
-      ((normalize (finiteCech (stage A V))).extend ComplexShape.embeddingUpNat)) := by
-  have iso : Y.obj ≅ Spec A.obj := by assumption
-  have hS : smoothSchemes (Spec A.obj) := by
-    have : Smooth (specZIsTerminal.from Y.obj) := Y.property
-    change Smooth (specZIsTerminal.from (Spec A.obj))
-    rw [show specZIsTerminal.from (Spec A.obj) = iso.inv ≫ specZIsTerminal.from Y.obj from
-      specZIsTerminal.hom_ext _ _]
-    infer_instance
-  -- The étale side of (8.2.1) on Y, transported to the affine scheme Spec A.
-  obtain ⟨s⟩ := site_etale Y
-  obtain ⟨G, hG, e, -⟩ := global_pullbacks
-  let j : Y ≅ (⟨Spec A.obj, hS⟩ : SmSch) := smoothSchemes.fullyFaithfulι.preimageIso iso
-  -- Theorem 7.3.1: étale sections on Spec A are the normalized diagonal of any affine
-  -- hypercover, which the common algebra of A computes by affine hyperdescent.
-  obtain ⟨U⟩ := exists_cover (⟨Spec A.obj, hS⟩ : SmSch)
-  obtain ⟨η, hη, -⟩ := affine_hyperdescent A U
-  -- Lemma 7.1.2: any one generating set computes the common algebra.
-  have hg : QuasiIso (normalizeMap (colimit.ι (stages A) V)) := quasiIso_stage A V
-  have h1 : IsIso ((ComplexShape.embeddingUpNat.extendFunctor (ModuleCat Sh) ⋙ DerivedCategory.Q).map
-      (normalizeMap (colimit.ι (stages A) V))) :=
-    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).mpr
-      ((HomologicalComplex.quasiIso_extendMap_iff _ _).mpr hg)
-  have h2 : IsIso ((ComplexShape.embeddingUpNat.extendFunctor (ModuleCat Sh) ⋙ DerivedCategory.Q).map
-      (normalizeMap η)) :=
-    (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).mpr
-      ((HomologicalComplex.quasiIso_extendMap_iff _ _).mpr hη)
-  exact ⟨s ≪≫ (hG Y).symm ≪≫ (G.mapIso j.op).symm ≪≫ e _ U ≪≫ (@asIso _ _ _ _ _ h2).symm ≪≫
-    (@asIso _ _ _ _ _ h1).symm⟩
+    IsHomotopyLimit weakEquivalences (finiteDiagram Y ⋙ M.embed) (G.value.obj (op Y)) := by
+  exact LabelledOpen.algebra_sections_of_affine_limit G Y (LabelledOpen.affine_open_limit Y G)
 
 /-- Paper: Theorem 8.2.1, p. 18. Restricting the chart diagram to an open of Y
 computes the value of the same étale hypersheaf on that open. -/
@@ -321,7 +297,8 @@ theorem open_sections {M : DiscreteModel} {T : Totalization M} (G : GlobalModel 
     (Y : SmSch) (U : Y.obj.Opens) (hu : smoothSchemes U.toScheme) :
     let P : ObjectProperty (Index Y) := fun i => i.U.val ≤ U
     IsHomotopyLimit weakEquivalences (P.ι.op ⋙ finiteDiagram Y ⋙ M.embed)
-      (G.value.obj (op ⟨_, hu⟩)) := by sorry
+      (G.value.obj (op ⟨_, hu⟩)) := by
+  exact open_sections_of_algebra_sections G Y U hu (algebra_sections G ⟨_, hu⟩)
 
 /-- Paper: Theorem 8.2.1, p. 18. The restriction to m = 1 retains all
 factorial precisions, all simplex operators and the basic open covers. -/

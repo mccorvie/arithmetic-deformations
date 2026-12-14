@@ -1,7 +1,5 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_SmoothResolution
-public import Mathlib.CategoryTheory.Adjunction.Whiskering
-public import StacksFrontier.AlgebraicGeometry.CechPushforwardComplex.Basic
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.BarInjective_Imports
 
-/-! Proof dependencies for restricted sections and the injective bar comparison in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

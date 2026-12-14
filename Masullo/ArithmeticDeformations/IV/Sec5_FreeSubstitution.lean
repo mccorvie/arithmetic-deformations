@@ -1,10 +1,10 @@
 module
 
-public import Masullo.ArithmeticDeformations.IV.Sec5_FreePD
+public import Masullo.PartII.Chapter3.PrimewiseComparison.FreePD
 public import TauCeti.RingTheory.DeltaRing.Basic
-import Masullo.ArithmeticDeformations.IV.Sec5_FreeSubstitution_Imports
+import Masullo.PartII.Chapter3.PrimewiseComparison.FreeSubstitution_Imports
 
-/-! ADIV v1, Theorem 5.1.2, pp. 28–29 (`thm:p-comparison`, lines 1572–1626).
+/-! Theorem II.3.7.1.2, pp. 202–204.
 
 Substitution on the free envelope uses a map of **completed** toric envelopes
 on the coefficients. Only the positive iterates are polynomial variables, and
@@ -87,7 +87,7 @@ local notation "jets" => fun ij : V × ℕ => xf K (ρ (Prod.fst ij)) (Prod.snd 
 local notation:max "evalSub" t:arg => RingHom.comp (eval₂Hom (coeffs t) (jets))
   (RingEquiv.toRingHom (freePDEquiv S J))
 
-/-- Paper: ADIV v1, Theorem 5.1.2, p. 29. Extend the substitution on toric
+/-- Paper: Theorem II.3.7.1.2, p. 203. Extend the substitution on toric
 coefficients by relabelling each positive iterate at its original order. -/
 def freePDSubstitution (t : toricMap) : hat (Df J) →+* hat (Df K) :=
   letI := substitution_complete p (Df K)
@@ -156,7 +156,7 @@ theorem freePDSubstitution_modP (t : toricMap)
     simp only [map_mul, hx, eval₂Hom_X', freePDModPEquiv_X_succ, map_X, rename_X,
       Prod.map_apply, id_eq]
 
-/-- Paper: ADIV v1, Theorem 5.1.2, p. 29. For the shift δ-structures the same
+/-- Paper: Theorem II.3.7.1.2, p. 203. For the shift δ-structures the same
 substitution is a δ-map. Only the target needs p-regularity. -/
 theorem freePDSubstitution_isDeltaMap (t : toricMap) [Fact p.Prime] [δS : DeltaRing p S]
     [δJ : DeltaRing p (hat (Df J))] [δK : DeltaRing p (hat (Df K))]

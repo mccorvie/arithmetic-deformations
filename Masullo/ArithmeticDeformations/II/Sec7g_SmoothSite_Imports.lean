@@ -1,5 +1,5 @@
 module
 
-public import Mathlib.AlgebraicGeometry.Morphisms.UniversallyOpen
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.SmoothSite_Imports
 
-/-! Openness of étale maps for the finite subcover argument in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

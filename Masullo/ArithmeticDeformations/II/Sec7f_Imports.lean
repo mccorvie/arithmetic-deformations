@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
-public import StacksFrontier.Algebra.Category.CommAlgCat.CoconeOfRingCocone
-public import StacksFrontier.Algebra.Homology.Embedding.ExtendMap
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Imports
 
-/-! Proof-only imports for ADII §7.2. -/
+/-! Compatibility import for the Taylor model in §I.1.7.2. -/

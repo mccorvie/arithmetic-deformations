@@ -2,7 +2,7 @@ module
 
 public import Masullo.ArithmeticDeformations.II.Sec2
 
-/-! ADII v1, Proposition 9.1.2. Away from the chosen prime the fractional
+/-! Proposition I.3.5.2.2. Away from the chosen prime the fractional
 factors contribute only units in the denominators at finite precision. -/
 
 noncomputable section
@@ -230,7 +230,7 @@ private theorem fraction_lift [Algebra P T] (e : P →+* ℤ)
     exact AlgHom.ext fun x => (hk x).trans (hgp x).symm
   · exact (other l hl).unique trivial trivial
 
-/-- Paper: Proposition 9.1.2, p. 23. Maps out of the p-factor extend to the
+/-- Paper: Proposition I.3.5.2.2, p. 101. Maps out of the p-factor extend to the
 coproduct when p and the image of h are nilpotent. -/
 public theorem extend_fraction (e : P →+* ℤ) (he : e (algebraMap S P Polynomial.X) = 1)
     (f : L.Ef J p →+* T) (hp : IsNilpotent (p.val : T))
@@ -241,7 +241,7 @@ public theorem extend_fraction (e : P →+* ℤ) (he : e (algebraMap S P Polynom
   obtain ⟨g, hg⟩ := (fraction_lift L J p e he hp hh a).exists
   exact ⟨g.toRingHom, hg⟩
 
-/-- Paper: Proposition 9.1.2, p. 23. At every finite (p,h)-adic precision
+/-- Paper: Proposition I.3.5.2.2, p. 101. At every finite (p,h)-adic precision
 the image of the coproduct is already the image of the single p-factor. -/
 public theorem fraction_image (e : P →+* ℤ) (he : e (algebraMap S P Polynomial.X) = 1)
     (f : L.Bf J →+* T) (hp : IsNilpotent (p.val : T))
@@ -276,12 +276,12 @@ section Operations
 variable {P' : Type} [CommRing P'] [Algebra S P'] {L : Ambient P} {L' : Ambient P'}
 variable {J : Ideal P} {J' : Ideal P'}
 
-/-- Paper: Proposition 9.1.2, p. 23. Frobenius on the actual fractional p-factor. -/
+/-- Paper: Proposition I.3.5.2.2, p. 101. Frobenius on the actual fractional p-factor. -/
 public def action (L : Ambient P) (J : Ideal P) (p : Nat.Primes) : L.Ef J p →+* L.Ef J p :=
   letI := Fact.mk p.property
   DeltaRing.frobenius p.val _
 
-/-- Paper: Proposition 9.1.2, p. 23. The action lifts the p-th power. -/
+/-- Paper: Proposition I.3.5.2.2, p. 101. The action lifts the p-th power. -/
 public theorem action_sub (p : Nat.Primes) (x : L.Ef J p) :
     (p.val : L.Ef J p) ∣ action L J p x - x ^ p.val := by
   let := Fact.mk p.property
@@ -297,7 +297,7 @@ private theorem action_val (p : Nat.Primes) (x : L.Ef J p) :
     DeltaRing.isDeltaMap_subtype_subring (L.Ef J p).toSubring (L.delta_mem_Ef J p)
   exact hδ.map_frobenius x
 
-/-- Paper: Proposition 9.1.2, p. 23. The action raises q to its p-th power. -/
+/-- Paper: Proposition I.3.5.2.2, p. 101. The action raises q to its p-th power. -/
 public theorem action_q (L : Ambient P) (J : Ideal P) (p : Nat.Primes) :
     let q := algebraMap P (L.Ef J p) (algebraMap S P Polynomial.X)
     action L J p q = q ^ p.val := by
@@ -309,7 +309,7 @@ public theorem action_q (L : Ambient P) (J : Ideal P) (p : Nat.Primes) :
   exact (local_frob_coeff L p _).trans ((congrArg (algebraMap P (Localization (L.denoms p)))
     (L.adams_q _ p.property.ne_zero)).trans (map_pow _ _ _))
 
-/-- Paper: Proposition 9.1.2, p. 23. The Frobenius on the p-factor commutes with
+/-- Paper: Proposition I.3.5.2.2, p. 101. The Frobenius on the p-factor commutes with
 each map of presentations, by the same identity in the ambient localizations. -/
 public theorem action_map (g : PresentationMap L J L' J') (p : Nat.Primes) (x : L.Ef J p) :
     action L' J' p ⟨g.localized p x, g.maps_fraction p x⟩ =

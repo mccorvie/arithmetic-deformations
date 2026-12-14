@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_SiteTest
-import Masullo.ArithmeticDeformations.II.Sec7g_KernelTotal
-import Masullo.ArithmeticDeformations.II.Sec7g_TestExact_Imports
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.SiteTest
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.KernelTotal
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.TestExact_Imports
 
 /-!
 # Descent under quasi-isomorphisms and kernels of epimorphisms
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955, especially 947 and 951).
+Theorem I.3.2.1.4, p. 84.
 We work with the additive augmentation on an arbitrary family of charts.
 Its projections determine the map uniquely. Evaluation and products preserve
 short exact sequences and quasi-isomorphisms, so the two comparisons of
@@ -40,7 +40,7 @@ theorem levels_map_π {a b : SimplexCategory} (θ : a ⟶ b) (i : (T.U.obj (op b
         restrictAlong K ((T.U.map θ.op).φ i) :=
   Pi.lift_comp_π _ _
 
-/-- Paper: ADII v1, Theorem 7.3.1, p. 16. The augmentation of the product
+/-- Paper: Theorem I.3.2.1.4, p. 84. The augmentation of the product
 diagram given by restriction from the base to every chart. -/
 def augmentation : (Functor.const SimplexCategory).obj (evalAt K X) ⟶ T.levels K where
   app a := Pi.lift (fun i => restrictAlong K (T.π a i))
@@ -178,7 +178,7 @@ private theorem quasiIso_piMap {I : Type} {K L : I → Cx}
 
 end Products
 
-/-- Paper: ADII v1, Theorem 7.3.1, p. 16. A quasi-isomorphism of complexes
+/-- Paper: Theorem I.3.2.1.4, p. 84. A quasi-isomorphism of complexes
 of presheaves preserves and reflects descent for the given test. -/
 theorem satisfies_iff_of_quasiIso (f : K ⟶ L) (hf : QuasiIso f) :
     T.Satisfies K ↔ T.Satisfies L := by
@@ -190,7 +190,7 @@ theorem satisfies_iff_of_quasiIso (f : K ⟶ L) (hf : QuasiIso f) :
   rw [T.levelsMap_app]
   exact quasiIso_piMap _ fun j => h ((T.U.obj (op p)).obj j)
 
-/-- Paper: ADII v1, Theorem 7.3.1, p. 16. If the source and target of
+/-- Paper: Theorem I.3.2.1.4, p. 84. If the source and target of
 an epimorphism satisfy descent, then so does its kernel. -/
 theorem satisfies_kernel (f : K ⟶ L) [Epi f] (hK : T.Satisfies K) (hL : T.Satisfies L) :
     T.Satisfies (kernel f) := by

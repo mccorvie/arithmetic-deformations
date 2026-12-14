@@ -1,10 +1,10 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_CellDiagram
-public import Masullo.ArithmeticDeformations.II.Sec7d_CellPairing
-public import Masullo.ArithmeticDeformations.II.Sec7e_WeightUnit
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.CellDiagram
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.CellPairing
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.WeightUnit
 
-/-! ADII v1, Theorem 7.2.1, pp. 14–15. Joining cells in block order
+/-! Theorem I.1.6.4.3, p. 46. Joining cells in block order
 and then changing the order on the union gives the product of weights. -/
 
 public section

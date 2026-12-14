@@ -1,8 +1,8 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7e_ConstantAlgebra
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.ConstantAlgebra
 
-/-! ADII v1, Theorem 7.2.1, pp. 14–15. Products on the totalization
+/-! Theorem I.1.6.4.3, p. 46. Products on the totalization
 of cosimplicial algebras from products on the simplex weights. -/
 
 noncomputable section

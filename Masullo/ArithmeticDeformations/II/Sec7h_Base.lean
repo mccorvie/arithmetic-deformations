@@ -3,7 +3,7 @@ module
 public import Masullo.ArithmeticDeformations.II.Sec4
 import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 
-/-! ADII v1, §7.3. The two-term resolution of ℤ over the completed base. -/
+/-! §I.3.2.1. The two-term resolution of ℤ over the completed base. -/
 
 public section
 noncomputable section

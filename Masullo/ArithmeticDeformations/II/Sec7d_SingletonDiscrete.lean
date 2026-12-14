@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_WeightedHom
-public import Masullo.ArithmeticDeformations.II.Sec7d_SimplexChains
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.WeightedHom
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.SimplexChains
 
 /-!
 # The simplex-weighted total of discrete modules
 
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`, TeX lines 838–855).
+Theorem I.1.6.4.3, p. 46.
 For the usual resolution of the constant diagram on Δ, evaluation on the identity
 simplex identifies each term of the weighted total with the corresponding term
 of the unnormalized cochains. The Hom differential contributes a sign, corrected
@@ -235,7 +235,7 @@ private theorem comparison_naturality {Y : SimplexCategory ⥤ ModuleCat.{0} R} 
 
 end Comparison
 
-/-- Paper: Theorem 7.2.1, p. 14. For discrete coefficients, unnormalized cochains
+/-- Paper: Theorem I.1.6.4.3, p. 46. For discrete coefficients, unnormalized cochains
 extended by zero are naturally isomorphic to the weighted total for the
 simplex resolution of the constant diagram. -/
 def singletonDiscreteIso (R : Type) [CommRing R] :

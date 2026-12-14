@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.LinearAlgebra.ExteriorPower.BaseChange
-public import Mathlib.LinearAlgebra.TensorProduct.Basis
-public import Mathlib.LinearAlgebra.TensorProduct.Quotient
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PolynomialFrame_Imports
 
-/-! Proof-only imports for the polynomial frame in ADII §7.2. -/
+/-! Compatibility import for the Taylor model in §I.1.7.2. -/

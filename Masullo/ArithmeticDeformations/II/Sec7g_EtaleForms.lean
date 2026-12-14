@@ -6,9 +6,9 @@ public import StacksFrontier.RingTheory.DeRham.PolynomialHomotopy
 /-!
 # Étale pullback of ordinary differential forms
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955, especially 951).
+Theorem I.3.2.1.4, p. 84.
 The base change is degreewise. The generator formula used in `Sec7f` for
-Proposition 7.2.2 (`prop:classfun`, pp. 15–16) identifies a given ℤ-linear map
+Proposition I.1.7.2.1, p. 50 identifies a given ℤ-linear map
 with pullback on that term of the de Rham complex. This argument needs no
 smoothness hypothesis on the base ring.
 -/
@@ -34,7 +34,7 @@ private theorem mapForms_generator [Algebra A B] (a : A) (x : Fin q → A) :
 
 end
 
-/-- Paper: Proposition 7.2.2, p. 15. A ℤ-linear map satisfying the generator
+/-- Paper: Proposition I.1.7.2.1, p. 50. A ℤ-linear map satisfying the generator
 formula is the restriction of the exterior power of the Kähler map. -/
 theorem formsMap_eq_mapExteriorPower (f : A →+* B) (φ : Forms A q →ₗ[ℤ] Forms B q)
     (hφ : ∀ (a : A) (x : Fin q → A), φ (a • ιMulti A q (fun i => D ℤ A (x i))) =
@@ -48,7 +48,7 @@ theorem formsMap_eq_mapExteriorPower (f : A →+* B) (φ : Forms A q →ₗ[ℤ]
   exact (hφ (b 0) (fun i => b i.succ)).trans
     (mapForms_generator (B := B) (b 0) (fun i => b i.succ)).symm
 
-/-- Paper: Theorem 7.3.1, p. 16. Bundle the given pullback as an `A`-linear map,
+/-- Paper: Theorem I.3.2.1.4, p. 84. Bundle the given pullback as an `A`-linear map,
 using the `A`-action through `f` on the target. Its underlying function is `φ`. -/
 @[expose] def formsMapLinear (f : A →+* B) (φ : Forms A q →ₗ[ℤ] Forms B q)
     (hφ : ∀ (a : A) (x : Fin q → A), φ (a • ιMulti A q (fun i => D ℤ A (x i))) =
@@ -65,7 +65,7 @@ using the `A`-action through `f` on the target. Its underlying function is `φ`.
       f a • ιMulti B q (fun i => D ℤ B (f (x i)))) (ω : Forms A q) :
     formsMapLinear f φ hφ ω = φ ω := rfl
 
-/-- Paper: Proposition 7.2.2, p. 15. Pullbacks satisfying the generator formula
+/-- Paper: Proposition I.1.7.2.1, p. 50. Pullbacks satisfying the generator formula
 compose to the pullback for the composite ring map. -/
 theorem formsMap_comp (f : A →+* B) (g : B →+* C) (φ : Forms A q →ₗ[ℤ] Forms B q)
     (ψ : Forms B q →ₗ[ℤ] Forms C q)
@@ -81,7 +81,7 @@ theorem formsMap_comp (f : A →+* B) (g : B →+* C) (φ : Forms A q →ₗ[ℤ
 
 variable {f : A →+* B} {g : B →+* C}
 
-/-- Paper: Theorem 7.3.1, p. 16. Along an étale map, base change for Kähler
+/-- Paper: Theorem I.3.2.1.4, p. 84. Along an étale map, base change for Kähler
 differentials induces base change for their exterior powers in every degree. -/
 theorem isBaseChange_mapExteriorPower (hf : f.Etale) (q : ℕ) :
     letI := f.toAlgebra
@@ -91,7 +91,7 @@ theorem isBaseChange_mapExteriorPower (hf : f.Etale) (q : ℕ) :
   exact DeRhamBaseChange.isBaseChange_exteriorPower (isBaseChange_of_formallyEtale ℤ A B)
     _ (mapExteriorPower_ιMulti ℤ A B q)
 
-/-- Paper: Theorem 7.3.1, p. 16. The generator formula alone suffices to exhibit
+/-- Paper: Theorem I.3.2.1.4, p. 84. The generator formula alone suffices to exhibit
 the given pullback on ordinary `q`-forms as base change along the étale map `f`. -/
 theorem isBaseChange_formsMap (hf : f.Etale) (φ : Forms A q →ₗ[ℤ] Forms B q)
     (hφ : ∀ (a : A) (x : Fin q → A), φ (a • ιMulti A q (fun i => D ℤ A (x i))) =
@@ -101,7 +101,7 @@ theorem isBaseChange_formsMap (hf : f.Etale) (φ : Forms A q →ₗ[ℤ] Forms B
   let := f.toAlgebra
   simpa only [formsMapLinear, LinearMap.copy_eq] using isBaseChange_mapExteriorPower hf q
 
-/-- Paper: Theorem 7.3.1, p. 16. The canonical `B`-linear identification of the
+/-- Paper: Theorem I.3.2.1.4, p. 84. The canonical `B`-linear identification of the
 base change of integral `q`-forms on `A` with integral `q`-forms on `B`. -/
 def etaleFormsEquiv (hf : f.Etale) (q : ℕ) :
     letI := f.toAlgebra
@@ -117,7 +117,7 @@ theorem etaleFormsEquiv_tmul (hf : f.Etale) (b : B) (ω : Forms A q) :
   let := f.toAlgebra
   exact (isBaseChange_mapExteriorPower hf q).equiv_tmul b ω
 
-/-- Paper: Theorem 7.3.1, p. 16. Compute the comparison using any pullback
+/-- Paper: Theorem I.3.2.1.4, p. 84. Compute the comparison using any pullback
 given by the generator formula in `Sec7f`. -/
 theorem etaleFormsEquiv_tmul_of_spec (hf : f.Etale) (φ : Forms A q →ₗ[ℤ] Forms B q)
     (hφ : ∀ (a : A) (x : Fin q → A), φ (a • ιMulti A q (fun i => D ℤ A (x i))) =
@@ -137,7 +137,7 @@ theorem etaleFormsEquiv_tmul_smul_ιMulti_D (hf : f.Etale) (b : B) (a : A) (x : 
   rw [etaleFormsEquiv_tmul, mapForms_generator, mul_smul]
   rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. In an étale tower `A → B → C` the direct
+/-- Paper: Theorem I.3.2.1.4, p. 84. In an étale tower `A → B → C` the direct
 comparison agrees with the two successive comparisons after identifying
 `C ⊗[A] M` with `C ⊗[B] (B ⊗[A] M)`. -/
 theorem etaleFormsEquiv_comp (hf : f.Etale) (hg : g.Etale) (q : ℕ) :

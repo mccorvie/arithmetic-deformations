@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_EtaleNerve
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.EtaleNerve
 public import Mathlib.Algebra.Category.Grp.Ulift
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.HomComplexAugmentation
@@ -8,7 +8,7 @@ public import StacksFrontier.CategoryTheory.Sites.Hypercovering.HomComplexAugmen
 /-!
 # Yoneda comparison for the represented étale nerve
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, lines 926–955, especially 947 and 951).
+Theorem I.3.2.1.4, p. 84.
 The free abelian sheaf on a represented level corepresents evaluation there. This
 identifies the Hom complex with alternating cochains of sections, including its
 augmentation and pullback along refinements. The comparison uses the whole scheme
@@ -113,7 +113,7 @@ end Yoneda
 
 variable {X : Scheme.{0}} (U : AffineHypercover X)
 
-/-- Paper: Theorem 7.3.1, p. 16. Alternating cochains obtained by evaluating an
+/-- Paper: Theorem I.3.2.1.4, p. 84. Alternating cochains obtained by evaluating an
 abelian étale sheaf on the realized levels of the hypercover. -/
 @[expose] def levelCochains :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{0} ⥤ CochainComplex AddCommGrpCat.{1} ℕ :=
@@ -134,7 +134,7 @@ theorem levelCochains_map_f {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{0}}
     ((levelCochains U).map a).f n =
       AddCommGrpCat.uliftFunctor.{1, 0}.map (a.hom.app (op ((levels U) _⦋n⦌))) := rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. The Hom complex of the free abelian sheaves
+/-- Paper: Theorem I.3.2.1.4, p. 84. The Hom complex of the free abelian sheaves
 of the represented nerve is naturally isomorphic to the complex of sections. -/
 def freeAbelianSheafHomCxIso :
     freeAbelianSheafHomCx X.smallEtaleTopology (augmented U) ≅ levelCochains U :=
@@ -178,7 +178,7 @@ private def terminalYonedaIso (X : Scheme.{0}) :
   (IsTerminal.isTerminalObj yoneda _ (etaleIdIsTerminal X)).uniqueUpToIso
     terminalIsTerminal
 
-/-- Paper: Theorem 7.3.1, p. 16. Sections over the augmentation presheaf are
+/-- Paper: Theorem I.3.2.1.4, p. 84. Sections over the augmentation presheaf are
 sections over the identity étale object of `X`, naturally in the sheaf. -/
 def freeAbelianSheafSectionsIso :
     freeAbelianSheafSections X.smallEtaleTopology (augmented U) ≅
@@ -214,7 +214,7 @@ theorem freeAbelianSheafEpsZero_restriction :
   yonedaIso_terminal X.smallEtaleTopology (levelZeroToBase U) (terminalYonedaIso X)
     ((augmentation U).app (op ⦋0⦌)) F
 
-/-- Paper: Theorem 7.3.1, p. 16. In degree zero the Stacks augmentation of
+/-- Paper: Theorem I.3.2.1.4, p. 84. In degree zero the Stacks augmentation of
 cochain complexes is restriction from the base to the zeroth level, after
 identifying degree zero of the single complex with its coefficient group. -/
 theorem freeAbelianSheafEpsNat_restriction :
@@ -259,7 +259,7 @@ theorem levelCochainsPrecomp_app_f (g : levels U ⟶ levels V)
     ((levelCochainsPrecomp g).app F).f n =
       AddCommGrpCat.uliftFunctor.{1, 0}.map (F.obj.map (g.app (op ⦋n⦌)).op) := rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. For any refinement, precomposition on the
+/-- Paper: Theorem I.3.2.1.4, p. 84. For any refinement, precomposition on the
 free abelian sheaf model corresponds to pullback on cochains of sections. -/
 theorem freeAbelianSheafHomCxIso_refinement (f : U.U ⟶ V.U)
     (hf : Functor.whiskerRight f realizeFamily ≫ V.augmentation = U.augmentation) :

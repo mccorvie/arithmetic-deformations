@@ -1,3 +1,5 @@
 module
 
-/-! Proof-only imports for the affine hypercover construction in ADII §7.3. -/
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Imports
+
+/-! Compatibility import for étale descent in §I.3.2.1. -/

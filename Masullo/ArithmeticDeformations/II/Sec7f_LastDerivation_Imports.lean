@@ -1,5 +1,5 @@
 module
 
-public import Mathlib.LinearAlgebra.SymmetricAlgebra.Basic
-public import Mathlib.RingTheory.Kaehler.JacobiZariski
-public import StacksFrontier.AlgebraicGeometry.Crystalline.ModuleDifferentials.FirstOrderExtension
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.LastDerivation_Imports
+
+/-! Compatibility import for the Taylor model in §I.1.7.2. -/

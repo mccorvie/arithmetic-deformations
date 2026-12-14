@@ -3,10 +3,10 @@ module
 public import Masullo.Bridges.Stacks.Envelope
 public import Mathlib.Algebra.MvPolynomial.Rename
 public import TauCeti.RingTheory.DividedPowers.Extension
-public import Masullo.ArithmeticDeformations.IV.Sec5_FreePD_Completion
-import Masullo.ArithmeticDeformations.IV.Sec5_FreePD_Imports
+public import Masullo.PartII.Chapter3.PrimewiseComparison.FreePD_Completion
+import Masullo.PartII.Chapter3.PrimewiseComparison.FreePD_Imports
 
-/-! ADIV v1, Theorem 5.1.2, pp. 28–29 (`thm:p-comparison`, lines 1572–1626).
+/-! Theorem II.3.7.1.2, pp. 202–204.
 
 Only the equations in the zeroth variables are extended to the free presentation.
 We index a positive variable of order `j + 1` by `(i, j)`. The ordinary polynomial
@@ -168,7 +168,7 @@ private theorem freePD_ideal :
 
 end
 
-/-- Paper: ADIV v1, Theorem 5.1.2, p. 29. Before completion the free PD envelope is
+/-- Paper: Theorem II.3.7.1.2, p. 203. Before completion the free PD envelope is
 the polynomial ring over the toric envelope, with variable `(i,j)` for order `j+1`. -/
 def freePDEquiv : Df ≃+* P :=
   (freePD_polynomial (tor) (free) (freePD_ideal S J)).choose
@@ -242,7 +242,7 @@ theorem freePDSection_algebraMap :
   exact (freePDEquiv S J).injective
     ((freePDEquiv_section S J _).trans (freePDEquiv_rename S J a).symm)
 
-/-- The substitution on the presenting ring is the one in ADIV v1, p. 29. -/
+/-- The substitution on the presenting ring is the one in the proof of Theorem II.3.7.1.2, pp. 203–204. -/
 theorem freePDSpecialization_algebraMap :
     let σ : MvPolynomial (V × ℕ) S →ₐ[S] MvPolynomial V S :=
       aeval fun ij => if ij.2 = 0 then X ij.1 else 0
@@ -324,7 +324,7 @@ theorem freePD_retract_hat :
   rw [freePDSpecializationHat, freePDSectionHat, ← adicCompletionRingMap_comp,
     freePD_retract, adicCompletionRingMap_id]
 
-/-- Paper: ADIV v1, Theorem 5.1.2, p. 29. Modulo p the completed free envelope
+/-- Paper: Theorem II.3.7.1.2, p. 203. Modulo p the completed free envelope
 is polynomial in the positive iterates over the reduced completed toric envelope.
 This equivalence requires no regularity hypothesis. -/
 def freePDModPEquiv : (hat Df) ⧸ (pI (hat Df)) ≃+*

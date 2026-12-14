@@ -1,9 +1,9 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Classical
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Classical
 import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 
-/-! ADII v1, Proposition 7.2.2, pp. 15–16. The horizontal contraction with a
+/-! Proposition I.1.7.2.1, p. 50. The horizontal contraction with a
 distinguished last copy. Coefficients may be any module over the last copy,
 in particular the exterior powers of the module of differentials. -/
 
@@ -19,7 +19,7 @@ section
 
 variable (A : SmoothZ)
 
-/-- Paper: Proposition 7.2.2, p. 15. The distinguished last copy in V. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. The distinguished last copy in V. -/
 @[expose] def star (k : ℕ) : A.obj →+* complete (envelope A k).object :=
   (pdSystem (envelope A k).object.dividedPowers).of.comp (vertex A (Fin.last k))
 
@@ -74,7 +74,7 @@ variable {k l m : ℕ}
 
 variable (M : ModuleCat.{0} A.obj)
 
-/-- Paper: Proposition 7.2.2, p. 15. A row with k old blocks and one distinguished
+/-- Paper: Proposition I.1.7.2.1, p. 50. A row with k old blocks and one distinguished
 block. Take k = a+1 for the term Wᵃᵇ, and k = 0 for the augmentation. -/
 @[expose] def rowTerm (k : ℕ) : ModuleCat.{0} A.obj :=
   ModuleCat.of A.obj (slot A k ⊗[A.obj] M)
@@ -124,13 +124,13 @@ private theorem fold_last (k : ℕ) : foldIndex k (Fin.last (k+1)) = Fin.last k 
   rw [foldIndex, Fin.cases_succ]
   rfl
 
-/-- Paper: Proposition 7.2.2, p. 15. Alternating cofaces in the old copies,
+/-- Paper: Proposition I.1.7.2.1, p. 50. Alternating cofaces in the old copies,
 starting with the map from the augmented term. -/
 @[expose] def rowStep (k : ℕ) : rowTerm A M k →ₗ[A.obj] rowTerm A M (k+1) :=
   ∑ i : Fin (k+1), ((-1 : ℤ) ^ i.val) • rowMap A M i.castSucc.succAbove
     (Fin.succAbove_ne_last_last (Fin.castSucc_ne_last i))
 
-/-- Paper: Proposition 7.2.2, p. 15. Multiply the first and last factors. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. Multiply the first and last factors. -/
 def rowFold (k : ℕ) : rowTerm A M (k+1) →ₗ[A.obj] rowTerm A M k :=
   rowMap A M (foldIndex k) (fold_last k)
 
@@ -149,7 +149,7 @@ theorem rowFold_augmentation (x : rowTerm A M 0) : rowFold A M 0 (rowStep A M 0 
   rw [rowStep, Fin.sum_univ_one, Fin.val_zero, pow_zero, one_smul]
   exact fold_zero A M 0 x
 
-/-- Paper: Proposition 7.2.2, p. 15. The contraction identity on every row. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. The contraction identity on every row. -/
 theorem rowFold_identity (k : ℕ) (x : rowTerm A M (k+1)) :
     rowFold A M (k+1) (rowStep A M (k+1) x) + rowStep A M k (rowFold A M k x) = x := by
   have hsucc (i : Fin (k+1)) :
@@ -177,7 +177,7 @@ theorem rowFold_identity (k : ℕ) (x : rowTerm A M (k+1)) :
     rowTerm A M (n+2) →ₗ[A.obj] rowTerm A M (n+1) :=
   rowMap A M (keepStar (σ i).toOrderHom) (by rw [keepStar, Fin.lastCases_last])
 
-/-- Paper: Proposition 7.2.2, p. 15. Normalization of W in the old copies. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. Normalization of W in the old copies. -/
 @[expose] def normalizedRow : (n : ℕ) → Submodule A.obj (rowTerm A M (n+1))
   | 0 => ⊤
   | n+1 => ⨅ i : Fin (n+1), LinearMap.ker (rowDegeneracy A M i)
@@ -241,7 +241,7 @@ section
 
 variable {E : ModuleCat.{0} ℤ} {K : CochainComplex (ModuleCat.{0} ℤ) ℕ}
 
-/-- Paper: Proposition 7.2.2, p. 15. Coordinate description of an augmented
+/-- Paper: Proposition I.1.7.2.1, p. 50. Coordinate description of an augmented
 horizontal row. Only the modules, differential and augmentation are specified.
 There is no hypothesis on cycles or homology. -/
 @[expose] def IsNormalizedRow (A : SmoothZ) (M : ModuleCat.{0} A.obj)
@@ -250,7 +250,7 @@ There is no hypothesis on cycles or homology. -/
     (∀ n x, (c (n+1) (K.d n (n+1) x)).val = rowStep A M (n+1) (c n x).val) ∧
     (∀ x : E, (c 0 (f.f 0 x)).val = rowStep A M 0 (rowUnit A M (e x)))
 
-/-- Paper: Proposition 7.2.2, pp. 15–16. The augmentation into any row of the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The augmentation into any row of the
 indicated form is a quasi-isomorphism by the explicit first-to-last fold. -/
 theorem IsNormalizedRow.quasiIso {A : SmoothZ} {M : ModuleCat.{0} A.obj}
     {f : (CochainComplex.single₀ _).obj E ⟶ K} (h : IsNormalizedRow A M f) : QuasiIso f := by
@@ -399,7 +399,7 @@ theorem rowStep_sq (n : ℕ) (x : rowTerm A M n) :
   (((rowStep A M (n+1)).comp (normalizedRow A M n).subtype).codRestrict _
     (rowStep_mem A M n)).toAddMonoidHom.toIntLinearMap
 
-/-- Paper: Proposition 7.2.2, p. 15. The normalized horizontal complex of W
+/-- Paper: Proposition I.1.7.2.1, p. 50. The normalized horizontal complex of W
 with coefficients in M. -/
 @[expose] def rowComplex : CochainComplex (ModuleCat.{0} ℤ) ℕ :=
   CochainComplex.of (fun n => ModuleCat.of ℤ (normalizedRow A M n))
@@ -434,7 +434,7 @@ theorem rowConstants_apply (x : M) :
     (congrArg (map (𝟙 A) f) (map_one (star A 0))).trans (map_one _)
   exact congrArg (fun y : slot A 1 => y ⊗ₜ[A.obj] x) hb
 
-/-- Paper: Proposition 7.2.2, p. 15. The horizontal augmentation in one
+/-- Paper: Proposition I.1.7.2.1, p. 50. The horizontal augmentation in one
 differential degree. -/
 def rowAugmentation :
     (CochainComplex.single₀ _).obj (ModuleCat.of ℤ M) ⟶ rowComplex A M :=
@@ -452,7 +452,7 @@ theorem rowAugmentation_zero (x : M) :
   erw [rowAugmentation, CochainComplex.fromSingle₀Equiv_symm_apply_f_zero]
   rfl
 
-/-- Paper: Proposition 7.2.2, pp. 15–16. The augmentation of the normalized
+/-- Paper: Proposition I.1.7.2.1, p. 50. The augmentation of the normalized
 horizontal complex with arbitrary coefficients is a quasi-isomorphism. -/
 theorem rowAugmentation_quasiIso : QuasiIso (rowAugmentation A M) := by
   apply IsNormalizedRow.quasiIso (A := A) (M := M)

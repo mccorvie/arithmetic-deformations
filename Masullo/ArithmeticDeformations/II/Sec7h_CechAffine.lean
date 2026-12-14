@@ -1,9 +1,9 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g
-import Masullo.ArithmeticDeformations.II.Sec7h_Core
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Hyperdescent
+import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Core
 
-/-! ADII v1, §7.3, Theorem 7.3.1, p. 16 (`thm:descent`, lines 926–956, especially 947).
+/-! Theorem I.3.2.1.4, p. 84.
 The Čech hypercover of a prescribed étale family of smooth affines. -/
 
 public section
@@ -15,7 +15,7 @@ open scoped Simplicial
 local notation "Sm" => smoothRings.FullSubcategory
 local notation "SpecF" => (smoothRings.ι.op ⋙ Scheme.Spec)
 
-/-- Paper: Theorem 7.3.1, p. 16. A specified small family of smooth affines
+/-- Paper: Theorem I.3.2.1.4, p. 84. A specified small family of smooth affines
 jointly covering a smooth affine by étale morphisms. -/
 structure AffineEtaleCover (A : Sm) (I : Type) where
   B : I → Sm
@@ -460,7 +460,7 @@ private theorem matching (T : Scheme.{0}) (n : ℕ)
 
 end Matching
 
-/-- Paper: Theorem 7.3.1, p. 16. The Čech hypercover of the given affine
+/-- Paper: Theorem I.3.2.1.4, p. 84. The Čech hypercover of the given affine
 étale family. A tuple of length `n + 1` indexes the fibre product of its
 entries over `Spec A`. In degree zero the input affines are used directly. -/
 def hypercover : AffineHypercover (Spec A.obj) where
@@ -565,4 +565,3 @@ end Description
 
 end AffineEtaleCover
 end Masullo.ADII.Descent
-

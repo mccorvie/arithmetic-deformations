@@ -1,6 +1,5 @@
 module
 
-public import StacksFrontier.CategoryTheory.Abelian.RightDerivedPostcompose
-public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedSections.RightDerivedSectionsEssentiallySmall
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.ModuleAcyclic_Imports
 
-/-! Proof-only comparisons for evaluating injective resolutions in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

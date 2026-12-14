@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_AffineBar
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.AffineBar
 public import Mathlib.Algebra.Category.Grp.Abelian
 public import Mathlib.Algebra.Category.Grp.Adjunctions
 public import Mathlib.Algebra.Category.Grp.EpiMono
@@ -8,12 +8,12 @@ public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.ComposableArrows.Basic
 public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
 public import Mathlib.CategoryTheory.RestrictedYoneda
-import Masullo.ArithmeticDeformations.II.Sec7g_BarRepresentables_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.BarRepresentables_Imports
 
 /-!
 # Resolving a restricted representable by chains of charts
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–956).
+Theorem I.3.2.1.4, p. 84.
 For the functorial pullbacks in the last paragraph of the proof, we construct
 the presheaf side of the bar comparison. A simplex at a test chart `T` consists of
 a chain over `Y` and a map from `T` to its first vertex. The augmentation composes
@@ -184,7 +184,7 @@ def isColimit (Y : D) (a : SimplexCategory) :
     ext V x
     exact x.toBase_restrict θ.unop
 
-/-- Paper: Theorem 7.3.1, p. 16. The chart-chain model for functorial
+/-- Paper: Theorem I.3.2.1.4, p. 84. The chart-chain model for functorial
 pullbacks is covariant in the base before applying coefficients. -/
 @[expose] def augmented : D ⥤ SimplicialObject.Augmented (Cᵒᵖ ⥤ Type) where
   obj Y :=

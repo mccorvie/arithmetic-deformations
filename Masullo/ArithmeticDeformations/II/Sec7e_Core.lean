@@ -1,11 +1,11 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d
-import Masullo.ArithmeticDeformations.II.Sec7e_Imports
-import Masullo.ArithmeticDeformations.II.Sec7e_Resolution
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.ChainAlgebras
+import Masullo.PartI.Chapter1.TaylorModel.Totalization.Imports
+import Masullo.PartI.Chapter1.TaylorModel.Totalization.Resolution
 import Mathlib.AlgebraicTopology.SimplexCategory.Augmented.Monoidal
 
-/-! ADII v1, Theorem 7.2.1. Functorial homotopy limits in the integral
+/-! Theorem I.1.6.4.3, p. 46. Functorial homotopy limits in the integral
 commutative ℐ-chain algebra model. -/
 
 public section
@@ -17,7 +17,7 @@ local notation "S" => Polynomial ℤ
 local notation "Sh" => AdicCompletion (Ideal.span (Set.singleton h)) S
 local notation "emptyI" => FintypeCat.of (Fin 0)
 
-/-- Paper: Theorem 7.2.1, p. 14. Discrete commutative algebras in the
+/-- Paper: Theorem I.1.6.4.3, p. 46. Discrete commutative algebras in the
 integral model. Each level is concentrated in degree zero. The identifications
 carry injections to identities, and carry units, products and algebra maps
 to their ordinary counterparts. -/
@@ -158,7 +158,7 @@ private def discreteAlgebras (R : CommRingCat.{0}) : DiscreteAlgebras R where
 
 end DiscreteAlgebraConstruction
 
-/-- Paper: Theorem 7.2.1, p. 14. For a nonzero coefficient ring, the discrete
+/-- Paper: Theorem I.1.6.4.3, p. 46. For a nonzero coefficient ring, the discrete
 base algebra has a nonzero unit. Its external square maps to one and the
 inclusion of a singleton into a two-element index is a quasi-isomorphism. -/
 theorem discrete_base_witness (R : CommRingCat.{0}) [Nontrivial R] :
@@ -174,28 +174,28 @@ theorem discrete_base_witness (R : CommRingCat.{0}) [Nontrivial R] :
   · exact mul_one _
   · exact (inferInstance : QuasiIso (𝟙 (discreteComplex (CommAlgCat.of R R))))
 
-/-- Paper: Theorem 7.2.1, p. 14. The discrete algebra models at Ŝ. -/
+/-- Paper: Theorem I.1.6.4.3, p. 46. The discrete algebra models at Ŝ. -/
 structure DiscreteModel where
   presentation : DiscreteAlgebras (CommRingCat.of Sh)
 
-/-- Paper: Theorem 7.2.1, p. 14. Regard an ordinary Ŝ-algebra as a discrete
+/-- Paper: Theorem I.1.6.4.3, p. 46. Regard an ordinary Ŝ-algebra as a discrete
 algebra in the completed-base category. -/
 def DiscreteModel.embed (M : DiscreteModel) : CommAlgCat.{0} Sh ⥤ IAlgebra :=
   (DiscreteModel.presentation M).embed ⋙ IAlgebra.presentation.inverse
 
-/-- Paper: Theorem 7.2.1, p. 14. The presentation of the discrete embedding is
+/-- Paper: Theorem I.1.6.4.3, p. 46. The presentation of the discrete embedding is
 naturally the given diagram of degree-zero algebras. -/
 theorem DiscreteModel.embed_presentation (M : DiscreteModel) :
     Nonempty (M.embed ⋙ IAlgebra.presentation.functor ≅ (DiscreteModel.presentation M).embed) := by
   exact ⟨Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft _ IAlgebra.presentation.counitIso ≪≫ Functor.rightUnitor _⟩
 
-/-- Paper: Theorem 7.2.1, p. 14. The discrete algebra construction exists
+/-- Paper: Theorem I.1.6.4.3, p. 46. The discrete algebra construction exists
 simultaneously for all maps of completed-base algebras. -/
 theorem exists_discreteModel : Nonempty DiscreteModel := by
   exact ⟨⟨discreteAlgebras (CommRingCat.of Sh)⟩⟩
 
-/-- Paper: Theorem 7.2.1, p. 14. Algebra totalization, including its universal
+/-- Paper: Theorem I.1.6.4.3, p. 46. Algebra totalization, including its universal
 property for families of diagrams. For every family the cone represents maps
 in the localization of the entire diagram category. Its underlying complex is
 naturally equivalent to normalized cochains by a zigzag of quasi-isomorphisms. -/

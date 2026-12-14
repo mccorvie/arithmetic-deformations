@@ -1,14 +1,19 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec9a
+public import Masullo.PartI.Chapter3.Absolute.TaylorComplex
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-import Masullo.ArithmeticDeformations.II.Sec9b_Imports
-import Masullo.ArithmeticDeformations.II.Sec9b_Limits
+import Masullo.PartI.Chapter3.Absolute.ParameterChange_Imports
+import Masullo.PartI.Chapter3.Absolute.ParameterChange.Limits
 import StacksFrontier.Algebra.Category.CommAlgCat.CoconeOfRingCocone
 import StacksFrontier.Algebra.Homology.Embedding.ExtendMap
 
-/-! ADII v1, §9.1, pp. 23–24. The integral operation `q ↦ q^b` for an integer `b`
-invertible in `A` (Proposition 9.1.2, Conjecture 6.2). -/
+/-! Sections I.3.5.1–I.3.5.2, pp. 98–103. The integral operation `q ↦ q^b` for an integer `b`
+invertible in `A` (Proposition I.3.5.2.2, Conjecture 6.2).
+
+The constructions use the Taylor completion at q = 1. Compatibility
+of the maps with the framed complexes concerns this model. Relating
+these maps to the functorial operations on the full Habiro construction
+requires a separate comparison. -/
 
 public section
 noncomputable section
@@ -24,7 +29,7 @@ local notation "hat(" A ")" => AdicCompletion (hIdeal(A)) A
 local notation "Hh" => ToricPresentation.hCompletion.mapHomologicalComplex (ComplexShape.up ℕ)
 attribute [local instance] HasDerivedCategory.standard
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.2), p. 23. For an integer `b`, the
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.2), p. 101. For an integer `b`, the
 data of a `q ↦ q^b` operation on the integral common cosimplicial algebra `K(A)`:
 a ring automorphism in every cosimplicial degree, for every smooth `A` in which `b`
 is invertible. -/
@@ -32,7 +37,7 @@ structure QPowerData (b : ℤ) where
   s (A : SmoothZ) (hb : IsUnit (b : A.obj)) (n : SimplexCategory) :
     (common A).obj n ≃+* (common A).obj n
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.2), p. 23. The laws of the operation:
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.2), p. 101. The laws of the operation:
 it commutes with every cosimplicial operator (hence is an algebra map on the
 totalization), is natural in maps between algebras in which `b` is invertible, is
 semilinear for `q ↦ q^b`, and is the identity modulo `h`. On the graded pieces
@@ -48,7 +53,7 @@ structure QPowerData.Laws {b : ℤ} (F : QPowerData b) : Prop where
   mod_h (A : SmoothZ) (hb : IsUnit (b : A.obj)) (n : SimplexCategory) (x : (common A).obj n) :
     F.s A hb n x - x ∈ Ideal.span {algebraMap Sh ((common A).obj n) (algebraMap S Sh h)}
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.2), p. 23. The operation `q ↦ q^b`:
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.2), p. 101. The operation `q ↦ q^b`:
 data satisfying the laws. -/
 structure QPowerAction (b : ℤ) extends QPowerData b where
   laws : toQPowerData.Laws
@@ -352,7 +357,7 @@ private theorem lift_units {d : ℕ} {R : Type} [CommRing R] [Algebra S R]
   rw [AlgHom.commutes] at h
   exact (congrArg IsUnit (Parameter.scalar_poly (U.blocks n.len) s)).mp h
 
-/-- Paper: Proposition 9.1.2, pp. 23–24. The operation admits compatible
+/-- Paper: Proposition I.3.5.2.2, p. 101. The operation admits compatible
 actions on the blocks of any finite presentation of a lift of A. -/
 private theorem parameterAction_lift (b : ℤ) (hb : b ≠ 0) (A : SmoothZ) (ha : IsUnit (b : A.obj))
     {d : ℕ} {R : Type} [CommRing R] [Algebra S R] (U : ToricPresentation d R)
@@ -371,7 +376,7 @@ private theorem parameterAction_lift (b : ℤ) (hb : b ≠ 0) (A : SmoothZ) (ha 
 
 end ParameterAction
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.2), p. 23. For each nonzero integer `b`
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.2), p. 101. For each nonzero integer `b`
 the substitution `q ↦ q^b` on the constant presentations induces the operation on
 every smooth algebra in which `b` is invertible. -/
 theorem exists_qPowerAction (b : ℤ) (_ : b ≠ 0) : Nonempty (QPowerAction b) := by
@@ -421,7 +426,7 @@ private theorem point_nonzero (A : SmoothZ) (e : A.obj ≃+* ℤ) :
 
 end Point
 
-/-- Paper: Proposition 9.1.2, p. 23. Non-vacuity witness: `b = -1` is invertible
+/-- Paper: Proposition I.3.5.2.2, p. 101. Non-vacuity witness: `b = -1` is invertible
 in every ring, and on the integral point the operation moves `q` in degree zero. -/
 theorem qPowerAction_witness (F : QPowerAction (-1)) :
     ∃ (A : SmoothZ) (_ : A.obj ≃+* ℤ) (hb : IsUnit ((-1 : ℤ) : A.obj)),
@@ -775,7 +780,7 @@ private theorem ca_shift {R : Type} [CommRing R] [Algebra S R] {d : ℕ} (E : Et
 
 end ConstantActionAux
 
-/-- Paper: Proposition 9.1.2, p. 23. In degree zero on the constant lift
+/-- Paper: Proposition I.3.5.2.2, p. 101. In degree zero on the constant lift
 `S ⊗ A`, the operation is the identity on `A` and sends `q` to `q^b`, negative
 powers being taken in the h-adic completion. Such a ring automorphism of the
 completed constant lift exists and is unique when `b` is invertible in `A`. -/
@@ -787,13 +792,13 @@ theorem exists_constantAction (A : SmoothZ) (b : ℤ) (_ : IsUnit (b : A.obj)) :
   obtain ⟨s, hs, -, hu⟩ := ca_exists A.obj b ‹_›
   exact ⟨s, hs, hu⟩
 
-/-- Paper: Proposition 9.1.2, p. 23. The degree-zero operation `s_b` on the
+/-- Paper: Proposition I.3.5.2.2, p. 101. The degree-zero operation `s_b` on the
 completed constant lift. -/
 def constantAction (A : SmoothZ) (b : ℤ) (hb : IsUnit (b : A.obj)) :
     hat(S ⊗[ℤ] A.obj) ≃+* hat(S ⊗[ℤ] A.obj) :=
   (exists_constantAction A b hb).exists.choose
 
-/-- Paper: Proposition 9.1.2, p. 23. The degree-zero operation fixes `A` and
+/-- Paper: Proposition I.3.5.2.2, p. 101. The degree-zero operation fixes `A` and
 sends `q` to `q^b`. -/
 theorem constantAction_spec (A : SmoothZ) (b : ℤ) (hb : IsUnit (b : A.obj)) :
     (∀ a : A.obj, constantAction A b hb (algebraMap (S ⊗[ℤ] A.obj) _ (1 ⊗ₜ a)) =
@@ -814,7 +819,7 @@ private theorem ca_constantAction_mod (A : SmoothZ) (b : ℤ) (hb : IsUnit (b : 
 
 end ConstantActionModH
 
-/-- Paper: proof of Proposition 9.1.2, p. 24. In constant étale parameters the
+/-- Paper: proof of Proposition I.3.5.2.2, p. 101. In constant étale parameters the
 degree-zero operation converts the individual dilation `γᵢ` into `γᵢ^b`:
 `s_b γᵢ = γᵢ^b s_b`, written with nonnegative iterates so that it also covers
 `b < 0`. Dividing by `(q^b - 1) xᵢ` gives `∂_{q^b,i} = Lᵢ ∂_{q,i}` with
@@ -914,7 +919,7 @@ private theorem ca_line_q_ne :
 
 end ConstantActionLine
 
-/-- Paper: Proposition 9.1.2, p. 23. Non-vacuity witness on the integral line
+/-- Paper: Proposition I.3.5.2.2, p. 101. Non-vacuity witness on the integral line
 with `b = -1`: the constant frame `t` exists, the operation fixes `t` and moves `q`. -/
 theorem constantAction_witness :
     ∃ (A : SmoothZ) (_ : A.obj ≃+* Polynomial ℤ) (hb : IsUnit ((-1 : ℤ) : A.obj))
@@ -944,9 +949,9 @@ theorem constantAction_witness :
     rw [← hsq, hne] at hmul
     exact hmul
 
-/-! ### Proposition 9.1.2, Conjecture 6.2: the operation on the totalization -/
+/-! ### Proposition I.3.5.2.2, Conjecture 6.2: the operation on the totalization -/
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.2), p. 23. Semilinear cosimplicial
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.2), p. 101. Semilinear cosimplicial
 morphism induced by `F : QPowerAction b`: the levelwise `s` as a map of cosimplicial
 Ŝ-algebras into the common algebra with scalars restricted along `q ↦ q^b`. -/
 @[expose] def QPowerAction.toCosimplicialHom {b : ℤ} (F : QPowerAction b) (A : SmoothZ)
@@ -961,7 +966,7 @@ morphism induced by `F : QPowerAction b`: the levelwise `s` as a map of cosimpli
     intro x
     exact F.laws.cosimplicial A hb g x
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.2), p. 23. Induced `q ↦ q^b` semilinear
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.2), p. 101. Induced `q ↦ q^b` semilinear
 automorphism on the totalized E∞-algebra `(algebraFunctor T).obj A`. -/
 theorem qPowerAction_totalization {M : DiscreteModel} (T : Totalization M)
     {b : ℤ} (F : QPowerAction b) (A : SmoothZ) (hb : IsUnit (b : A.obj)) :
@@ -1035,7 +1040,7 @@ private def normalized_action {b : ℤ} (F : QPowerAction b) (A : SmoothZ)
     exact congrArg (fun z : (common A).obj ⦋n+1⦌ => (-1 : ℤ)^i.val • z)
       (F.laws.cosimplicial A hb (δ i) x.val).symm)
 
-/-- Paper: Proposition 9.1.2, pp. 23–24. Normalization and extension by zero
+/-- Paper: Proposition I.3.5.2.2, p. 101. Normalization and extension by zero
 carry the operation to a semilinear map with the specified coefficients. -/
 theorem QPowerAction.exists_cochainMap {b : ℤ} (F : QPowerAction b) (A : SmoothZ)
     (hb : IsUnit (b : A.obj)) :
@@ -1061,35 +1066,5 @@ theorem QPowerAction.exists_cochainMap {b : ℤ} (F : QPowerAction b) (A : Smoot
   rfl
 
 end CochainAction
-
-/-- Paper: Proposition 9.1.2 (Conjecture 6.2), pp. 23–24. Existence of a `QPowerAction b`
-whose induced action on `cochains.obj A` intertwines via `framedEquiv` with a `q ↦ q^b`
-semilinear cochain map on the Aomoto–Jackson complex `Hh(P.L)` acting in degree zero as
-`constantAction A b hb` (fixing `A` and sending `q ↦ q^b`). -/
-theorem exists_qPowerAction_framed (b : ℤ) (_ : b ≠ 0) :
-    ∃ F : QPowerAction b,
-      ∀ (A : SmoothZ) (hb : IsUnit (b : A.obj)) {d k : ℕ}
-        (P : FramedPresentation d k (S ⊗[ℤ] A.obj))
-        (_ : ∀ i, ∃ a : A.obj, P.g (MvPolynomial.X i) = 1 ⊗ₜ a),
-        let Rσ := ModuleCat.restrictScalars.{0} (qPow b)
-        let extL := ((Hh).obj P.L).extend ComplexShape.embeddingUpNat
-        let extC := (cochains.obj A).extend ComplexShape.embeddingUpNat
-        let e := framedEquiv P A (fiberEquiv A)
-        ∃ (qCoh : extC ⟶ (Rσ.mapHomologicalComplex (.up ℤ)).obj extC)
-          (ψ : extL ⟶ (Rσ.mapHomologicalComplex (.up ℤ)).obj extL),
-          (∀ (n : ℕ) (x : (cochains.obj A).X n),
-            (((cochains.obj A).extendXIso ComplexShape.embeddingUpNat (i := n) (i' := (n : ℤ)) rfl).hom
-              (qCoh.f (n : ℤ)
-                (((cochains.obj A).extendXIso ComplexShape.embeddingUpNat (i := n) (i' := (n : ℤ)) rfl).inv x))).val =
-              F.s A hb ⦋n⦌ x.val) ∧
-          (∀ x : hat(S ⊗[ℤ] A.obj),
-            (((Hh).obj P.L).extendXIso ComplexShape.embeddingUpNat (i := 0) (i' := (0 : ℤ)) rfl).hom
-              (ψ.f (0 : ℤ)
-                ((((Hh).obj P.L).extendXIso ComplexShape.embeddingUpNat (i := 0) (i' := (0 : ℤ)) rfl).inv
-                  (AdicCompletion.of (Ideal.span (Set.singleton h)) _ (fun _ => x)))) =
-              AdicCompletion.of (Ideal.span (Set.singleton h)) _ (fun _ => constantAction A b hb x)) ∧
-          DerivedCategory.Q.map ψ ≫ Rσ.mapDerivedCategoryFactors.inv.app extL ≫ Rσ.mapDerivedCategory.map e.hom =
-            e.hom ≫ DerivedCategory.Q.map qCoh ≫ Rσ.mapDerivedCategoryFactors.inv.app extC := by
-  sorry
 
 end Masullo.ADII.Scholze

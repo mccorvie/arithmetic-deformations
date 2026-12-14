@@ -1,5 +1,5 @@
 module
 
-public import Mathlib.Algebra.Homology.Functor
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.DiagonalResolution_Imports
 
-/-! Pointwise detection of quasi-isomorphisms for the diagonal resolution in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

@@ -1,9 +1,14 @@
 module
 
 public import Masullo.ArithmeticDeformations.II.Sec6
-import Masullo.ArithmeticDeformations.II.Sec7a_Imports
+import Masullo.PartI.Chapter1.TaylorModel.Presentations.Substitutions_Imports
 
-/-! ADII v1, §7.1. Finite presentations and substitutions over the completed base. -/
+/-! §I.1.6.4. Finite presentations and substitutions over the completed base.
+
+These computations use the Taylor model over Ŝ. The affine comparison
+works with ordinary derived categories. The Habiro comparison and the
+higher compatibilities of the completed structure sheaf require separate
+arguments. -/
 
 public section
 noncomputable section
@@ -19,14 +24,14 @@ section Presentations
 variable {e k : ℕ} {R R' : Type} [CommRing R] [Algebra S R] [CommRing R'] [Algebra S R']
 variable (U : ToricPresentation e R) (V : ToricPresentation k R')
 
-/-- Paper: Definition 7.1.1, p. 13. The completed coefficient algebra with the
-scalar map of §4, before taking any colimit over generating sets. -/
+/-- Paper: Definition I.1.6.4.1, p. 45. The completed coefficient algebra with the
+scalar map of §I.1.4.2, before taking any colimit over generating sets. -/
 @[expose] def coefficient : CommAlgCat.{0} Sh :=
   let Y := OrderRing.localD U.toPresentation ⟨e, ⟨AlgEquiv.refl⟩⟩
   letI := Y.completedBaseMap.toAlgebra
   CommAlgCat.of Sh Y.HLimit
 
-/-- Paper: Definition 7.1.1, p. 13. Every simplex operator preserves the completed scalars. -/
+/-- Paper: Definition I.1.6.4.1, p. 45. Every simplex operator preserves the completed scalars. -/
 theorem blockMap_scalars {a b : ℕ} (f : Fin (a+1) → Fin (b+1)) (s : Sh) :
     U.blockMap f (algebraMap Sh (coefficient (U.blocks a)) s) =
       algebraMap Sh (coefficient (U.blocks b)) s := by
@@ -36,7 +41,7 @@ theorem blockMap_scalars {a b : ℕ} (f : Fin (a+1) → Fin (b+1)) (s : Sh) :
   exact RingHom.congr_fun (B.toPresentation.localCompletedMap_overBase C.toPresentation
     ⟨_, ⟨AlgEquiv.refl⟩⟩ ⟨_, ⟨AlgEquiv.refl⟩⟩ g) s
 
-/-- Paper: Definition 7.1.1, p. 13. The §6 cosimplicial coefficient algebra with
+/-- Paper: Definition I.1.6.4.1, p. 45. The §I.1.7.1 cosimplicial coefficient algebra with
 its canonical action of the completed base in every degree. -/
 @[expose] def finiteCech : SimplexCategory ⥤ CommAlgCat.{0} Sh where
   obj a := coefficient (U.blocks a.len)
@@ -197,8 +202,8 @@ private theorem exists_blockRename (f : red(R) →+* red(R')) (v : Fin e → Fin
 
 end
 
-/-- Paper: Lemma 7.1.2, p. 13. A map of labels compatible after specialization
-acts on the actual completed coefficients by the §4 maps of presentations.
+/-- Paper: Lemma I.1.6.4.2, p. 45. A map of labels compatible after specialization
+acts on the actual completed coefficients by the §I.1.4.2 maps of presentations.
 The same relabelling is made in every block, including when two labels coincide. -/
 theorem exists_substitution (f : red(R) →+* red(R')) (v : Fin e → Fin k)
     (hv : ∀ i, f (Ideal.Quotient.mk _ (U.ε (MvPolynomial.X i))) =
@@ -251,15 +256,15 @@ theorem exists_substitution (f : red(R) →+* red(R')) (v : Fin e → Fin k)
   apply CommAlgCat.hom_ext
   exact AlgHom.toRingHom_injective he
 
-/-- Paper: Lemma 7.1.2, p. 13. The specified natural transformation of completed
+/-- Paper: Lemma I.1.6.4.2, p. 45. The specified natural transformation of completed
 algebras induced by a map on special-fibre values. -/
 def substitution (f : red(R) →+* red(R')) (v : Fin e → Fin k)
     (hv : ∀ i, f (Ideal.Quotient.mk _ (U.ε (MvPolynomial.X i))) =
       Ideal.Quotient.mk _ (V.ε (MvPolynomial.X (v i)))) : finiteCech U ⟶ finiteCech V :=
   (exists_substitution U V f v hv).exists.choose
 
-/-- Paper: Lemma 7.1.2, p. 13. In every simplicial degree the specified substitution
-is the §4 map of completed coefficients induced by the blockwise relabelling. -/
+/-- Paper: Lemma I.1.6.4.2, p. 45. In every simplicial degree the specified substitution
+is the §I.1.4.2 map of completed coefficients induced by the blockwise relabelling. -/
 theorem substitution_spec (f : red(R) →+* red(R')) (v : Fin e → Fin k)
     (hv : ∀ i, f (Ideal.Quotient.mk _ (U.ε (MvPolynomial.X i))) =
       Ideal.Quotient.mk _ (V.ε (MvPolynomial.X (v i)))) (a : SimplexCategory) :
@@ -313,7 +318,7 @@ private theorem coefficientMap_polynomial (g : PresentationMap U.toAmbient U.J V
 
 end
 
-/-- Paper: Lemma 7.1.2, p. 13. Substitution sends every block generator to its
+/-- Paper: Lemma I.1.6.4.2, p. 45. Substitution sends every block generator to its
 labelled image in the same block. -/
 theorem substitution_X (f : red(R) →+* red(R')) (v : Fin e → Fin k)
     (hv : ∀ i, f (Ideal.Quotient.mk _ (U.ε (MvPolynomial.X i))) =
@@ -334,18 +339,18 @@ theorem substitution_X (f : red(R) →+* red(R')) (v : Fin e → Fin k)
 
 end Presentations
 
-/-- Paper: Definition 7.1.1, p. 13. Smooth integral algebras, with every ring
+/-- Paper: Definition I.1.6.4.1, p. 45. Smooth integral algebras, with every ring
 map as a morphism of the full subcategory. -/
 @[expose] def smoothRings : ObjectProperty CommRingCat.{0} := fun A => Algebra.Smooth ℤ A
 
-/-- Paper: Definition 7.1.1, p. 13. The indexing poset consists of all finite
+/-- Paper: Definition I.1.6.4.1, p. 45. The indexing poset consists of all finite
 subsets whose integral subalgebra is the entire ring. -/
 @[expose] def generatingSets (A : CommRingCat.{0}) : Set (Finset A) :=
   {V | Algebra.adjoin ℤ (V : Set A) = ⊤}
 
 variable (A : smoothRings.FullSubcategory)
 
-/-- Paper: Definition 7.1.1, p. 13. Every smooth algebra has a finite generating
+/-- Paper: Definition I.1.6.4.1, p. 45. Every smooth algebra has a finite generating
 set, and any two such sets have a common enlargement. -/
 theorem generatingSets_filtered : IsFiltered (generatingSets A.obj) := by
   classical
@@ -360,7 +365,7 @@ theorem generatingSets_filtered : IsFiltered (generatingSets A.obj) := by
   · intro V W f g
     exact ⟨W, 𝟙 W, Subsingleton.elim _ _⟩
 
-/-- Paper: Definition 7.1.1, p. 13. The constant lift has the finite toric
+/-- Paper: Definition I.1.6.4.1, p. 45. The constant lift has the finite toric
 presentation evaluating each variable at one tensor its indexing element. -/
 theorem exists_stage (V : generatingSets A.obj) :
     ∃ U : ToricPresentation V.val.card (S ⊗[ℤ] A.obj), ∀ i,
@@ -393,18 +398,18 @@ theorem exists_stage (V : generatingSets A.obj) :
   obtain ⟨U, hU⟩ := ToricPresentation.exists_of_eval (inferInstance : Algebra.Smooth S _) ε hε
   exact ⟨U, fun i => (DFunLike.congr_fun hU (MvPolynomial.X i)).trans (MvPolynomial.aeval_X _ _)⟩
 
-/-- Paper: Definition 7.1.1, p. 13. The toric presentation indexed by a
+/-- Paper: Definition I.1.6.4.1, p. 45. The toric presentation indexed by a
 generating set. Its enumeration only identifies the variables with a finite ordinal. -/
 def stage (V : generatingSets A.obj) : ToricPresentation V.val.card (S ⊗[ℤ] A.obj) :=
   (exists_stage A V).choose
 
-/-- Paper: Definition 7.1.1, p. 13. The chosen stage presentation evaluates each
+/-- Paper: Definition I.1.6.4.1, p. 45. The chosen stage presentation evaluates each
 variable at one tensor its indexing element (the constant lift of the label). -/
 theorem stage_eval (V : generatingSets A.obj) (i : Fin V.val.card) :
     (stage A V).ε (MvPolynomial.X i) = (1 : S) ⊗ₜ[ℤ] ((V.val.equivFin.symm i).val : A.obj) :=
   (exists_stage A V).choose_spec i
 
-/-- Paper: Definition 7.1.1, p. 13. Evaluation in the special fibre of the
+/-- Paper: Definition I.1.6.4.1, p. 45. Evaluation in the special fibre of the
 constant lift sends a pure tensor to the product after setting q equal to one. -/
 theorem exists_fiberEquiv :
     ∃! φ : red(S ⊗[ℤ] A.obj) ≃+* A.obj, ∀ (p : S) (x : A.obj),
@@ -437,11 +442,11 @@ theorem exists_fiberEquiv :
   | tmul p x => exact (hF p x).trans (hE p x).symm
   | add z w hz hw => simp only [map_add, ← hz, ← hw]
 
-/-- Paper: Definition 7.1.1, p. 13. The special fibre of the constant lift
+/-- Paper: Definition I.1.6.4.1, p. 45. The special fibre of the constant lift
 identified with the labelled algebra via evaluation. -/
 def fiberEquiv : red(S ⊗[ℤ] A.obj) ≃+* A.obj := (exists_fiberEquiv A).exists.choose
 
-/-- Paper: Definition 7.1.1, p. 13. The label of a variable in the chosen
+/-- Paper: Definition I.1.6.4.1, p. 45. The label of a variable in the chosen
 finite presentation recovers the indexing element in the special fibre. -/
 theorem stage_label (V : generatingSets A.obj) (i : Fin V.val.card) :
     fiberEquiv A (Ideal.Quotient.mk _ ((stage A V).ε (MvPolynomial.X i))) =
@@ -456,7 +461,7 @@ theorem stage_label (V : generatingSets A.obj) (i : Fin V.val.card) :
 
 variable {A} {B : smoothRings.FullSubcategory}
 
-/-- Paper: Definition 7.1.1, p. 13. One can enlarge a target generating set
+/-- Paper: Definition I.1.6.4.1, p. 45. One can enlarge a target generating set
 to accommodate every image label, also when several labels have the same image. -/
 theorem exists_targetStage (f : A ⟶ B) (V : generatingSets A.obj) :
     ∃ W : generatingSets B.obj, ∀ x ∈ V.val, f.hom.hom x ∈ W.val := by
@@ -469,7 +474,7 @@ theorem exists_targetStage (f : A ⟶ B) (V : generatingSets A.obj) :
   intro x hx
   exact Finset.mem_union_right _ (Finset.mem_image_of_mem f.hom.hom hx)
 
-/-- Paper: Definition 7.1.1, p. 13. Relabel each coordinate by its image under
+/-- Paper: Definition I.1.6.4.1, p. 45. Relabel each coordinate by its image under
 the given algebra map, as an index in an enlarged target generating set. -/
 @[expose] def labelMap (f : A ⟶ B) (V : generatingSets A.obj) (W : generatingSets B.obj)
     (hw : ∀ x ∈ V.val, f.hom.hom x ∈ W.val) (i : Fin V.val.card) : Fin W.val.card :=
@@ -486,7 +491,7 @@ private theorem labelMap_value (f : A ⟶ B) (V : generatingSets A.obj) (W : gen
 
 end
 
-/-- Paper: Definition 7.1.1, p. 13. The map of special fibres and the map of
+/-- Paper: Definition I.1.6.4.1, p. 45. The map of special fibres and the map of
 variable labels give the same evaluation. -/
 theorem labelMap_eval (f : A ⟶ B) (V : generatingSets A.obj) (W : generatingSets B.obj)
     (hw : ∀ x ∈ V.val, f.hom.hom x ∈ W.val) (i : Fin V.val.card) :
@@ -500,7 +505,7 @@ theorem labelMap_eval (f : A ⟶ B) (V : generatingSets A.obj) (W : generatingSe
   rw [(fiberEquiv B).apply_symm_apply, stage_label, stage_label]
   exact (labelMap_value f V W hw i).symm
 
-/-- Paper: Definition 7.1.1, p. 13. Substitution corresponding to an algebra
+/-- Paper: Definition I.1.6.4.1, p. 45. Substitution corresponding to an algebra
 map and a target generating set containing the images of the source labels. -/
 @[expose] def stageMap (f : A ⟶ B) (V : generatingSets A.obj) (W : generatingSets B.obj)
     (hw : ∀ x ∈ V.val, f.hom.hom x ∈ W.val) : finiteCech (stage A V) ⟶ finiteCech (stage B W) :=
@@ -529,7 +534,7 @@ private theorem coefficientMap_id {n : ℕ} {T : Type} [CommRing T] [Algebra S T
 
 end
 
-/-- Paper: Lemma 7.1.2, p. 13. Identity substitution acts identically on the
+/-- Paper: Lemma I.1.6.4.2, p. 45. Identity substitution acts identically on the
 entire completed cosimplicial algebra. -/
 theorem stageMap_id (V : generatingSets A.obj) :
     stageMap (𝟙 A) V V (fun _ hx => hx) = 𝟙 _ := by
@@ -554,7 +559,7 @@ theorem stageMap_id (V : generatingSets A.obj) :
     rw [TauCeti.PreLambdaHom.coe_id, id_eq]
   exact (congrArg (coefficientMap _ _) hgid).trans (coefficientMap_id _)
 
-/-- Paper: Lemma 7.1.2, p. 13. Composed substitutions agree on the entire
+/-- Paper: Lemma I.1.6.4.2, p. 45. Composed substitutions agree on the entire
 completed algebra in every degree. -/
 theorem stageMap_comp {C : smoothRings.FullSubcategory} (f : A ⟶ B) (g : B ⟶ C)
     (V : generatingSets A.obj) (W : generatingSets B.obj) (Z : generatingSets C.obj)
@@ -583,7 +588,7 @@ theorem stageMap_comp {C : smoothRings.FullSubcategory} (f : A ⟶ B) (g : B ⟶
   rw [blockLabels_comp, ← MvPolynomial.rename_comp_rename]
   rfl
 
-/-- Paper: Definition 7.1.1, p. 13. The diagram over inclusions of finite generating sets. -/
+/-- Paper: Definition I.1.6.4.1, p. 45. The diagram over inclusions of finite generating sets. -/
 @[expose] def stages (A : smoothRings.FullSubcategory) :
     generatingSets A.obj ⥤ (SimplexCategory ⥤ CommAlgCat.{0} Sh) where
   obj V := finiteCech (stage A V)
@@ -727,7 +732,7 @@ private theorem exists_line_stages :
 
 end
 
-/-- Paper: Definition 7.1.1, p. 13. On the integral line the generator t
+/-- Paper: Definition I.1.6.4.1, p. 45. On the integral line the generator t
 has a nonconstant image on the completed stage, and evaluation t ↦ 0 gives a
 substitution to a stage on the point containing its image. -/
 theorem stage_line_witness :

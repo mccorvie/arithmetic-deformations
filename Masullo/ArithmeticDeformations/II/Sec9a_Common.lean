@@ -2,11 +2,12 @@ module
 
 public import Masullo.ArithmeticDeformations.II.Sec7b
 import Masullo.ArithmeticDeformations.II.Sec7f
-import Masullo.ArithmeticDeformations.II.Sec9a_Fractions
-import Masullo.ArithmeticDeformations.II.Sec9a_Adic
+public import Masullo.PartI.Chapter3.Absolute.Frobenius.Fractions
+public import Masullo.PartI.Chapter3.Absolute.Frobenius.Finite
+import Masullo.PartI.Chapter3.Absolute.Frobenius.Adic
 import StacksFrontier.Algebra.Category.CommAlgCat.CoconeOfRingCocone
 
-/-! ADII v1, Proposition 9.1.2. Pass the operation on the p-factors through
+/-! Proposition I.3.5.2.2. Pass the operation on the p-factors through
 the common diagram, then take the limit of the finite quotients. -/
 
 noncomputable section
@@ -265,7 +266,7 @@ private theorem exists_operation :
   refine ⟨AdicCompletion.liftRingHom I g hc, fun i x => AdicCompletion.ext_evalₐ fun n => ?_⟩
   exact (AdicCompletion.evalₐ_liftRingHom I g hc n _).trans (hg n i x)
 
-/-- Paper: Proposition 9.1.2, p. 23. The limit of the compatible Frobenius
+/-- Paper: Proposition I.3.5.2.2, p. 101. The limit of the compatible Frobenius
 operations on the finite quotients in one simplex degree. -/
 public def operation : PC(p,D(A,a)) →+* PC(p,D(A,a)) :=
   (exists_operation A a p).choose
@@ -273,6 +274,15 @@ public def operation : PC(p,D(A,a)) →+* PC(p,D(A,a)) :=
 private theorem op_gen (i : generatingSets A.obj) (x) :
     operation A a p (gen A a p i x) = gen A a p i (action _ _ p x) :=
   (exists_operation A a p).choose_spec i x
+
+/-- Paper: Proposition I.3.5.2.2, p. 101. On the canonical image of the
+p-factor of each generating stage, the completed operation is the toric
+Frobenius. This formula holds before passing to cohomology. -/
+public theorem operation_on_stage (i : generatingSets A.obj) (x : U(A,a,i).Ef U(A,a,i).J p) :
+    let toStage := fun y => algebraMap D(A,a) (AdicCompletion (primeIdeal p D(A,a)) D(A,a))
+      (((colimit.ι (stages A) i).app a) (includeAt U(A,a,i) p y))
+    operation A a p (toStage x) = toStage (action _ _ p x) := by
+  exact op_gen A a p i x
 
 private theorem op_q : operation A a p q(PC(p,D(A,a))) = q(PC(p,D(A,a))) ^ p.val := by
   let := generatingSets_filtered A
@@ -299,7 +309,7 @@ private theorem scalar_ext {f g : Sh →+* T}
     · exact he
   exact RingHom.congr_fun e s
 
-/-- Paper: Proposition 9.1.2, p. 23. The action is semilinear for the unique
+/-- Paper: Proposition I.3.5.2.2, p. 101. The action is semilinear for the unique
 continuous substitution taking q to its p-th power. -/
 public theorem operation_base (σ : Sh →+* Sh)
     (hσ : σ (algebraMap S Sh Polynomial.X) = (algebraMap S Sh Polynomial.X) ^ p.val)
@@ -378,7 +388,7 @@ public theorem common_regular : Function.Injective (parameter D(A,a) * ·) := by
     rw [Algebra.smul_def, Algebra.smul_def]
     exact hxy
 
-/-- Paper: Proposition 9.1.2, p. 23. The p-factor congruence passes to the
+/-- Paper: Proposition I.3.5.2.2, p. 101. The p-factor congruence passes to the
 limit because multiplication by p can be cancelled with controlled precision. -/
 public theorem operation_lift (x : PC(p,D(A,a))) :
     operation A a p x - x ^ p.val ∈ Ideal.span {(p.val : PC(p,D(A,a)))} := by
@@ -416,7 +426,7 @@ private theorem operation_map {B : SmoothZ} {b : SimplexCategory}
       (fun i y => congrArg π (gens i y))
   exact RingHom.congr_fun he x
 
-/-- Paper: Proposition 9.1.2, p. 23. Every simplex operator intertwines
+/-- Paper: Proposition I.3.5.2.2, p. 101. Every simplex operator intertwines
 the action, including all block duplications and identifications. -/
 public theorem operation_simplex {b : SimplexCategory} (f : a ⟶ b)
     (x : PC(p,D(A,a))) :
@@ -428,7 +438,7 @@ public theorem operation_simplex {b : SimplexCategory} (f : a ⟶ b)
     (ToricPresentation.blockIndex f.toOrderHom) (U.blockIndex_eval f.toOrderHom)).choose
   exact ⟨i, g, fun z => ConcreteCategory.congr_hom ((colimit.ι (stages A) i).naturality f).symm z⟩
 
-/-- Paper: Proposition 9.1.2, p. 23. Naturality in a smooth integral algebra,
+/-- Paper: Proposition I.3.5.2.2, p. 101. Naturality in a smooth integral algebra,
 using any enlargement that contains the image labels. -/
 public theorem operation_natural {B : SmoothZ} (f : A ⟶ B) (x : PC(p,D(A,a))) :
     operation B a p (primeCompletionMap p ((commonMap f).app a).hom x) =

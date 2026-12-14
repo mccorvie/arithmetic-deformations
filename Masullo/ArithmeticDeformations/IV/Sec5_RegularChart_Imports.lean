@@ -1,10 +1,5 @@
 module
 
-public import Mathlib.RingTheory.Localization.LocalizationLocalization
-public import Mathlib.RingTheory.Polynomial.Quotient
-public import Mathlib.RingTheory.Regular.Flat
-public import StacksFrontier.AlgebraicGeometry.Crystalline.DividedPowerEnvelope.SmoothLocalCoordinates
-public import StacksFrontier.RingTheory.Flat.QuotientMap
-public import TauCeti.RingTheory.MvPolynomial.RegularSequence
+public import Masullo.PartII.Chapter3.PrimewiseComparison.RegularChart_Imports
 
-/-! Proof dependencies for local equations of the smooth presentation in ADIV §5.1. -/
+/-! Compatibility import for §II.3.7.1. -/

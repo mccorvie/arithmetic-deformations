@@ -3,7 +3,7 @@ module
 public import Masullo.ArithmeticDeformations.II.Sec7d
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 
-/-! ADII v1, §7.2. Detection of the unit by degree-zero cohomology of ℐ-algebras. -/
+/-! §I.1.6.4. Detection of the unit by degree-zero cohomology of ℐ-algebras. -/
 
 public section
 noncomputable section

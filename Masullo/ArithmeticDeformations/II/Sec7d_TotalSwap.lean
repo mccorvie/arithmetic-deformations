@@ -1,9 +1,9 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_WeightedHom
-public import Masullo.ArithmeticDeformations.II.Sec7d_DoubleHom
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.WeightedHom
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.DoubleHom
 
-/-! Interchange for iterated weighted totalization, ADII v1, Theorem 7.2.1, pp. 14–15. -/
+/-! Interchange for iterated weighted totalization, Theorem I.1.6.4.3, p. 46. -/
 
 public section
 noncomputable section

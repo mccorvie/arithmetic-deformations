@@ -7,12 +7,12 @@ public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Linear.FunctorCategory
 public import Mathlib.CategoryTheory.Preadditive.Projective.Resolution
-import Masullo.ArithmeticDeformations.II.Sec7d_SimplexChains_Imports
+import Masullo.PartI.Chapter1.TaylorModel.Weights.SimplexChains_Imports
 
 /-!
 # Simplex chains resolving the constant diagram
 
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`, TeX lines 838–854).
+Theorem I.1.6.4.3, p. 46.
 We construct the usual resolution mentioned in the proof, using unnormalized
 chains. The representing simplex varies contravariantly and the simplex
 at which the diagram is evaluated varies covariantly.
@@ -112,11 +112,11 @@ instance simplexFree_projective (R : Type) [CommRing R] (a : SimplexCategory) :
 
 end Yoneda
 
-/-- Paper: Theorem 7.2.1, p. 14. The unit module as a constant cosimplicial diagram. -/
+/-- Paper: Theorem I.1.6.4.3, p. 46. The unit module as a constant cosimplicial diagram. -/
 @[expose] def simplexUnit : SimplexCategory ⥤ ModuleCat.{0} R :=
   (Functor.const _).obj (ModuleCat.of R R)
 
-/-- Paper: Theorem 7.2.1, p. 14. The resolution before taking chains.
+/-- Paper: Theorem I.1.6.4.3, p. 46. The resolution before taking chains.
 Every simplex maps to the generator of the constant diagram. -/
 @[expose] def simplexAugmented : SimplicialObject.Augmented (SimplexCategory ⥤ ModuleCat.{0} R) where
   left := simplexFree R
@@ -130,12 +130,12 @@ Every simplex maps to the generator of the constant diagram. -/
         erw [simplexFree_map_desc, Category.comp_id]
         rfl }
 
-/-- Paper: Theorem 7.2.1, p. 14. Unnormalized chains on the standard simplices,
+/-- Paper: Theorem I.1.6.4.3, p. 46. Unnormalized chains on the standard simplices,
 in homological degrees. -/
 @[expose] def simplexChainsNat : ChainComplex (SimplexCategory ⥤ ModuleCat.{0} R) ℕ :=
   (alternatingFaceMapComplex _).obj (simplexFree R)
 
-/-- Paper: Theorem 7.2.1, p. 14. The cohomologically indexed weight for the
+/-- Paper: Theorem I.1.6.4.3, p. 46. The cohomologically indexed weight for the
 resolution of the constant diagram on Δ. Degree `-n` contains all `n`-simplices. -/
 @[expose] def simplexChains : CochainComplex (SimplexCategory ⥤ ModuleCat.{0} R) ℤ :=
   (simplexChainsNat R).extend ComplexShape.embeddingDownNat
@@ -264,7 +264,7 @@ theorem simplexChainsHomEquiv_d (φ : (simplexChains R).X (-(n : ℤ)) ⟶ F) :
 
 end ChainsYoneda
 
-/-- Paper: Theorem 7.2.1, p. 14. Augmentation of the usual simplex resolution,
+/-- Paper: Theorem I.1.6.4.3, p. 46. Augmentation of the usual simplex resolution,
 with the constant unit diagram in cohomological degree zero. -/
 def simplexChainsAugmentation :
     simplexChains R ⟶ (CochainComplex.singleFunctor _ 0).obj (simplexUnit R) :=
@@ -370,14 +370,14 @@ theorem simplexAugmented_quasiIso :
 
 end Augmentation
 
-/-- Paper: Theorem 7.2.1, p. 14. The same resolution packaged in Mathlib's
+/-- Paper: Theorem I.1.6.4.3, p. 46. The same resolution packaged in Mathlib's
 homological grading, before extension to the integers. -/
 @[expose] def simplexProjectiveResolution : ProjectiveResolution (simplexUnit R) where
   complex := simplexChainsNat R
   π := AlternatingFaceMapComplex.ε.app (simplexAugmented R)
   quasiIso := simplexAugmented_quasiIso R
 
-/-- Paper: Theorem 7.2.1, p. 14. The simplex chains resolve the constant unit.
+/-- Paper: Theorem I.1.6.4.3, p. 46. The simplex chains resolve the constant unit.
 Evaluation detects quasi-isomorphisms, and each evaluated standard simplex
 contracts by its extra degeneracy. -/
 instance simplexChainsAugmentation_quasiIso : QuasiIso (simplexChainsAugmentation R) := by

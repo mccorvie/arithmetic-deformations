@@ -1,17 +1,17 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_BarRepresentables
-public import Masullo.ArithmeticDeformations.II.Sec7g_AffineBar
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.BarRepresentables
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.AffineBar
 public import Mathlib.Algebra.Homology.Opposite
 public import Mathlib.CategoryTheory.Preadditive.Yoneda.Basic
 public import Mathlib.CategoryTheory.Sites.Sheaf
 public import Mathlib.CategoryTheory.Preadditive.Injective.Basic
-import Masullo.ArithmeticDeformations.II.Sec7g_BarYoneda_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.BarYoneda_Imports
 
 /-!
 # Yoneda comparison for the affine bar construction
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–956).
+Theorem I.3.2.1.4, p. 84.
 For the functorial pullbacks in the last paragraph, we identify the product
 over chart chains with maps out of the linearized simplicial presheaf.
 The comparison takes a natural transformation to its values on the identity
@@ -182,7 +182,7 @@ private theorem levelYonedaIso_pullback (f : Y ⟶ Z) (a : SimplexCategory) :
 
 end Naturality
 
-/-- Paper: Theorem 7.3.1, p. 16. The affine bar construction is the
+/-- Paper: Theorem I.3.2.1.4, p. 84. The affine bar construction is the
 cosimplicial group of maps out of the linearized chart chains, naturally
 for arbitrary morphisms of bases. -/
 def barYonedaIso : homCosimplicial U F ≅ bar U F :=
@@ -255,7 +255,7 @@ def alternatingHomIso :
     (fun _ ↦ HomologicalComplex.hom_ext _ _ fun _ ↦
       (Category.comp_id _).trans (Category.id_comp _).symm)
 
-/-- Paper: Theorem 7.3.1, p. 16. Alternating bar cochains are naturally
+/-- Paper: Theorem I.3.2.1.4, p. 84. Alternating bar cochains are naturally
 isomorphic to the cochains obtained by applying Hom to the chart resolution. -/
 def barCochainsIso :
     (chains U AddCommGrpCat.free).op ⋙ chainHom F ≅ bar U F ⋙ alternatingCofaceMapComplex _ :=
@@ -344,7 +344,7 @@ theorem restrictedSections_map (f : Y ⟶ Z) :
     (restrictedSections U F).map f.op = (preadditiveYoneda.obj F).map
       (Functor.whiskerRight ((Presheaf.restrictedYoneda U).map f) AddCommGrpCat.free).op := rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. Restriction of sections to the alternating
+/-- Paper: Theorem I.3.2.1.4, p. 84. Restriction of sections to the alternating
 bar cochains, natural for every change of base. -/
 def barAugmentation :
     restrictedSections U F ⋙ CochainComplex.single₀ _ ⟶ bar U F ⋙ alternatingCofaceMapComplex _ :=
@@ -421,7 +421,7 @@ theorem quasiIso_barAugmentation_of_injective [Injective F] (Y : D) :
     ((chainHom F).map ((ε U AddCommGrpCat.free).app Y).op) ((barCochainsIso U F).app (op Y))
     (quasiIso_chainHom F _ (quasiIso_ε U AddCommGrpCat.free Y))
 
-/-- Paper: Theorem 7.3.1, p. 16. For an injective abelian sheaf, sections
+/-- Paper: Theorem I.3.2.1.4, p. 84. For an injective abelian sheaf, sections
 over the restricted representable in degree zero map quasi-isomorphically
 to the alternating cochains on all chart chains over the base. -/
 theorem quasiIso_barAugmentation {J : GrothendieckTopology C}

@@ -1,10 +1,10 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Classical
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Classical
 import TauCeti.RingTheory.DividedPowers.DPMorphism
 
-/-! ADII v1, Proposition 7.2.2, p. 15. Evaluation of the completed polynomial
-blocks on the diagonal. The special-fibre comparison of §4 preserves the first
+/-! Proposition I.1.7.2.1, p. 50. Evaluation of the completed polynomial
+blocks on the diagonal. The special-fibre comparison in §I.1.4.2 preserves the first
 factorial level. This is the PD ideal, so factorial cancellation on the integral
 fibre makes the comparison compatible with divided powers. -/
 
@@ -25,7 +25,7 @@ section
 variable {e k : ℕ} {R R' : Type} [CommRing R] [Algebra S R] [CommRing R'] [Algebra S R']
 variable (U : ToricPresentation e R) (V : ToricPresentation k R')
 
-/-- Paper: Equation (4.1.2), p. 8. The projection to the classical completed fibre. -/
+/-- Paper: Theorem I.1.4.2.1, p. 39. In the Taylor model, the projection to the classical completed fibre. -/
 def specialize : coefficient U →+* complete U.specialEnvelope.object :=
   let F := pdSystem (R := U.C) U.specialEnvelope.object.dividedPowers
   let := (F.of.comp (algebraMap P[e] U.C)).toAlgebra
@@ -88,7 +88,7 @@ private theorem rho_polynomial (p : P[e]) :
   rw [he, RingHom.comp_apply]
   exact E.commutes p
 
-/-- Paper: Proposition 7.2.2, p. 15. Each presentation map specializes to a
+/-- Paper: Proposition I.1.7.2.1, p. 50. Each presentation map specializes to a
 PD morphism. Its factorial completion intertwines the two projections. -/
 theorem specialize_natural (g : PresentationMap U.toAmbient U.J V.toAmbient V.J) :
     ∃ t : U.specialEnvelope.object ⟶ V.specialEnvelope.object,
@@ -202,7 +202,7 @@ private theorem toSpecial_q :
     (Ideal.Quotient.eq_zero_iff_mem.mpr
       (Ideal.mem_span_singleton_self (algebraMap S (S ⊗[ℤ] A.obj) h)))).trans (map_zero _)
 
-/-- Paper: Proposition 7.2.2, p. 15. Send each block to the corresponding
+/-- Paper: Proposition I.1.7.2.1, p. 50. Send each block to the corresponding
 copy of A. The diagonal ideal receives the kernel of the joint evaluation. -/
 theorem exists_stagePD (n : ℕ) :
     ∃ t : ((U).blocks n).specialEnvelope.object ⟶ (envelope A n).object,
@@ -245,7 +245,7 @@ theorem exists_stagePD (n : ℕ) :
   refine ⟨t, fun j i => (RingHom.congr_fun ht _).trans ?_⟩
   simp only [p, MvPolynomial.eval₂Hom_X', x, Equiv.symm_apply_apply]
 
-/-- Paper: Proposition 7.2.2, p. 15. Evaluation before factorial completion. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. Evaluation before factorial completion. -/
 def stagePD (n : ℕ) := (exists_stagePD A V n).choose
 
 /-- The block variable indexed by j and i evaluates to label i at vertex j. -/
@@ -254,7 +254,7 @@ theorem stagePD_X (n : ℕ) (j : Fin (n+1)) (i : Fin d) :
       (MvPolynomial.X (finProdFinEquiv (j,i)))) = vertex A j (V.val.equivFin.symm i).val :=
   (exists_stagePD A V n).choose_spec j i
 
-/-- Paper: Proposition 7.2.2, p. 15. Specialize the finite stage and evaluate
+/-- Paper: Proposition I.1.7.2.1, p. 50. Specialize the finite stage and evaluate
 the classical PD variables, in that order. -/
 @[expose] def evaluate (n : ℕ) :
     coefficient ((U).blocks n) →+* complete (envelope A n).object :=
@@ -290,7 +290,7 @@ section
 
 variable {A B : SmoothZ}
 
-/-- Paper: Proposition 7.2.2, p. 15. Naturality for an arbitrary ring map and
+/-- Paper: Proposition I.1.7.2.1, p. 50. Naturality for an arbitrary ring map and
 any admissible enlargement of the target generating set, even if labels coalesce. -/
 theorem evaluate_stageMap (f : A ⟶ B) (V : generatingSets A.obj) (W : generatingSets B.obj)
     (hw : ∀ x ∈ V.val, f.hom.hom x ∈ W.val) (a : SimplexCategory)
@@ -373,7 +373,7 @@ section
 
 variable (A : SmoothZ) (V : generatingSets A.obj)
 
-/-- Paper: Proposition 7.2.2, p. 15. The strict cosimplicial map on one
+/-- Paper: Proposition I.1.7.2.1, p. 50. The strict cosimplicial map on one
 finite presentation, with the classical target regarded over the completed base. -/
 def stageEvaluation : finiteCech (stage A V) ⟶ nerve A where
   app a := CommAlgCat.ofHom (R := Sh)
@@ -420,7 +420,7 @@ private def evaluationCocone (A : SmoothZ) : Cocone (stages A) where
 
 end
 
-/-- Paper: Proposition 7.2.2, p. 15. The strict map to the classical nerve
+/-- Paper: Proposition I.1.7.2.1, p. 50. The strict map to the classical nerve
 on the common algebra. The action on every stage is fixed by evaluation. -/
 def commonEvaluation : commonFunctor ⟶ diagram where
   app A := colimit.desc (stages A) (evaluationCocone A)

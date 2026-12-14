@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.CategoryTheory.Limits.Shapes.ConcreteCategory
-public import Mathlib.CategoryTheory.Sites.Adjunction
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.SmoothSums_Imports
 
-/-! Proof dependencies for products of sections on the smooth site in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_WeightedHom
-public import Masullo.ArithmeticDeformations.II.Sec7d_SimplexChains
-public import Masullo.ArithmeticDeformations.II.Sec7e_Core
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.WeightedHom
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.SimplexChains
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.Core
 
 /-!
 # Augmented projective weights for totalization
 
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`, TeX lines 838–854).
+Theorem I.1.6.4.3, p. 46.
 The usual resolution of the constant diagram on Δ can be replaced by any
 augmented family as below. Precomposition makes the totals covariant in
 injections. The comparison with simplex chains is made before totalizing,
@@ -81,7 +81,7 @@ private theorem existsLift [P.IsKProjective] [P.IsStrictlyLE 0]
 
 end ResolutionComparison
 
-/-- Paper: Theorem 7.2.1, pp. 14–15. A contravariant family of augmented
+/-- Paper: Theorem I.1.6.4.3, p. 46. A contravariant family of augmented
 weights on Δ. At every nonempty finite set the weight is a projective
 resolution of the constant unit. Injections preserve the augmentation
 even when their source is empty. -/
@@ -137,7 +137,7 @@ theorem quasiIso_precomp_pull (u : I ↪ J) (hI : Nonempty I)
     QuasiIso ((precomp (D.pull u)).app X) :=
   quasiIso_precomp_app X (D.pullEquiv u hI)
 
-/-- Paper: Theorem 7.2.1, pp. 14–15. Weighted totals with extension by
+/-- Paper: Theorem I.1.6.4.3, p. 46. Weighted totals with extension by
 precomposition. The singleton tests follow from the resolution hypotheses. -/
 @[expose] def toSimplexWeights : SimplexWeights R where
   total I := total (D.K I)
@@ -341,7 +341,7 @@ theorem quasiIso_normalizationComparison_app
   rw [D.normalizationComparison_app, quasiIso_iff_comp_left]
   exact D.quasiIso_fromSimplexTotal_app oneI ⟨0⟩ _
 
-/-- Paper: Theorem 7.2.1, pp. 14–15. Given the algebra operations and the
+/-- Paper: Theorem I.1.6.4.3, p. 46. Given the algebra operations and the
 weak equivalence on constants for this family, it suffices to verify the
 additive tests and normalization comparison on ordinary simplex chains. -/
 theorem totalization

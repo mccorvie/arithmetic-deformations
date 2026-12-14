@@ -1,8 +1,5 @@
 module
 
-public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
-public import Mathlib.Algebra.Homology.TotalComplexSymmetry
-public import StacksFrontier.Algebra.Homology.TotalComplexQuasiIso
-public import StacksFrontier.AlgebraicGeometry.CechPushforwardComplex.Basic
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.RowRefinement_Imports
 
-/-! Proof dependencies for the first-quadrant comparison and evaluation of cofaces. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

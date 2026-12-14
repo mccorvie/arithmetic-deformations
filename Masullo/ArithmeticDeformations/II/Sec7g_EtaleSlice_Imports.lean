@@ -1,9 +1,5 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.BaseChangeContinuous
-public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ExtensionByZero.Exactness
-public import StacksFrontier.AlgebraicGeometry.Topologies.SmallEtaleAbelianSheaves
-public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedSections.RightDerivedSectionsEssentiallySmall
-public import StacksFrontier.CategoryTheory.Sites.Cohomology.HigherDirectImage.CompositeRightDerivedFunctors
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.EtaleSlice_Imports
 
-/-! Proof-only imports for the étale restriction comparison in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

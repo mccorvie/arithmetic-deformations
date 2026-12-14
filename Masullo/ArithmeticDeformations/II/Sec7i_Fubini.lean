@@ -2,7 +2,7 @@ module
 
 public import Masullo.ArithmeticDeformations.II.Sec7e
 public import Mathlib.CategoryTheory.Functor.Currying
-public import Masullo.ArithmeticDeformations.II.Sec7i_Coherence
+public import Masullo.PartI.Chapter3.EtaleDescent.Global.Coherence
 import Mathlib.CategoryTheory.ComposableArrows.Basic
 import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
 import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
@@ -10,7 +10,7 @@ import Mathlib.CategoryTheory.PUnit
 import Mathlib.CategoryTheory.Category.ULift
 import Mathlib.CategoryTheory.Localization.Equivalence
 
-/-! The iterated limit in ADII §7.3 and restriction of coherent cones.
+/-! The iterated limit in §I.3.2.1 and restriction of coherent cones.
 All localizations here are taken on the entire diagram category.
 
 The family property supplies a representing object for each diagram.
@@ -303,7 +303,7 @@ private def diagonalEmbedIso {A C J : Type*} [Category* A] [Category* C] [Catego
       𝟙 _ ≫ G.map ((F.map u).app a ≫ (F.obj b).map u)
     rw [Category.comp_id, Category.id_comp, ← G.map_comp, (F.map u).naturality])
 
-/-- Paper: Theorem 7.3.1, p. 16. The iterated limit formula for the algebra
+/-- Paper: Theorem I.3.2.1.4, p. 84. The iterated limit formula for the algebra
 of a bicosimplicial diagram follows from the family property and bijectivity
 of diagonal restriction on coherent cones over the embedded diagram. -/
 public theorem iterated_limit_of_diagonal_restriction {M : DiscreteModel} (T : Totalization M)

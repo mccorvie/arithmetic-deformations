@@ -9,7 +9,7 @@ import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Algebra.MvPolynomial.Rename
 import Mathlib.LinearAlgebra.Finsupp.Pi
 
-/-! ADIV §5.1, auxiliary polynomial algebra for `p_comparison`.
+/-! §II.3.7.1, auxiliary polynomial algebra for `p_comparison`.
 
 For a commutative ring `R`, an arbitrary index type `W`, a prime `p`, and a family `y : W → R`,
 the quotient `R[Xᵢ | i ∈ W] / (Xᵢᵖ - yᵢ)` is a free `R`-module with basis indexed by

@@ -3,12 +3,12 @@ module
 public import Masullo.Foundations.DividedPowers.Factorial
 public import StacksFrontier.AlgebraicGeometry.Crystalline.Differentials.DividedPowerDerivation
 public import StacksFrontier.AlgebraicGeometry.Crystalline.DividedPowerEnvelope.Quotient
-import Masullo.ArithmeticDeformations.II.Sec7f_PDUniversal_Imports
+import Masullo.PartI.Chapter1.TaylorModel.DeRham.PDUniversal_Imports
 
 /-!
 # Extending the distinguished derivation before factorial completion
 
-ADII v1, Proposition 7.2.2, pp. 15–16 (`prop:classfun`, TeX lines 898–920).
+Proposition I.1.7.2.1, p. 50.
 The ordinary envelope of `(P, J)` is taken over `P` with zero PD ideal. The derivations are
 relative to ℤ, so the map from `P` to a first-order extension can have a nonzero
 second component.
@@ -239,7 +239,7 @@ section Extension
 
 variable {P : Type u} [CommRing P] {J : Ideal P}
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Two PD derivations agree on the
+/-- Paper: Proposition I.1.7.2.1, p. 50. Two PD derivations agree on the
 ordinary envelope as soon as they agree on the presentation. -/
 theorem envelopeDerivation_ext
     {hJ : (botDPRing P).ideal.map (RingHom.id P) ≤ J}
@@ -271,7 +271,7 @@ theorem envelopeDerivation_ext
   rw [hz]
   exact map_zero i
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. A ℤ-derivation on the presentation
+/-- Paper: Proposition I.1.7.2.1, p. 50. A ℤ-derivation on the presentation
 with values in an envelope module extends uniquely by the PD chain rule. -/
 theorem existsUnique_envelopeDerivation
     {hJ : (botDPRing P).ideal.map (RingHom.id P) ≤ J}
@@ -315,7 +315,7 @@ private def precompose {B : DividedPowerRing.{u}} {T : DividedPowerRing.{v}}
 
 variable {P : Type u} [CommRing P] {J : Ideal P}
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The same extension property holds
+/-- Paper: Proposition I.1.7.2.1, p. 50. The same extension property holds
 with coefficients in a module over a PD target, restricted along the given PD map. -/
 theorem existsUnique_envelopeDerivation_along
     {hJ : (botDPRing P).ideal.map (RingHom.id P) ≤ J}
@@ -331,7 +331,7 @@ theorem existsUnique_envelopeDerivation_along
   let _ := Module.compHom N φ.toRingHom
   exact existsUnique_envelopeDerivation E d
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. For a PD map to any target
+/-- Paper: Proposition I.1.7.2.1, p. 50. For a PD map to any target
 and a semilinear coefficient map, compatibility of the two derivations on
 the presentation implies compatibility on the whole envelope. -/
 theorem envelopeDerivation_natural
@@ -353,7 +353,7 @@ theorem envelopeDerivation_natural
   have he : postcompose D i = precompose φ D' := envelopeDerivation_ext E h
   exact congrArg (fun d : DividedPowerDerivation ℤ E.object (algebraMap ℤ E.object) N ↦ d x) he
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. A derivation in the distinguished
+/-- Paper: Proposition I.1.7.2.1, p. 50. A derivation in the distinguished
 factor that kills the old presentation kills the image of its entire PD envelope. -/
 theorem envelopeDerivation_zero_on_image
     {hJ : (botDPRing P).ideal.map (RingHom.id P) ≤ J}
@@ -368,7 +368,7 @@ theorem envelopeDerivation_zero_on_image
   have he : precompose φ D = 0 := envelopeDerivation_ext E h
   exact congrArg (fun d : DividedPowerDerivation ℤ E.object (algebraMap ℤ E.object) N ↦ d x) he
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The PD extension of the given
+/-- Paper: Proposition I.1.7.2.1, p. 50. The PD extension of the given
 derivation on the presenting ring, before factorial completion. -/
 def extend
     {hJ : (botDPRing P).ideal.map (RingHom.id P) ≤ J}
@@ -379,7 +379,7 @@ def extend
     DividedPowerDerivation ℤ E.object (algebraMap ℤ E.object) M :=
   (existsUnique_envelopeDerivation E d).exists.choose
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. On any copy in the presentation,
+/-- Paper: Proposition I.1.7.2.1, p. 50. On any copy in the presentation,
 the extension takes exactly the prescribed values. -/
 @[simp] theorem extend_algebraMap
     {hJ : (botDPRing P).ideal.map (RingHom.id P) ≤ J}
@@ -390,7 +390,7 @@ the extension takes exactly the prescribed values. -/
     extend E d (E.algebraMap.toRingHom p) = d p :=
   (existsUnique_envelopeDerivation E d).exists.choose_spec p
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The extension commutes with
+/-- Paper: Proposition I.1.7.2.1, p. 50. The extension commutes with
 maps of presentations and their PD envelopes whenever the given derivations
 commute with the corresponding semilinear map on coefficients. -/
 theorem extend_natural
@@ -457,7 +457,7 @@ private theorem derivation_prod_mem (l : List (ℕ × B)) (hl : ∀ p ∈ l, p.2
         exact Submodule.smul_mem_smul
           (B.dividedPowers.pdFiltration_antitone (by omega) h) Submodule.mem_top
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 16. A PD derivation lowers
+/-- Paper: Proposition I.1.7.2.1, p. 50. A PD derivation lowers
 divided order by at most one. -/
 theorem pdDerivation_mem_pdFiltration_smul (n : ℕ) {x : B}
     (hx : x ∈ B.dividedPowers.pdFiltration (n + 1)) :
@@ -474,7 +474,7 @@ theorem pdDerivation_mem_pdFiltration_smul (n : ℕ) {x : B}
       (B.dividedPowers.list_prod_dpow_mem_pdFiltration (l i) (hl i)
         ((Nat.le_succ n).trans (hw i))) Submodule.mem_top
 
-/-- Paper: ADII v1, Proposition 7.2.2, pp. 15–16. For the factorial
+/-- Paper: Proposition I.1.7.2.1, p. 50. For the factorial
 filtration `F n = n! I^[n]`, a PD derivation carries `F (n+1)` into
 `F n • M`. This gives the continuity estimate before completion. -/
 theorem pdDerivation_mem_pdSystem_smul (n : ℕ) {x : B}
@@ -494,7 +494,7 @@ theorem pdDerivation_mem_pdSystem_smul (n : ℕ) {x : B}
   · rw [smul_add]
     exact Submodule.add_mem _ h₁ h₂
 
-/-- Paper: ADII v1, Proposition 7.2.2, pp. 15–16. For a module restricted
+/-- Paper: Proposition I.1.7.2.1, p. 50. For a module restricted
 along a PD map, the same estimate holds with the target's factorial filtration. -/
 theorem pdDerivation_mem_pdSystem_smul_along (T : DividedPowerRing.{v})
     (φ : DividedPowers.DPMorphism B.dividedPowers T.dividedPowers)

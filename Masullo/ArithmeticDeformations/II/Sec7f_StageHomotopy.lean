@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_StageHomotopy_Stage
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.StageHomotopy_Stage
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 public import Mathlib.Algebra.Homology.QuasiIso
 import StacksFrontier.AlgebraicTopology.SimplicialObject.Homotopy.Cosimplicial
@@ -8,7 +8,7 @@ import StacksFrontier.AlgebraicTopology.SimplicialObject.Homotopy.Cosimplicial
 /-!
 # The section and homotopy for classical stage evaluation
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, lines 887–896).
+Proposition I.1.7.2.1, p. 50.
 The section uses the tensor inclusion formula `VertexPresentation` and
 smooth lifting at one vertex. On the stage the homotopy
 independently chooses a lift or the original variable at each vertex.
@@ -128,7 +128,7 @@ private theorem stageMix_one (n : ℕ) :
   intro j i
   rw [stageMix_variable, mixedVariable, ite_eq_right (one_ne_zero : (1 : Fin 2) ≠ 0)]
 
-/-- Paper: Proposition 7.2.2, p. 15. Replace every block variable by the
+/-- Paper: Proposition I.1.7.2.1, p. 50. Replace every block variable by the
 chosen lift of its label in that block. -/
 def stageProjection : completedStage A V ⟶ completedStage A V where
   app a := pdModules.map (liftPD (stageMix A V (fun _ : Fin (a.len+1) => 0)))
@@ -143,7 +143,7 @@ private def interpolateStage (a : SimplexCategory) (s : (Δ[1] : SSet.{0}).obj (
     (completedStage A V).obj a ⟶ (completedStage A V).obj a :=
   pdModules.map (liftPD (stageMix A V (stdSimplex.objEquiv s).toOrderHom))
 
-/-- Paper: Proposition 7.2.2, p. 15. The two ends of the simplex homotopy
+/-- Paper: Proposition I.1.7.2.1, p. 50. The two ends of the simplex homotopy
 are the simultaneous substitution and the identity. -/
 theorem stageProjection_homotopy :
     Nonempty (Homotopy ((Alt).map (stageProjection A V)) (𝟙 _)) := by
@@ -277,7 +277,7 @@ end Tensor
 
 section Inverse
 
-/-- Paper: Proposition 7.2.2, p. 15. Use the ordinary envelope universal
+/-- Paper: Proposition I.1.7.2.1, p. 50. Use the ordinary envelope universal
 property with target the completed polynomial stage. -/
 def stageSectionPD (hA : VertexPresentation A) (n : ℕ) :
     (envelope A n).object ⟶ pdCompletion (stageRing A V n) :=
@@ -301,7 +301,7 @@ theorem stageSectionPD_natural (hA : VertexPresentation A) {n m : ℕ}
     reindex_vertex, stageSectionPD_vertex]
   exact stageLift_natural A V u j x
 
-/-- Paper: Proposition 7.2.2, p. 15. The cosimplicial section associated to
+/-- Paper: Proposition I.1.7.2.1, p. 50. The cosimplicial section associated to
 the single smooth lift, extended using the original factorial levels. -/
 @[expose] def completedStageSection (hA : VertexPresentation A) :
     completedNerve A ⟶ completedStage A V where
@@ -366,7 +366,7 @@ theorem completedStageEvaluation_section (hA : VertexPresentation A) :
   erw [Functor.map_comp] at he
   exact he
 
-/-- Paper: Proposition 7.2.2, p. 15. The alternating cofaces of the polynomial
+/-- Paper: Proposition I.1.7.2.1, p. 50. The alternating cofaces of the polynomial
 stage retract onto those of the nerve up to the vertexwise homotopy. -/
 theorem completedStageEvaluation_homotopy (hA : VertexPresentation A) :
     Nonempty (Homotopy ((Alt).map (completedStageEvaluation A V) ≫
@@ -381,7 +381,7 @@ theorem completedStageSection_homotopy (hA : VertexPresentation A) :
   rw [← Functor.map_comp, completedStageSection_evaluation, (Alt).map_id]
   exact ⟨Homotopy.refl _⟩
 
-/-- Paper: Proposition 7.2.2, p. 15. Objectwise homotopy equivalence for the
+/-- Paper: Proposition I.1.7.2.1, p. 50. Objectwise homotopy equivalence for the
 classical stage comparison, with the actual evaluation as forward map. -/
 @[expose] def completedStageHomotopyEquiv (hA : VertexPresentation A) :
     HomotopyEquiv ((Alt).obj (completedStage A V)) ((Alt).obj (completedNerve A)) where
@@ -390,7 +390,7 @@ classical stage comparison, with the actual evaluation as forward map. -/
   homotopyHomInvId := (completedStageEvaluation_homotopy A V hA).some
   homotopyInvHomId := (completedStageSection_homotopy A V hA).some
 
-/-- Paper: Proposition 7.2.2, p. 15. The map induced by evaluation of the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The map induced by evaluation of the
 completed classical stage is a quasi-isomorphism on alternating cofaces. -/
 theorem quasiIso_completedStageEvaluation (hA : VertexPresentation A) :
     QuasiIso ((Alt).map (completedStageEvaluation A V)) :=

@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Evaluation
-public import Masullo.ArithmeticDeformations.II.Sec7b_PDCompletion
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Evaluation
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PDCompletion
 public import Mathlib.AlgebraicTopology.SimplicialObject.Basic
-import Masullo.ArithmeticDeformations.II.Sec7b_SmoothSection
+import Masullo.PartI.Chapter1.TaylorModel.DeRham.SmoothSection
 
 /-!
 # The objectwise classical comparison at a finite stage
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, lines 887–896). Work over
+Proposition I.1.7.2.1, p. 50. Work over
 the integers throughout. A section at a single vertex determines a section
 on the nerve. The homotopy uses the original factorial quotient towers.
 -/
@@ -27,7 +27,7 @@ variable (A : SmoothZ) (V : generatingSets A.obj)
 local notation "B[" n "]" => ToricPresentation.blocks (stage A V) n
 local notation "d" => V.val.card
 
-/-- Paper: Proposition 7.2.2, p. 15. The ordinary special envelope of the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The ordinary special envelope of the
 polynomial stage in cosimplicial degree `n`, before factorial completion. -/
 @[expose] def stageRing (n : ℕ) : DividedPowerRing.{0} :=
   (B[n]).specialEnvelope.object
@@ -156,12 +156,12 @@ section Forward
     rw [reindex_comp, Category.id_comp]
     rfl
 
-/-- Paper: Proposition 7.2.2, p. 15. The completed classical envelopes in a
+/-- Paper: Proposition I.1.7.2.1, p. 50. The completed classical envelopes in a
 single polynomial stage, viewed as cosimplicial integral modules. -/
 @[expose] def completedStage : CosimplicialObject (ModuleCat.{0} ℤ) :=
   stageEnvelopes A V ⋙ pdCompletionFunctor ⋙ pdModules
 
-/-- Paper: Proposition 7.2.2, p. 15. The integral modules of the completed nerve. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. The integral modules of the completed nerve. -/
 @[expose] def completedNerve : CosimplicialObject (ModuleCat.{0} ℤ) :=
   nerveEnvelopes A ⋙ pdCompletionFunctor ⋙ pdModules
 
@@ -192,7 +192,7 @@ theorem completedStage_map_specialize {a b : SimplexCategory} (u : a ⟶ b)
   app a := stagePD A V a.len
   naturality {_ _} u := stagePD_natural A V u.toOrderHom
 
-/-- Paper: Proposition 7.2.2, p. 15. The forward morphism is obtained by
+/-- Paper: Proposition I.1.7.2.1, p. 50. The forward morphism is obtained by
 factorial completion of the actual evaluations `stagePD`. -/
 @[expose] def completedStageEvaluation : completedStage A V ⟶ completedNerve A :=
   Functor.whiskerRight (stagePDTransformation A V) (pdCompletionFunctor ⋙ pdModules)
@@ -266,7 +266,7 @@ theorem stageVariable_mod {n : ℕ} (j k : Fin (n+1)) (i : Fin d) :
   obtain ⟨p, _, hk, hp⟩ := exists_stageAug A V n
   rw [Ideal.Quotient.eq, ← hk, RingHom.mem_ker, map_sub, hp, hp, sub_self]
 
-/-- Paper: Proposition 7.2.2, p. 15. Smoothness lifts the labels at one
+/-- Paper: Proposition I.1.7.2.1, p. 50. Smoothness lifts the labels at one
 vertex to a single ring homomorphism into the completed stage. -/
 theorem exists_stageLiftZero :
     ∃ s : A.obj →+* pdCompletion (stageRing A V 0), ∀ i : Fin d,

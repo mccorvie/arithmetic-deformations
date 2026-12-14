@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7b_PDCompletion
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PDCompletion
 public import Masullo.GeneralBases.Sec4_Contraction
 public import Mathlib.LinearAlgebra.Projection
 
 /-!
 # Completed constants in the local column
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX lines 898–916).
+Proposition I.1.7.2.1, p. 50.
 The variable differences vanish on the section. Evaluation there keeps the
 coefficient at exponent zero. The completion uses the joint divided powers,
 including those of the base, while the relative forms use the augmentation
@@ -34,7 +34,7 @@ local notation "K" n:arg => (PDPoly.Mixed.jointLevel D d n • (⊤ : Submodule 
 
 section Polynomial
 
-/-- Paper: ADII Proposition 7.2.2, p. 15. On the section where every variable
+/-- Paper: Proposition I.1.7.2.1, p. 50. On the section where every variable
 difference vanishes, evaluation reads the coefficient at the zero exponent. -/
 theorem joint_augmentation_eq_repr (f : B) :
     dividedPowerPolynomialAugmentation D (Fin d) f = (PDPoly.basis D d).repr f 0 := by
@@ -120,12 +120,12 @@ end Polynomial
 
 section Completion
 
-/-- Paper: ADII Proposition 7.2.2, p. 15. Include the factorial completion of
+/-- Paper: Proposition I.1.7.2.1, p. 50. Include the factorial completion of
 the old envelope in the completion for the joint ideal. -/
 def completedJointInclusion : pdCompletion D ⟶ pdCompletion W :=
   pdCompletionFunctor.map (jointInclusion D d)
 
-/-- Paper: ADII Proposition 7.2.2, p. 15. The section evaluates a completed
+/-- Paper: Proposition I.1.7.2.1, p. 50. The section evaluates a completed
 polynomial in the completed base, even for nonzero base divided powers. -/
 def completedJointConstant : pdCompletion W ⟶ pdCompletion D :=
   pdCompletionFunctor.map (jointConstant D d)
@@ -248,7 +248,7 @@ end ScalarLimits
 
 section ZeroForms
 
-/-- Paper: ADII Proposition 7.2.2, p. 15. Degree-zero relative forms completed
+/-- Paper: Proposition I.1.7.2.1, p. 50. Degree-zero relative forms completed
 for the joint filtration identify with the joint ring completion. -/
 def jointZeroEquiv : ↥L ≃+ pdCompletion W :=
   (scalarLimitEquiv F e₀).toAddEquiv
@@ -357,7 +357,7 @@ end ZeroForms
 
 section Projector
 
-/-- Paper: ADII Proposition 7.2.2, p. 15. The degree-zero projector onto the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The degree-zero projector onto the
 completed old envelope in the local relative column. -/
 def jointZeroProjector : ↥L →ₗ[D] ↥L :=
   (jointZeroInclusion D d).comp (jointZeroConstant D d)
@@ -415,7 +415,7 @@ theorem jointZeroProjector_inclusion (a : pdCompletion D) :
     jointZeroProjector D d (jointZeroInclusion D d a) = jointZeroInclusion D d a := by
   rw [jointZeroProjector_apply, jointZeroConstant_inclusion]
 
-/-- Paper: ADII Proposition 7.2.2, p. 15. The local degree-zero projector
+/-- Paper: Proposition I.1.7.2.1, p. 50. The local degree-zero projector
 has image exactly the completed base included as constant forms. -/
 theorem jointZeroProjector_isProj :
     letI := Module.compHom (pdCompletion D) (toPDCompletion D).toRingHom

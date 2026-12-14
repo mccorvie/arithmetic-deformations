@@ -1,6 +1,5 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7i_Diagonal
-public import Masullo.ArithmeticDeformations.II.Sec7i_Complete
+public import Masullo.PartI.Chapter3.EtaleDescent.Global.BarAffine_Imports
 
-/-! Proof-only imports for the affine comparison of the bar construction in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

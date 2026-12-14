@@ -1,6 +1,5 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_AdditiveTransport
-public import Mathlib.Algebra.Homology.HomologySequenceLemmas
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.KernelTotal_Imports
 
-/-! Proof-only imports for the additive kernel comparison in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

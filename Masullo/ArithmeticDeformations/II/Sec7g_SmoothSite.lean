@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_SmallCharts
-public import Masullo.ArithmeticDeformations.II.Sec7h_Core
-import Masullo.ArithmeticDeformations.II.Sec7g_SmoothSite_Imports
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.SmallCharts
+public import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Core
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.SmoothSite_Imports
 
 /-!
 # The étale topology on smooth affine test schemes
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955). The big
+Theorem I.3.2.1.4, p. 84. The big
 smooth site in the proof has an affine basis. We use its small model `C` and
 keep all scheme maps between charts. To pull back a covering arrow we work
 in schemes and choose an affine open around a point of the fibre product.
@@ -30,7 +30,7 @@ end
 
 variable {A : C}
 
-/-- Paper: Theorem 7.3.1, p. 16. Every point of a smooth ℤ-scheme has an
+/-- Paper: Theorem I.3.2.1.4, p. 84. Every point of a smooth ℤ-scheme has an
 affine open neighbourhood represented by a small chart. -/
 theorem exists_openImmersion_chart {X : Scheme.{0}} (hX : smoothSchemes X) (x : X) :
     ∃ (B : C) (j : U.obj B ⟶ X), IsOpenImmersion j ∧ x ∈ Set.range j := by
@@ -64,7 +64,7 @@ theorem exists_etale_chart_lift {X Y : Scheme.{0}} (f : U.obj A ⟶ X)
   · rw [hg, Scheme.Hom.comp_apply, hz, hx]
   · rw [Scheme.Hom.comp_apply, hz, hy]
 
-/-- Paper: Theorem 7.3.1, p. 16. The étale topology on smooth affine
+/-- Paper: Theorem I.3.2.1.4, p. 84. The étale topology on smooth affine
 ℤ-schemes. A sieve covers when its étale arrows are jointly surjective. -/
 def etaleTopology : GrothendieckTopology C where
   sieves A := {S | ∀ x : U.obj A, ∃ (B : C) (f : B ⟶ A),

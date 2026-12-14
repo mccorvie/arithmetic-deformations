@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.AB
-public import StacksFrontier.Algebra.Homology.DerivedCategory.Products
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.TestExact_Imports
 
-/-! Proof-only imports for exact products in the descent tests of ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

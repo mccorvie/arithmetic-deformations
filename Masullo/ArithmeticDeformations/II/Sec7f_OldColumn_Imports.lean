@@ -1,6 +1,5 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7b_Reduction
-public import Mathlib.AlgebraicTopology.DoldKan.Degeneracies
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.OldColumn_Imports
 
-/-! Proof-only imports for the splitting of the old-copy normalization in ADII §7.2. -/
+/-! Compatibility import for the Taylor model in §I.1.7.2. -/

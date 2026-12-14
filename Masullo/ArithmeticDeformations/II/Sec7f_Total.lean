@@ -2,7 +2,7 @@ module
 
 public import Masullo.GeneralBases.Sec5
 
-/-! ADII v1, Proposition 7.2.2, pp. 15–16. Assemble the two augmentations
+/-! Proposition I.1.7.2.1, p. 50. Assemble the two augmentations
 of a functorial first quadrant double complex into strict maps to its total.
 The hypotheses about homology are on individual rows and columns. -/
 
@@ -74,7 +74,7 @@ private theorem natural_component (u : L ⋙ row ⟶ D) {X Y : J} (f : X ⟶ Y) 
   exact (congrArg (· ≫ ((u.app Y).f p).f 0)
     (CochainComplex.single₀_map_f_zero ((L.map f).f p)).symm).trans h
 
-/-- Paper: Proposition 7.2.2, p. 15. The map from the Čech complex into
+/-- Paper: Proposition I.1.7.2.1, p. 50. The map from the Čech complex into
 the total, functorial in a diagram of augmented columns. -/
 def fromRow (u : L ⋙ row ⟶ D) : L ⟶ D ⋙ tot where
   app X := edge (u.app X)
@@ -88,7 +88,7 @@ def fromRow (u : L ⋙ row ⟶ D) : L ⟶ D ⋙ tot where
       ← Category.assoc, natural_component, Category.assoc, Category.assoc]
     exact congrArg (((u.app X).f p).f 0 ≫ ·) (ιTotal_map _ _ (D.map f) upN p 0 p rfl).symm
 
-/-- Paper: Proposition 7.2.2, p. 15. The map from the de Rham complex into
+/-- Paper: Proposition I.1.7.2.1, p. 50. The map from the de Rham complex into
 the same total. The Koszul flip has sign one in column zero. -/
 def fromColumn (v : R ⋙ row ⟶ D ⋙ flipB) : R ⟶ D ⋙ tot where
   app X := flippedEdge (B := D.obj X) (v.app X)
@@ -103,13 +103,13 @@ def fromColumn (v : R ⋙ row ⟶ D ⋙ flipB) : R ⟶ D ⋙ tot where
     exact congrArg (((v.app X).f q).f 0 ≫ ·)
       (ιTotal_map _ _ (D.map f) upN 0 q q (Nat.zero_add q)).symm
 
-/-- Paper: Proposition 7.2.2, pp. 15–16. Pointwise quasi-isomorphisms on
+/-- Paper: Proposition I.1.7.2.1, p. 50. Pointwise quasi-isomorphisms on
 the augmented columns give a natural comparison into the total complex. -/
 theorem fromRow_quasiIso (u : L ⋙ row ⟶ D) (hu : ∀ X p, QuasiIso ((u.app X).f p)) (X : J) :
     QuasiIso ((fromRow u).app X) :=
   AffineCris.quasiIso_of_rowEdge _ (u.app X) (hu X) _ (edge_f _)
 
-/-- Paper: Proposition 7.2.2, pp. 15–16. The same conclusion on the other
+/-- Paper: Proposition I.1.7.2.1, p. 50. The same conclusion on the other
 edge follows from the row comparisons. -/
 theorem fromColumn_quasiIso (v : R ⋙ row ⟶ D ⋙ flipB) (hv : ∀ X q, QuasiIso ((v.app X).f q)) (X : J) :
     QuasiIso ((fromColumn v).app X) :=
@@ -124,7 +124,7 @@ local notation "row" => Functor.mapHomologicalComplex (CochainComplex.single₀ 
 local notation "flipB" => flipFunctor V upN upN
 local notation "tot" => totalFunctor V upN upN upN
 
-/-- Paper: Proposition 7.2.2, p. 15. Data still needed to differentiate
+/-- Paper: Proposition I.1.7.2.1, p. 50. Data still needed to differentiate
 the rows in the distinguished copy. Each differential is natural and commutes
 with the horizontal differential by its type. -/
 structure VerticalDifferential (R : J ⥤ CochainComplex V ℕ) (W : ℕ → J ⥤ CochainComplex V ℕ)

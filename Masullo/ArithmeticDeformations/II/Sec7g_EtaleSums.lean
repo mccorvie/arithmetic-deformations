@@ -5,7 +5,7 @@ public import Mathlib.AlgebraicGeometry.Sites.Etale
 /-!
 # Sections over disjoint unions on the small étale site
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, lines 947 and 951).
+Theorem I.3.2.1.4, p. 84.
 Restriction to the summands of a scheme coproduct gives a product cone
 for any étale sheaf. The summands may be non-affine and the family may
 be empty or infinite.
@@ -23,7 +23,7 @@ variable {X : Scheme.{u}} {D : Type*} [Category* D]
 variable (F : Sheaf X.smallEtaleTopology D)
 variable {ι : Type u} {Y : ι → X.Etale} {Z : X.Etale}
 
-/-- Paper: Theorem 7.3.1, p. 16. The empty family covers any empty étale
+/-- Paper: Theorem I.3.2.1.4, p. 84. The empty family covers any empty étale
 object, so its object of sections is terminal. -/
 def etaleEmptySectionsIsTerminal (W : X.Etale) [IsEmpty W.left] :
     IsTerminal (F.obj.obj (op W)) := by
@@ -45,7 +45,7 @@ private theorem etaleCoproduct_cover (c : ∀ i, Y i ⟶ Z)
 
 end Cover
 
-/-- Paper: Theorem 7.3.1, p. 16. For a disjoint union in schemes, restriction
+/-- Paper: Theorem I.3.2.1.4, p. 84. For a disjoint union in schemes, restriction
 to the components exhibits the sections of an étale sheaf as a product.
 This universal property works even without chosen products in the target. -/
 def etaleCoproductSectionsIsLimit (c : ∀ i, Y i ⟶ Z)
@@ -70,7 +70,7 @@ def etaleCoproductSectionsIsLimit (c : ∀ i, Y i ⟶ Z)
 
 variable [HasProducts.{u} D]
 
-/-- Paper: Theorem 7.3.1, p. 16. Sections on a scheme coproduct are the
+/-- Paper: Theorem I.3.2.1.4, p. 84. Sections on a scheme coproduct are the
 product of the sections on its summands, including for an empty family. -/
 def etaleCoproductSectionsIso (c : ∀ i, Y i ⟶ Z)
     (h : IsColimit (Cofan.mk Z.left (fun i => (c i).left))) :
@@ -91,7 +91,7 @@ theorem etaleCoproductSectionsIso_inv_map (c : ∀ i, Y i ⟶ Z)
     (etaleCoproductSectionsIso F c h).inv ≫ F.obj.map (c i).op = Pi.π _ i :=
   (etaleCoproductSectionsIsLimit F c h).conePointUniqueUpToIso_inv_comp (productIsProduct _) ⟨i⟩
 
-/-- Paper: Theorem 7.3.1, p. 16. If a map over `X` sends summand `i` to
+/-- Paper: Theorem I.3.2.1.4, p. 84. If a map over `X` sends summand `i` to
 summand `σ i` via `f i`, it acts on sections by reindexing and pullback along `f i`. -/
 @[reassoc]
 theorem etaleCoproductSectionsIso_naturality

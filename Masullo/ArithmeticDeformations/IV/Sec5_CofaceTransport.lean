@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.IV.Sec5_Comparison
+public import Masullo.PartII.Chapter3.PrimewiseComparison.Comparison
 public import Mathlib.LinearAlgebra.Finsupp.Defs
 public import Mathlib.LinearAlgebra.Basis.Defs
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 import Mathlib.LinearAlgebra.Finsupp.LSum
 import Mathlib.CategoryTheory.Limits.Preserves.Basic
 
-/-! ADIV §5.1. Elementary module-coproduct criteria for `HasCofaceBasis` and transport of
+/-! §II.3.7.1. Elementary module-coproduct criteria for `HasCofaceBasis` and transport of
 `HasCofaceBasis` and `HasCofaceFactorization` across natural isomorphisms and scalar
 restrictions.
 

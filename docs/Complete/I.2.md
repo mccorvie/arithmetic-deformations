@@ -10,7 +10,7 @@ Page numbers refer to the complete manuscript. Earlier references lead to Lean c
 |---|---:|---|---|
 | <a id="r-i-2-1-1-1"></a>I.2.1.1.1 | 54 | Definition · The $q$-crystalline site | — |
 | <a id="r-i-2-1-1-2"></a>I.2.1.1.2 | 55 | Example · Two opens inducing the same open on the diagonal | — |
-| <a id="r-i-2-1-2-1"></a>I.2.1.2.1 | 55 | Theorem · Cohomology of the $q$-crystalline site | — |
+| <a id="r-i-2-1-2-1"></a>I.2.1.2.1 | 55 | Theorem · Cohomology of the $q$-crystalline site · [Lean](#lean-r-i-2-1-2-1) | — |
 ## Crystals and connections
 
 | Number | Page | Item | Earlier result |
@@ -32,3 +32,17 @@ Page numbers refer to the complete manuscript. Earlier references lead to Lean c
 | <a id="r-i-2-3-4-1"></a>I.2.3.4.1 | 67 | Proposition · Failure of the comparison between Zariski and étale hypercohomology | — |
 | <a id="r-i-2-3-4-2"></a>I.2.3.4.2 | 67 | Corollary · Failure of quasi-coherence after finite reduction | — |
 | <a id="r-i-2-3-5-1"></a>I.2.3.5.1 | 68 | Theorem · Change of envelope over the Habiro ring | — |
+
+## Direct Lean citations
+
+The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
+
+<a id="lean-r-i-2-1-2-1"></a>
+### [I.2.1.2.1](I.2.md#r-i-2-1-2-1)
+
+| Lean declaration | Dependency scan |
+|---|---|
+| [`ADII.Site.ChartLabels.filtered`](../../Masullo/ArithmeticDeformations/II/Sec8d_ChartLabels.lean#L78) | No gap found |
+| [`ADII.Site.ChartLabels.limit_iff`](../../Masullo/ArithmeticDeformations/II/Sec8d_ChartLabels.lean#L97) | No gap found |
+| [`ADII.Site.ChartLabels.etale_initial`](../../Masullo/ArithmeticDeformations/II/Sec8d_ChartLabels.lean#L116) | No gap found |
+| [`ADII.Site.ChartLabels.etale_limit_iff`](../../Masullo/ArithmeticDeformations/II/Sec8d_ChartLabels.lean#L124) | No gap found |

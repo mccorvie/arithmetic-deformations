@@ -1,10 +1,10 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Cochains
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Cochains
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
-import Masullo.ArithmeticDeformations.II.Sec7f_StageReduction_Imports
+import Masullo.PartI.Chapter1.TaylorModel.DeRham.StageReduction_Imports
 
-/-! ADII v1, Proposition 7.2.2, p. 15. Reduction of evaluation at one finite stage.
+/-! Proposition I.1.7.2.1, p. 50. Reduction of evaluation at one finite stage.
 
 We recover the quotient formula for specialization from its values on polynomials
 and on the parameter. An endomorphism of the classical completion fixing the
@@ -210,7 +210,7 @@ private theorem classical_regular (k : ℕ) (hk : 0 < k) :
   simpa only [Nat.cast_smul_eq_nsmul, map_nsmul, nsmul_eq_mul, map_mul, map_natCast] using
     congrArg ι he
 
-/-- Paper: Equation (4.1.2), p. 8. The projection in the evaluation map is
+/-- Paper: Theorem I.1.4.2.1, p. 39. In the Taylor model, the projection in the evaluation map is
 the canonical quotient followed by the special fibre equivalence. -/
 public theorem specialize_eq_specialFiberEquiv (x : coefficient U) :
     let F := pdSystem (R := U.C) U.specialEnvelope.object.dividedPowers
@@ -253,7 +253,7 @@ private theorem completed_parameter :
   exact congrArg Y.HSystem.of ((AdicCompletion.mapₐ_of f hf h).trans
     ((toCompletion B).commutes (algebraMap S P[e] h)))
 
-/-- Paper: Equation (4.1.2), p. 8. The specialization used in evaluation
+/-- Paper: Theorem I.1.4.2.1, p. 39. In the Taylor model, the specialization used in evaluation
 is onto, and its kernel consists of multiples of the completed parameter. -/
 public theorem specialize_exact :
     Function.Surjective (specialize U) ∧ ∀ x : coefficient U, specialize U x = 0 ↔
@@ -384,7 +384,7 @@ private theorem exists_coefficientIso :
   rw [w.quotKerEquivOfSurjective_symm_apply hw x]
   rfl
 
-/-- Paper: Equation (4.1.2), p. 8. The scalar extension of a finite coefficient
+/-- Paper: Theorem I.1.4.2.1, p. 39. In the Taylor model, the scalar extension of a finite coefficient
 algebra as an integral module is the completed special envelope. -/
 public def coefficientIso :
     (Ext).obj (ModuleCat.of Sh (coefficient U)) ≅ ModuleCat.of ℤ (complete U.specialEnvelope.object) :=
@@ -395,8 +395,8 @@ public theorem coefficientIso_unit (x : coefficient U) :
     (coefficientIso U).hom ((adj).unit.app (ModuleCat.of Sh (coefficient U)) x) = specialize U x :=
   (exists_coefficientIso U).choose_spec x
 
-/-- Paper: Proposition 7.2.2, p. 15. The completed classical envelopes of
-the blocks, with the simplex operators transported through (4.1.2). -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. The completed classical envelopes of
+the blocks, with the simplex operators transported through the special-fibre identification in Theorem I.1.4.2.1. -/
 @[expose] public def specialBlocks : CosimplicialObject (ModuleCat.{0} ℤ) :=
   ((finiteCech U ⋙ (modules)) ⋙ (Ext)).copyObj
     (fun a => ModuleCat.of ℤ (complete (U.blocks a.len).specialEnvelope.object))
@@ -443,7 +443,7 @@ end Blocks
 
 section Target
 
-/-- Paper: Proposition 7.2.2, p. 15. The completed diagonal nerve regarded
+/-- Paper: Proposition I.1.7.2.1, p. 50. The completed diagonal nerve regarded
 as a cosimplicial integral module, before normalization. -/
 @[expose] public def integralNerve (A : SmoothZ) : CosimplicialObject (ModuleCat.{0} ℤ) :=
   (nerve A ⋙ (modules)) ⋙ (Ints)
@@ -522,7 +522,7 @@ private theorem stage_square
   exact (hf n (specialize ((U).blocks n) x.val)).symm.trans
     (congrArg (f.f n) (sourceInclusion_unit (U) n x).symm)
 
-/-- Paper: Proposition 7.2.2, p. 15. A quasi-isomorphism on the alternating
+/-- Paper: Proposition I.1.7.2.1, p. 50. A quasi-isomorphism on the alternating
 integral cochains given degreewise by completed PD evaluation induces the
 required quasi-isomorphism on reduced normalized cochains at this stage. -/
 public theorem quasiIso_descend_stageEvaluation

@@ -1,11 +1,11 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_WeightedHom
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.WeightedHom
 
 /-!
 # External multiplication on weighted Hom complexes
 
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`, lines 838–855), uses a
+Theorem I.1.6.4.3, p. 46, uses a
 resolution of the constant diagram to compute totalization. We construct
 the binary operation for such a model with general weights. The only
 universal property needed is in individual weight degrees at each simplex.
@@ -326,7 +326,7 @@ private theorem projection_mulCochain_mul (a : SimplexCategory) (i j : ℤ)
 
 end Construction
 
-/-- Paper: Theorem 7.2.1, p. 14. The external product on the weighted
+/-- Paper: Theorem I.1.6.4.3, p. 46. The external product on the weighted
 total complexes. The target weight represents bilinear maps degreewise. -/
 def totalMul (p q : ℤ) :
     ((total K).obj X).X p →ₗ[R] ((total L).obj Y).X q →ₗ[R] ((total M).obj Z).X (p + q) :=
@@ -375,7 +375,7 @@ theorem projection_totalMul_at (a : SimplexCategory) (i j n r s t : ℤ)
   subst r s
   exact projection_mulCochain U C p q x y a i j n t e ht u v
 
-/-- Paper: Theorem 7.2.1, p. 14. On paired weight elements, the
+/-- Paper: Theorem I.1.6.4.3, p. 46. On paired weight elements, the
 total product is the coefficient pairing with sign `(-1)^(q*i)`. -/
 theorem projection_totalMul (a : SimplexCategory) (i j : ℤ)
     (u : (K.X i).obj a) (v : (L.X j).obj a) :
@@ -452,7 +452,7 @@ theorem d_totalMul :
     Units.smul_def (q + 1).negOnePow, map_zsmul]
   exact leibniz_signs (A := (Z.obj a).X (i + j + (p + q) + 1)) p q i _ _ _ _
 
-/-- Paper: Theorem 7.2.1, p. 14. The weighted external multiplication
+/-- Paper: Theorem I.1.6.4.3, p. 46. The weighted external multiplication
 satisfies the Leibniz rule in the form used by `ExternalProduct.Laws`. -/
 theorem totalMul_leibniz :
     ((total M).obj Z).d (p + q) (p + q + 1) (totalMul U C p q x y) =

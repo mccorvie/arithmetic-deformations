@@ -336,6 +336,13 @@ def scalars (X : Object Y) : Sh →+* (rings Y).obj (op X) :=
   (Scheme.Γ.map X.W.ι.op).hom.comp ((Scheme.ΓSpecIso X.index.stage.ring).inv.hom.comp
     (algebraMap Sh X.index.stage.algebra))
 
+/-- Paper: Definition 8.1.2, p. 17. The structural scalar on a chart is
+the restriction of its image in the coordinate ring. -/
+theorem scalars_apply (X : Object Y) (s : Sh) :
+    scalars X s = X.W.ι.appTop
+      ((Scheme.ΓSpecIso X.index.stage.ring).inv (algebraMap Sh X.index.stage.algebra s)) :=
+  by rfl
+
 section ScalarsPow
 
 /-- The completed scalar h acts on a finite stage nilpotently, with exponent the

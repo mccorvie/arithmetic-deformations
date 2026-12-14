@@ -1,9 +1,9 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_CellChains
-public import Masullo.ArithmeticDeformations.II.Sec7d_KoszulOrder
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.CellChains
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.KoszulOrder
 
-/-! ADII v1, Theorem 7.2.1, pp. 14–15. Decomposition of the tensor
+/-! Theorem I.1.6.4.3, p. 46. Decomposition of the tensor
 power of simplex chains over a disjoint union of finite index sets. -/
 
 public section

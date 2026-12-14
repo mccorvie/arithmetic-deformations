@@ -1,12 +1,17 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7a
+public import Masullo.PartI.Chapter1.TaylorModel.Presentations.Substitutions
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-import Masullo.ArithmeticDeformations.II.Sec7b_Imports
-import Masullo.ArithmeticDeformations.II.Sec7b_Classical
+import Masullo.PartI.Chapter1.TaylorModel.Presentations.Common_Imports
+import Masullo.PartI.Chapter1.TaylorModel.Presentations.Classical
 import Mathlib.AlgebraicTopology.DoldKan.Degeneracies
 
-/-! ADII v1, §7.1. The common cosimplicial algebra and its functorial normalized cochains. -/
+/-! §I.1.6.4. The common cosimplicial algebra and its functorial normalized cochains.
+
+These computations use the Taylor model over Ŝ. The affine comparison
+works with ordinary derived categories. The Habiro comparison and the
+higher compatibilities of the completed structure sheaf require separate
+arguments. -/
 
 public section
 noncomputable section
@@ -18,7 +23,7 @@ local notation "S" => Polynomial ℤ
 local notation "Sh" => AdicCompletion (Ideal.span (Set.singleton h)) S
 local notation "SmoothZ" => smoothRings.FullSubcategory
 
-/-- Paper: Definition 7.1.1, p. 13. The common cosimplicial algebra is the
+/-- Paper: Definition I.1.6.4.1, p. 45. The common cosimplicial algebra is the
 colimit of the completed stages. Colimits in this functor category are pointwise. -/
 @[expose] def common (A : SmoothZ) : (SimplexCategory ⥤ CommAlgCat.{0} Sh) := colimit (stages A)
 
@@ -50,7 +55,7 @@ private theorem stageMap_independent {A B : SmoothZ} (f : A ⟶ B)
 
 end
 
-/-- Paper: Lemma 7.1.2, p. 13. The induced map is characterized by every
+/-- Paper: Lemma I.1.6.4.2, p. 45. The induced map is characterized by every
 permitted choice of target generating set, simultaneously in all simplex degrees. -/
 theorem exists_commonMap {A B : SmoothZ} (f : A ⟶ B) :
     ∃! η : common A ⟶ common B, ∀ (V : generatingSets A.obj) (W : generatingSets B.obj)
@@ -84,25 +89,25 @@ theorem exists_commonMap {A B : SmoothZ} (f : A ⟶ B) :
     rw [colimit.ι_desc, hη V (W V) (hw V)]
     rfl
 
-/-- Paper: Definition 7.1.1, p. 13. The common-algebra pullback specified on
+/-- Paper: Definition I.1.6.4.1, p. 45. The common-algebra pullback specified on
 each colimit structure map by relabelling variables. -/
 def commonMap {A B : SmoothZ} (f : A ⟶ B) : common A ⟶ common B :=
   (exists_commonMap f).exists.choose
 
-/-- Paper: Definition 7.1.1, p. 13. On each stage the common pullback is
+/-- Paper: Definition I.1.6.4.1, p. 45. On each stage the common pullback is
 the indicated substitution followed by the colimit inclusion. -/
 theorem ι_commonMap {A B : SmoothZ} (f : A ⟶ B) (V : generatingSets A.obj)
     (W : generatingSets B.obj) (hw : ∀ x ∈ V.val, f.hom.hom x ∈ W.val) :
     colimit.ι (stages A) V ≫ commonMap f = stageMap f V W hw ≫ colimit.ι (stages B) W := by
   exact (exists_commonMap f).exists.choose_spec V W hw
 
-/-- Paper: Lemma 7.1.2, p. 13. The identity map fixes all common coefficients. -/
+/-- Paper: Lemma I.1.6.4.2, p. 45. The identity map fixes all common coefficients. -/
 theorem commonMap_id (A : SmoothZ) : commonMap (𝟙 A) = 𝟙 _ := by
   apply colimit.hom_ext
   intro V
   erw [ι_commonMap (𝟙 A) V V (fun _ hx => hx), stageMap_id, Category.id_comp]
 
-/-- Paper: Lemma 7.1.2, p. 13. Pullbacks compose as actual maps of
+/-- Paper: Lemma I.1.6.4.2, p. 45. Pullbacks compose as actual maps of
 cosimplicial algebras. -/
 theorem commonMap_comp {A B C : SmoothZ} (f : A ⟶ B) (g : B ⟶ C) :
     commonMap (f ≫ g) = commonMap f ≫ commonMap g := by
@@ -115,7 +120,7 @@ theorem commonMap_comp {A B C : SmoothZ} (f : A ⟶ B) (g : B ⟶ C) :
     stageMap_comp f g V W Z hw hz]
   rfl
 
-/-- Paper: Lemma 7.1.2, p. 13. The common cosimplicial algebra as a strict functor. -/
+/-- Paper: Lemma I.1.6.4.2, p. 45. The common cosimplicial algebra as a strict functor. -/
 @[expose] def commonFunctor : SmoothZ ⥤ ((SimplexCategory ⥤ CommAlgCat.{0} Sh)) where
   obj := common
   map := commonMap
@@ -125,7 +130,7 @@ theorem commonMap_comp {A B C : SmoothZ} (f : A ⟶ B) (g : B ⟶ C) :
 section Normalization
 variable (D : (SimplexCategory ⥤ CommAlgCat.{0} Sh))
 
-/-- Paper: Definition 7.1.1, p. 13. Normalization over the completed base is
+/-- Paper: Definition I.1.6.4.1, p. 45. Normalization over the completed base is
 the joint kernel of all codegeneracies. In degree zero there are none. -/
 @[expose] def normalizedTerm : (n : ℕ) → Submodule Sh (D.obj ⦋n⦌)
   | 0 => ⊤
@@ -173,7 +178,7 @@ private theorem mem_overPolynomial (n : ℕ) (x : D.obj ⦋n⦌) :
 
 end
 
-/-- Paper: Definition 7.1.1, p. 13. The alternating sum of the cofaces takes
+/-- Paper: Definition I.1.6.4.1, p. 45. The alternating sum of the cofaces takes
 normalized elements to normalized elements. -/
 theorem alternating_mem (n : ℕ) (x : D.obj ⦋n⦌) (hx : x ∈ normalizedTerm D n) :
     (∑ i : Fin (n+2), (-1 : ℤ)^i.val • D.map (δ i) x) ∈ normalizedTerm D (n+1) := by
@@ -181,7 +186,7 @@ theorem alternating_mem (n : ℕ) (x : D.obj ⦋n⦌) (hx : x ∈ normalizedTerm
   have hmem := cofaceSum_mem (overPolynomial D) n ⟨x, (mem_overPolynomial D n x).mp hx⟩
   exact (cofaceSum_overPolynomial D n x) ▸ hmem
 
-/-- Paper: Definition 7.1.1, p. 13. The differential on the normalized terms,
+/-- Paper: Definition I.1.6.4.1, p. 45. The differential on the normalized terms,
 with first coface positive. -/
 @[expose] def differential (n : ℕ) : normalizedTerm D n →ₗ[Sh] normalizedTerm D (n+1) :=
   let d := ∑ i : Fin (n+2), (-1 : ℤ)^i.val • (D.map (δ i)).hom.toLinearMap
@@ -198,7 +203,7 @@ private theorem differential_val (n : ℕ) (x : normalizedTerm D n) :
 
 end
 
-/-- Paper: Definition 7.1.1, p. 13. Two consecutive normalized differentials compose to zero. -/
+/-- Paper: Definition I.1.6.4.1, p. 45. Two consecutive normalized differentials compose to zero. -/
 theorem differential_sq (n : ℕ) : (differential D (n+1)).comp (differential D n) = 0 := by
   apply LinearMap.ext
   intro x
@@ -216,7 +221,7 @@ theorem differential_sq (n : ℕ) : (differential D (n+1)).comp (differential D 
   rw [differential_val D (n+1), ← cofaceSum_overPolynomial D (n+1), hval]
   exact he
 
-/-- Paper: Definition 7.1.1, p. 13. The normalized cochain complex of a
+/-- Paper: Definition I.1.6.4.1, p. 45. The normalized cochain complex of a
 cosimplicial algebra over the completed base. -/
 @[expose] def normalize : CochainComplex (ModuleCat.{0} Sh) ℕ :=
   CochainComplex.of (fun n => ModuleCat.of Sh (normalizedTerm D n))
@@ -261,7 +266,7 @@ private theorem normalize_hom_ext {g k : normalize D ⟶ normalize E}
 
 end
 
-/-- Paper: Lemma 7.1.2, p. 13. A map of cosimplicial algebras acts on
+/-- Paper: Lemma I.1.6.4.2, p. 45. A map of cosimplicial algebras acts on
 normalized coefficients by its component in each degree. -/
 theorem exists_normalizeMap (f : D ⟶ E) :
     ∃! g : normalize D ⟶ normalize E, ∀ n (x : normalizedTerm D n),
@@ -285,7 +290,7 @@ theorem exists_normalizeMap (f : D ⟶ E) :
   intro k hk
   exact normalize_hom_ext fun n x => hk n x
 
-/-- Paper: Lemma 7.1.2, p. 13. The induced map of normalized cochains. -/
+/-- Paper: Lemma I.1.6.4.2, p. 45. The induced map of normalized cochains. -/
 def normalizeMap (f : D ⟶ E) : normalize D ⟶ normalize E := (exists_normalizeMap f).exists.choose
 
 section
@@ -296,19 +301,19 @@ private theorem normalizeMap_val (f : D ⟶ E) (n : ℕ) (x : normalizedTerm D n
 
 end
 
-/-- Paper: Lemma 7.1.2, p. 13. On coefficients, the chosen normalized
+/-- Paper: Lemma I.1.6.4.2, p. 45. On coefficients, the chosen normalized
 map is the restriction of the given map of cosimplicial algebras. -/
 theorem normalizeMap_apply_val (f : D ⟶ E) (n : ℕ) (x : normalizedTerm D n) :
     ((normalizeMap f).f n x).val = f.app ⦋n⦌ x.val :=
   normalizeMap_val f n x
 
-/-- Paper: Lemma 7.1.2, p. 13. Normalization preserves the identity. -/
+/-- Paper: Lemma I.1.6.4.2, p. 45. Normalization preserves the identity. -/
 theorem normalizeMap_id (D : (SimplexCategory ⥤ CommAlgCat.{0} Sh)) : normalizeMap (𝟙 D) = 𝟙 _ := by
   apply normalize_hom_ext
   intro n x
   exact normalizeMap_val (𝟙 D) n x
 
-/-- Paper: Lemma 7.1.2, p. 13. Normalization preserves composition. -/
+/-- Paper: Lemma I.1.6.4.2, p. 45. Normalization preserves composition. -/
 theorem normalizeMap_comp {F : (SimplexCategory ⥤ CommAlgCat.{0} Sh)} (f : D ⟶ E) (g : E ⟶ F) :
     normalizeMap (f ≫ g) = normalizeMap f ≫ normalizeMap g := by
   apply normalize_hom_ext
@@ -317,7 +322,7 @@ theorem normalizeMap_comp {F : (SimplexCategory ⥤ CommAlgCat.{0} Sh)} (f : D �
   rw [normalizeMap_val f n x] at h
   exact (normalizeMap_val (f ≫ g) n x).trans h.symm
 
-/-- Paper: Lemma 7.1.2, p. 13. Normalization as a functor on maps of algebras. -/
+/-- Paper: Lemma I.1.6.4.2, p. 45. Normalization as a functor on maps of algebras. -/
 @[expose] def normalization : ((SimplexCategory ⥤ CommAlgCat.{0} Sh)) ⥤ CochainComplex (ModuleCat.{0} Sh) ℕ where
   obj := normalize
   map := normalizeMap
@@ -326,13 +331,13 @@ theorem normalizeMap_comp {F : (SimplexCategory ⥤ CommAlgCat.{0} Sh)} (f : D �
 
 end Normalization
 
-/-- Paper: Definition 7.1.1, p. 13. The affine cochain functor is the
+/-- Paper: Definition I.1.6.4.1, p. 45. The affine cochain functor is the
 normalization of the common cosimplicial algebra over the completed base. -/
 @[expose] def cochains := commonFunctor ⋙ normalization
 
 section
 
-/-! Paper, Lemma 7.1.2, p. 14 (second paragraph): normalization commutes with
+/-! Paper, Lemma I.1.6.4.2, p. 45 (second paragraph): normalization commutes with
 filtered colimits and homology of modules commutes with filtered colimits, so a
 filtered diagram whose transition maps are normalized quasi-isomorphisms has
 normalized quasi-isomorphic structure maps into its colimit. -/
@@ -447,8 +452,8 @@ private theorem filtered_quasiIso (hF : ∀ ⦃i j : J⦄ (u : i ⟶ j), QuasiIs
   exact hev.isIso_ι_of_isColimit hc
 
 /- The remaining input of `quasiIso_stage` is exactly that each inclusion of generating
-sets induces a quasi-isomorphism of normalized cochains (the paper's appeal to the
-classical crystalline comparison [12, Proposition 5.2.1]). -/
+sets induces a quasi-isomorphism of normalized cochains (here proved by the
+classical crystalline comparison). -/
 private theorem quasiIso_stage_of_transitions (A : SmoothZ)
     (hA : ∀ ⦃V W : generatingSets A.obj⦄ (u : V ⟶ W), QuasiIso (normalizeMap ((stages A).map u)))
     (V : generatingSets A.obj) : QuasiIso (normalizeMap (colimit.ι (stages A) V)) := by
@@ -725,7 +730,7 @@ private theorem coefficient_recurrence (U : ToricPresentation e R) (r : Sh)
   have hc := (CompletionPair.localPolynomial U.toPresentation ⟨e, ⟨AlgEquiv.refl⟩⟩).derivedComplete
   exact completeModule_recurrence (underlying.obj (coefficient U)) r (hc r hr)
 
-/-- Paper: Lemma 7.1.2, pp. 13–14. Any compatible relabelling covering
+/-- Paper: Lemma I.1.6.4.2, p. 45. Any compatible relabelling covering
 an isomorphism of special fibres gives a quasi-isomorphism of normalized
 cochains. The variable map need not be injective or surjective. -/
 theorem quasiIso_substitution (U : ToricPresentation e R) (V : ToricPresentation k R')
@@ -741,7 +746,7 @@ theorem quasiIso_substitution (U : ToricPresentation e R) (V : ToricPresentation
 
 end Substitution
 
-/-- Paper: Lemma 7.1.2, p. 13. The actual normalized structure map from
+/-- Paper: Lemma I.1.6.4.2, p. 45. The actual normalized structure map from
 every finite generating set to the common complex is a quasi-isomorphism. -/
 theorem quasiIso_stage (A : SmoothZ) (V : generatingSets A.obj) :
     QuasiIso (normalizeMap (colimit.ι (stages A) V)) := by
@@ -752,7 +757,7 @@ theorem quasiIso_stage (A : SmoothZ) (V : generatingSets A.obj) :
     ((fiberEquiv A).symm.bijective.comp (fiberEquiv A).bijective)
     (labelMap (𝟙 A) B C hw) (labelMap_eval (𝟙 A) B C hw)
 
-/-- Paper: Lemma 7.1.2, p. 14. The normalized common complex is derived
+/-- Paper: Lemma I.1.6.4.2, p. 45. The normalized common complex is derived
 h-complete by comparison with a finite presentation. -/
 theorem cochains_complete (A : SmoothZ) :
     IsDerivedComplete (Ideal.span {algebraMap S Sh h})
@@ -875,7 +880,7 @@ private theorem differential_zero_val (D : SimplexCategory ⥤ CommAlgCat.{0} Sh
 
 end
 
-/-- Paper: Definition 7.1.1, p. 13. In degree zero on the integral line the
+/-- Paper: Definition I.1.6.4.1, p. 45. In degree zero on the integral line the
 variable and its differential survive in the common algebra. Its identity
 pullback fixes the variable cochain. -/
 theorem common_line_witness :

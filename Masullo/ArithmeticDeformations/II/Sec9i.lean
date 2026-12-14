@@ -2,6 +2,9 @@ module
 
 public import Masullo.ArithmeticDeformations.II.Sec9h
 import Masullo.ArithmeticDeformations.II.Sec9i_Imports
+import Mathlib.Algebra.Category.ModuleCat.Monoidal.Adjunction
+import Mathlib.RingTheory.Flat.TorsionFree
+import Mathlib.CategoryTheory.Monoidal.Braided.Transport
 
 /-! ADII v1, §8.3, p. 19, and §9.4, p. 28. The category `𝒬_x(R)` of §9.4 (`QObj`, over
 the completed constant lift `hat(S ⊗ R)`) is the framed category of Theorem 8.3.1
@@ -658,6 +661,411 @@ def toSiteEquiv (F : ZFrame d R) : QObj F ≌ F.toSiteFrame.Connection :=
   haveI := toSiteFunctor_isEquivalence F
   (toSiteFunctor F).asEquivalence
 
+section Sec9iBraided
+
+open Functor.LaxMonoidal Functor.Monoidal
+open Functor.OplaxMonoidal (η δ)
+
+section Coherence
+
+variable {C D E : Type*} [Category C] [Category D] [Category E]
+  [MonoidalCategory C] [MonoidalCategory D] [MonoidalCategory E]
+  [BraidedCategory C] [BraidedCategory D] [BraidedCategory E]
+
+/-- A braided structure on the composite lifts if its two comparison
+isomorphisms lift after removing the comparisons of the faithful functor. -/
+private theorem liftBraided (J : C ⥤ D) (G : D ⥤ E) [G.Faithful] [G.Braided]
+    [(J ⋙ G).Braided] (u : 𝟙_ D ≅ J.obj (𝟙_ C))
+    (m : ∀ X Y, J.obj X ⊗ J.obj Y ≅ J.obj (X ⊗ Y))
+    (hu : ε G ≫ G.map u.hom = ε (J ⋙ G))
+    (hm : ∀ X Y, μ G (J.obj X) (J.obj Y) ≫ G.map (m X Y).hom = μ (J ⋙ G) X Y) :
+    ∃ b : J.Braided, letI := b
+      ε J = u.hom ∧ ∀ X Y, μ J X Y = (m X Y).hom := by
+  let c : J.CoreMonoidal :=
+    { εIso := u
+      μIso := m
+      μIso_hom_natural_left := fun {X Y} f W => by
+        apply G.map_injective
+        rw [G.map_comp, G.map_comp, ← cancel_epi (μ G (J.obj X) (J.obj W)),
+          ← μ_natural_left_assoc, hm, ← Category.assoc, hm]
+        exact μ_natural_left (J ⋙ G) f W
+      μIso_hom_natural_right := fun {X Y} W f => by
+        apply G.map_injective
+        rw [G.map_comp, G.map_comp, ← cancel_epi (μ G (J.obj W) (J.obj X)),
+          ← μ_natural_right_assoc, hm, ← Category.assoc, hm]
+        exact μ_natural_right (J ⋙ G) W f
+      associativity := fun X Y Z => by
+        apply G.map_injective
+        simp only [Functor.map_comp]
+        rw [← cancel_epi (μ G (J.obj X ⊗ J.obj Y) (J.obj Z)),
+          ← cancel_epi (μ G (J.obj X) (J.obj Y) ▷ G.obj (J.obj Z)),
+          ← μ_natural_left_assoc, ← Category.assoc (μ G _ _) (G.map (m _ _).hom), hm,
+          ← Category.assoc, ← comp_whiskerRight, hm, associativity_assoc,
+          ← μ_natural_right_assoc, hm, ← Category.assoc (_ ◁ _), ← whiskerLeft_comp, hm]
+        exact associativity (J ⋙ G) X Y Z
+      left_unitality := fun X => by
+        apply G.map_injective
+        rw [G.map_comp, G.map_comp, ← cancel_epi (μ G (𝟙_ D) (J.obj X)),
+          ← cancel_epi (ε G ▷ G.obj (J.obj X)), ← left_unitality,
+          ← μ_natural_left_assoc, ← Category.assoc (μ G _ _), hm, ← Category.assoc,
+          ← comp_whiskerRight, hu]
+        exact left_unitality (J ⋙ G) X
+      right_unitality := fun X => by
+        apply G.map_injective
+        rw [G.map_comp, G.map_comp, ← cancel_epi (μ G (J.obj X) (𝟙_ D)),
+          ← cancel_epi (G.obj (J.obj X) ◁ ε G), ← right_unitality,
+          ← μ_natural_right_assoc, ← Category.assoc (μ G _ _), hm, ← Category.assoc,
+          ← whiskerLeft_comp, hu]
+        exact right_unitality (J ⋙ G) X }
+  refine ⟨{ toMonoidal := c.toMonoidal, braided := fun X Y => ?_ }, rfl, fun _ _ => rfl⟩
+  change (m X Y).hom ≫ _ = _ ≫ (m Y X).hom
+  apply G.map_injective
+  rw [G.map_comp, G.map_comp, ← cancel_epi (μ G (J.obj X) (J.obj Y)),
+    Functor.LaxBraided.braided_assoc, hm, ← Category.assoc, hm]
+  exact Functor.LaxBraided.braided (F := J ⋙ G) X Y
+
+end Coherence
+
+section Scalars
+
+variable {A B : Type} [CommRing A] [CommRing B] (e : B ≃+* A)
+
+-- The unit and counit of this adjunction are isomorphisms because restriction
+-- along a ring isomorphism is an equivalence.
+open ModuleCat in
+private theorem scalar_unit_iso :
+    IsIso (ε (restrictScalars.{0} e.toRingHom)) := by
+  change IsIso ((extendRestrictScalarsAdj e.toRingHom).homEquiv _ _ (η _))
+  rw [Adjunction.homEquiv_unit]
+  infer_instance
+
+open ModuleCat in
+private theorem scalar_tensor_iso (X Y : ModuleCat.{0} A) :
+    IsIso (μ (restrictScalars e.toRingHom) X Y) := by
+  let adj := extendRestrictScalarsAdj e.toRingHom
+  change IsIso (adj.homEquiv _ _ (δ (extendScalars e.toRingHom) _ _ ≫
+    (adj.counit.app X ⊗ₘ adj.counit.app Y)))
+  rw [Adjunction.homEquiv_unit]
+  infer_instance
+
+open ModuleCat in
+private theorem scalar_braid (X Y : ModuleCat.{0} A) :
+    let H := restrictScalars e.toRingHom
+    μ H X Y ≫ H.map (β_ X Y).hom = (β_ (H.obj X) (H.obj Y)).hom ≫ μ H Y X := by
+  apply ModuleCat.hom_ext
+  apply TensorProduct.ext'
+  intro x y
+  refine (congrArg (fun t : (restrictScalars e.toRingHom).obj (X ⊗ Y) =>
+    (restrictScalars e.toRingHom).map (β_ X Y).hom t)
+    (restrictScalars_μ_tmul e.toRingHom X Y x y)).trans ?_
+  exact (restrictScalars_μ_tmul e.toRingHom Y X y x).symm
+
+open ModuleCat in
+@[instance_reducible] private def scalarBraided : (restrictScalars.{0} e.toRingHom).Braided :=
+  have := scalar_unit_iso e
+  have := scalar_tensor_iso e
+  { toMonoidal := Functor.Monoidal.ofLaxMonoidal _
+    braided := scalar_braid e }
+
+end Scalars
+
+section Horizontal
+
+variable {G : Site.Frame}
+local notation "P" => PowerSeries G.R.obj
+local notation "V" => G.forgetConnection
+
+/-- The additive operator used for testing horizontality. -/
+private def act (M : G.Connection) (i : Fin G.dim) : M.M →+ M.M :=
+  AddMonoidHom.id M.M +
+    (DistribSMul.toAddMonoidHom M.M (PowerSeries.X * G.x i)).comp (M.D i)
+
+private theorem act_apply (M : G.Connection) (i : Fin G.dim) (v : M.M) :
+    act M i v = v + (PowerSeries.X * G.x i) • M.D i v := rfl
+
+private theorem act_natural {M N : G.Connection} (f : M ⟶ N) (i : Fin G.dim) (v : M.M) :
+    (V).map f (act M i v) = act N i ((V).map f v) := by
+  change f.linear (act M i v) = act N i (f.linear v)
+  rw [act_apply, act_apply, map_add, map_smul, f.horizontal]
+
+private theorem forget_faithful (G : Site.Frame) : G.forgetConnection.Faithful where
+  map_injective h := Site.Frame.Connection.Hom.ext h
+
+private theorem iso_surj {A : Type} [CommRing A] {X Y : ModuleCat.{0} A}
+    (s : X ≅ Y) (v : Y) : ∃ w : X, s.hom w = v := ⟨s.inv v, s.inv_hom_id_apply v⟩
+
+/-- A linear comparison preserving dilations is horizontal if the Jackson
+denominator acts injectively on the target. Its inverse is then horizontal too. -/
+private theorem liftIso {M N : G.Connection} (s : M.M ≅ N.M)
+    (hN : ∀ i : Fin G.dim, IsSMulRegular N.M (PowerSeries.X * G.x i))
+    (hs : ∀ i v, s.hom (act M i v) = act N i (s.hom v)) :
+    ∃ t : M ≅ N, (V).map t.hom = s.hom := by
+  have hh (i : Fin G.dim) (v : M.M) : s.hom (M.D i v) = N.D i (s.hom v) := by
+    have h := hs i v
+    rw [act_apply, act_apply, map_add, map_smul] at h
+    exact hN i (add_left_cancel h)
+  have hi (i : Fin G.dim) (v : N.M) : s.inv (N.D i v) = M.D i (s.inv v) := by
+    have h := congrArg (fun x : N.M => s.inv x) (hh i (s.inv v))
+    rw [s.hom_inv_id_apply, s.inv_hom_id_apply] at h
+    exact h.symm
+  exact ⟨{ hom := ⟨s.hom, hh⟩
+           inv := ⟨s.inv, hi⟩
+           hom_inv_id := Site.Frame.Connection.Hom.ext s.hom_inv_id
+           inv_hom_id := Site.Frame.Connection.Hom.ext s.inv_hom_id }, rfl⟩
+
+variable [MonoidalCategory G.Connection] [BraidedCategory G.Connection] [G.forgetConnection.Braided]
+
+/-- The tensor rule in terms of the additive operators on the modules. -/
+private def tensorRule (G : Site.Frame) [MonoidalCategory G.Connection]
+    [BraidedCategory G.Connection] [G.forgetConnection.Braided] : Prop :=
+  ∀ (M N : G.Connection) (i : Fin G.dim) (v : M.M) (w : N.M),
+    act (M ⊗ N) i (μ G.forgetConnection M N (v ⊗ₜ[PowerSeries G.R.obj] w)) =
+      μ G.forgetConnection M N (act M i v ⊗ₜ[PowerSeries G.R.obj] act N i w)
+
+private theorem compare_apply {A : Type} [CommRing A] {X Y Z : ModuleCat.{0} A}
+    (a : X ≅ Y) (b : X ≅ Z) (x : X) : (a.symm ≪≫ b).hom (a.hom x) = b.hom x :=
+  congrArg (fun t : X => b.hom t) (a.hom_inv_id_apply x)
+
+private theorem tensor_ind {A : Type} [CommRing A] {X Y Z W : ModuleCat.{0} A}
+    (a : X ⊗ Y ⟶ Z) (s : Z ⟶ W) (D : Z →+ Z) (E : W →+ W)
+    (h : ∀ (x : X) (y : Y), s (D (a (x ⊗ₜ[A] y))) = E (s (a (x ⊗ₜ[A] y))))
+    (z : X ⊗[A] Y) : s (D (a z)) = E (s (a z)) := by
+  induction z using TensorProduct.inductionOn with
+  | tmul x y => exact h x y
+  | add x y hx hy => simp only [map_add, hx, hy]
+
+private theorem tensor_lift (hT : tensorRule G) (M N L : G.Connection)
+    (hL : ∀ i : Fin G.dim, IsSMulRegular L.M (PowerSeries.X * G.x i))
+    (b : M.M ⊗ N.M ≅ L.M)
+    (hb : ∀ (i : Fin G.dim) (v : M.M) (w : N.M),
+      act L i (b.hom (v ⊗ₜ[P] w)) = b.hom (act M i v ⊗ₜ[P] act N i w)) :
+    ∃ t : M ⊗ N ≅ L, μ V M N ≫ (V).map t.hom = b.hom := by
+  let a := μIso V M N
+  let s := a.symm ≪≫ b
+  have hs (i : Fin G.dim) (x : (M ⊗ N).M) :
+      s.hom (act (M ⊗ N) i x) = act L i (s.hom x) := by
+    obtain ⟨z, rfl⟩ := iso_surj a x
+    change s.hom (act (M ⊗ N) i (μ V M N z)) = act L i (s.hom (μ V M N z))
+    have eq (y : M.M ⊗[P] N.M) : s.hom (μ V M N y) = b.hom y := compare_apply a b y
+    refine tensor_ind (X := M.M) (Y := N.M) (Z := (M ⊗ N).M) (W := L.M)
+      (μ V M N) s.hom (act (M ⊗ N) i) (act L i) ?_ z
+    intro v w
+    erw [hT M N i v w, eq, eq]
+    exact (hb i v w).symm
+  obtain ⟨t, ht⟩ := liftIso (M := M ⊗ N) (N := L) s hL hs
+  refine ⟨t, ?_⟩
+  rw [ht]
+  exact a.hom_inv_id_assoc b.hom
+
+/-- Left unitality evaluated on a pure tensor. -/
+private theorem unitor_apply (N : G.Connection) (r : P) (w : N.M) :
+    (V).map (λ_ N).hom (μ V (𝟙_ G.Connection) N (ε V r ⊗ₜ[P] w)) = r • w := by
+  have h := congrArg (fun f : 𝟙_ (ModuleCat.{0} P) ⊗ N.M ⟶ N.M => f (r ⊗ₜ[P] w))
+    (left_unitality V N)
+  exact h.symm.trans (ModuleCat.MonoidalCategory.leftUnitor_hom_apply (M := N.M) r w)
+
+/-- Tensor with the generator of the free rank one connection and apply
+its unitor. This recovers the comparison on every element of the unit. -/
+private theorem unitor_compare (N : G.Connection) (b : 𝟙_ (ModuleCat.{0} P) ≅ N.M)
+    (v : (𝟙_ G.Connection).M) :
+    (V).map (λ_ N).hom (μ V (𝟙_ G.Connection) N (v ⊗ₜ[P] b.hom (1 : P))) =
+      ((εIso V).symm ≪≫ b).hom v := by
+  obtain ⟨r, rfl⟩ := iso_surj (εIso V) v
+  rw [compare_apply]
+  refine (unitor_apply N r _).trans ?_
+  symm
+  have hr : r = (r : P) • (1 : P) := (mul_one (r : P)).symm
+  exact (congrArg (fun t : P => b.hom t) hr).trans
+    (map_smul b.hom.hom (r : P) (1 : 𝟙_ (ModuleCat.{0} P)))
+
+private theorem unit_lift (hT : tensorRule G) (N : G.Connection)
+    (hN : ∀ i : Fin G.dim, IsSMulRegular N.M (PowerSeries.X * G.x i))
+    (b : 𝟙_ (ModuleCat.{0} P) ≅ N.M)
+    (hb : ∀ i, act N i (b.hom (1 : P)) = b.hom (1 : P)) :
+    ∃ t : 𝟙_ G.Connection ≅ N, ε V ≫ (V).map t.hom = b.hom := by
+  let s := (εIso V).symm ≪≫ b
+  have hs (i : Fin G.dim) (x : (𝟙_ G.Connection).M) :
+      s.hom (act (𝟙_ G.Connection) i x) = act N i (s.hom x) := by
+    dsimp only [s]
+    erw [← unitor_compare, ← unitor_compare, ← act_natural, hT _ _ i x _, hb]
+  obtain ⟨t, ht⟩ := liftIso (M := 𝟙_ G.Connection) (N := N) s hN hs
+  refine ⟨t, ?_⟩
+  rw [ht]
+  exact (εIso V).hom_inv_id_assoc b.hom
+
+/-- Both constraints lift horizontally, so coherence can be checked in modules. -/
+private theorem braided_lift {C : Type*} [Category C] [MonoidalCategory C]
+    [BraidedCategory C] (J : C ⥤ G.Connection) [(J ⋙ V).Braided]
+    (hT : tensorRule G)
+    (hreg : ∀ (X : C) (i : Fin G.dim),
+      IsSMulRegular (J.obj X).M (PowerSeries.X * G.x i))
+    (hε : ∀ i, act (J.obj (𝟙_ C)) i (ε (J ⋙ V) (1 : P)) = ε (J ⋙ V) (1 : P))
+    (hμ : ∀ (X Y : C) (i : Fin G.dim) (v : (J.obj X).M) (w : (J.obj Y).M),
+      act (J.obj (X ⊗ Y)) i (μ (J ⋙ V) X Y (v ⊗ₜ[P] w)) =
+        μ (J ⋙ V) X Y (act (J.obj X) i v ⊗ₜ[P] act (J.obj Y) i w)) :
+    let u₀ := ε (J ⋙ V)
+    let m₀ := μ (J ⋙ V)
+    ∃ b : J.Braided, letI := b
+      ε V ≫ (V).map (ε J) = u₀ ∧
+      ∀ X Y, μ V (J.obj X) (J.obj Y) ≫ (V).map (μ J X Y) = m₀ X Y := by
+  have := forget_faithful G
+  obtain ⟨u, hu⟩ := unit_lift hT _ (hreg (𝟙_ C)) (εIso (J ⋙ V)) hε
+  choose m hm using fun X Y =>
+    tensor_lift hT (J.obj X) (J.obj Y) (J.obj (X ⊗ Y)) (hreg (X ⊗ Y))
+      (μIso (J ⋙ V) X Y) (hμ X Y)
+  obtain ⟨b, hbu, hbm⟩ := liftBraided J V u m hu hm
+  let := b
+  refine ⟨b, ?_, fun X Y => ?_⟩
+  · rw [hbu]
+    exact hu
+  · rw [hbm]
+    exact hm X Y
+
+end Horizontal
+
+section Bridge
+
+variable (F : ZFrame d R)
+
+local notation "B" => PowerSeries F.toSiteFrame.R.obj
+local notation "U" => F.toSiteFrame.forgetConnection
+local notation "H" => (toSiteFunctor F ⋙ U)
+
+/-- The composite with the underlying module functor is restriction of scalars. -/
+@[instance_reducible] private def underlyingBraided : (H).Braided :=
+  let e : B ≃+* Ah(R) := (constLiftEquiv R).symm
+  let := scalarBraided e
+  (inferInstance : (QObj.forget F ⋙ ModuleCat.restrictScalars e.toRingHom).Braided)
+
+attribute [local instance] underlyingBraided
+
+private theorem underlying_unit (b : B) :
+    ε H b = (constLiftEquiv R).symm b :=
+  ModuleCat.restrictScalars_η (constLiftEquiv R).symm.toRingHom b
+
+private theorem underlying_tensor (X Y : QObj F) (x : X.M) (y : Y.M) :
+    μ H X Y ((x : toSiteModule X) ⊗ₜ[B] (y : toSiteModule Y)) = x ⊗ₜ[Ah(R)] y :=
+  ModuleCat.restrictScalars_μ_tmul (constLiftEquiv R).symm.toRingHom X.M Y.M x y
+
+private theorem shiftCoeff (i : Fin d) :
+    (constLiftEquiv R).symm (PowerSeries.X * F.toSiteFrame.x i) =
+      algebraMap S Ah(R) h * F.lift.t i := by
+  have ht : F.lift.t i = constIncl R (F.x (MvPolynomial.X i)) :=
+    congrArg (algebraMap (S ⊗[ℤ] R) Ah(R)) (F.lift_g_X i)
+  rw [RingEquiv.symm_apply_eq, map_mul, (constLiftEquiv_spec R).1, ht,
+    (constLiftEquiv_spec R).2]
+  exact congrArg (fun t : B => PowerSeries.X * t) (F.toSiteFrame.x_def i)
+
+private theorem shiftSmul (X : QObj F) (i : Fin d) (v : toSiteModule X) :
+    (PowerSeries.X * F.toSiteFrame.x i) • v =
+      (algebraMap S Ah(R) h * F.lift.t i) • (show X.M from v) :=
+  congrArg (fun a : Ah(R) => a • (show X.M from v)) (shiftCoeff F i)
+
+/-- Étale regularity of the lifted coordinates passes to every projective
+coefficient module, including the tensor product. -/
+private theorem shiftRegular (X : QObj F) (i : Fin d) :
+    IsSMulRegular (toSiteModule X) (PowerSeries.X * F.toSiteFrame.x i) := by
+  have := X.projective
+  have hr : IsRegular (algebraMap S Ah(R) h * F.lift.t i) :=
+    (Commute.isRegular_iff (fun b => mul_comm _ b)).mpr (F.lift.ht_regular i)
+  intro v w hvw
+  exact Module.Flat.isSMulRegular_of_isRegular (M := X.M) hr
+    ((shiftSmul F X i v).symm.trans (hvw.trans (shiftSmul F X i w)))
+
+private theorem act_toSite (X : QObj F) (i : Fin d) (v : X.M) :
+    act (toSiteConnection X) i v = X.conn.dilation i v :=
+  congrArg (fun t : X.M => v + t) (shiftSmul F X i (X.conn.D i v))
+
+private theorem dilation_tensor (X Y : QObj F) (i : Fin d) (v : X.M) (w : Y.M) :
+    (X ⊗ Y).conn.dilation i (v ⊗ₜ[Ah(R)] w) =
+      X.conn.dilation i v ⊗ₜ[Ah(R)] Y.conn.dilation i w := by
+  let c := algebraMap S Ah(R) h * F.lift.t i
+  change v ⊗ₜ[Ah(R)] w + c • tensorD X.conn Y.conn i (v ⊗ₜ[Ah(R)] w) =
+    (v + c • X.conn.D i v) ⊗ₜ[Ah(R)] (w + c • Y.conn.D i w)
+  simp only [tensorD_tmul, TensorProduct.add_tmul, TensorProduct.tmul_add,
+    ← TensorProduct.smul_tmul', TensorProduct.tmul_smul, smul_add, c]
+  abel
+
+private theorem act_unit (i : Fin d) :
+    act (toSiteConnection (𝟙_ (QObj F))) i (ε H (1 : B)) = ε H (1 : B) := by
+  have he : ε H (1 : B) = (1 : Ah(R)) :=
+    (underlying_unit F 1).trans (map_one (constLiftEquiv R).symm)
+  have hp : F.lift.partialOp i 1 = 0 := by
+    apply F.lift.ht_regular i
+    beta_reduce
+    rw [F.lift.partial_difference, map_one, sub_self, mul_zero]
+  rw [he]
+  refine (act_toSite F (𝟙_ (QObj F)) i _).trans ?_
+  change (1 : Ah(R)) + (algebraMap S Ah(R) h * F.lift.t i) • F.lift.partialOp i 1 = 1
+  rw [hp, smul_zero, add_zero]
+
+private theorem act_tensor (X Y : QObj F) (i : Fin d) (v : toSiteModule X) (w : toSiteModule Y) :
+    act (toSiteConnection (X ⊗ Y)) i (μ H X Y (v ⊗ₜ[B] w)) =
+      μ H X Y (act (toSiteConnection X) i v ⊗ₜ[B] act (toSiteConnection Y) i w) := by
+  erw [underlying_tensor F X Y v w, act_toSite, dilation_tensor,
+    act_toSite F X i v, act_toSite F Y i w]
+  exact (underlying_tensor F X Y (X.conn.dilation i v) (Y.conn.dilation i w)).symm
+
+/-- Paper: Theorem 9.4.1, pp. 28, 32. The underlying module functor of the bridge
+is braided monoidal. The unit comparison is the inverse of the canonical scalar
+isomorphism and the tensor comparison sends pure tensors to pure tensors. -/
+private theorem toSite_underlying_braided :
+    ∃ b : (H).Braided, letI := b
+      (∀ r : B, ε H r = (constLiftEquiv R).symm r) ∧
+      ∀ (X Y : QObj F) (v : toSiteModule X) (w : toSiteModule Y),
+        μ H X Y (v ⊗ₜ[B] w) = (show X.M from v) ⊗ₜ[Ah(R)] (show Y.M from w) :=
+  ⟨underlyingBraided F, underlying_unit F, underlying_tensor F⟩
+
+/-- Paper: Lemma 8.3.3, p. 21, and Theorem 9.4.1, pp. 28, 32. The bridge
+with the equivalence and the dilation formula written out. The unit and tensor
+constraints are characterized relative to the supplied forgetful functor. -/
+private theorem toSite_braided_explicit [MonoidalCategory F.toSiteFrame.Connection]
+    [BraidedCategory F.toSiteFrame.Connection] [F.toSiteFrame.forgetConnection.Braided]
+    (hT : let g (M : F.toSiteFrame.Connection) (i : Fin d) (v : M.M) :=
+            v + (PowerSeries.X * F.toSiteFrame.x i) • M.D i v
+          ∀ (M N : F.toSiteFrame.Connection) (i : Fin d) (v : M.M) (w : N.M),
+            g (M ⊗ N) i (μ U M N (v ⊗ₜ[B] w)) =
+              μ U M N (g M i v ⊗ₜ[B] g N i w)) :
+    letI := toSiteFunctor_isEquivalence F
+    let J := (toSiteFunctor F).asEquivalence.functor
+    ∃ b : J.Braided, letI := b
+      (∀ r : B, (ε U ≫ (U).map (ε J)) r = (constLiftEquiv R).symm r) ∧
+      ∀ (X Y : QObj F) (v : toSiteModule X) (w : toSiteModule Y),
+        (μ U (J.obj X) (J.obj Y) ≫ (U).map (μ J X Y)) (v ⊗ₜ[B] w) =
+          (show X.M from v) ⊗ₜ[Ah(R)] (show Y.M from w) := by
+  obtain ⟨b, hb, hm⟩ :=
+    braided_lift (toSiteFunctor F) hT (shiftRegular F) (act_unit F) (act_tensor F)
+  refine ⟨b, fun r => ?_, fun X Y v w => ?_⟩
+  · exact (congrArg (fun f : 𝟙_ (ModuleCat.{0} B) ⟶ (H).obj (𝟙_ (QObj F)) => f r) hb).trans
+      (underlying_unit F r)
+  · exact (congrArg (fun f : toSiteModule X ⊗ toSiteModule Y ⟶ toSiteModule (X ⊗ Y) =>
+      f (v ⊗ₜ[B] w)) (hm X Y)).trans (underlying_tensor F X Y v w)
+
+/-- Paper: Lemma 8.3.3, pp. 20–21, and Theorem 9.4.1, p. 28.
+The bridge preserves every framed tensor structure. The hypothesis spells out
+the defining equation of `Connection.dilate` from §8.3. -/
+private theorem toSiteFunctor_braided_of_dilate
+    (T : Site.Frame.TensorStructure F.toSiteFrame)
+    (hd : ∀ (M : F.toSiteFrame.Connection) (i : Fin d) (v : M.M),
+      M.dilate i v = v + (PowerSeries.X * F.toSiteFrame.x i) • M.D i v) :
+    letI := T.monoidal
+    letI := T.symmetric
+    Nonempty (toSiteFunctor F).Braided := by
+  let := T.monoidal
+  let := T.symmetric
+  let := T.braided
+  suffices hr : tensorRule F.toSiteFrame by
+    obtain ⟨b, -⟩ := toSite_braided_explicit F hr
+    exact ⟨b⟩
+  intro M N i v w
+  have he := T.on_tensors M N i v w
+  dsimp only at he
+  erw [hd, hd, hd] at he
+  exact he
+
+end Bridge
+end Sec9iBraided
+
 /-- Paper: Lemma 8.3.3, pp. 20–21, and Theorem 9.4.1, p. 28. The bridge is braided
 monoidal for every tensor structure `T` of the framed category in the sense of `Sec8f`
 (`Site.Frame.TensorStructure`), so that braided composites can be formed with the
@@ -665,21 +1073,110 @@ monoidal for every tensor structure `T` of the framed category in the sense of `
 theorem toSite_braided (F : ZFrame d R) (T : Site.Frame.TensorStructure F.toSiteFrame) :
     letI := T.monoidal
     letI := T.symmetric
-    Nonempty (toSiteEquiv F).functor.Braided := by sorry
+    Nonempty (toSiteEquiv F).functor.Braided := by
+  exact toSiteFunctor_braided_of_dilate F T
+    (fun _ _ _ => rfl)
 
-section Sec9iSpec
+section Sec9iTransport
 
-open AlgebraicGeometry in
-/-- `Spec` of a framed ring is a smooth scheme. -/
-private theorem sec9i_spec_smooth (G : Site.Frame) : Descent.smoothSchemes (Spec G.R.obj) := by
-  have hR : Algebra.Smooth ℤ G.R.obj := G.R.property
-  change Smooth (specZIsTerminal.from (Spec G.R.obj))
-  rw [show specZIsTerminal.from (Spec G.R.obj) =
-      Spec.map (CommRingCat.ofHom (algebraMap ℤ G.R.obj)) from specZIsTerminal.hom_ext _ _,
-    HasRingHomProperty.Spec_iff (P := @Smooth)]
-  exact RingHom.smooth_algebraMap.mpr hR
+open Functor.LaxMonoidal
 
-end Sec9iSpec
+section Transport
+
+variable {C D E : Type*} [Category C] [Category D] [Category E]
+
+/-- Give the target of an equivalence the transported symmetry, retaining both
+braided functors without changing the underlying target type. -/
+private theorem transportSymmetry [MonoidalCategory C] [SymmetricCategory C] (e : C ≌ D) :
+    ∃ m : MonoidalCategory D, ∃ s : @SymmetricCategory D _ m,
+      letI := m
+      letI := s
+      Nonempty e.functor.Braided ∧ Nonempty e.inverse.Braided := by
+  exact ⟨Monoidal.transport e, Monoidal.Transported.instSymmetricCategory e,
+    ⟨inferInstanceAs (Monoidal.equivalenceTransported e).functor.Braided⟩,
+    ⟨inferInstanceAs (Monoidal.equivalenceTransported e).inverse.Braided⟩⟩
+
+variable [MonoidalCategory C] [MonoidalCategory D] [MonoidalCategory E]
+  [BraidedCategory C] [BraidedCategory D] [BraidedCategory E]
+
+/-- The tensor comparison of a braided functor transported through a natural iso. -/
+private theorem transportBraided {K U : D ⥤ E} [K.Braided] (i : K ≅ U) :
+    ∃ b : U.Braided, letI := b
+      ∀ X Y, μ U X Y = (i.inv.app X ⊗ₘ i.inv.app Y) ≫ μ K X Y ≫ i.hom.app (X ⊗ Y) := by
+  let := Functor.Monoidal.transport i
+  have : i.hom.IsMonoidal := Functor.Monoidal.natTransIsMonoidal_of_transport i
+  let := Functor.LaxBraided.ofNatIso i
+  exact ⟨{}, fun X Y => rfl⟩
+
+/-- Pull the composite back along the inverse and identify it with the original
+functor via the counit. All three outside maps come from the middle category. -/
+private theorem descendBraided (e : C ≌ D) (U : D ⥤ E) [e.inverse.Braided]
+    [(e.functor ⋙ U).Braided] :
+    ∃ b : U.Braided, letI := b
+      ∀ M N : D, ∃ t : e.functor.obj (e.inverse.obj M ⊗ e.inverse.obj N) ⟶ M ⊗ N,
+        μ U M N = (U.map (e.counitIso.inv.app M) ⊗ₘ U.map (e.counitIso.inv.app N)) ≫
+          μ (e.functor ⋙ U) (e.inverse.obj M) (e.inverse.obj N) ≫ U.map t := by
+  obtain ⟨b, hb⟩ := transportBraided (e.invFunIdAssoc U)
+  let := b
+  refine ⟨b, fun M N =>
+    ⟨e.functor.map (μ e.inverse M N) ≫ e.counit.app (M ⊗ N), ?_⟩⟩
+  rw [hb, Equivalence.invFunIdAssoc_inv_app, Equivalence.invFunIdAssoc_inv_app,
+    Equivalence.invFunIdAssoc_hom_app, comp_μ, Category.assoc, U.map_comp]
+  rfl
+
+end Transport
+
+section Dilation
+
+variable {G : Site.Frame}
+
+local notation "P" => PowerSeries G.R.obj
+local notation "V" => G.forgetConnection
+
+/-- Horizontal maps commute with the corresponding dilations. -/
+private theorem dilate_natural {M N : G.Connection} (f : M ⟶ N) (i : Fin G.dim) (v : M.M) :
+    f.linear (M.dilate i v) = N.dilate i (f.linear v) := by
+  rw [Site.Frame.Connection.dilate, Site.Frame.Connection.dilate, map_add, map_smul, f.horizontal]
+
+/-- The dilation rule for an underlying module map, before choosing a tensor
+structure on connections. -/
+private def respectsDilation (M N L : G.Connection) (k : M.M ⊗ N.M ⟶ L.M) : Prop :=
+  ∀ (i : Fin G.dim) (v : M.M) (w : N.M),
+    L.dilate i (k (v ⊗ₜ[P] w)) = k (M.dilate i v ⊗ₜ[P] N.dilate i w)
+
+/-- The rule is preserved by horizontal maps on the two inputs and the output. -/
+private theorem respectsDilation_comp {M N L X Y Z : G.Connection}
+    (a : M ⟶ X) (b : N ⟶ Y) (c : Z ⟶ L) {k : X.M ⊗ Y.M ⟶ Z.M}
+    (hk : respectsDilation X Y Z k) :
+    respectsDilation M N L (((V).map a ⊗ₘ (V).map b) ≫ k ≫ (V).map c) := by
+  intro i v w
+  change L.dilate i (c.linear (k (a.linear v ⊗ₜ[P] b.linear w))) =
+    c.linear (k (a.linear (M.dilate i v) ⊗ₜ[P] b.linear (N.dilate i w)))
+  rw [← dilate_natural c, hk i, dilate_natural a, dilate_natural b]
+
+/-- For an equivalence into framed connections it suffices to give braided
+comparisons on the underlying modules of image objects and check their dilations. -/
+private theorem framedTransport {C : Type*} [Category C] [MonoidalCategory C]
+    [SymmetricCategory C] (e : C ≌ G.Connection) [(e.functor ⋙ V).Braided]
+    (h : ∀ X Y, respectsDilation (e.functor.obj X) (e.functor.obj Y)
+      (e.functor.obj (X ⊗ Y)) (μ (e.functor ⋙ V) X Y)) :
+    ∃ T : Site.Frame.TensorStructure G,
+      letI := T.monoidal
+      letI := T.symmetric
+      Nonempty e.functor.Braided := by
+  obtain ⟨m, s, hf, ⟨bi⟩⟩ := transportSymmetry e
+  let := m
+  let := s
+  obtain ⟨b, hb⟩ := descendBraided e V
+  let := b
+  refine ⟨⟨m, s, b, ?_⟩, hf⟩
+  intro M N
+  obtain ⟨t, ht⟩ := hb M N
+  dsimp only
+  rw [ht]
+  exact respectsDilation_comp (e.counitIso.inv.app M) (e.counitIso.inv.app N) t (h _ _)
+
+end Dilation
 
 /-- Paper: Lemma 8.3.3, pp. 20–21, and Theorem 9.4.1, p. 28. The bridge is symmetric
 monoidal: for some tensor structure of the framed category in the sense of `Sec8f`
@@ -689,9 +1186,21 @@ theorem exists_toSite_braided (F : ZFrame d R) :
       letI := T.monoidal
       letI := T.symmetric
       Nonempty (toSiteFunctor F).Braided := by
-  obtain ⟨T, -⟩ := Site.Frame.crystal_equivalence F.toSiteFrame
-    ⟨AlgebraicGeometry.Spec F.toSiteFrame.R.obj, sec9i_spec_smooth F.toSiteFrame⟩ (Iso.refl _)
-  exact ⟨T, toSite_braided F T⟩
+  have := toSiteFunctor_isEquivalence F
+  let : ((toSiteFunctor F).asEquivalence.functor ⋙ F.toSiteFrame.forgetConnection).Braided :=
+    underlyingBraided F
+  exact framedTransport (toSiteFunctor F).asEquivalence
+    (fun X Y i v w => act_tensor F X Y i v w)
+
+end Sec9iTransport
+
+/-- Paper: Theorem 8.3.1, p. 19, and Lemma 8.3.3, pp. 20–21. Every framed
+smooth ring admits the specified tensor structure on its connections. -/
+theorem nonempty_tensorStructure (G : Site.Frame) : Nonempty (Site.Frame.TensorStructure G) := by
+  obtain ⟨F, hF⟩ := toSiteFrame_surjective G
+  obtain ⟨T, -⟩ := exists_toSite_braided F
+  rw [← hF]
+  exact ⟨T⟩
 
 /-- Paper: §8.3, p. 19, and §9.4, p. 28. Non-vacuity witness for the bridge: for the
 identity frame of `ℤ[x]`, the image of the unit object has a nonzero operator. -/
@@ -745,10 +1254,8 @@ theorem exists_siteFrameChange {d' : ℕ} (F : ZFrame d R) (F' : ZFrame d' R) :
       letI := T'.symmetric
       Nonempty Φ.toSite.functor.Braided := by
   obtain ⟨Φ⟩ := exists_frameChange F F'
-  obtain ⟨T, -⟩ := Site.Frame.crystal_equivalence F.toSiteFrame
-    ⟨AlgebraicGeometry.Spec F.toSiteFrame.R.obj, sec9i_spec_smooth F.toSiteFrame⟩ (Iso.refl _)
-  obtain ⟨T', -⟩ := Site.Frame.crystal_equivalence F'.toSiteFrame
-    ⟨AlgebraicGeometry.Spec F'.toSiteFrame.R.obj, sec9i_spec_smooth F'.toSiteFrame⟩ (Iso.refl _)
+  obtain ⟨T, -⟩ := exists_toSite_braided F
+  obtain ⟨T', -⟩ := exists_toSite_braided F'
   refine ⟨Φ, T, T', ?_⟩
   let := T.monoidal
   let := T.symmetric

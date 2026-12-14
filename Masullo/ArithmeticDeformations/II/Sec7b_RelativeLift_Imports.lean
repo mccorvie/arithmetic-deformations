@@ -1,5 +1,5 @@
 module
 
-public import StacksFrontier.RingTheory.Smooth.Lifting
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.RelativeLift_Imports
 
-/-! Proof-only import for relative smooth lifting in ADII §7.2. -/
+/-! Compatibility import for the Taylor model in §I.1.7.2. -/

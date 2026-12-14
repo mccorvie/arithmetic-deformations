@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_Additive
-import Masullo.ArithmeticDeformations.II.Sec7g_RowRefinement_Imports
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Additive
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.RowRefinement_Imports
 
 /-!
 # Refinement by form degree
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, lines 947–955).
+Theorem I.3.2.1.4, p. 84.
 A map of simplicial families acts on each row by the alternating cochain map
 of the products of that degree of the coefficients. The first-quadrant
 comparison needs neither an affine base nor a uniform bound on form degrees.
@@ -270,7 +270,7 @@ section Rows
 
 variable (F : Sm ⥤ CochainComplex (ModuleCat.{0} R) ℕ)
 
-/-- Paper: Theorem 7.3.1, p. 16. The pullback in fixed coefficient degree
+/-- Paper: Theorem I.3.2.1.4, p. 84. The pullback in fixed coefficient degree
 `q`, before identifying the degree of a product with a product of modules. -/
 @[expose] def rowPullback (g : U ⟶ V) (q : ℕ) :
     (additiveBicomplex (V.rightOp ⋙ onFamilies F)).flip.X q ⟶
@@ -304,7 +304,7 @@ theorem rowPullback_f (g : U ⟶ V) (q p : ℕ) :
   rw [rowAugmentation_f_zero]
   exact congrArg (fun f => f.f q) (augmentFamilies_π F W ⦋0⦌ i)
 
-/-- Paper: Theorem 7.3.1, p. 16. Rowwise invariance implies invariance of
+/-- Paper: Theorem I.3.2.1.4, p. 84. Rowwise invariance implies invariance of
 the additive simple complex for an arbitrary map of simplicial families. -/
 theorem additivePullback_quasiIso_of_rows (g : U ⟶ V)
     (h : ∀ q, QuasiIso (rowPullback F g q)) :
@@ -337,7 +337,7 @@ theorem alternatingProjection_ext (U : SimplicialObject (FormalCoproduct.{0} Aff
     f = g :=
   Pi.hom_ext (f := fun j => G.obj ((U.obj (op ⦋p⦌)).obj j).unop) f g h
 
-/-- Paper: Theorem 7.3.1, p. 16. Pullback on alternating cochains of products
+/-- Paper: Theorem I.3.2.1.4, p. 84. Pullback on alternating cochains of products
 for a single module-valued functor, for instance the sheaf of `q`-forms. -/
 @[expose] def alternatingPullback (g : U ⟶ V) :
     (alternatingCofaceMapComplex _).obj (V.rightOp ⋙ onFamilies G) ⟶
@@ -417,7 +417,7 @@ theorem evalFamilies_isIso (q : ℕ) :
   intro V
   exact inferInstanceAs (IsIso (piComparison (ev q) (fun i => F.obj (V.unop.obj i).unop)))
 
-/-- Paper: Theorem 7.3.1, p. 16. The row with coefficient degree `q` is
+/-- Paper: Theorem I.3.2.1.4, p. 84. The row with coefficient degree `q` is
 the alternating complex of the products of the degree-`q` modules. -/
 def rowIso (U : SimplicialObject (FormalCoproduct.{0} Aff)) (q : ℕ) :
     (additiveBicomplex (U.rightOp ⋙ onFamilies F)).flip.X q ≅
@@ -479,7 +479,7 @@ theorem quasiIso_rowPullback_iff (g : U ⟶ V) (q : ℕ) :
   quasiIso_iff_of_arrow_mk_iso _ _
     (Arrow.isoMk (rowIso F V q) (rowIso F U q) (rowPullback_rowIso_hom F g q).symm)
 
-/-- Paper: Theorem 7.3.1, p. 16. Invariance of the alternating cochains
+/-- Paper: Theorem I.3.2.1.4, p. 84. Invariance of the alternating cochains
 of each individual form degree implies invariance of the additive complex.
 This applies over any base, with no choice of augmentations. -/
 theorem additivePullback_quasiIso_of_forms (g : U ⟶ V)
@@ -489,7 +489,7 @@ theorem additivePullback_quasiIso_of_forms (g : U ⟶ V)
 
 variable (A : Sm) (W : AffineHypercover (Scheme.Spec.obj (op A.obj)))
 
-/-- Paper: Theorem 7.3.1, p. 16. Under the same comparison the affine
+/-- Paper: Theorem I.3.2.1.4, p. 84. Under the same comparison the affine
 row augmentation is exactly the augmentation of the degree-`q` modules. -/
 @[reassoc] theorem rowAugmentation_rowIso_hom (q : ℕ) :
     rowAugmentation (augmentFamilies F A W) q ≫ (rowIso F W.U q).hom =
@@ -506,7 +506,7 @@ theorem quasiIso_rowAugmentation_iff (q : ℕ) :
       QuasiIso (alternatingRowAugmentation (augmentFamilies (F ⋙ ev q) A W)) := by
   rw [← quasiIso_iff_comp_right _ (rowIso F W.U q).hom, rowAugmentation_rowIso_hom]
 
-/-- Paper: Theorem 7.3.1, p. 16. Descent of the separate terms gives
+/-- Paper: Theorem I.3.2.1.4, p. 84. Descent of the separate terms gives
 descent of the complex on the affine base. -/
 theorem totalAugmentation_quasiIso_of_forms
     (h : ∀ q, QuasiIso (alternatingRowAugmentation (augmentFamilies (F ⋙ ev q) A W))) :

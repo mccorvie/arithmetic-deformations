@@ -645,6 +645,11 @@ def relDeRhamMap {R : Type} [CommRing R] {A B : (smoothAlgebras R).FullSubcatego
     KaehlerDifferential.deRhamComplex R A.obj ⟶ KaehlerDifferential.deRhamComplex R B.obj :=
   (exists_relDeRhamMap f).exists.choose
 
+/-- The relative de Rham pullback is the distinguished map with the generator formula. -/
+theorem relDeRhamMap_choice {R : Type} [CommRing R] {A B : (smoothAlgebras R).FullSubcategory}
+    (f : A ⟶ B) : relDeRhamMap f = (exists_relDeRhamMap f).exists.choose := by
+  rw [relDeRhamMap]
+
 section Sweep365DeRhamSpec
 
 private theorem s9e_relDeRhamMap_spec {R : Type} [CommRing R]

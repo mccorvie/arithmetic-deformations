@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_ColumnSplit
-public import Masullo.ArithmeticDeformations.II.Sec7f_PolynomialDerivation
-public import Masullo.ArithmeticDeformations.II.Sec7f_FlatSlots
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.ColumnSplit
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PolynomialDerivation
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.FlatSlots
 
 /-!
 # The differential of the projection from the polynomial column
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX lines 898–920).
+Proposition I.1.7.2.1, p. 50.
 
 The relative PD differential and the last-slot differential agree under
 `fromPolynomialD` on the old coefficients and on the variables. The joint
@@ -129,7 +129,7 @@ local notation "V" => pdCompletion E
 local notation "ΩT" => (T ⊗[B] dividedPowerDifferentials (A := D) (gamma D d))
 local notation "ΩV" => (V ⊗[A.obj] Ω[A.obj⁄ℤ])
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The map of completed relative
+/-- Paper: Proposition I.1.7.2.1, p. 50. The map of completed relative
 PD one-forms over the projection to the smooth column. Each coordinate
 differential maps to the last-slot derivative of the projected coordinate. -/
 def fromPolynomialD :
@@ -178,7 +178,7 @@ private theorem fromPolynomialD_of (x : B) :
     erw [completedPolynomialDerivation_X]
     exact fromPolynomialD_basis A n π i
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Projection from the joint
+/-- Paper: Proposition I.1.7.2.1, p. 50. Projection from the joint
 factorial completion commutes with the relative PD differential on every
 element, with the distinguished copy acting on the target one-forms. -/
 theorem fromPolynomialD_completedPolynomialDerivation (x : T) :
@@ -192,7 +192,7 @@ theorem fromPolynomialD_completedPolynomialDerivation (x : T) :
     (completedPolynomialDerivation_continuous D d) (slotConnection_continuous A (n+1))
     (fromPolynomialD_of A n π) x
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The projection sends the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The projection sends the
 polynomial coordinate to the distinguished value minus the first old value. -/
 theorem fromPolynomial_X (i : Fin d) :
     fromPolynomial A n π (toPDCompletion P (X D d i)) =

@@ -1,11 +1,11 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_WeightDiagrams
-public import Masullo.ArithmeticDeformations.II.Sec7d_ConstWeight
-public import Masullo.ArithmeticDeformations.II.Sec7d_WeightedPairing
-import Masullo.ArithmeticDeformations.II.Sec7e_Additive
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.WeightDiagrams
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.ConstWeight
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.WeightedPairing
+import Masullo.PartI.Chapter1.TaylorModel.Totalization.Additive
 
-/-! ADII v1, Theorem 7.2.1, pp. 14–15. Coefficient pairings and the
+/-! Theorem I.1.6.4.3, p. 46. Coefficient pairings and the
 comparison on constant algebras induced by augmented simplex weights. -/
 
 public section
@@ -89,7 +89,7 @@ section CompletedBase
 
 variable (E : WeightDiagram (CommRingCat.of Sh)) (ops : E.toSimplexWeights.Operations)
 
-/-- Paper: Theorem 7.2.1, pp. 14–15. A multiplicative structure compatible
+/-- Paper: Theorem I.1.6.4.3, p. 46. A multiplicative structure compatible
 with the augmentation of a projective weight diagram suffices. -/
 theorem totalization_of_constant_laws (hO : E.PreservesConstants ops) (M : DiscreteModel) :
     Nonempty (Totalization M) := by

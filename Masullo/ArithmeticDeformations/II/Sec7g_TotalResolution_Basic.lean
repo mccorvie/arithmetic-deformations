@@ -8,12 +8,12 @@ public import Mathlib.Algebra.Homology.TotalComplex
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 public import Mathlib.CategoryTheory.Linear.FunctorCategory
 public import Mathlib.CategoryTheory.Preadditive.Projective.Basic
-import Masullo.ArithmeticDeformations.II.Sec7g_TotalResolution_Basic_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.TotalResolution_Basic_Imports
 
 /-!
 # The free double complex for bicosimplicial modules
 
-ADII v1, Theorem 7.3.1, p. 16 (thm:descent). For the additive comparison
+Theorem I.3.2.1.4, p. 84. For the additive comparison
 of the hypercover totalization with diagonal cochains, build the complex
 corepresenting the simple cochains. The two directions are ordered so that
 the vertical face sum in bidegree `(p, q)` acquires the sign `(-1)^p`.

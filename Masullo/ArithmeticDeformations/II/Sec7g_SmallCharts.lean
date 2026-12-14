@@ -3,7 +3,7 @@ module
 public import Masullo.ArithmeticDeformations.II.Sec7a
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
 
-/-! ADII v1, §7.3, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955).
+/-! Theorem I.3.2.1.4, p. 84.
 
 The affine diagrams in the proof use smooth ℤ-algebras and all ring maps.
 To index these diagrams in `Type`, we choose a small model of the opposite
@@ -37,7 +37,7 @@ instance smallCategory : SmallCategory C :=
 /-- Identify charts with the opposite of the full category of smooth ℤ-algebras. -/
 def equiv : C ≌ Aff := (equivSmallModel.{0} Aff).symm
 
-/-- Paper: Theorem 7.3.1, p. 16. Realize a chart by the spectrum of its
+/-- Paper: Theorem I.3.2.1.4, p. 84. Realize a chart by the spectrum of its
 smooth ℤ-algebra and a chart morphism by the corresponding map of spectra. -/
 @[expose] def U : C ⥤ Scheme.{0} :=
   equiv.functor ⋙ smoothRings.ι.op ⋙ Scheme.Spec
@@ -94,7 +94,7 @@ instance smooth_U (c : C) : Smooth (specZIsTerminal.from (U.obj c)) :=
   (smooth_iff_of_spec_iso (A := (equiv.functor.obj c).unop.obj) (Iso.refl _)).mpr
     (equiv.functor.obj c).unop.property
 
-/-- Paper: Theorem 7.3.1, p. 16. The schemes isomorphic to realizations
+/-- Paper: Theorem I.3.2.1.4, p. 84. The schemes isomorphic to realizations
 of small charts are exactly the affine schemes smooth over ℤ. -/
 theorem essImage_U_iff {X : Scheme.{0}} :
     U.essImage X ↔ IsAffine X ∧ Smooth (specZIsTerminal.from X) := by

@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7i_Core
-public import Masullo.ArithmeticDeformations.II.Sec7i_BarAffine
-public import Masullo.ArithmeticDeformations.II.Sec7g_Additive
-import Masullo.ArithmeticDeformations.II.Sec7i_BarCovers_Imports
+public import Masullo.PartI.Chapter3.EtaleDescent.Global.Core
+public import Masullo.PartI.Chapter3.EtaleDescent.Global.BarAffine
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Additive
+import Masullo.PartI.Chapter3.EtaleDescent.Global.BarCovers_Imports
 
 /-!
 # Comparing the global bar with affine cover components
 
-Paper: ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955).
+Paper: Theorem I.3.2.1.4, p. 84.
 
 For every covered scheme the two maps into `target` are defined before
 algebra totalization. In degree n, project to an affine component of the
@@ -38,7 +38,7 @@ local notation "spec" => (smoothRings.ι.op ⋙ Scheme.Spec)
 
 local notation "B" => AffineBar.diagonal SmallCharts.U BarAffine.coefficients
 
-/-- Paper: Theorem 7.3.1, p. 16. On an affine use the diagonal of the bar
+/-- Paper: Theorem I.3.2.1.4, p. 84. On an affine use the diagonal of the bar
 on the actual spectrum, before algebra totalization. -/
 @[expose] public def affineDiagram : Sm ⥤ CosAlg :=
   (spec).rightOp ⋙ B
@@ -62,7 +62,7 @@ public theorem quasiIso_affineMap (A : Sm) :
     (hφ' := quasiIso_of_isIso (normalization.map
       ((B).map ((spec).map (SmallCharts.equiv.counitIso.inv.app (op A))).op))) _ _
 
-/-- Paper: Theorem 7.3.1, p. 16. Each cover degree gives the product of
+/-- Paper: Theorem I.3.2.1.4, p. 84. Each cover degree gives the product of
 the bar diagrams on its affine components. The outer operators and maps of
 covers act on products by their component functions and component maps. -/
 @[expose] public def rows : Coveredᵒᵖ ⥤ Δ ⥤ CosAlg where
@@ -76,7 +76,7 @@ covers act on products by their component functions and component maps. -/
     exact (onFamilies affineDiagram).map_comp (f.unop.levels.app (op a)).op
       (g.unop.levels.app (op a)).op
 
-/-- Paper: Theorem 7.3.1, p. 16. Common target before totalization. In
+/-- Paper: Theorem I.3.2.1.4, p. 84. Common target before totalization. In
 degree n use the n-th bar degree and the n-th coefficient degree over each
 component of cover degree n. -/
 @[expose] public def target : Coveredᵒᵖ ⥤ CosAlg :=
@@ -255,7 +255,7 @@ public theorem coverRows_naturality {X Y : Covered} (f : X ⟶ Y) :
   NatTrans.ext (funext fun a =>
     (onFamiliesMap affineMap).naturality (f.levels.app (op a)).op)
 
-/-- Paper: Theorem 7.3.1, p. 16. The comparison from the original cover
+/-- Paper: Theorem I.3.2.1.4, p. 84. The comparison from the original cover
 diagram to the diagonal of the affine bars, natural in the entire cover. -/
 @[expose] public def fromCover : coverDiagram ⟶ target where
   app X := Functor.whiskerLeft (Functor.diag Δ) (Functor.uncurry.map (coverRows X.unop))
@@ -292,7 +292,7 @@ public theorem quasiIso_coverRows (X : Covered) (a : Δ) :
     QuasiIso (normalizeMap ((coverRows X).app a)) :=
   quasiIso_family (X.cover.U.obj (op a))
 
-/-- Paper: Theorem 7.3.1, p. 16. The normalized comparison on the whole
+/-- Paper: Theorem I.3.2.1.4, p. 84. The normalized comparison on the whole
 diagonal is a quasi-isomorphism, before applying algebra totalization. -/
 public theorem quasiIso_fromCover (X : Covered) :
     QuasiIso (normalizeMap (fromCover.app (op X))) :=
@@ -335,7 +335,7 @@ end Pullback
 
 section Base
 
-/-- Paper: Theorem 7.3.1, p. 16. The cone of pullbacks from the bar
+/-- Paper: Theorem I.3.2.1.4, p. 84. The cone of pullbacks from the bar
 on the base to the products of bars on the affine components. -/
 public def baseRows (X : Covered) :
     (Functor.const Δ).obj (BarAffine.diagram.obj (op X.base)) ⟶ rows.obj (op X) where
@@ -357,7 +357,7 @@ public theorem baseRows_naturality {X Y : Covered} (f : X ⟶ Y) :
     (p := X.cover.augmentation.app (op a)) (q := Y.cover.augmentation.app (op a))
     (NatTrans.congr_app f.over (op a))
 
-/-- Paper: Theorem 7.3.1, p. 16. The comparison from the bar on the base
+/-- Paper: Theorem I.3.2.1.4, p. 84. The comparison from the bar on the base
 to the common target restricts the cone to the diagonal. -/
 @[expose] public def fromBase : baseScheme.op ⋙ BarAffine.diagram ⟶ target where
   app X :=
@@ -427,7 +427,7 @@ variable {M : DiscreteModel} (T : Totalization M)
 @[expose] public def coverComparison : coverDiagram ⋙ T.total ⟶ target ⋙ T.total :=
   Functor.whiskerRight fromCover T.total
 
-/-- Paper: Theorem 7.3.1, p. 16. The affine bar augmentations give a
+/-- Paper: Theorem I.3.2.1.4, p. 84. The affine bar augmentations give a
 natural weak equivalence on the category of covered schemes. -/
 public theorem coverComparison_weak :
     diagramEquivalences weakEquivalences _ (coverComparison T) :=
@@ -438,7 +438,7 @@ public theorem coverComparison_weak :
     baseScheme.op ⋙ BarAffine.value T ⟶ target ⋙ T.total :=
   Functor.whiskerRight fromBase T.total
 
-/-- Paper: Theorem 7.3.1, p. 16. The remaining descent condition is exactly
+/-- Paper: Theorem I.3.2.1.4, p. 84. The remaining descent condition is exactly
 that restriction along the cover augmentation, on the joint-kernel
 normalizations of the bar and the diagonal of component bars, induce a
 quasi-isomorphism for every covered scheme. -/
@@ -448,7 +448,7 @@ public theorem baseComparison_weak_iff :
   ⟨fun h X => (total_weak_iff T (fromBase.app (op X))).mp (h (op X)),
     fun h X => (total_weak_iff T (fromBase.app X)).mpr (h X.unop)⟩
 
-/-- Paper: Theorem 7.3.1, p. 16. The cover field of the global model for
+/-- Paper: Theorem I.3.2.1.4, p. 84. The cover field of the global model for
 the bar value, assuming only that its base comparison is weak. -/
 public theorem on_covers (h : diagramEquivalences weakEquivalences _ (baseComparison T)) :
     ∃ (W : Coveredᵒᵖ ⥤ IAlgebra) (l : baseScheme.op ⋙ BarAffine.value T ⟶ W)

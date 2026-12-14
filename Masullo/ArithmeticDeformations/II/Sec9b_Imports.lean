@@ -1,6 +1,5 @@
 module
 
-public import StacksFrontier.RingTheory.AdicCompletion.LiftToComplete
-public import Mathlib.RingTheory.AdicCompletion.Completeness
+public import Masullo.PartI.Chapter3.Absolute.ParameterChange_Imports
 
-/-! Proof-only imports for ADII §9.1. -/
+/-! Compatibility import for the absolute Taylor model. -/

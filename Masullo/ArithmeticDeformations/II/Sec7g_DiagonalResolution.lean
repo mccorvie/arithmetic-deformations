@@ -6,12 +6,12 @@ public import Mathlib.Algebra.Homology.LinearYonedaObj
 public import Mathlib.AlgebraicTopology.ExtraDegeneracy
 public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Linear.FunctorCategory
-import Masullo.ArithmeticDeformations.II.Sec7g_DiagonalResolution_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.DiagonalResolution_Imports
 
 /-!
 # A projective resolution for diagonal cochains
 
-Paper: ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–956).
+Paper: Theorem I.3.2.1.4, p. 84.
 The proof passes to the totalization of a hypercover diagram. This module supplies
 an additive construction for that comparison. In simplicial degree `n`, `P R` is
 the free covariant representable at `(⦋n⦌, ⦋n⦌)`. Its augmentation is a

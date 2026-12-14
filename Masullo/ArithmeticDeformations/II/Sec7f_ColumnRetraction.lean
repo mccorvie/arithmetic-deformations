@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Classical
-public import Masullo.ArithmeticDeformations.II.Sec7b_PDCompletion
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Classical
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PDCompletion
 public import Mathlib.RingTheory.TensorProduct.Basic
-import Masullo.ArithmeticDeformations.II.Sec7f_ColumnRetraction_Imports
+import Masullo.PartI.Chapter1.TaylorModel.DeRham.ColumnRetraction_Imports
 
 /-!
 # A polynomial presentation of the distinguished factor
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX lines 898–916).
+Proposition I.1.7.2.1, p. 50.
 For the column calculation, replace just the last factor by a presentation
 `π : P →+* A`. The quotient on ordinary PD envelopes induces an isomorphism on
 residues. Smooth lifting then supplies the last copy with a prescribed image in
@@ -512,7 +512,7 @@ theorem completedSection_last (hπ : Function.Surjective π) (x : A.obj) :
       lastLift A n π hπ x :=
   (completedSection_of A n π hπ _).trans (sectionPD_last A n π hπ x)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Alternative column argument.
+/-- Paper: Proposition I.1.7.2.1, p. 50. Alternative column argument.
 The completed smooth envelope is a retract of the envelope with the distinguished factor
 replaced by any surjective presentation, in particular a finite polynomial one. -/
 theorem completedSection_projection (hπ : Function.Surjective π) :
@@ -527,7 +527,7 @@ theorem completedSection_projection_vertex (hπ : Function.Surjective π)
       toPDCompletion _ (vertex A i x) :=
   ConcreteCategory.congr_hom (completedSection_projection A n π hπ) _
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Alternative column argument.
+/-- Paper: Proposition I.1.7.2.1, p. 50. Alternative column argument.
 A single finite polynomial presentation suffices in all column degrees. Both PD maps are continuous,
 and the section preserves every old factor. -/
 theorem exists_polynomial_retraction :

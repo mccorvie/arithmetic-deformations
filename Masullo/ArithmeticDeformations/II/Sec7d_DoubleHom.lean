@@ -1,11 +1,11 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_DoubleHom_Components
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.DoubleHom_Components
 
 /-!
 # Signed interchange of two unbounded weighted Hom complexes
 
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`). For the underlying
+Theorem I.1.6.4.3, p. 46. For the underlying
 complexes in the resolution approach, two natural inputs can be evaluated
 in either order. The comparison is defined even for different weights and
 without any bound on the three complexes. In degree `n` the target degree
@@ -152,8 +152,8 @@ theorem δ_swap (m : ℤ) (z : Cochain K (rows L B) n) :
 
 end Differential
 
-/-- Paper: Theorem 7.2.1, p. 14. Auxiliary interchange for the resolution
-approach in ADII v1. With any two unbounded weights, taking the linear Hom
+/-- Paper: Theorem I.1.6.4.3, p. 46. Auxiliary interchange for the resolution
+approach to the Taylor model. With any two unbounded weights, taking the linear Hom
 complexes in opposite orders gives canonically isomorphic complexes of modules. -/
 def swapIso (K L : Wt) (B : Δ ⥤ Δ ⥤ Ch) :
     linearHomComplex R K (rows L B) ≅ linearHomComplex R L (rows K B.flip) :=

@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Connection
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Connection
 public import Mathlib.LinearAlgebra.ExteriorPower.BaseChange
 
 /-!
 # Relative forms in the distinguished column
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX lines 898–916).
+Proposition I.1.7.2.1, p. 50.
 In the column `W^{a,•}`, write `C` for the coefficient ring with the action of
 the distinguished copy of `A`. Its partial derivation takes values in
 `C ⊗[A] Ω[A⁄ℤ]`. Taking exterior powers over `C` lets us wedge such one-forms
@@ -28,7 +28,7 @@ variable {A C : Type} [CommRing A] [CommRing C] [Algebra A C]
 local notation "V" q:arg => (C ⊗[A] (⋀[A]^q Ω[A⁄ℤ]))
 
 variable (A C) in
-/-- Paper: Proposition 7.2.2, p. 15. Identify the degree-`q` column term
+/-- Paper: Proposition I.1.7.2.1, p. 50. Identify the degree-`q` column term
 with the exterior power over `C` of the extended module of one-forms. -/
 @[expose] def formsBaseChange (q : ℕ) : V q ≃ₗ[C] ⋀[C]^q (C ⊗[A] Ω[A⁄ℤ]) :=
   exteriorPower.baseChangeEquiv A Ω[A⁄ℤ] C q
@@ -91,7 +91,7 @@ theorem d_tmul_relative (c : Connection A C) (q : ℕ) (s : C) (ω : ⋀[A]^q Ω
   rw [d_tmul, relativeLeftWedge_tmul, one_smul]
   rfl
 
-/-- Paper: Proposition 7.2.2, p. 15. If the partial derivative satisfies Leibniz
+/-- Paper: Proposition I.1.7.2.1, p. 50. If the partial derivative satisfies Leibniz
 on the coefficient ring, the differential in every degree satisfies the product
 rule for scalars from that ring. -/
 theorem d_smul_coeff (c : Connection A C)
@@ -107,7 +107,7 @@ theorem d_smul_coeff (c : Connection A C)
     rw [map_add, map_smul, map_smul, smul_add, TensorProduct.smul_tmul', smul_eq_mul,
       add_right_comm]
 
-/-- Paper: Proposition 7.2.2, p. 15. For a flat connection whose coefficient
+/-- Paper: Proposition I.1.7.2.1, p. 50. For a flat connection whose coefficient
 derivative satisfies Leibniz, left multiplication by an exact relative one-form
 anticommutes with the column differential. Apply the product rule twice to
 `d²(r • z) = 0`. -/

@@ -4,10 +4,10 @@ public import Masullo.ArithmeticDeformations.II.Sec7f
 public import Mathlib.AlgebraicGeometry.Sites.Etale
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 public import Mathlib.CategoryTheory.Limits.FormalCoproducts.Basic
-import Masullo.ArithmeticDeformations.II.Sec7g_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.Imports
 import Masullo.ArithmeticDeformations.II.Sec7g_Reduction
 
-/-! ADII v1, §7.3. Étale affine hypercovers, products, and their diagonal cochains. -/
+/-! §I.3.2.1. Étale affine hypercovers, products, and their diagonal cochains. -/
 
 public section
 noncomputable section
@@ -20,12 +20,12 @@ local notation "Sh" => AdicCompletion (Ideal.span (Set.singleton h)) S
 local notation "Sm" => smoothRings.FullSubcategory
 local notation "Aff" => Smᵒᵖ
 
-/-- Paper: Theorem 7.3.1, p. 16. Realize each level as a disjoint union of
+/-- Paper: Theorem I.3.2.1.4, p. 84. Realize each level as a disjoint union of
 the spectra of its individual smooth integral algebras. -/
 @[expose] def realizeFamily : FormalCoproduct.{0} Aff ⥤ Scheme.{0} :=
   (FormalCoproduct.eval _ _).obj (smoothRings.ι.op ⋙ Scheme.Spec)
 
-/-- Paper: Theorem 7.3.1, p. 16. Evaluating a presheaf on a family takes the
+/-- Paper: Theorem I.3.2.1.4, p. 84. Evaluating a presheaf on a family takes the
 product of its values on every component. Maps use the component functions. -/
 @[expose] def onFamilies {D : Type*} [Category* D] [HasProducts.{0} D] (F : Sm ⥤ D) :
     (FormalCoproduct.{0} Aff)ᵒᵖ ⥤ D :=
@@ -33,7 +33,7 @@ product of its values on every component. Maps use the component functions. -/
 
 variable {X : Scheme.{0}}
 
-/-- Paper: Theorem 7.3.1, p. 16. A small étale affine hypercover of X. Every
+/-- Paper: Theorem I.3.2.1.4, p. 84. A small étale affine hypercover of X. Every
 level is a disjoint union of smooth affines étale over X. In every dimension,
 each relative boundary over a test scheme has a filler étale locally at each point. -/
 structure AffineHypercover (X : Scheme.{0}) where
@@ -49,21 +49,21 @@ structure AffineHypercover (X : Scheme.{0}) where
         (SSet.boundary n).ι ≫ s = b ≫ Functor.whiskerLeft (U ⋙ realizeFamily) (coyoneda.map p.op) ∧
         s ≫ Functor.whiskerRight augmentation (coyoneda.obj (op V)) = SSet.const (p ≫ x)
 
-/-- Paper: Theorem 7.3.1, p. 16. Evaluate the common algebra levelwise on a
+/-- Paper: Theorem I.3.2.1.4, p. 84. Evaluate the common algebra levelwise on a
 hypercover and take the diagonal of the resulting bicosimplicial algebra.
 Normalization of this diagonal computes the iterated underlying totalization. -/
 @[expose] def diagonal (U : SimplicialObject (FormalCoproduct.{0} Aff)) :
     SimplexCategory ⥤ CommAlgCat.{0} Sh :=
   Functor.diag _ ⋙ Functor.uncurry.obj (U.rightOp ⋙ onFamilies commonFunctor)
 
-/-- Paper: Theorem 7.3.1, p. 16. A simplicial map of affine families acts on
+/-- Paper: Theorem I.3.2.1.4, p. 84. A simplicial map of affine families acts on
 both degrees of the diagonal by its coefficient pullbacks. -/
 @[expose] def diagonalMap {U V : SimplicialObject (FormalCoproduct.{0} Aff)} (f : U ⟶ V) :
     diagonal V ⟶ diagonal U :=
   Functor.whiskerLeft (Functor.diag _)
     (Functor.uncurry.map (Functor.whiskerRight f.rightOp (onFamilies commonFunctor)))
 
-/-- Paper: Theorem 7.3.1, p. 16. The cochain representative on a hypercover,
+/-- Paper: Theorem I.3.2.1.4, p. 84. The cochain representative on a hypercover,
 using products in each degree even for infinite families. -/
 @[expose] def sections (U : AffineHypercover X) := normalize (diagonal U.U)
 
@@ -72,7 +72,7 @@ section Augmentation
 local notation "spec" => (smoothRings.ι.op ⋙ Scheme.Spec)
 variable {A B : Sm} {V W : FormalCoproduct.{0} Aff}
 
-/-- Paper: Theorem 7.3.1, p. 16. The ring map of the restriction of a
+/-- Paper: Theorem I.3.2.1.4, p. 84. The ring map of the restriction of a
 structure morphism to one component of an affine family. -/
 def componentMap (A : Sm) {V : FormalCoproduct.{0} Aff}
     (p : realizeFamily.obj V ⟶ Scheme.Spec.obj (op A.obj)) (i : V.I) :
@@ -135,7 +135,7 @@ private theorem familyPullback_naturality (k : B ⟶ A) (g : V ⟶ W)
   erw [Category.assoc, onFamilies_map_π, ← Category.assoc, familyPullback_π, Category.assoc,
     familyPullback_π, ← F.map_comp, ← F.map_comp, componentMap_naturality k g hcomm]
 
-/-- Paper: Theorem 7.3.1, p. 16. The actual augmentation evaluated in any
+/-- Paper: Theorem I.3.2.1.4, p. 84. The actual augmentation evaluated in any
 coefficient functor with products. This applies also to cochains and forms. -/
 def augmentFamilies (A : Sm) (U : AffineHypercover (Scheme.Spec.obj (op A.obj))) :
     (Functor.const SimplexCategory).obj (F.obj A) ⟶ U.U.rightOp ⋙ onFamilies F where
@@ -271,13 +271,13 @@ section DiagonalAugmentation
 
 variable {A B : Sm} {U V : SimplicialObject (FormalCoproduct.{0} Aff)}
 
-/-- Paper: Theorem 7.3.1, p. 16. The augmentation to the bicosimplicial
+/-- Paper: Theorem I.3.2.1.4, p. 84. The augmentation to the bicosimplicial
 diagram of common algebras, before restricting to the diagonal. -/
 @[expose] def affineAugmentation (A : Sm) (U : AffineHypercover (Scheme.Spec.obj (op A.obj))) :
     (Functor.const SimplexCategory).obj (common A) ⟶ U.U.rightOp ⋙ onFamilies commonFunctor :=
   augmentFamilies commonFunctor A U
 
-/-- Paper: Theorem 7.3.1, p. 16. Component equations for the algebra cone,
+/-- Paper: Theorem I.3.2.1.4, p. 84. Component equations for the algebra cone,
 with the same ring map in every internal degree. -/
 theorem affineAugmentation_component (A : Sm)
     (U : AffineHypercover (Scheme.Spec.obj (op A.obj)))
@@ -325,12 +325,12 @@ theorem diagonalMap_component (g : U ⟶ V) (a : SimplexCategory) (i : (U.obj (o
         (commonMap ((g.app (op a)).φ i).unop).app a :=
   NatTrans.congr_app (onFamilies_map_π commonFunctor (g.app (op a)) i) a
 
-/-- Paper: Theorem 7.3.1, p. 16. The affine augmentation on the diagonal. -/
+/-- Paper: Theorem I.3.2.1.4, p. 84. The affine augmentation on the diagonal. -/
 @[expose] def diagonalAugmentation (A : Sm)
     (U : AffineHypercover (Scheme.Spec.obj (op A.obj))) : common A ⟶ diagonal U.U :=
   restrictDiagonal (affineAugmentation A U)
 
-/-- Paper: Theorem 7.3.1, p. 16. The ring maps in the cone give exactly
+/-- Paper: Theorem I.3.2.1.4, p. 84. The ring maps in the cone give exactly
 the component equations on its diagonal. -/
 theorem diagonalAugmentation_component (A : Sm)
     (U : AffineHypercover (Scheme.Spec.obj (op A.obj)))
@@ -402,7 +402,7 @@ private theorem product_mem_normalizedTerm (D : I → (SimplexCategory ⥤ CommA
     exact (ConcreteCategory.congr_hom ((Pi.π D i).naturality (SimplexCategory.σ k)) x).trans
       ((hx i k).trans (map_zero ((Pi.π D i).app ⦋n⦌).hom).symm)
 
-/-- Paper: Theorem 7.3.1, p. 16. Any comparison given by degreewise
+/-- Paper: Theorem I.3.2.1.4, p. 84. Any comparison given by degreewise
 algebra projections is an isomorphism from the normalization of the product
 to the product of normalized complexes, for arbitrary small families. -/
 theorem normalized_product_isIso (D : I → SimplexCategory ⥤ CommAlgCat.{0} Sh)
@@ -447,7 +447,7 @@ theorem exists_normalizedProductIso (D : I → SimplexCategory ⥤ CommAlgCat.{0
   have := normalized_product_isIso D g hg
   exact ⟨asIso g, hg⟩
 
-/-- Paper: Theorem 7.3.1, p. 16. The parameter remains regular on the
+/-- Paper: Theorem I.3.2.1.4, p. 84. The parameter remains regular on the
 diagonal in each degree, even when the family is infinite. -/
 theorem diagonal_h_regular (U : SimplicialObject (FormalCoproduct.{0} Aff)) (n : ℕ) :
     IsSMulRegular ((diagonal U).obj ⦋n⦌) (algebraMap S Sh h) := by
@@ -516,7 +516,7 @@ theorem diagonalAugmentation_unique (U : AffineHypercover (Scheme.Spec.obj (op A
   exact ef.trans ((congrArg (fun k => (commonMap k).app a)
     (spec_injective (hf.trans hg.symm))).trans eg.symm)
 
-/-- Paper: Theorem 7.3.1, p. 16. The existential formulation of affine
+/-- Paper: Theorem I.3.2.1.4, p. 84. The existential formulation of affine
 hyperdescent reduces exactly to the normalized canonical map. -/
 theorem affine_hyperdescent_iff (A : Sm) (U : AffineHypercover (Scheme.Spec.obj (op A.obj))) :
     (∃ η : common A ⟶ diagonal U.U, QuasiIso (normalizeMap η) ∧
@@ -554,7 +554,7 @@ attribute [local instance] HasDerivedCategory.standard Stacks.DerivedProducts.ha
 local notation "Ih" => Ideal.span {algebraMap S Sh h}
 local notation "red" => Functor.mapHomologicalComplex (ModuleCat.extendScalars completedBaseAug) (ComplexShape.up ℕ)
 
-/-- Paper: Theorem 7.3.1, p. 16. On the affine base it suffices to prove
+/-- Paper: Theorem I.3.2.1.4, p. 84. On the affine base it suffices to prove
 additive descent after ordinary reduction of the canonical cochain map,
 once completeness of the base and diagonal is known. -/
 theorem diagonalAugmentation_quasiIso_of_reduction (A : Sm)
@@ -570,7 +570,7 @@ theorem diagonalAugmentation_quasiIso_of_reduction (A : Sm)
   intro n x y he
   exact Subtype.ext (common_h_regular A n (congrArg Subtype.val he))
 
-/-- Paper: Theorem 7.3.1, p. 16. The analogous reduction for refinement
+/-- Paper: Theorem I.3.2.1.4, p. 84. The analogous reduction for refinement
 works for arbitrary bases, without an affine augmentation on the base. -/
 theorem refinement_of_reduction {U V : AffineHypercover X} (f : U.U ⟶ V.U)
     (hcU : IsDerivedComplete Ih
@@ -607,7 +607,7 @@ private def singleAugmentation :
     change realizeFamily.map (𝟙 (singleLevel A)) ≫ _ = _ ≫ 𝟙 _
     rw [realizeFamily.map_id, Category.id_comp, Category.comp_id]
 
-/-- Paper: Theorem 7.3.1, p. 16. The identity hypercover of an affine,
+/-- Paper: Theorem I.3.2.1.4, p. 84. The identity hypercover of an affine,
 realized by a singleton formal coproduct in every degree. -/
 def singletonHypercover : AffineHypercover (Scheme.Spec.obj (op A.obj)) where
   U := (SimplicialObject.const _).obj (singleLevel A)
@@ -692,7 +692,7 @@ theorem toSingleton_over :
   exact (congrArg (_ ≫ ·) (singleSchemeIso_ι A PUnit.unit)).trans
     ((Category.comp_id _).trans (componentMap_spec _ _))
 
-/-- Paper: Theorem 7.3.1, p. 16. The normalized augmentation is the
+/-- Paper: Theorem I.3.2.1.4, p. 84. The normalized augmentation is the
 pullback to the given cover from the identity hypercover, up to the
 singleton product isomorphism. -/
 theorem diagonalAugmentation_quasiIso_iff_singleton :
@@ -982,7 +982,7 @@ private theorem diagonalMap_identity (U : SimplicialObject (FormalCoproduct.{0} 
 
 end Point
 
-/-- Paper: Theorem 7.3.1, p. 16. A hypercover of the point with two identical
+/-- Paper: Theorem I.3.2.1.4, p. 84. A hypercover of the point with two identical
 components in degree zero witnesses genuine descent with products. Its
 degree-zero cohomology is nonzero. -/
 theorem point_hypercover_witness :

@@ -2,15 +2,21 @@ module
 
 public import Masullo.ArithmeticDeformations.II.Sec8
 public import Mathlib.Algebra.Homology.DerivedCategory.ExactFunctor
-import Masullo.ArithmeticDeformations.II.Sec9a_Imports
-import Masullo.ArithmeticDeformations.II.Sec9a_Common
-import Masullo.ArithmeticDeformations.II.Sec9a_Comparison
-import Masullo.ArithmeticDeformations.II.Sec9a_Derived
-import Masullo.ArithmeticDeformations.II.Sec9a_Detector
+import Masullo.PartI.Chapter3.Absolute.TaylorComplex_Imports
+import Masullo.PartI.Chapter3.Absolute.Frobenius.Common
+import Masullo.PartI.Chapter3.Absolute.Frobenius.Comparison
+import Masullo.PartI.Chapter3.Absolute.Frobenius.Derived
+import Masullo.PartI.Chapter3.Absolute.Frobenius.Detector
+import Masullo.PartI.Chapter3.Absolute.Frobenius.FrobLift
 import StacksFrontier.Algebra.Category.CommAlgCat.CoconeOfRingCocone
 
-/-! ADII v1, §9.1, pp. 23–24. The absolute complex (Theorem 9.1.1) and the
-Frobenius operation at a prime (Proposition 9.1.2, Conjecture 6.1). -/
+/-! Sections I.3.5.1–I.3.5.2, pp. 98–103. The absolute complex (Theorem I.3.5.1.1) and the
+Frobenius operation at a prime (Proposition I.3.5.2.2, Conjecture 6.1).
+
+The constructions use the Taylor completion at q = 1. Compatibility
+of the maps with the framed complexes concerns this model. Relating
+these maps to the functorial operations on the full Habiro construction
+requires a separate comparison. -/
 
 public section
 noncomputable section
@@ -139,12 +145,12 @@ private theorem s9a_etale_baseChange {d : ℕ} {B : Type} [CommRing B]
 
 end Sweep303Helpers
 
-/-! ### Theorem 9.1.1 -/
+/-! ### Theorem I.3.5.1.1 -/
 
-/-- Paper: Theorem 9.1.1 (Conjectures 1.1 and 3.1), p. 23. Derived sections of the
+/-- Paper: Theorem I.3.5.1.1 (Conjectures 1.1 and 3.1), p. 98. Derived sections of the
 global q-crystalline structure sheaf on a smooth affine scheme `Spec A` are the
-underlying complex of the functorial algebra `K(A)` of Theorem 7.2.1. The algebra
-lives in the commutative ℐ-chain model of §7.2 over the completed base Ŝ = ℤ[q]^∧_h,
+underlying complex of the functorial algebra `K(A)` of Theorem I.1.6.4.3. The algebra
+lives in the commutative ℐ-chain model of §I.1.6.4 over the completed base Ŝ = ℤ[q]^∧_h,
 which is the project's model of E∞-algebras over Ŝ; its functoriality in `A` is
 `algebraFunctor T`. -/
 theorem absolute_sections {M : DiscreteModel} (T : Totalization M) (A : SmoothZ) (Y : SmSch)
@@ -161,7 +167,7 @@ theorem absolute_sections {M : DiscreteModel} (T : Totalization M) (A : SmoothZ)
   let ig := asIso ((Qh).map g)
   exact ⟨a ≪≫ ig ≪≫ (e.app A).symm⟩
 
-/-- Paper: Theorem 9.1.1 (Conjecture 1.1), p. 23. Multiplicative identification:
+/-- Paper: Theorem I.3.5.1.1 (Conjecture 1.1), p. 98. Multiplicative identification:
 on a smooth affine scheme `Y ≅ Spec A`, the global q-crystalline structure sheaf
 (`finiteDiagram Y ⋙ M.embed`) computes the functorial E∞-algebra `(algebraFunctor T).obj A`
 as a homotopy limit in `IAlgebra`. -/
@@ -182,7 +188,7 @@ theorem absolute_algebra_sections {M : DiscreteModel} (T : Totalization M)
       weakEquivalences.Q.mapIso (G.value.mapIso j.op)
   exact s9a_isHomotopyLimit_of_iso _ _ i hY
 
-/-- Paper: Theorem 9.1.1, p. 23. In any étale coordinates on a smooth lift `R`
+/-- Paper: Theorem I.3.5.1.1, p. 98. In any étale coordinates on a smooth lift `R`
 of `A` over ℤ[q], the Aomoto–Jackson complex of those coordinates computes the
 underlying complex of `K(A)`. No presentation beyond the frame is chosen. -/
 theorem absolute_jackson {M : DiscreteModel} (T : Totalization M) {d : ℕ} {R : Type}
@@ -194,7 +200,7 @@ theorem absolute_jackson {M : DiscreteModel} (T : Totalization M) {d : ℕ} {R :
   obtain ⟨u, -⟩ := he F₀ A (by assumption)
   exact ⟨u⟩
 
-/-- Paper: Theorem 9.1.1, p. 23. Étale coordinates `x : ℤ[x₁,…,x_d] → A` on `A`
+/-- Paper: Theorem I.3.5.1.1, p. 98. Étale coordinates `x : ℤ[x₁,…,x_d] → A` on `A`
 itself give a frame on the constant lift `S ⊗ A` with the same coordinates. Its
 special fibre is `A`, and its Aomoto–Jackson complex computes `K(A)`. -/
 theorem absolute_coordinates {M : DiscreteModel} (T : Totalization M) (A : SmoothZ) {d : ℕ}
@@ -214,12 +220,12 @@ theorem absolute_coordinates {M : DiscreteModel} (T : Totalization M) (A : Smoot
   rw [Polynomial.eval_one, one_smul] at h1
   exact h1
 
-/-- Paper: Theorem 9.1.1 (Conjecture 3.1), p. 23. Canonical coordinate comparison:
+/-- Paper: Theorem I.3.5.1.1 (Conjecture 3.1), p. 98. Canonical coordinate comparison:
 a single natural equivalence between the underlying complex of `K(A)` and common
 cochains induces, for every étale frame `E` on a smooth lift `R` of `A`, a comparison
 `u` agreeing with `framedEquiv` for every auxiliary presentation extending `E`
 (hence independent of auxiliary generators and satisfying the cocycle and pullback
-compatibilities of Theorem 7.1.3). -/
+compatibilities of Theorem I.3.2.4.1). -/
 theorem absolute_jackson_canonical {M : DiscreteModel} (T : Totalization M) :
     ∃ e : algebraFunctor T ⋙ underlying ⋙ DerivedCategory.Q ≅ cochains ⋙ Qh,
       ∀ {R : Type} [CommRing R] [Algebra S R] {d : ℕ} (E : EtaleFrame d R)
@@ -239,7 +245,7 @@ theorem absolute_jackson_canonical {M : DiscreteModel} (T : Totalization M) :
   rw [h1]
   exact (framedEquiv_independent F F₀ hF A φ).symm
 
-/-- Paper: Theorem 9.1.1, p. 23. The underlying complex specializes to the
+/-- Paper: Theorem I.3.5.1.1, p. 98. The underlying complex specializes to the
 algebraic de Rham complex: derived base change along q ↦ 1 is naturally
 equivalent to the integral de Rham complex, including on all maps of smooth algebras. -/
 theorem absolute_deRham {M : DiscreteModel} (T : Totalization M) :
@@ -262,7 +268,7 @@ theorem absolute_deRham {M : DiscreteModel} (T : Totalization M) :
   exact ⟨Functor.isoWhiskerRight e tensorZ ≪≫ r ≪≫ asIso (Functor.whiskerRight i Qz) ≪≫
     (asIso (Functor.whiskerRight j Qz)).symm⟩
 
-/-- Paper: Theorem 9.1.1, p. 23. For `A = ℤ[t]` the underlying complex is the
+/-- Paper: Theorem I.3.5.1.1, p. 98. For `A = ℤ[t]` the underlying complex is the
 two-term completed Jackson complex, whose differential is `t^k ↦ [k]_q t^(k-1) dt`
 (`lineDerivative_power`). -/
 theorem absolute_line {M : DiscreteModel} (T : Totalization M) (A : SmoothZ)
@@ -273,7 +279,7 @@ theorem absolute_line {M : DiscreteModel} (T : Totalization M) (A : SmoothZ)
   obtain ⟨l⟩ := line_comparison A (by assumption)
   exact ⟨l ≪≫ (e.app A).symm⟩
 
-/-- Paper: Theorem 9.1.1, p. 23. Joint witness. A totalization exists, and on the
+/-- Paper: Theorem I.3.5.1.1, p. 98. Joint witness. A totalization exists, and on the
 integral line the absolute complex is nonzero, is computed by the Jackson line,
 and has nonzero differential in degree zero. -/
 theorem absolute_line_witness :
@@ -292,7 +298,7 @@ theorem absolute_line_witness :
   simp only [h0, LinearMap.zero_apply, map_zero, ite_true] at h1
   omega
 
-/-! ### Proposition 9.1.2, the substitutions q ↦ q^b of the completed base -/
+/-! ### Proposition I.3.5.2.2, the substitutions q ↦ q^b of the completed base -/
 
 section Sweep303QPow
 
@@ -376,7 +382,7 @@ private theorem s9a_exists_qPow (b : ℤ) : ∃! σ : Sh →+* Sh,
 
 end Sweep303QPow
 
-/-- Paper: Proposition 9.1.2, p. 23. For every integer `b` there is a unique ring
+/-- Paper: Proposition I.3.5.2.2, p. 101. For every integer `b` there is a unique ring
 endomorphism of Ŝ sending `q` to `q^b`. Here `q = 1 + h` is a unit of Ŝ, and negative
 powers are taken in the h-adic completion. -/
 theorem exists_qPow (b : ℤ) : ∃! σ : Sh →+* Sh,
@@ -384,15 +390,15 @@ theorem exists_qPow (b : ℤ) : ∃! σ : Sh →+* Sh,
       σ (algebraMap S Sh Polynomial.X) = ((hq.unit ^ b : Shˣ) : Sh) :=
   s9a_exists_qPow b
 
-/-- Paper: Proposition 9.1.2, p. 23. The substitution `q ↦ q^b` on Ŝ. -/
+/-- Paper: Proposition I.3.5.2.2, p. 101. The substitution `q ↦ q^b` on Ŝ. -/
 def qPow (b : ℤ) : Sh →+* Sh := (exists_qPow b).exists.choose
 
-/-- Paper: Proposition 9.1.2, p. 23. The substitution sends `q` to `q^b`. -/
+/-- Paper: Proposition I.3.5.2.2, p. 101. The substitution sends `q` to `q^b`. -/
 theorem qPow_X (b : ℤ) : ∃ hq : IsUnit (algebraMap S Sh Polynomial.X),
     qPow b (algebraMap S Sh Polynomial.X) = ((hq.unit ^ b : Shˣ) : Sh) :=
   (exists_qPow b).exists.choose_spec
 
-/-- Paper: Proposition 9.1.2, p. 23. Sanity witness: the Frobenius `q ↦ q^2`
+/-- Paper: Proposition I.3.5.2.2, p. 101. Sanity witness: the Frobenius `q ↦ q^2`
 of Ŝ is not the identity, while `q ↦ q^1` is. -/
 theorem qPow_witness : qPow 2 ≠ RingHom.id Sh ∧ qPow 1 = RingHom.id Sh := by
   constructor
@@ -411,12 +417,12 @@ theorem qPow_witness : qPow 2 ≠ RingHom.id Sh ∧ qPow 1 = RingHom.id Sh := by
       ⟨hq, by rw [zpow_one, IsUnit.unit_spec, RingHom.id_apply]⟩
     exact (exists_qPow 1).unique (qPow_X 1) hid
 
-/-! ### Proposition 9.1.2, Conjecture 6.1: the Frobenius at a prime -/
+/-! ### Proposition I.3.5.2.2, Conjecture 6.1: the Frobenius at a prime -/
 
 section PrimeCompletionFunctor
 
-/-- Paper: Proposition 9.1.2, p. 23. Levelwise (p,h)-adic completion of
-Ŝ-algebras (Proposition 4.2.1), as a functor. -/
+/-- Paper: Proposition I.3.5.2.2, p. 101. Levelwise (p,h)-adic completion of
+Ŝ-algebras (Proposition I.3.3.1.1), as a functor. -/
 @[expose] def primeCompletionFunctor (p : Nat.Primes) : CommAlgCat.{0} Sh ⥤ CommAlgCat.{0} Sh where
   obj B := primeCompletion p B
   map f := CommAlgCat.ofHom (primeCompletionMap p f.hom)
@@ -427,7 +433,7 @@ section PrimeCompletionFunctor
     apply CommAlgCat.hom_ext
     exact (AdicCompletion.mapₐ_comp _ _ _ _).symm
 
-/-- Paper: Proposition 9.1.2, p. 23. The completion map into the levelwise
+/-- Paper: Proposition I.3.5.2.2, p. 101. The completion map into the levelwise
 (p,h)-adic completion. -/
 @[expose] def completionUnit (p : Nat.Primes) : 𝟭 (CommAlgCat.{0} Sh) ⟶ primeCompletionFunctor p where
   app B := CommAlgCat.ofHom (IsScalarTower.toAlgHom Sh B (AdicCompletion (primeIdeal p B) B))
@@ -439,18 +445,18 @@ section PrimeCompletionFunctor
 
 end PrimeCompletionFunctor
 
-/-- Paper: Proposition 9.1.2, p. 23. The (p,h)-adically completed common
+/-- Paper: Proposition I.3.5.2.2, p. 101. The (p,h)-adically completed common
 cosimplicial algebra of `A`: in every cosimplicial degree, the completed coefficients
-are the single-prime δ_p-envelopes (Proposition 4.2.1). -/
+are the single-prime δ_p-envelopes (Proposition I.3.3.1.1). -/
 @[expose] def completedCommon (p : Nat.Primes) (A : SmoothZ) : SimplexCategory ⥤ CommAlgCat.{0} Sh :=
   common A ⋙ primeCompletionFunctor p
 
-/-- Paper: Proposition 9.1.2, p. 23. The completion map from the common
+/-- Paper: Proposition I.3.5.2.2, p. 101. The completion map from the common
 cosimplicial algebra to its levelwise (p,h)-adic completion. -/
 @[expose] def toCompletedCommon (p : Nat.Primes) (A : SmoothZ) : common A ⟶ completedCommon p A :=
   (Functor.rightUnitor (common A)).inv ≫ Functor.whiskerLeft (common A) (completionUnit p)
 
-/-- Paper: Proposition 9.1.2, p. 23. Reduction modulo `p^k, h^m` followed by the
+/-- Paper: Proposition I.3.5.2.2, p. 101. Reduction modulo `p^k, h^m` followed by the
 limit computes the derived p-completion: the normalized cochains of the levelwise
 completion are derived p-complete, and the completion map from `K(A)` is initial
 among maps to derived p-complete objects of `D(Ŝ)`. -/
@@ -473,14 +479,14 @@ theorem completedCommon_derivedCompletion (p : Nat.Primes) (A : SmoothZ) :
   exact PrimeAction.coefficient_comparison p _ (PrimeAction.common_regular A ⦋n⦌)
     (PrimeAction.cancel_common A ⦋n⦌ p)
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.1), p. 23. The data of a Frobenius on
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.1), p. 101. The data of a Frobenius on
 the derived p-completion of `K(A)`, presented on the strict completed cosimplicial
 algebra: a ring endomorphism in every cosimplicial degree, for every smooth `A`. -/
 structure FrobeniusData (p : Nat.Primes) where
   phi (A : SmoothZ) (n : SimplexCategory) :
     (completedCommon p A).obj n →+* (completedCommon p A).obj n
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.1), p. 23. The Frobenius laws: each
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.1), p. 101. The Frobenius laws: each
 `phi` commutes with every cosimplicial operator (hence is an algebra map on the
 totalization), is natural in all maps of smooth algebras, is semilinear for
 `q ↦ q^p`, and lifts Frobenius modulo p. -/
@@ -495,12 +501,12 @@ structure FrobeniusData.Laws {p : Nat.Primes} (F : FrobeniusData p) : Prop where
   lift (A : SmoothZ) (n : SimplexCategory) (x : (completedCommon p A).obj n) :
     F.phi A n x - x ^ (p : ℕ) ∈ Ideal.span {((p : ℕ) : (completedCommon p A).obj n)}
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.1), p. 23. A Frobenius: data
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.1), p. 101. A Frobenius: data
 satisfying the Frobenius laws. -/
 structure Frobenius (p : Nat.Primes) extends FrobeniusData p where
   laws : toFrobeniusData.Laws
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.1), p. 23. The Frobenius of the
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.1), p. 101. The Frobenius of the
 single-prime δ_p-envelopes acts on the completed common algebra of every smooth `A`. -/
 theorem exists_frobenius (p : Nat.Primes) : Nonempty (Frobenius p) := by
   let D : FrobeniusData p := ⟨fun A a => PrimeAction.operation A a p⟩
@@ -588,7 +594,7 @@ private theorem point_proper (A : SmoothZ) (e : A.obj ≃+* ℤ) (p : Nat.Primes
 
 end IntegralPoint
 
-/-- Paper: Proposition 9.1.2, p. 23. Non-vacuity witness: on the integral point
+/-- Paper: Proposition I.3.5.2.2, p. 101. Non-vacuity witness: on the integral point
 the completed common algebra is nonzero in degree zero and every Frobenius moves `q`. -/
 theorem frobenius_witness (p : Nat.Primes) (F : Frobenius p) :
     ∃ (A : SmoothZ) (_ : A.obj ≃+* ℤ),
@@ -607,7 +613,7 @@ theorem frobenius_witness (p : Nat.Primes) (F : Frobenius p) :
   rw [F.laws.semilinear, hu, map_pow]
   exact hq
 
-/-! ### Proposition 9.1.2, semilinear operations on the totalization -/
+/-! ### Proposition I.3.5.2.2, semilinear operations on the totalization -/
 
 section RestrictScalars
 
@@ -631,7 +637,7 @@ instance instAlgebraRestrictedAlg (σ : Sh →+* Sh) (B : CommAlgCat.{0} Sh) :
 
 end RestrictScalars
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.1), p. 23. Semilinear cosimplicial
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.1), p. 101. Semilinear cosimplicial
 morphism induced by `F : Frobenius p`: the levelwise `phi` as a map of cosimplicial
 Ŝ-algebras into the completed common algebra with scalars restricted along `q ↦ q^p`. -/
 @[expose] def Frobenius.toCosimplicialHom {p : Nat.Primes} (F : Frobenius p) (A : SmoothZ) :
@@ -645,7 +651,7 @@ morphism induced by `F : Frobenius p`: the levelwise `phi` as a map of cosimplic
     intro x
     exact F.laws.cosimplicial A g x
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.1), p. 23. Induced `q ↦ q^p` semilinear
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.1), p. 101. Induced `q ↦ q^p` semilinear
 morphism on the totalized E∞-algebra of the completed common cosimplicial algebra. -/
 @[expose] def Frobenius.onTotalization {M : DiscreteModel} (T : Totalization M)
     {p : Nat.Primes} (F : Frobenius p) (A : SmoothZ) :
@@ -653,7 +659,7 @@ morphism on the totalized E∞-algebra of the completed common cosimplicial alge
       T.total.obj (completedCommon p A ⋙ restrictAlg (qPow (p : ℕ))) :=
   T.total.map (F.toCosimplicialHom A)
 
-/-! ### Proposition 9.1.2, the framed Frobenius lift in degree zero -/
+/-! ### Proposition I.3.5.2.2, the framed Frobenius lift in degree zero -/
 
 section Sweep303Line
 
@@ -708,12 +714,12 @@ section FramedFrobenius
 
 variable {d : ℕ} {R : Type} [CommRing R] [Algebra S R]
 
-/-- Paper: Proposition 9.1.2, p. 23. The p-adic completion of the h-adically
+/-- Paper: Proposition I.3.5.2.2, p. 101. The p-adic completion of the h-adically
 completed framed lift; this is the degree-zero term of the p-completed
 Aomoto–Jackson complex. -/
 local notation "pc(" p "," X ")" => AdicCompletion (Ideal.span {((p : ℕ) : X)}) X
 
-/-- Paper: Proposition 9.1.2, p. 23. The coordinate dilation `γᵢ` extended to
+/-- Paper: Proposition I.3.5.2.2, p. 101. The coordinate dilation `γᵢ` extended to
 the p-adic completion. -/
 @[expose] def framedShift (p : Nat.Primes) (E : EtaleFrame d R) (i : Fin d) :
     pc(p, hat(R)) →ₐ[S] pc(p, hat(R)) :=
@@ -724,7 +730,7 @@ the p-adic completion. -/
     rw [hx, SetLike.mem_coe, Ideal.mem_comap, map_natCast]
     exact Ideal.mem_span_singleton_self _)
 
-/-- Paper: Proposition 9.1.2, p. 23. In étale coordinates there is a unique
+/-- Paper: Proposition I.3.5.2.2, p. 101. In étale coordinates there is a unique
 Frobenius lift on the p-completed lift: it reduces to Frobenius modulo p, raises
 each coordinate to its p-th power, and sends `q` to `q^p`. -/
 theorem exists_framedFrobenius (p : Nat.Primes) (E : EtaleFrame d R) :
@@ -733,13 +739,18 @@ theorem exists_framedFrobenius (p : Nat.Primes) (E : EtaleFrame d R) :
       φ (AdicCompletion.of _ _ (algebraMap S hat(R) Polynomial.X)) =
         AdicCompletion.of _ _ (algebraMap S hat(R) Polynomial.X) ^ (p : ℕ) ∧
       ∀ x, φ x - x ^ (p : ℕ) ∈ Ideal.span {((p : ℕ) : pc(p, hat(R)))} := by
-  sorry
+  have : Fact (p : ℕ).Prime := ⟨p.property⟩
+  obtain ⟨f, ht, hq, hred⟩ := FrobLift.exists_lift p E
+  refine ⟨f, ⟨ht, hq, hred⟩, ?_⟩
+  rintro g ⟨gt, gq, gred⟩
+  refine FrobLift.lift_ext p E gq hq (fun i => (gt i).trans (ht i).symm) (fun x => ?_)
+  simpa only [sub_sub_sub_cancel_right] using sub_mem (gred x) (hred x)
 
-/-- Paper: Proposition 9.1.2, p. 23. The framed Frobenius lift. -/
+/-- Paper: Proposition I.3.5.2.2, p. 101. The framed Frobenius lift. -/
 def framedFrobenius (p : Nat.Primes) (E : EtaleFrame d R) : pc(p, hat(R)) →+* pc(p, hat(R)) :=
   (exists_framedFrobenius p E).exists.choose
 
-/-- Paper: Proposition 9.1.2, p. 23. The framed Frobenius lift raises each
+/-- Paper: Proposition I.3.5.2.2, p. 101. The framed Frobenius lift raises each
 coordinate and the parameter to their p-th powers and lifts Frobenius modulo p. -/
 theorem framedFrobenius_spec (p : Nat.Primes) (E : EtaleFrame d R) :
     (∀ i, framedFrobenius p E (AdicCompletion.of _ _ (E.t i)) = AdicCompletion.of _ _ (E.t i) ^ (p : ℕ)) ∧
@@ -748,14 +759,39 @@ theorem framedFrobenius_spec (p : Nat.Primes) (E : EtaleFrame d R) :
     ∀ x, framedFrobenius p E x - x ^ (p : ℕ) ∈ Ideal.span {((p : ℕ) : pc(p, hat(R)))} :=
   (exists_framedFrobenius p E).exists.choose_spec
 
-/-- Paper: proof of Proposition 9.1.2, p. 23. The framed Frobenius commutes with
+/-- Paper: proof of Proposition I.3.5.2.2, p. 101. The framed Frobenius commutes with
 every coordinate dilation. Dividing `γᵢφ(f) - φ(f) = φ(γᵢf - f)` by `h xᵢ` gives
-identity (5.1.1), `∂_{q,i} φ(f) = [p]_q xᵢ^{p-1} φ(∂_{q,i} f)`. -/
+identity (I.1.5.1.2), `∂_{q,i} φ(f) = [p]_q xᵢ^{p-1} φ(∂_{q,i} f)`. -/
 theorem framedFrobenius_shift (p : Nat.Primes) (E : EtaleFrame d R) (i : Fin d) (x : pc(p, hat(R))) :
     framedFrobenius p E (framedShift p E i x) = framedShift p E i (framedFrobenius p E x) := by
-  sorry
+  let j := algebraMap hat(R) (pc(p, hat(R)))
+  let q := algebraMap S hat(R) Polynomial.X
+  let φ := framedFrobenius p E
+  let γ := (framedShift p E i).toRingHom
+  have hγ (y) : γ (j y) = j (E.shift i y) := by
+    change framedShift p E i (AdicCompletion.of _ _ y) = _
+    rw [framedShift, AdicCompletion.mapₐ_of]
+    rfl
+  have hγq : γ (j q) = j q := (hγ q).trans (congrArg j ((E.shift i).commutes _))
+  have hq : φ (j q) = j q ^ (p : ℕ) := (framedFrobenius_spec p E).2.1
+  have ht : ∀ k, φ (j (E.t k)) = j (E.t k) ^ (p : ℕ) := (framedFrobenius_spec p E).1
+  have hred := (framedFrobenius_spec p E).2.2
+  have he : φ.comp γ = γ.comp φ := by
+    apply FrobLift.lift_ext p E
+    · rw [RingHom.comp_apply, hγq, hq]
+    · rw [RingHom.comp_apply, hq, map_pow, hγq]
+    · intro k
+      rw [RingHom.comp_apply, RingHom.comp_apply, ht, map_pow, hγ, E.shift_t]
+      split
+      · rw [map_mul, map_mul, hq, ht, mul_pow]
+      · exact ht k
+    · intro y
+      have hy := Ideal.mem_map_of_mem γ (hred y)
+      rw [Ideal.map_span, Set.image_singleton, map_natCast, map_sub, map_pow] at hy
+      simpa only [RingHom.comp_apply, sub_sub_sub_cancel_right] using sub_mem (hred (γ y)) hy
+  exact RingHom.congr_fun he x
 
-/-- Paper: Proposition 9.1.2, p. 23. Non-vacuity witness on the polynomial line
+/-- Paper: Proposition I.3.5.2.2, p. 101. Non-vacuity witness on the polynomial line
 with its identity frame: the framed Frobenius moves the coordinate `t` (to `t^p`). -/
 theorem framedFrobenius_witness (p : Nat.Primes) :
     ∃ E : EtaleFrame 1 (MvPolynomial (Fin 1) S), E.g = AlgHom.id S _ ∧
@@ -766,7 +802,7 @@ theorem framedFrobenius_witness (p : Nat.Primes) :
 
 end FramedFrobenius
 
-/-! ### Proposition 9.1.2, comparison of the two Frobenius actions in degree zero -/
+/-! ### Proposition I.3.5.2.2, comparison of the two Frobenius actions in degree zero -/
 
 section Sweep303Deg0
 
@@ -812,7 +848,7 @@ end Sweep303Deg0
 
 section FramedFrobeniusComparison
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.1), p. 23. Termwise `p`-adic completion
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.1), p. 101. Termwise `p`-adic completion
 on `Ŝ`-modules, used to `p`-complete the Aomoto–Jackson complex. -/
 @[expose] def modulePrimeCompletion (p : Nat.Primes) : ModuleCat.{0} Sh ⥤ ModuleCat.{0} Sh where
   obj M := ModuleCat.of Sh (AdicCompletion (Ideal.span {((p : ℕ) : Sh)}) M)
@@ -838,7 +874,7 @@ instance instModulePrimeCompletionZeroSec9a (p : Nat.Primes) :
     exact congrArg (fun φ => φ x)
       (map_zero (AdicCompletion.map (Ideal.span {((p : ℕ) : Sh)}) (M := X) (N := Y)))
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.1), p. 23. Completion map from an `Ŝ`-module
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.1), p. 101. Completion map from an `Ŝ`-module
 into its `p`-adic completion. -/
 @[expose] def modulePrimeCompletionUnit (p : Nat.Primes) :
     𝟭 (ModuleCat.{0} Sh) ⟶ modulePrimeCompletion p where
@@ -849,7 +885,7 @@ into its `p`-adic completion. -/
     intro x
     exact (AdicCompletion.map_of (Ideal.span {((p : ℕ) : Sh)}) f.hom x).symm
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.1), p. 23. Canonical identification of
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.1), p. 101. Canonical identification of
 `pc(p, hat(R))` with degree zero of the `p`-completed Aomoto–Jackson complex. -/
 @[expose] def framedDeg0ToCompleted {d : ℕ} {R : Type} [CommRing R] [Algebra S R]
     (p : Nat.Primes) (E : EtaleFrame d R) :
@@ -895,44 +931,7 @@ into its `p`-adic completion. -/
       exact map_add (Submodule.mapQ ((IpR ^ n • (⊤ : Submodule hat(R) hat(R))).restrictScalars ℤ)
         ((IpS ^ n • (⊤ : Submodule Sh M)).restrictScalars ℤ) f _) (x.val n) (y.val n) }
 
-/-- Paper: Proposition 9.1.2 (Conjecture 6.1), p. 23. Existence of a `Frobenius p`
-whose induced action on `normalize (completedCommon p A)` intertwines, via the
-`p`-completed framed comparison induced by `framedEquiv`, with a `q ↦ q^p`
-semilinear cochain map on the `p`-completed Aomoto–Jackson complex acting in
-degree zero as `framedFrobenius p P.toEtaleFrame`. -/
-theorem exists_frobenius_framed (p : Nat.Primes) :
-    ∃ F : Frobenius p,
-      ∀ {d k : ℕ} {R : Type} [CommRing R] [Algebra S R]
-        (P : FramedPresentation d k R) (A : SmoothZ) (φ : red(R) ≃+* A.obj),
-        let Rσ := ModuleCat.restrictScalars.{0} (qPow (p : ℕ))
-        let Lp := ((modulePrimeCompletion p).mapHomologicalComplex (.up ℕ)).obj ((Hh).obj P.L)
-        let Cp := normalize (completedCommon p A)
-        let extLp := Lp.extend ComplexShape.embeddingUpNat
-        let extCp := Cp.extend ComplexShape.embeddingUpNat
-        let uL : (Qh).obj ((Hh).obj P.L) ⟶ (Qh).obj Lp :=
-          (Qh).map (((modulePrimeCompletionUnit p).mapHomologicalComplex (.up ℕ)).app ((Hh).obj P.L))
-        let uC : (Qh).obj (cochains.obj A) ⟶ (Qh).obj Cp :=
-          (Qh).map (normalizeMap (toCompletedCommon p A))
-        ∃ (eP : (Qh).obj Lp ≅ (Qh).obj Cp)
-          (frobCoh : extCp ⟶ (Rσ.mapHomologicalComplex (.up ℤ)).obj extCp)
-          (ψ : extLp ⟶ (Rσ.mapHomologicalComplex (.up ℤ)).obj extLp),
-          uL ≫ eP.hom = (framedEquiv P A φ).hom ≫ uC ∧
-          (∀ (n : ℕ) (x : Cp.X n),
-            ((Cp.extendXIso ComplexShape.embeddingUpNat (i := n) (i' := (n : ℤ)) rfl).hom
-              (frobCoh.f (n : ℤ)
-                ((Cp.extendXIso ComplexShape.embeddingUpNat (i := n) (i' := (n : ℤ)) rfl).inv x))).val =
-              F.phi A ⦋n⦌ x.val) ∧
-          (∀ x : AdicCompletion (Ideal.span {((p : ℕ) : hat(R))}) hat(R),
-            (Lp.extendXIso ComplexShape.embeddingUpNat (i := 0) (i' := (0 : ℤ)) rfl).hom
-              (ψ.f (0 : ℤ)
-                ((Lp.extendXIso ComplexShape.embeddingUpNat (i := 0) (i' := (0 : ℤ)) rfl).inv
-                  (framedDeg0ToCompleted p P.toEtaleFrame x))) =
-              framedDeg0ToCompleted p P.toEtaleFrame (framedFrobenius p P.toEtaleFrame x)) ∧
-          DerivedCategory.Q.map ψ ≫ Rσ.mapDerivedCategoryFactors.inv.app extLp ≫ Rσ.mapDerivedCategory.map eP.hom =
-            eP.hom ≫ DerivedCategory.Q.map frobCoh ≫ Rσ.mapDerivedCategoryFactors.inv.app extCp := by
-  sorry
-
-/-- Paper: Proposition 9.1.2 (Conjecture 6.1), p. 23. Non-vacuity witness for
+/-- Paper: Proposition I.3.5.2.2 (Conjecture 6.1), p. 101. Non-vacuity witness for
 `framedDeg0ToCompleted`: it is a bijection, so `pc(p, hat(R))` is exactly degree zero
 of the `p`-completed Aomoto–Jackson complex (degree zero of `E.L` is the single empty
 wedge, and `hat(R)` is already `h`-adically complete). -/

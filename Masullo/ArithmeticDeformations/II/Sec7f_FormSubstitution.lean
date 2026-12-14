@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Connection
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Connection
 public import Mathlib.LinearAlgebra.ExteriorPower.BaseChange
 public import StacksFrontier.LinearAlgebra.TensorAlgebra.SemilinearMap
 
 /-!
-# ADII v1, Proposition 7.2.2, p. 15. Substitution of forms with coefficients
+# Proposition I.1.7.2.1, p. 50. Substitution of forms with coefficients
 
-In the column calculation of `prop:classfun` (TeX lines 898–916), a map of
+In the column calculation of Proposition I.1.7.2.1, a map of
 coefficient rings can send a distinguished variable to an arbitrary element
 of the target coefficient ring. In particular we have no map `A →+* B` in
 general. Move the coefficients inside the exterior power, substitute the
@@ -29,7 +29,7 @@ local notation "Ω^[" R "," q "]" => (⋀[R]^q (Ω[R⁄ℤ]))
 variable {A C B E : Type} [CommRing A] [CommRing C] [CommRing B] [CommRing E]
   [Algebra A C] [Algebra B E] {f : C →+* E}
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Extend a semilinear substitution
+/-- Paper: Proposition I.1.7.2.1, p. 50. Extend a semilinear substitution
 of one-forms to the degree-`q` term of the column over the coefficient ring. -/
 def formSubstitution (u : C ⊗[A] Ω[A⁄ℤ] →ₛₗ[f] E ⊗[B] Ω[B⁄ℤ]) (q : ℕ) :
     C ⊗[A] Ω^[A,q] →ₛₗ[f] E ⊗[B] Ω^[B,q] :=
@@ -169,7 +169,7 @@ theorem formSubstitution_comp [RingHomCompTriple f g h]
   LinearMap.ext (formSubstitution_comp_apply u v (v ∘ₛₗ u)
     (fun _ => RingHomCompTriple.comp_apply.symm) (fun _ => rfl) q)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. A retraction on coefficients
+/-- Paper: Proposition I.1.7.2.1, p. 50. A retraction on coefficients
 and on coefficient-valued one-forms induces a retraction in every degree. -/
 theorem formSubstitution_leftInverse {r : E →+* C}
     {u : C ⊗[A] Ω[A⁄ℤ] →ₛₗ[f] E ⊗[B] Ω[B⁄ℤ]} {v : E ⊗[B] Ω[B⁄ℤ] →ₛₗ[r] C ⊗[A] Ω[A⁄ℤ]}
@@ -208,7 +208,7 @@ end Functoriality
 section Derivation
 
 variable (A) in
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. Differentiate the images of
+/-- Paper: Proposition I.1.7.2.1, p. 50. Differentiate the images of
 the distinguished variables using a derivation on the target coefficients.
 The universal maps factor through the absolute differentials of `C` and `E`. -/
 def oneFormOfDerivation (f : C →+* E) (δ : Derivation ℤ E (E ⊗[B] Ω[B⁄ℤ])) :

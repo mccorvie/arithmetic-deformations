@@ -1,7 +1,5 @@
 module
 
-public import Mathlib.AlgebraicGeometry.Sites.Fpqc
-public import Mathlib.LinearAlgebra.ExteriorPower.Basis
-public import Masullo.ArithmeticDeformations.IV.Sec4a_Equiv
+public import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.FormsSheaf_Imports
 
-/-! Proof-only imports for descent of ordinary differential forms in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

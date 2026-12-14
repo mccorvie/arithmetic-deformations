@@ -7,7 +7,7 @@ public import Mathlib.CategoryTheory.Linear.Yoneda
 /-!
 # Transposing two natural inputs
 
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`). This is the degreewise
+Theorem I.1.6.4.3, p. 46. This is the degreewise
 linear algebra for interchanging two applications of the resolution of
 the constant diagram. Both naturality conditions are retained.
 -/

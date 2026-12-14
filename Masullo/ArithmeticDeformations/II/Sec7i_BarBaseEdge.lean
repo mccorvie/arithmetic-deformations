@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7i_BarCovers
-public import Masullo.ArithmeticDeformations.II.Sec7g_DiagonalTotal
-import Masullo.ArithmeticDeformations.II.Sec7e_NormalizedProducts
-import Masullo.ArithmeticDeformations.II.Sec7g_AdditiveTransport
+public import Masullo.PartI.Chapter3.EtaleDescent.Global.BarCovers
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.DiagonalTotal
+import Masullo.PartI.Chapter3.EtaleDescent.Products.NormalizedProducts
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.AdditiveTransport
 
 /-!
 # The additive augmentation of the global bar
 
-Paper: ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955).
+Paper: Theorem I.3.2.1.4, p. 84.
 
 For a covered scheme, pull back scheme coefficients to each affine component
 and take products in the cover direction. The resulting augmentation is
@@ -32,7 +32,7 @@ attribute [local instance] cochainProducts
 
 section Sections
 
-/-- Paper: Theorem 7.3.1, p. 16. The cosimplicial diagram of products of
+/-- Paper: Theorem I.3.2.1.4, p. 84. The cosimplicial diagram of products of
 cochain complexes on the affine components of each hypercover level. -/
 @[expose] public def schemeSections (G : Scheme.{0}ᵒᵖ ⥤ Cx) (X : Covered) : Δ ⥤ Cx :=
   X.cover.U.rightOp ⋙ onFamilies ((spec).rightOp ⋙ G)
@@ -58,7 +58,7 @@ public theorem component_naturality {a b : Δ} (θ : a ⟶ b) (i : (X.cover.U.ob
     (X.cover.augmentation.naturality θ.op).trans (Category.comp_id _)
   erw [component, component, ← Category.assoc, ← ι_realizeFamily, Category.assoc, e]
 
-/-- Paper: Theorem 7.3.1, p. 16. The cone of pullbacks from the base
+/-- Paper: Theorem I.3.2.1.4, p. 84. The cone of pullbacks from the base
 to the products of sections on the components of the hypercover. -/
 public def schemeAugmentation :
     (Functor.const Δ).obj (G.obj (op X.base.obj)) ⟶ schemeSections G X where
@@ -118,7 +118,7 @@ public theorem schemeSectionsMap_quasiIso (hτ : ∀ Y, QuasiIso (τ.app Y)) (a 
   onFamiliesMap_quasiIso (Functor.whiskerLeft (spec).rightOp τ)
     (fun A => hτ ((spec).rightOp.obj A)) (X.cover.U.rightOp.obj a)
 
-/-- Paper: Theorem 7.3.1, p. 16. An objectwise quasi-isomorphism of scheme
+/-- Paper: Theorem I.3.2.1.4, p. 84. An objectwise quasi-isomorphism of scheme
 coefficients preserves and reflects the additive descent condition on this cover. -/
 public theorem schemeAugmentation_quasiIso_iff_of_map (hτ : ∀ Y, QuasiIso (τ.app Y)) :
     QuasiIso (totalAugmentation (schemeAugmentation X G)) ↔
@@ -182,7 +182,7 @@ public theorem totalAugmentation_baseRows_products :
   erw [CategoryTheory.Functor.map_id, Category.id_comp]
   exact normalizedBaseRows_products X
 
-/-- Paper: Theorem 7.3.1, p. 16. The normalized comparison from the base is
+/-- Paper: Theorem I.3.2.1.4, p. 84. The normalized comparison from the base is
 a quasi-isomorphism exactly when the normalized scheme bar satisfies additive
 descent for this cover, evaluated by products on its affine components. -/
 public theorem fromBase_quasiIso_iff_additive :

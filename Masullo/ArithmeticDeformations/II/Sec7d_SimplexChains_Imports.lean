@@ -1,4 +1,5 @@
 module
 
-public import Mathlib.Algebra.Homology.Functor
-public import Mathlib.AlgebraicTopology.ExtraDegeneracy
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.SimplexChains_Imports
+
+/-! Compatibility import for the Taylor model in §I.1.6.4. -/

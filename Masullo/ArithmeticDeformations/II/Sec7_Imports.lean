@@ -1,3 +1,5 @@
 module
 
-/-! Proof-only imports for Example 7.3.1. -/
+public import Masullo.PartI.Chapter3.PointAndAffineLine.Imports
+
+/-! Compatibility import for Example I.3.2.4.3. -/

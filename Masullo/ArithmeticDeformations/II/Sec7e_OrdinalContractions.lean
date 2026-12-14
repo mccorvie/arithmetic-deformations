@@ -1,11 +1,11 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7e_Core
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.Core
 public import Mathlib.Algebra.Homology.Homotopy
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
-import Masullo.ArithmeticDeformations.II.Sec7e_OrdinalContractions_Imports
+import Masullo.PartI.Chapter1.TaylorModel.Totalization.OrdinalContractions_Imports
 
-/-! ADII v1, Theorem 7.2.1, pp. 14–15. The two ordinal sum inclusions
+/-! Theorem I.1.6.4.3, p. 46. The two ordinal sum inclusions
 in the resolution used by `limit_family_of_ordinalSum` admit strict retractions.
 On alternating cochains the reverse composites are homotopic to the identity.
 The simplicial parameter selects a segment of the varying block to collapse

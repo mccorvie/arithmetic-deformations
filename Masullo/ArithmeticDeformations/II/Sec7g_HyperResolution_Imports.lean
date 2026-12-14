@@ -1,5 +1,5 @@
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.AB
-public import StacksFrontier.Algebra.Homology.TotalComplexQuasiIso
-public import StacksFrontier.Algebra.Homology.DerivedCategory.Products
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.HyperResolution_Imports
+
+/-! Compatibility import for étale descent in §I.3.2.1. -/

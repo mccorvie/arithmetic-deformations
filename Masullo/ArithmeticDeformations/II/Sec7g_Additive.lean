@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_Core
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Core
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 import Masullo.GeneralBases.Sec5
 import Masullo.ArithmeticDeformations.II.Sec7g_Reduction
 import StacksFrontier.Algebra.Homology.Embedding.ExtendMap
 
-/-! ADII v1, §7.3. The ordinary additive hypercover complex, its affine
+/-! §I.3.2.1. The ordinary additive hypercover complex, its affine
 augmentation, and reduction of the comparison to individual form degrees. -/
 
 public section
@@ -29,13 +29,13 @@ variable {R : Type} [CommRing R]
     {K : CochainComplex (ModuleCat.{0} R) ℕ}
     {D E : SimplexCategory ⥤ CochainComplex (ModuleCat.{0} R) ℕ}
 
-/-- Paper: Theorem 7.3.1, p. 16. Take alternating cofaces in the
+/-- Paper: Theorem I.3.2.1.4, p. 84. Take alternating cofaces in the
 hypercover direction. The second degree is the coefficient degree. -/
 @[expose] def additiveBicomplex (D : SimplexCategory ⥤ CochainComplex (ModuleCat.{0} R) ℕ) :
     HomologicalComplex₂ (ModuleCat.{0} R) upN upN :=
   (alternatingCofaceMapComplex _).obj D
 
-/-- Paper: Theorem 7.3.1, p. 16. The simple complex in the first
+/-- Paper: Theorem I.3.2.1.4, p. 84. The simple complex in the first
 quadrant with vertical sign `(-1)^p` in hypercover degree `p`. -/
 @[expose] def additiveTotal (R : Type) [CommRing R] :
     (SimplexCategory ⥤ CochainComplex (ModuleCat.{0} R) ℕ) ⥤ CochainComplex (ModuleCat.{0} R) ℕ :=
@@ -90,7 +90,7 @@ private theorem edge_d (B : HomologicalComplex₂ (ModuleCat.{0} R) upN upN) (q 
   change (1 : ℤˣ) • _ + ((-1 : ℤˣ) ^ (0 : ℕ)) • _ = _
   rw [pow_zero, one_smul, one_smul]
 
-/-- Paper: Theorem 7.3.1, p. 16. The actual edge cochain map of an
+/-- Paper: Theorem I.3.2.1.4, p. 84. The actual edge cochain map of an
 augmented diagram, with no choice of a map in the derived category. -/
 def totalAugmentation : K ⟶ (additiveTotal R).obj D :=
   CochainComplex.ofHom
@@ -103,7 +103,7 @@ def totalAugmentation : K ⟶ (additiveTotal R).obj D :=
       erw [Category.assoc, edge_d (additiveBicomplex D), comp_add, ← Category.assoc, h,
         zero_comp, zero_add, ← Category.assoc, hh, Category.assoc])
 
-/-- Paper: Theorem 7.3.1, p. 16. Descent degree by degree in the
+/-- Paper: Theorem I.3.2.1.4, p. 84. Descent degree by degree in the
 coefficients suffices for descent of the complex. -/
 theorem totalAugmentation_quasiIso (h : ∀ q, QuasiIso (rowAugmentation a q)) :
     QuasiIso (totalAugmentation a) := by
@@ -200,7 +200,7 @@ section Coefficients
 
 local notation "red" => Functor.mapHomologicalComplex (ModuleCat.extendScalars completedBaseAug) upN
 
-/-- Paper: Theorem 7.3.1, p. 16. Normalizing the original algebra cone
+/-- Paper: Theorem I.3.2.1.4, p. 84. Normalizing the original algebra cone
 and then projecting to the cochain products gives the cochain cone. -/
 theorem normalize_affineAugmentation (A : Sm) (U : AffineHypercover (Scheme.Spec.obj (op A.obj)))
     (a : SimplexCategory) :
@@ -209,7 +209,7 @@ theorem normalize_affineAugmentation (A : Sm) (U : AffineHypercover (Scheme.Spec
         (augmentFamilies cochains A U).app a :=
   augmentFamilies_comparison commonFunctor normalization A U a
 
-/-- Paper: Theorem 7.3.1, p. 16. The canonical product comparison for
+/-- Paper: Theorem I.3.2.1.4, p. 84. The canonical product comparison for
 reduction to the special fibre is invertible, even for infinite families. -/
 theorem reducedFamilies_isIso : IsIso (onFamiliesComparison cochains red) := by
   apply +allowSynthFailures NatIso.isIso_of_isIso_app
@@ -217,7 +217,7 @@ theorem reducedFamilies_isIso : IsIso (onFamiliesComparison cochains red) := by
   exact reduction_cochain_product_isIso completedBaseAug (algebraMap S Sh h)
     specialFibre_quotient.1 specialFibre_quotient.2 (fun i => cochains.obj (V.unop.obj i).unop)
 
-/-- Paper: Theorem 7.3.1, p. 16. Reducing the augmentation gives exactly
+/-- Paper: Theorem I.3.2.1.4, p. 84. Reducing the augmentation gives exactly
 the augmentation of the reduced diagram under this product comparison. -/
 theorem reduce_augmentation (A : Sm) (U : AffineHypercover (Scheme.Spec.obj (op A.obj)))
     (a : SimplexCategory) :
@@ -233,7 +233,7 @@ section Pullback
 variable {R : Type} [CommRing R] (F : Sm ⥤ CochainComplex (ModuleCat.{0} R) ℕ)
     {A : Sm} {U V : SimplicialObject (FormalCoproduct.{0} Aff)}
 
-/-- Paper: Theorem 7.3.1, p. 16. The additive hypercover calculation
+/-- Paper: Theorem I.3.2.1.4, p. 84. The additive hypercover calculation
 with products of the individual coefficient complexes. -/
 @[expose] def additiveSections (U : SimplicialObject (FormalCoproduct.{0} Aff)) :=
   (additiveTotal R).obj (U.rightOp ⋙ onFamilies F)
@@ -292,7 +292,7 @@ private theorem quasiIso_of_comparison
   rw [← Qz_iso_iff, ← isIso_comp_right_iff _ j.hom, h]
   infer_instance
 
-/-- Paper: Theorem 7.3.1, p. 16. Reduction to the ordinary hypercover
+/-- Paper: Theorem I.3.2.1.4, p. 84. Reduction to the ordinary hypercover
 augmentation for each individual sheaf of forms. The special-fibre comparison
 must carry the actual augmentation to the edge map, in the derived category. -/
 theorem diagonalAugmentation_quasiIso_of_forms (A : Sm)
@@ -310,7 +310,7 @@ theorem diagonalAugmentation_quasiIso_of_forms (A : Sm)
   diagonalAugmentation_quasiIso_of_reduction A U hcA hcU
     (quasiIso_of_comparison _ _ eA eU hcomm (totalAugmentation_quasiIso _ hforms))
 
-/-- Paper: Theorem 7.3.1, p. 16. The same comparison for a map of
+/-- Paper: Theorem I.3.2.1.4, p. 84. The same comparison for a map of
 hypercovers reduces refinement over an arbitrary base to the additive
 pullback on ordinary de Rham simple complexes. -/
 theorem refinement_of_deRham {X : Scheme.{0}} {U V : AffineHypercover X} (g : U.U ⟶ V.U)

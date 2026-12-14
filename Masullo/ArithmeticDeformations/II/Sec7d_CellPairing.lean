@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_CellJoin
-public import Masullo.ArithmeticDeformations.II.Sec7d_WeightedPairing
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.CellJoin
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.WeightedPairing
 
 /-!
 # Pairing of cell resolutions
 
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`, TeX lines 838–855)
+Theorem I.1.6.4.3, p. 46
 uses a resolution of the constant diagram to model totalization.
 Here the join in block order gives the universal pairing of two finite
 tensor powers of simplex chains. Extension along `embeddingDownNat` places
@@ -163,7 +163,7 @@ private theorem product_d_right (hi : -(n : ℤ) = i) (hj : -(m : ℤ) = j) (h :
 
 end Product
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: concatenate the two blocks of simplex chains, placing the
 first block before the second in the order for Koszul signs. -/
 def pairing : Pairing (K(r)) (K(s)) (K(sumLexOrder r s)) where
@@ -290,7 +290,7 @@ private theorem exists_lift
 
 end Universal
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: the block pairing represents bilinear maps on each entire
 integer diagonal. This also covers either or both blocks empty. -/
 def pairingUniversal : (pairing R r s).Universal where

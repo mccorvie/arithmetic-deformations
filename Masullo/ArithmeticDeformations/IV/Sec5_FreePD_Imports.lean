@@ -1,4 +1,5 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.Crystalline.EnvelopeFunctoriality
-public import TauCeti.RingTheory.AdicCompletion.Algebra
+public import Masullo.PartII.Chapter3.PrimewiseComparison.FreePD_Imports
+
+/-! Compatibility import for §II.3.7.1. -/

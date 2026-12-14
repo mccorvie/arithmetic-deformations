@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.IV.Sec5_FreePD
-public import Masullo.ArithmeticDeformations.IV.Sec5_RelativeFrob
-public import Masullo.ArithmeticDeformations.IV.Sec5_RootBasis
-import Masullo.ArithmeticDeformations.IV.Sec5_RootIdentification_Imports
+public import Masullo.PartII.Chapter3.PrimewiseComparison.FreePD
+public import Masullo.PartII.Chapter3.PrimewiseComparison.RelativeFrob
+public import Masullo.PartII.Chapter3.PrimewiseComparison.RootBasis
+import Masullo.PartII.Chapter3.PrimewiseComparison.RootIdentification_Imports
 
 /-!
 # Relative Frobenius and the completed free divided power envelope
 
-ADIV v1, Theorem 5.1.2, pp. 28–29 (TeX `thm:p-comparison`, lines 1572–1626).
+Theorem II.3.7.1.2, pp. 202–204.
 In one degree on the crystalline fibre, `R` is the reduced marked source and
 `J` is the ideal of the untwisted polynomial presentation. The relative
 Frobenius extension `U` and the completed free PD envelope `L` have the same
@@ -102,7 +102,7 @@ private theorem freePD_to_completion [DeltaRing p L]
 
 end
 
-/-- Paper: ADIV v1, Theorem 5.1.2, p. 29. Relative Frobenius identifies the
+/-- Paper: Theorem II.3.7.1.2, Equation (II.3.7.1.9), pp. 203–204. Relative Frobenius identifies the
 completed extension of the marked source with the completed free PD envelope.
 The residue condition uses Frobenius on the base. The uniqueness condition on
 the marked source is needed only for maps into the completed extension itself. -/
@@ -168,7 +168,7 @@ local notation "I" => rootIdeal p (ybar p y)
 
 variable {T : Type u} [CommRing T]
 
-/-- Paper: ADIV v1, Theorem 5.1.2, p. 29. Transport the special fibre along
+/-- Paper: Theorem II.3.7.1.2, pp. 203–204. Transport the special fibre along
 `exists_freePDEquiv` to the quotient with the restricted monomial basis
 `rootBasis p (ybar p y)`. -/
 def rootQuotientEquiv (e : U ≃+* T) :

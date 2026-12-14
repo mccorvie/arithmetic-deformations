@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_ColumnProjectionD
-public import Masullo.ArithmeticDeformations.II.Sec7f_ColumnSectionD
-public import Masullo.ArithmeticDeformations.II.Sec7f_SubstitutionChain
-public import Masullo.ArithmeticDeformations.II.Sec7f_PolynomialConnection
-public import Masullo.ArithmeticDeformations.II.Sec7f_FlatSlots
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.ColumnProjectionD
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.ColumnSectionD
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.SubstitutionChain
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PolynomialConnection
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.FlatSlots
 
-/-! ADII v1, Proposition 7.2.2, p. 15. The smooth column is a retract
+/-! Proposition I.1.7.2.1, p. 50. The smooth column is a retract
 of the divided polynomial column in every exterior degree. -/
 
 public section

@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.Homology.Functor
-public import Mathlib.Algebra.Homology.HomotopyCategory.HomComplexCohomology
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.WeightedHom_Imports
 
-/-! Proof-only imports for weighted totalization and homotopy invariance. -/
+/-! Compatibility import for the Taylor model in §I.1.6.4. -/

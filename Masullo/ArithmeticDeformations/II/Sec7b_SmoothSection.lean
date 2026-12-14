@@ -3,12 +3,11 @@ module
 public import Masullo.Foundations.DividedPowers.Factorial
 public import Mathlib.RingTheory.Smooth.Basic
 public import StacksFrontier.RingTheory.DividedPowers.Ring.Basic
-import Masullo.ArithmeticDeformations.II.Sec7b_SmoothSection_Imports
+import Masullo.PartI.Chapter1.TaylorModel.DeRham.SmoothSection_Imports
 
 /-! # Smooth lifting to the factorial completion
 
-ADII v1, Lemma 7.1.2, pp. 13–14 (`lem:choices`, lines 800–810), and Proposition
-7.2.2, p. 15 (`prop:classfun`, lines 875–896, 916). For the objectwise comparison
+Lemma I.1.6.4.2, p. 45, and Proposition I.1.7.2.1, p. 50. For the objectwise comparison
 with the smooth identity presentation we choose compatible lifts at positive
 factorial levels. The choices need not be natural in the smooth algebra. -/
 
@@ -55,7 +54,7 @@ private theorem lift_of_nil_ker [Algebra.Smooth ℤ A] {B C : Type} [CommRing B]
     (RingHom.quotientKerEquivOfSurjective_apply_mk hp (f a)).symm.trans
       ((congrArg e (AlgHom.congr_fun hf a)).trans (e.apply_symm_apply _))⟩
 
-/-- Paper: ADII Proposition 7.2.2, p. 15. At precision `n + 2`, each element
+/-- Paper: Proposition I.1.7.2.1, p. 50. At precision `n + 2`, each element
 in the kernel of reduction to precision `n + 1` has vanishing `(n + 2)`nd power. -/
 private theorem step_ker_nil (n : ℕ) :
     Ideal.IsLocallyNilpotent (RingHom.ker ((F).step (n + 1))) := by

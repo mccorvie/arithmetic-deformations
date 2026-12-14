@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_ColumnSplit
-public import Masullo.ArithmeticDeformations.II.Sec7f_PolynomialDerivation
-public import Masullo.ArithmeticDeformations.II.Sec7f_FlatSlots
-import Masullo.ArithmeticDeformations.II.Sec7f_DerivationRestriction
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.ColumnSplit
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PolynomialDerivation
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.FlatSlots
+import Masullo.PartI.Chapter1.TaylorModel.DeRham.DerivationRestriction
 
 /-!
 # One-forms along the section of the smooth column
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX lines 898–916).
+Proposition I.1.7.2.1, p. 50.
 Differentiate the lift of the distinguished copy relative to the old
 coefficients. The completed vertex comparison then gives compatibility
 with the partial PD differential on the entire completed envelope.
@@ -47,7 +47,7 @@ local notation "T" => pdCompletion (polynomialPD D₀ d)
 local notation "P" => PDPoly D₀ d
 local notation "ΩP" => dividedPowerDifferentials (A := D₀) (PDPoly.gamma D₀ d)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The map on one-forms induced
+/-- Paper: Proposition I.1.7.2.1, p. 50. The map on one-forms induced
 by the smooth section into the completed relative PD polynomial ring. -/
 def toPolynomialOneForm (hπ : Function.Surjective π) :
     letI : Algebra A.obj V := (star A (n+1)).toAlgebra
@@ -71,7 +71,7 @@ theorem toPolynomialOneForm_tmul_D (hπ : Function.Surjective π) (x : V) (a : A
   exact oneFormAlong_tmul_D (M := T ⊗[P] ΩP) A.obj (toPolynomial A n π hπ).toRingHom
     (completedPolynomialDerivation D₀ d).toDerivation x a
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The image of `1 ⊗ da` is
+/-- Paper: Proposition I.1.7.2.1, p. 50. The image of `1 ⊗ da` is
 the relative differential of the lift of `a`. -/
 theorem toPolynomialOneForm_one_tmul_D (hπ : Function.Surjective π) (a : A.obj) :
     letI : Algebra A.obj V := (star A (n+1)).toAlgebra
@@ -89,7 +89,7 @@ theorem completedPolynomialDerivation_toPolynomial_oldSlot (hπ : Function.Surje
   rw [toPolynomial_oldSlot]
   exact completedPolynomialDerivation_completedCoeff D₀ d x
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The section intertwines the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The section intertwines the
 distinguished-slot derivation and the completed relative PD derivation. -/
 theorem toPolynomialOneForm_slotPDDerivation (hπ : Function.Surjective π) (x : V) :
     toPolynomialOneForm A n π hπ (slotPDDerivation A (n+1) x) =

@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.IV.Sec5_RootBasis
+public import Masullo.PartII.Chapter3.PrimewiseComparison.RootBasis
 public import Mathlib.Algebra.MvPolynomial.Rename
 public import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.RingTheory.MvPolynomial.Basic
 import Mathlib.LinearAlgebra.Finsupp.LSum
 import Mathlib.Algebra.Module.Equiv.Basic
 
-/-! ADIV v1, Theorem 5.1.2, pp. 28–29 (`thm:p-comparison`, lines 1572–1626).
+/-! Theorem II.3.7.1.2, pp. 202–204.
 
 Vertex-indexed monomial bases and coface single-term formulas for the two
 reduced models appearing in the crystalline comparison:

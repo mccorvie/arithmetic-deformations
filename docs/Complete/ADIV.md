@@ -2,7 +2,7 @@
 
 [All chapters](README.md) · [Priorities](PRIORITIES.md)
 
-Source revision `9e29d9aab6fd`. The declaration index groups theorems by the paper, kind and number in their citation. It includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
+Source revision `6d15a24a9cb2`. The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
 
 <a id="r-adiv-1-1-2"></a>
 
@@ -66,6 +66,7 @@ Complete · [II.1.3.2.2](II.1.md#r-ii-1-3-2-2)
 | [`ADIV.Normalization.orderIdeal_mixed`](../../Masullo/ArithmeticDeformations/IV/Sec2a.lean#L214) | No gap found |
 | [`ADIV.Normalization.prime_unit_mod`](../../Masullo/ArithmeticDeformations/IV/Sec2a.lean#L258) | No gap found |
 | [`ADIV.Normalization.denom_unit_mod`](../../Masullo/ArithmeticDeformations/IV/Sec2a.lean#L267) | No gap found |
+| [`ADIV.Normalization.mixed_isUnit`](../../Masullo/ArithmeticDeformations/IV/Sec3e_MixedOrders_Base.lean#L81) | No gap found |
 
 <a id="r-adiv-2-1-4"></a>
 
@@ -165,7 +166,7 @@ Complete · [II.1.3.3.1](II.1.md#r-ii-1-3-3-1)
 | [`ADIV.DiagonalChart.diagonal_taylor_square`](../../Masullo/ArithmeticDeformations/IV/Sec3a.lean#L3526) | No gap found |
 | [`ADIV.DiagonalChart.diagonal_displacements`](../../Masullo/ArithmeticDeformations/IV/Sec3a.lean#L3557) | No gap found |
 | [`ADIV.DiagonalChart.reduction_natural`](../../Masullo/ArithmeticDeformations/IV/Sec3e.lean#L3791) | No gap found |
-| [`ADIV.PrimeComparison.toric_chart_reduction`](../../Masullo/ArithmeticDeformations/IV/Sec5_ToricFibre_Chart.lean#L360) | No gap found |
+| [`ADIV.PrimeComparison.toric_chart_reduction`](../../Masullo/PartII/Chapter3/PrimewiseComparison/ToricFibre_Chart.lean#L360) | No gap found |
 
 <a id="r-adiv-3-1-4"></a>
 
@@ -307,6 +308,7 @@ Complete · [II.3.4.1.2](II.3.md#r-ii-3-4-1-2)
 
 | Lean declaration | Dependency scan |
 |---|---|
+| [`ADIV.CoefficientReduction.completed_model`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Model.lean#L184) | No gap found |
 | [`ADIV.chart_augmentation_has_nil_kernel`](../../Masullo/ArithmeticDeformations/IV/Sec4Examples.lean#L105) | No gap found |
 | [`ADIV.AdicComparison.quotient_equiv`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_Equiv.lean#L75) | No gap found |
 | [`ADIV.AdicComparison.Tower.effective`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_Tower.lean#L248) | No gap found |
@@ -333,6 +335,8 @@ Complete · [II.3.4.1.3](II.3.md#r-ii-3-4-1-3)
 | [`ADIV.FibreConnection.ClosedSections.glue`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Gluing.lean#L145) | No gap found |
 | [`ADIV.FibreConnection.restrict_connection`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Horizontal.lean#L134) | No gap found |
 | [`ADIV.FibreConnection.reduction_exists`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction.lean#L284) | No gap found |
+| [`ADIV.CoefficientReduction.first_limit`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Diagram.lean#L229) | No gap found |
+| [`ADIV.CoefficientReduction.projective_specialization`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Specialization.lean#L210) | No gap found |
 | [`ADIV.FibreConnection.Reduction.taylor`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Taylor.lean#L68) | No gap found |
 | [`ADIV.taylorFibre_exists`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts.lean#L18) | No gap found |
 | [`ADIV.specialFibre_smooth`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_Core.lean#L197) | No gap found |
@@ -341,7 +345,26 @@ Complete · [II.3.4.1.3](II.3.md#r-ii-3-4-1-3)
 | [`ADIV.Taylor.finite_on_thickening`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_Taylor.lean#L99) | No gap found |
 | [`ADIV.Taylor.finite_factorial`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_Taylor.lean#L137) | No gap found |
 | [`ADIV.taylorFibre_of_connection`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_Taylor.lean#L784) | No gap found |
+| [`ADIV.TaylorIdentification.homEquiv_induces`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorHom.lean#L268) | No gap found |
+| [`ADIV.TaylorIdentification.homEquiv_symm_val_eq_iff`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorHom.lean#L353) | No gap found |
+| [`ADIV.TaylorIdentification.homEquiv_eq_iff`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorHom.lean#L361) | No gap found |
+| [`ADIV.TaylorIdentification.isHorizontal_iff_existsUnique`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorHom.lean#L374) | No gap found |
+| [`ADIV.TaylorIdentification.homEquiv_comp`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorHom.lean#L423) | No gap found |
 | [`ADIV.AdicCharts.fibre_naturality`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorIso.lean#L50) | No gap found |
+| [`ADIV.TaylorModel.tensorHom_sections`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor.lean#L86) | No gap found |
+| [`ADIV.TaylorModel.symmetricMonoidalEquivalence`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor.lean#L262) | No gap found |
+| [`ADIV.TaylorModel.inverse_isTaylorFibre`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor.lean#L289) | No gap found |
+| [`ADIV.TaylorModel.inverse_tensor_specialize`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor.lean#L338) | No gap found |
+| [`ADIV.TaylorIdentification.sectionTensor_nabla`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor_Affine.lean#L138) | No gap found |
+| [`ADIV.TaylorModel.isEquivalence`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor_Category.lean#L88) | No gap found |
+| [`ADIV.TaylorIdentification.Product.onSections_tensor`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor_Coherence.lean#L41) | No gap found |
+| [`ADIV.TaylorIdentification.connection_crystalPair`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor_Connection.lean#L150) | No gap found |
+| [`ADIV.TaylorIdentification.ofFiniteCartesian`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor_Descent.lean#L171) | No gap found |
+| [`ADIV.TaylorIdentification.compareTower`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor_Diagrams.lean#L157) | No gap found |
+| [`ADIV.TaylorIdentification.Product.specialize`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor_Evaluation.lean#L145) | No gap found |
+| [`ADIV.TaylorIdentification.product_on`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor_Product.lean#L108) | No gap found |
+| [`ADIV.TaylorIdentification.Product.nabla`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor_Product.lean#L147) | No gap found |
+| [`ADIV.TaylorIdentification.unit_on`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorTensor_Product.lean#L187) | No gap found |
 | [`ADIV.TaylorIdentification.inducesIdentity_iff`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorUnique.lean#L292) | No gap found |
 | [`ADIV.TaylorIdentification.existsUnique_iso`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorUnique.lean#L343) | No gap found |
 | [`ADIV.TaylorIdentification.existsUnique_hom`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_TaylorUnique.lean#L351) | No gap found |
@@ -362,7 +385,44 @@ Complete · [II.3.4.1.4](II.3.md#r-ii-3-4-1-4)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIV.coefficient_deRham`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients.lean#L95) | Open here |
+| [`ADIV.coefficient_deRham`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_DeRham.lean#L27) | No gap found |
+| [`ADIV.CoefficientReduction.completed_crystalline_limits`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_DerivedLimits.lean#L32) | No gap found |
+| [`ADIV.CoefficientReduction.completed_factorial_limits`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_DerivedLimits.lean#L48) | No gap found |
+| [`ADIV.CoefficientReduction.coefficient_factorial_limits`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_DerivedLimits.lean#L66) | No gap found |
+| [`ADIV.CoefficientReduction.criterion_iff_factorial`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_DerivedLimits.lean#L115) | No gap found |
+| [`ADIV.CoefficientReduction.derived_crystalline_limits`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_DerivedLimits.lean#L140) | No gap found |
+| [`ADIV.CoefficientReduction.derivedReduction_limits`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_DerivedLimits_Projection.lean#L393) | No gap found |
+| [`ADIV.CoefficientReduction.quotient_perfect`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_DerivedLimits_Tensor.lean#L47) | No gap found |
+| [`ADIV.CoefficientReduction.finite_derived_limits`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Fibres.lean#L313) | No gap found |
+| [`ADIV.CoefficientReduction.completed_derived_limits`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Fibres.lean#L321) | No gap found |
+| [`ADIV.CoefficientReduction.criterion_iff_completed`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Fibres.lean#L366) | No gap found |
+| [`ADIV.CoefficientReduction.precisionLimit_quasiIso`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Fibres_Precision.lean#L119) | No gap found |
+| [`ADIV.CoefficientReduction.finiteChart_quasiIso`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Fibres_Resolution.lean#L134) | No gap found |
+| [`ADIV.CoefficientReduction.restrictChart_injectives`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Fibres_Restriction.lean#L196) | No gap found |
+| [`ADIV.CoefficientReduction.factorial_forms`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison.lean#L51) | No gap found |
+| [`ADIV.CoefficientReduction.target_of_enriched`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison.lean#L74) | No gap found |
+| [`ADIV.CoefficientReduction.completed_target`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison.lean#L107) | No gap found |
+| [`ADIV.CoefficientReduction.factorial_contraction`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Charts.lean#L554) | No gap found |
+| [`ADIV.CoefficientReduction.resolvedForms`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Forms.lean#L181) | No gap found |
+| [`ADIV.CoefficientReduction.factorial_sections`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Sections.lean#L58) | No gap found |
+| [`ADIV.CoefficientReduction.coefficient_precision_surjective`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Affine.lean#L75) | No gap found |
+| [`ADIV.CoefficientReduction.coefficient_affine_acyclic`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Affine.lean#L235) | No gap found |
+| [`ADIV.CoefficientReduction.completed_crystalline_iso`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Charts.lean#L107) | No gap found |
+| [`ADIV.coefficient_deRham_support`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Comparison.lean#L18) | No gap found |
+| [`ADIV.coefficient_deRham_iff`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Comparison.lean#L105) | No gap found |
+| [`ADIV.coefficient_deRham_of_criterion`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Comparison.lean#L169) | No gap found |
+| [`ADIV.CoefficientReduction.coefficient_crystalline_comparison`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Crystalline.lean#L49) | No gap found |
+| [`ADIV.CoefficientReduction.enrichedCrystallineComparison`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Enriched.lean#L174) | No gap found |
+| [`ADIV.CoefficientReduction.coefficient_enriched_crystalline_comparison`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Enriched.lean#L189) | No gap found |
+| [`ADIV.CoefficientReduction.crystalline_derived_limits`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Factorial.lean#L245) | No gap found |
+| [`ADIV.CoefficientReduction.enrich`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Forms.lean#L127) | No gap found |
+| [`ADIV.CoefficientReduction.enrichedDeRham`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Forms.lean#L202) | No gap found |
+| [`ADIV.CoefficientReduction.twistedIso`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Forms.lean#L300) | No gap found |
+| [`ADIV.CoefficientReduction.reduction_on_charts`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_OpenDiagrams.lean#L29) | No gap found |
+| [`ADIV.CoefficientReduction.derived_crystalline_diagram`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_OpenDiagrams.lean#L43) | No gap found |
+| [`ADIV.CoefficientReduction.coefficient_precision_derived_limit`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Precision.lean#L166) | No gap found |
+| [`ADIV.CoefficientSheaf.resolution_exists`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Sheaf.lean#L107) | No gap found |
+| [`ADIV.CoefficientReduction.formResolution`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Sheaf.lean#L162) | No gap found |
 
 <a id="r-adiv-4-1-6"></a>
 
@@ -373,6 +433,7 @@ Complete · [II.3.4.2.1](II.3.md#r-ii-3-4-2-1)
 | Lean declaration | Dependency scan |
 |---|---|
 | [`ADIV.lift_criterion`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients.lean#L60) | No gap found |
+| [`ADIV.CoefficientReduction.lift_adic`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Adic.lean#L76) | No gap found |
 | [`ADIV.adicRealization_exists`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_Core.lean#L187) | No gap found |
 | [`ADIV.AdicComparison.sections_equiv`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_Evaluation.lean#L90) | No gap found |
 | [`ADIV.horizontalIsoEquiv_eq_iff`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_Horizontal.lean#L823) | No gap found |
@@ -399,9 +460,50 @@ Complete · [II.3.5.1.2](II.3.md#r-ii-3-5-1-2)
 |---|---|
 | [`ADIV.RelativeDiagonal.smooth_functoriality`](../../Masullo/ArithmeticDeformations/IV/Sec4Smooth.lean#L1072) | No gap found |
 | [`ADIV.RelativeDiagonal.smooth_module_functoriality`](../../Masullo/ArithmeticDeformations/IV/Sec4Smooth.lean#L1104) | No gap found |
-| [`ADIV.RelativeDiagonal.restriction_comparison`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L34) | Open here |
-| [`ADIV.RelativeDiagonal.smooth_sections`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L83) | Depends on a gap |
+| [`ADIV.RelativeDiagonal.restriction_comparison`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L38) | No gap found |
+| [`ADIV.RelativeDiagonal.smooth_sections`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L90) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.localization_comparison`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent.lean#L26) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.pd_excision`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent.lean#L62) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.reduced_binary`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent.lean#L81) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.reduced_excision`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent.lean#L100) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.reduced_binary_excision`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent.lean#L122) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.excision`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent.lean#L136) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.basic_descent`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent.lean#L154) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.reduction_natural`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent_Finite.lean#L176) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.compareOpen_inverse`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent_Inverse.lean#L601) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.finite_natural`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent_Maps.lean#L55) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.totals_iso`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent_Precision.lean#L195) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.reduced_matching_iff_pd`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent_Support.lean#L124) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Binary.reduced_excision_iff_pd`](../../Masullo/ArithmeticDeformations/IV/Sec4c_BinaryDescent_Support.lean#L161) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.restriction_iff_cover`](../../Masullo/ArithmeticDeformations/IV/Sec4c_ChartDescent.lean#L32) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.comparison_iff_cover`](../../Masullo/ArithmeticDeformations/IV/Sec4c_ChartDescent.lean#L80) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.comparison_of_basic`](../../Masullo/ArithmeticDeformations/IV/Sec4c_ChartDescent.lean#L134) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.cover_of_basic`](../../Masullo/ArithmeticDeformations/IV/Sec4c_ChartDescent_BasicOpens.lean#L155) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.local_restriction`](../../Masullo/ArithmeticDeformations/IV/Sec4c_ChartDescent_Local.lean#L274) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.generator_change`](../../Masullo/ArithmeticDeformations/IV/Sec4c_GeneratorChange.lean#L22) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.affine_restriction_after_reduction`](../../Masullo/ArithmeticDeformations/IV/Sec4c_GeneratorChange.lean#L46) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Substitution.enlargement_map`](../../Masullo/ArithmeticDeformations/IV/Sec4c_GeneratorChange_Arrow.lean#L28) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.reduced_limit_of_blocks`](../../Masullo/ArithmeticDeformations/IV/Sec4c_GeneratorChange_Derived.lean#L249) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.factor_generators`](../../Masullo/ArithmeticDeformations/IV/Sec4c_GeneratorChange_Factor.lean#L23) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Substitution.families`](../../Masullo/ArithmeticDeformations/IV/Sec4c_GeneratorChange_Families.lean#L176) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Substitution.pd_change`](../../Masullo/ArithmeticDeformations/IV/Sec4c_GeneratorChange_PD.lean#L448) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Substitution.precision_change`](../../Masullo/ArithmeticDeformations/IV/Sec4c_GeneratorChange_Precision.lean#L186) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.Substitution.completed_change`](../../Masullo/ArithmeticDeformations/IV/Sec4c_GeneratorChange_Reduction.lean#L111) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.enlargement_totals`](../../Masullo/ArithmeticDeformations/IV/Sec4c_GeneratorChange_Totals.lean#L68) | No gap found |
 | [`ADIV.RelativeDiagonal.SmoothTests.restriction`](../../Masullo/ArithmeticDeformations/IV/Sec4c_Restriction.lean#L736) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.affine_reduced`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedAffine.lean#L91) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.whole_resolution`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedCoefficients.lean#L154) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.restriction_on_totals`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedComparison.lean#L22) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.smooth_complete`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedComplete.lean#L95) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.small_complete`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedComplete.lean#L197) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.affine_restriction`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedGenerators.lean#L123) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.restriction_factor`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedLimit.lean#L75) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.restriction_iff_reduced_limit`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedLimit.lean#L129) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.quasiIso_of_reduction`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedNakayama.lean#L144) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.restrictionCochainMap_homotopy`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedResolution.lean#L118) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.totals_iff`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedTotal.lean#L60) | No gap found |
+| [`ADIV.RelativeDiagonal.SmoothTests.ChartDiagram.whole_iff`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionDerivedWhole.lean#L70) | No gap found |
+| [`ADIV.RelativeDiagonal.restriction_comparison_of_proper_excision`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionExcision.lean#L25) | No gap found |
 | [`ADIV.RelativeDiagonal.SmoothTests.restrict_sections`](../../Masullo/ArithmeticDeformations/IV/Sec4c_RestrictionMap.lean#L124) | No gap found |
 
 <a id="r-adiv-4-2-4"></a>
@@ -439,15 +541,15 @@ Complete · [II.3.5.2.2](II.3.md#r-ii-3-5-2-2)
 | [`ADIV.RelativeDiagonal.pdAugmentation_exists`](../../Masullo/ArithmeticDeformations/IV/Sec4b.lean#L1539) | No gap found |
 | [`ADIV.RelativeDiagonal.prescribed_base_envelope`](../../Masullo/ArithmeticDeformations/IV/Sec4b.lean#L1897) | No gap found |
 | [`ADIV.RelativeDiagonal.mixed_line_witness`](../../Masullo/ArithmeticDeformations/IV/Sec4b.lean#L2157) | No gap found |
-| [`ADIV.RelativeDiagonal.crystalline_projection`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L266) | Open here |
-| [`ADIV.RelativeDiagonal.first_order_deRham`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L287) | Open here |
-| [`ADIV.RelativeDiagonal.relative_pseudoCoherent`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L307) | Open here |
-| [`ADIV.RelativeDiagonal.relative_perfect`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L315) | Depends on a gap |
-| [`ADIV.RelativeDiagonal.baseChange_on_open`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L610) | Open here |
-| [`ADIV.RelativeDiagonal.baseChange_isIso`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L619) | Depends on a gap |
-| [`ADIV.RelativeDiagonal.at_augmentation`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L1109) | Depends on a gap |
-| [`ADIV.RelativeDiagonal.finite_precision_perfect`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L1132) | Depends on a gap |
-| [`ADIV.RelativeDiagonal.finite_baseChange`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L1182) | Depends on a gap |
+| [`ADIV.RelativeDiagonal.crystalline_projection`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L273) | Open here |
+| [`ADIV.RelativeDiagonal.first_order_deRham`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L294) | Open here |
+| [`ADIV.RelativeDiagonal.relative_pseudoCoherent`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L314) | Open here |
+| [`ADIV.RelativeDiagonal.relative_perfect`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L322) | Depends on a gap |
+| [`ADIV.RelativeDiagonal.baseChange_on_open`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L617) | Open here |
+| [`ADIV.RelativeDiagonal.baseChange_isIso`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L626) | Depends on a gap |
+| [`ADIV.RelativeDiagonal.at_augmentation`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L1116) | Depends on a gap |
+| [`ADIV.RelativeDiagonal.finite_precision_perfect`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L1139) | Depends on a gap |
+| [`ADIV.RelativeDiagonal.finite_baseChange`](../../Masullo/ArithmeticDeformations/IV/Sec4c.lean#L1189) | Depends on a gap |
 | [`ADIV.RelativeDiagonal.Fibre.split`](../../Masullo/ArithmeticDeformations/IV/Sec4c_Augmentation.lean#L95) | No gap found |
 | [`ADIV.RelativeDiagonal.Fibre.first_bijective`](../../Masullo/ArithmeticDeformations/IV/Sec4c_Augmentation.lean#L133) | No gap found |
 | [`ADIV.RelativeDiagonal.Fibre.local_reduction`](../../Masullo/ArithmeticDeformations/IV/Sec4c_Augmentation.lean#L142) | No gap found |
@@ -487,12 +589,20 @@ Complete · [II.3.7.1.1](II.3.md#r-ii-3-7-1-1)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIV.PrimeComparison.chart_exists`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L172) | No gap found |
-| [`ADIV.PrimeComparison.Chart.jet_existsUnique`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L309) | No gap found |
-| [`ADIV.PrimeComparison.Chart.finiteIdeal_antitone`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L344) | No gap found |
-| [`ADIV.PrimeComparison.factorial_transition`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L403) | No gap found |
-| [`ADIV.PrimeComparison.p_factorial`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L1384) | No gap found |
-| [`ADIV.PrimeComparison.p_factorial_naturality`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L1403) | No gap found |
+| [`ADIV.PrimeComparison.crystallineSourceMod_chartMap_isIso`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallinePerfect.lean#L367) | No gap found |
+| [`ADIV.PrimeComparison.crystallineSourceMod_chartMap_ordinary_isIso`](../../Masullo/ArithmeticDeformations/IV/Sec5b_FinitePDDiagram_Charts.lean#L233) | No gap found |
+| [`ADIV.DiagonalChart.precisionSystem_level_le_primePow`](../../Masullo/ArithmeticDeformations/IV/Sec5b_PrimeColon.lean#L81) | No gap found |
+| [`ADIV.DiagonalChart.completedEnvelope_primePow_regular`](../../Masullo/ArithmeticDeformations/IV/Sec5b_PrimeColon.lean#L149) | No gap found |
+| [`ADIV.PrimeFibre.precision_cofinal`](../../Masullo/ArithmeticDeformations/IV/Sec5b_PrimeFibre.lean#L123) | No gap found |
+| [`ADIV.PrimeFibre.cancel_primePow`](../../Masullo/ArithmeticDeformations/IV/Sec5b_PrimeFibre.lean#L142) | No gap found |
+| [`ADIV.PrimeFibre.modPrimePow_complete`](../../Masullo/ArithmeticDeformations/IV/Sec5b_PrimeFibre.lean#L284) | No gap found |
+| [`ADIV.PrimeFibre.simultaneousEquiv_natural`](../../Masullo/ArithmeticDeformations/IV/Sec5b_PrimeFibre.lean#L427) | No gap found |
+| [`ADIV.PrimeComparison.chart_exists`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L176) | No gap found |
+| [`ADIV.PrimeComparison.Chart.jet_existsUnique`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L313) | No gap found |
+| [`ADIV.PrimeComparison.Chart.finiteIdeal_antitone`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L348) | No gap found |
+| [`ADIV.PrimeComparison.factorial_transition`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L407) | No gap found |
+| [`ADIV.PrimeComparison.p_factorial`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L1388) | No gap found |
+| [`ADIV.PrimeComparison.p_factorial_naturality`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L1407) | No gap found |
 
 <a id="r-adiv-5-1-2"></a>
 
@@ -502,45 +612,45 @@ Complete · [II.3.7.1.2](II.3.md#r-ii-3-7-1-2)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIV.PrimeComparison.Chart.primewise_completion`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L1810) | No gap found |
-| [`ADIV.PrimeComparison.evaluation_existsUnique`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L1876) | No gap found |
-| [`ADIV.PrimeComparison.crystalline_residue`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L1937) | No gap found |
-| [`ADIV.PrimeComparison.crystallineFibre_exists`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L1990) | No gap found |
-| [`ADIV.PrimeComparison.MarkedDiagram.preserves_of_lifts`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L2059) | No gap found |
-| [`ADIV.PrimeComparison.crystalline_lift_existsUnique`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L2090) | No gap found |
-| [`ADIV.PrimeComparison.crystalline_toric_equiv`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L2158) | No gap found |
-| [`ADIV.PrimeComparison.crystalline_toric_reduction`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L2203) | No gap found |
-| [`ADIV.PrimeComparison.crystalline_free_lift`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L2244) | No gap found |
-| [`ADIV.PrimeComparison.crystalline_evaluation_eq`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L2291) | No gap found |
-| [`ADIV.PrimeComparison.crystalline_evaluation`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L2382) | No gap found |
-| [`ADIV.PrimeComparison.crystalline_coface_factorization`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L2676) | No gap found |
-| [`ADIV.PrimeComparison.cechAlexander_complete_flat`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L2951) | No gap found |
-| [`ADIV.PrimeComparison.comparison_of_crystalline_factorization`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L3222) | No gap found |
-| [`ADIV.PrimeComparison.p_comparison`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L3250) | No gap found |
-| [`ADIV.PrimeComparison.evaluation_restriction`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L3528) | No gap found |
-| [`ADIV.PrimeComparison.resolutions_exist`](../../Masullo/ArithmeticDeformations/IV/Sec5.lean#L4028) | No gap found |
-| [`ADIV.PrimeComparison.hasCofaceFactorization_of_rootPolynomial`](../../Masullo/ArithmeticDeformations/IV/Sec5_DoubleBasis.lean#L67) | No gap found |
-| [`ADIV.PrimeComparison.hasCofaceFactorization_of_rootRepresentatives`](../../Masullo/ArithmeticDeformations/IV/Sec5_DoubleBasis.lean#L108) | No gap found |
-| [`ADIV.PrimeComparison.hasCofaceFactorization_of_freeEnvelope`](../../Masullo/ArithmeticDeformations/IV/Sec5_DoubleBasis_FreeEnvelope.lean#L45) | No gap found |
-| [`ADIV.PrimeComparison.toricPD_reduction_delta`](../../Masullo/ArithmeticDeformations/IV/Sec5_Evaluation.lean#L52) | No gap found |
-| [`ADIV.PrimeComparison.freePDSectionHat_formulas`](../../Masullo/ArithmeticDeformations/IV/Sec5_Evaluation.lean#L98) | No gap found |
-| [`ADIV.PrimeComparison.freePDSpecializationHat_formulas`](../../Masullo/ArithmeticDeformations/IV/Sec5_Evaluation.lean#L119) | No gap found |
 | [`ADIV.PrimeComparison.exists_fibreRootBridge`](../../Masullo/ArithmeticDeformations/IV/Sec5_FibrePolynomial.lean#L298) | No gap found |
 | [`ADIV.PrimeComparison.freePDSubstitution_isDeltaMap`](../../Masullo/ArithmeticDeformations/IV/Sec5_FreeSubstitution.lean#L159) | No gap found |
-| [`ADIV.PrimeComparison.quasiIso_coface_crystallineReduction_bot_iff`](../../Masullo/ArithmeticDeformations/IV/Sec5_QuotientDiagram.lean#L506) | No gap found |
-| [`ADIV.PrimeComparison.quasiIso_coface_crystallineReduction_span_iff`](../../Masullo/ArithmeticDeformations/IV/Sec5_QuotientDiagram.lean#L526) | No gap found |
-| [`ADIV.PrimeComparison.exists_sourceRegularEquations_of_smooth`](../../Masullo/ArithmeticDeformations/IV/Sec5_RegularChart.lean#L107) | No gap found |
-| [`ADIV.PrimeComparison.exists_sourceRegularChart`](../../Masullo/ArithmeticDeformations/IV/Sec5_RegularChart.lean#L140) | No gap found |
-| [`ADIV.PrimeComparison.completedEnvelope_delta`](../../Masullo/ArithmeticDeformations/IV/Sec5_ResPrime.lean#L225) | No gap found |
-| [`ADIV.PrimeComparison.resolution_prism_of_flat_complete`](../../Masullo/ArithmeticDeformations/IV/Sec5_ResPrime.lean#L301) | No gap found |
 | [`ADIV.PrimeComparison.RelativeFrob.exists_freePDEquiv`](../../Masullo/ArithmeticDeformations/IV/Sec5_RootIdentification.lean#L105) | No gap found |
-| [`ADIV.PrimeComparison.completedPD_changeBase`](../../Masullo/ArithmeticDeformations/IV/Sec5_ToricFibre.lean#L244) | No gap found |
-| [`ADIV.PrimeComparison.toricFibre_equiv`](../../Masullo/ArithmeticDeformations/IV/Sec5_ToricFibre.lean#L407) | No gap found |
-| [`ADIV.PrimeComparison.toric_dpow_precision`](../../Masullo/ArithmeticDeformations/IV/Sec5_ToricFibre.lean#L477) | No gap found |
-| [`ADIV.PrimeComparison.toricFibre_diagonal`](../../Masullo/ArithmeticDeformations/IV/Sec5_ToricFibre.lean#L538) | No gap found |
-| [`ADIV.PrimeComparison.toric_quotient_completion`](../../Masullo/ArithmeticDeformations/IV/Sec5_ToricFibre_Completion.lean#L174) | No gap found |
-| [`ADIV.PrimeComparison.toricBase_completion`](../../Masullo/ArithmeticDeformations/IV/Sec5_ToricFibre_Completion.lean#L238) | No gap found |
 | [`ADIV.PrimeComparison.crystallineBase_affineFibre`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineBase.lean#L270) | No gap found |
+| [`ADIV.PrimeComparison.Chart.primewise_completion`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L1814) | No gap found |
+| [`ADIV.PrimeComparison.evaluation_existsUnique`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L1880) | No gap found |
+| [`ADIV.PrimeComparison.crystalline_residue`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L1941) | No gap found |
+| [`ADIV.PrimeComparison.crystallineFibre_exists`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L1994) | No gap found |
+| [`ADIV.PrimeComparison.MarkedDiagram.preserves_of_lifts`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L2063) | No gap found |
+| [`ADIV.PrimeComparison.crystalline_lift_existsUnique`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L2094) | No gap found |
+| [`ADIV.PrimeComparison.crystalline_toric_equiv`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L2162) | No gap found |
+| [`ADIV.PrimeComparison.crystalline_toric_reduction`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L2207) | No gap found |
+| [`ADIV.PrimeComparison.crystalline_free_lift`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L2248) | No gap found |
+| [`ADIV.PrimeComparison.crystalline_evaluation_eq`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L2295) | No gap found |
+| [`ADIV.PrimeComparison.crystalline_evaluation`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L2386) | No gap found |
+| [`ADIV.PrimeComparison.crystalline_coface_factorization`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L2680) | No gap found |
+| [`ADIV.PrimeComparison.cechAlexander_complete_flat`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L2955) | No gap found |
+| [`ADIV.PrimeComparison.comparison_of_crystalline_factorization`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L3226) | No gap found |
+| [`ADIV.PrimeComparison.p_comparison`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L3254) | No gap found |
+| [`ADIV.PrimeComparison.evaluation_restriction`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L3532) | No gap found |
+| [`ADIV.PrimeComparison.resolutions_exist`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L4032) | No gap found |
+| [`ADIV.PrimeComparison.hasCofaceFactorization_of_rootPolynomial`](../../Masullo/PartII/Chapter3/PrimewiseComparison/DoubleBasis.lean#L67) | No gap found |
+| [`ADIV.PrimeComparison.hasCofaceFactorization_of_rootRepresentatives`](../../Masullo/PartII/Chapter3/PrimewiseComparison/DoubleBasis.lean#L108) | No gap found |
+| [`ADIV.PrimeComparison.hasCofaceFactorization_of_freeEnvelope`](../../Masullo/PartII/Chapter3/PrimewiseComparison/DoubleBasis_FreeEnvelope.lean#L45) | No gap found |
+| [`ADIV.PrimeComparison.toricPD_reduction_delta`](../../Masullo/PartII/Chapter3/PrimewiseComparison/Evaluation.lean#L52) | No gap found |
+| [`ADIV.PrimeComparison.freePDSectionHat_formulas`](../../Masullo/PartII/Chapter3/PrimewiseComparison/Evaluation.lean#L98) | No gap found |
+| [`ADIV.PrimeComparison.freePDSpecializationHat_formulas`](../../Masullo/PartII/Chapter3/PrimewiseComparison/Evaluation.lean#L119) | No gap found |
+| [`ADIV.PrimeComparison.quasiIso_coface_crystallineReduction_bot_iff`](../../Masullo/PartII/Chapter3/PrimewiseComparison/QuotientDiagram.lean#L506) | No gap found |
+| [`ADIV.PrimeComparison.quasiIso_coface_crystallineReduction_span_iff`](../../Masullo/PartII/Chapter3/PrimewiseComparison/QuotientDiagram.lean#L526) | No gap found |
+| [`ADIV.PrimeComparison.exists_sourceRegularEquations_of_smooth`](../../Masullo/PartII/Chapter3/PrimewiseComparison/RegularChart.lean#L107) | No gap found |
+| [`ADIV.PrimeComparison.exists_sourceRegularChart`](../../Masullo/PartII/Chapter3/PrimewiseComparison/RegularChart.lean#L140) | No gap found |
+| [`ADIV.PrimeComparison.completedEnvelope_delta`](../../Masullo/PartII/Chapter3/PrimewiseComparison/ResPrime.lean#L225) | No gap found |
+| [`ADIV.PrimeComparison.resolution_prism_of_flat_complete`](../../Masullo/PartII/Chapter3/PrimewiseComparison/ResPrime.lean#L301) | No gap found |
+| [`ADIV.PrimeComparison.completedPD_changeBase`](../../Masullo/PartII/Chapter3/PrimewiseComparison/ToricFibre.lean#L244) | No gap found |
+| [`ADIV.PrimeComparison.toricFibre_equiv`](../../Masullo/PartII/Chapter3/PrimewiseComparison/ToricFibre.lean#L407) | No gap found |
+| [`ADIV.PrimeComparison.toric_dpow_precision`](../../Masullo/PartII/Chapter3/PrimewiseComparison/ToricFibre.lean#L477) | No gap found |
+| [`ADIV.PrimeComparison.toricFibre_diagonal`](../../Masullo/PartII/Chapter3/PrimewiseComparison/ToricFibre.lean#L538) | No gap found |
+| [`ADIV.PrimeComparison.toric_quotient_completion`](../../Masullo/PartII/Chapter3/PrimewiseComparison/ToricFibre_Completion.lean#L174) | No gap found |
+| [`ADIV.PrimeComparison.toricBase_completion`](../../Masullo/PartII/Chapter3/PrimewiseComparison/ToricFibre_Completion.lean#L238) | No gap found |
 
 <a id="r-adiv-5-2-2"></a>
 
@@ -574,6 +684,24 @@ Complete · [II.3.8.2.1](II.3.md#r-ii-3-8-2-1)
 | [`ADIV.PrimeComparison.crystallineBase_adamsPullback`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineBase.lean#L399) | No gap found |
 | [`ADIV.PrimeComparison.crystallineBase_twistedFibre`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineBase.lean#L445) | No gap found |
 | [`ADIV.PrimeComparison.crystalline_comparison_iff_canonical`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineBase.lean#L477) | No gap found |
+| [`ADIV.PrimeComparison.crystallineLift_fibre`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineFibre_DeRham.lean#L50) | No gap found |
+| [`ADIV.PrimeComparison.CrystallineTower.direct_milnor`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineLevels.lean#L220) | No gap found |
+| [`ADIV.PrimeComparison.CrystallineTower.comparison_of_quotientLevels`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineLevels.lean#L293) | No gap found |
+| [`ADIV.PrimeComparison.CrystallineTower.crystalline_comparison_of_quotientLevels`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineLevels.lean#L312) | No gap found |
+| [`ADIV.PrimeComparison.crystallineSourceMod_limit`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineLimit.lean#L72) | No gap found |
+| [`ADIV.PrimeComparison.crystallineSourceMod_limitIso_transition`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineLimit.lean#L99) | No gap found |
+| [`ADIV.PrimeComparison.CrystallineTower.source_isDerivedLimit_pd`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallinePDTower.lean#L394) | No gap found |
+| [`ADIV.PrimeComparison.CrystallineTower.crystalline_comparison_of_pdLevels`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallinePDTower.lean#L444) | No gap found |
+| [`ADIV.PrimeComparison.crystallineBase_perfect`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallinePerfect.lean#L174) | No gap found |
+| [`ADIV.PrimeComparison.crystallineSourceMod_perfect`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallinePerfect.lean#L195) | No gap found |
+| [`ADIV.PrimeComparison.crystallineSource_complete`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineSource.lean#L257) | No gap found |
+| [`ADIV.PrimeComparison.crystallineSource_milnor`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineSource.lean#L490) | No gap found |
+| [`ADIV.PrimeComparison.crystallineSourceRGamma_milnor`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineSource.lean#L588) | No gap found |
+| [`ADIV.PrimeComparison.crystalline_comparison_iff_completed_source`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineSource.lean#L629) | No gap found |
+| [`ADIV.PrimeComparison.CrystallineTower.crystalline_comparison_of_reductions`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineTower.lean#L63) | No gap found |
+| [`ADIV.PrimeComparison.CrystallineTower.completedFibre_complete`](../../Masullo/ArithmeticDeformations/IV/Sec5b_CrystallineTower_Source.lean#L192) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.cechAlexander_completedForms_quasiIso`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentReducedForms.lean#L275) | No gap found |
+| [`ADIV.PrimeFibre.parameter_regular`](../../Masullo/ArithmeticDeformations/IV/Sec5b_PrimeFibre.lean#L329) | No gap found |
 
 <a id="r-adiv-5-4-1"></a>
 
@@ -583,7 +711,6 @@ Complete · [II.3.8.3.1](II.3.md#r-ii-3-8-3-1) · [II.3.8.3.2](II.3.md#r-ii-3-8-
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIV.PrimeComparison.affine_hodgeTate`](../../Masullo/ArithmeticDeformations/IV/Sec5b.lean#L677) | Open here |
 | [`ADIV.PrimeComparison.markedGenerator_regular`](../../Masullo/ArithmeticDeformations/IV/Sec5b_DiagonalFibre.lean#L52) | No gap found |
 | [`ADIV.PrimeComparison.isIso_markedFibreComparison`](../../Masullo/ArithmeticDeformations/IV/Sec5b_DiagonalFibre.lean#L67) | No gap found |
 | [`ADIV.PrimeComparison.affine_hodgeTate_iff_symbols`](../../Masullo/ArithmeticDeformations/IV/Sec5b_DiagonalFibre.lean#L212) | No gap found |
@@ -595,7 +722,48 @@ Complete · [II.3.8.3.1](II.3.md#r-ii-3-8-3-1) · [II.3.8.3.2](II.3.md#r-ii-3-8-
 | [`ADIV.PrimeComparison.isIso_affineFibreComparison`](../../Masullo/ArithmeticDeformations/IV/Sec5b_DiagonalFibre_Cochains.lean#L130) | No gap found |
 | [`ADIV.PrimeComparison.fibreBockstein_existsUnique`](../../Masullo/ArithmeticDeformations/IV/Sec5b_DiagonalFibre_Cochains.lean#L404) | No gap found |
 | [`ADIV.PrimeComparison.fibreBockstein_mod_square`](../../Masullo/ArithmeticDeformations/IV/Sec5b_DiagonalFibre_Cochains.lean#L456) | No gap found |
-| [`ADIV.Interpolation.hodgeTate_symbols`](../../Masullo/ArithmeticDeformations/IV/Sec6.lean#L502) | Open here |
+| [`ADIV.PrimeComparison.affine_hodgeTate`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateComparison.lean#L61) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.comparison_symbol`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateCup.lean#L185) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.comparison_mul`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateCup.lean#L294) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.bockstein_leibniz`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateCup_Fibre.lean#L57) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.continuous_natural`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateCup_Natural.lean#L221) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.beta_square`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateCup_Squares.lean#L128) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.oriented_square`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateCup_Squares.lean#L182) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.cup_square`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateCup_Squares.lean#L201) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.symbol_edges`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateCup_Symbols.lean#L71) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.continuous_wedge`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateCup_Wedge.lean#L212) | No gap found |
+| [`ADIV.PrimeComparison.hodgeTate_symbols_of_bijective`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateEdges.lean#L75) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateEvaluation.closed_classes`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateEvaluation.lean#L126) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.conormalBeta_independent`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms.lean#L43) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.beta_mod_square`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms.lean#L63) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.comparison_injective`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms.lean#L75) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.comparison_bijective_iff`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms.lean#L84) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.continuous_factorization`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Continuous.lean#L169) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.detectors`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Detector.lean#L111) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.oriented_reflects_powers`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Injection.lean#L92) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.oriented_injective`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Injection.lean#L102) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.structureMap_bijective`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Map.lean#L153) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.beta_leibniz`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Map.lean#L180) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.comparison_symbol`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Map.lean#L366) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.oriented_natural`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Natural.lean#L149) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.oriented_reflects_parameter`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Projective.lean#L141) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.opcycles_complete`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Separated.lean#L173) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.homology_separated`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Separated.lean#L191) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.oriented_surjective_iff`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateForms_Spanning.lean#L138) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.pdIndependent`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateIndependent.lean#L110) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.comparison_bijective_of_adjacent`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateLifting.lean#L85) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.pd_of_comparison_bijective`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateLifting.lean#L132) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.comparison_bijective_iff_pd`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateLifting.lean#L151) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.affine_hodgeTate_of_pd`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateLifting.lean#L189) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.comparison_zero_bijective`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateLifting_Forms.lean#L157) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.comparison_one_bijective`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateLifting_Forms.lean#L165) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.pdSpans_one`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateLifting_One.lean#L317) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateCup.reduce_symbols`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateLifting_Reduction.lean#L198) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.spansModulo`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateSpanning.lean#L86) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.comparison_bijective`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateSpanning.lean#L120) | No gap found |
+| [`ADIV.PrimeComparison.HodgeTateForms.closed_spanning`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateSpanning_Fibre.lean#L279) | No gap found |
+| [`ADIV.PrimeComparison.affine_hodgeTate_zero`](../../Masullo/ArithmeticDeformations/IV/Sec5b_HodgeTateZero.lean#L117) | No gap found |
+| [`ADIV.Interpolation.hodgeTate_symbols`](../../Masullo/ArithmeticDeformations/IV/Sec6.lean#L504) | No gap found |
 
 <a id="r-adiv-5-5-1"></a>
 
@@ -605,6 +773,37 @@ Complete · [II.3.8.4.1](II.3.md#r-ii-3-8-4-1)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIV.PrimeComparison.laurentChart_exists`](../../Masullo/ArithmeticDeformations/IV/Sec5b.lean#L773) | Open here |
-| [`ADIV.PrimeComparison.affine_etale`](../../Masullo/ArithmeticDeformations/IV/Sec5b.lean#L791) | Open here |
-| [`ADIV.Interpolation.nearbyCycles_affineBasis`](../../Masullo/ArithmeticDeformations/IV/Sec6.lean#L609) | Open here |
+| [`ADIV.PrimeComparison.affine_etale`](../../Masullo/ArithmeticDeformations/IV/Sec5b.lean#L748) | Open here |
+| [`ADIV.PrimeComparison.ArtinSchreier.affine`](../../Masullo/ArithmeticDeformations/IV/Sec5b_ArtinSchreier_Affine.lean#L211) | No gap found |
+| [`ADIV.PrimeComparison.EtaleCoefficients.affine_model_iff`](../../Masullo/ArithmeticDeformations/IV/Sec5b_EtaleCoefficients.lean#L47) | No gap found |
+| [`ADIV.PrimeComparison.EtaleCoefficients.affine_etale_of_mod_p`](../../Masullo/ArithmeticDeformations/IV/Sec5b_EtaleCoefficients.lean#L82) | No gap found |
+| [`ADIV.PrimeComparison.EtaleCoefficients.exists_model`](../../Masullo/ArithmeticDeformations/IV/Sec5b_EtaleCoefficients_Sections.lean#L95) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.affine_etale_of_integral`](../../Masullo/ArithmeticDeformations/IV/Sec5b_IntegralEtale.lean#L50) | No gap found |
+| [`ADIV.PrimeComparison.LaurentPushout.laurentChart_exists_of_baseChange`](../../Masullo/ArithmeticDeformations/IV/Sec5b_Laurent.lean#L215) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.fixedPoints_replaceGenerator`](../../Masullo/ArithmeticDeformations/IV/Sec5b_Laurent.lean#L299) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.ordinaryBaseChange_koszul`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBaseChange.lean#L132) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.ordinaryBaseChange_completion`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBaseChange.lean#L165) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.chartBaseChange_koszul_of_closed`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBaseChange.lean#L278) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.chartBaseChange_koszul_of_factorization`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBaseChange.lean#L306) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.laurentChart_exists_of_flat`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBaseChange.lean#L320) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.laurentChart_exists_of_closed`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBaseChange.lean#L332) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.laurentChart_exists_of_cofaces`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBaseChange.lean#L345) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.laurentChart_exists_cyclotomic`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBaseChange.lean#L366) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.tensorComparison_factor`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBaseChange_Reduction.lean#L289) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.tensorComparison_modPow`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBaseChange_Reduction.lean#L304) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.tensorComparison_exactMod`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBaseChange_Reduction.lean#L335) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.laurentChart_exists_of_boundedFlatZigzag`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBound.lean#L92) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.laurentChart_exists_of_boundedFlatComparison`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentBound.lean#L109) | No gap found |
+| [`ADIV.PrimeComparison.laurentChart_exists`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentComparison.lean#L30) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.cechAlexander_reducedForms_quasiIso`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentReducedForms.lean#L293) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.cechAlexander_reduced_boundedFlat`](../../Masullo/ArithmeticDeformations/IV/Sec5b_LaurentReducedForms.lean#L344) | No gap found |
+| [`ADIV.PrimeComparison.cechAlexander_flat_completedBase`](../../Masullo/ArithmeticDeformations/IV/Sec5b_Laurent_BaseChange.lean#L77) | No gap found |
+| [`ADIV.PrimeComparison.laurentChart_of_pushouts`](../../Masullo/ArithmeticDeformations/IV/Sec5b_Laurent_BaseChange.lean#L333) | No gap found |
+| [`ADIV.PrimeComparison.boundedPrism_completedFlat`](../../Masullo/ArithmeticDeformations/IV/Sec5b_Laurent_Bounded.lean#L188) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.derivedComplete`](../../Masullo/ArithmeticDeformations/IV/Sec5b_Laurent_Comparison.lean#L85) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.laurentChart_exists_iff`](../../Masullo/ArithmeticDeformations/IV/Sec5b_Laurent_Comparison.lean#L132) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.isIso_completedBaseChange`](../../Masullo/ArithmeticDeformations/IV/Sec5b_Laurent_Comparison.lean#L271) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.laurentChart_exists_of_koszul`](../../Masullo/ArithmeticDeformations/IV/Sec5b_Laurent_Comparison.lean#L287) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.isUnit_iterate`](../../Masullo/ArithmeticDeformations/IV/Sec5b_Laurent_Reduction.lean#L37) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.frob_mod`](../../Masullo/ArithmeticDeformations/IV/Sec5b_Laurent_Reduction.lean#L182) | No gap found |
+| [`ADIV.Interpolation.nearbyCycles_affineBasis`](../../Masullo/ArithmeticDeformations/IV/Sec6.lean#L613) | Open here |

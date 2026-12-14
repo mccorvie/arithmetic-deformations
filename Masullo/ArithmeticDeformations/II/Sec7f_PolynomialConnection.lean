@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_PolynomialDerivation
-public import Masullo.ArithmeticDeformations.II.Sec7f_PolynomialFrame
-public import Masullo.ArithmeticDeformations.II.Sec7f_Connection
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PolynomialDerivation
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PolynomialFrame
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Connection
 
 /-!
 # The coefficient connection in polynomial coordinates
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX lines 898–916).
+Proposition I.1.7.2.1, p. 50.
 Use the differences themselves as polynomial coordinates. Transport the completed
 relative PD derivation through the one-form comparison, then check its restriction
 to the ordinary polynomial ring on the coordinate generators.
@@ -69,7 +69,7 @@ private theorem polynomialCoeffDerivation_smul (p : P) (x : T) :
   rw [Algebra.smul_def, Derivation.leibniz, polynomialCoeffDerivation_algebraMap,
     IsScalarTower.algebraMap_smul T, TensorProduct.smul_tmul', smul_eq_mul, mul_one]
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The relative coefficient
+/-- Paper: Proposition I.1.7.2.1, p. 50. The relative coefficient
 connection on the joint factorial completion in polynomial coordinates. -/
 def polynomialConnection : Connection P T where
   toLinearMap := (polynomialCoeffDerivation D d).toLinearMap
@@ -82,7 +82,7 @@ theorem polynomialConnection_apply (x : T) :
     (polynomialConnection D d).toLinearMap x =
       (polynomialOneFormEquiv D d).symm (completedPolynomialDerivation D d x) := by rfl
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. In the relative PD frame the
+/-- Paper: Proposition I.1.7.2.1, p. 50. In the relative PD frame the
 coefficient derivative is the completed polynomial derivation. -/
 theorem polynomialOneFormEquiv_polynomialConnection (x : T) :
     polynomialOneFormEquiv D d ((polynomialConnection D d).toLinearMap x) =
@@ -103,7 +103,7 @@ theorem polynomialConnection_smul (p : P) (x : T) :
         x ⊗ₜ[P] KaehlerDifferential.D ℤ P p :=
   (polynomialConnection D d).leibniz p x
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. On ordinary polynomials the
+/-- Paper: Proposition I.1.7.2.1, p. 50. On ordinary polynomials the
 connection is the universal differential with unit coefficient. -/
 theorem polynomialConnection_algebraMap (p : P) :
     (polynomialConnection D d).toLinearMap (algebraMap P T p) =
@@ -123,7 +123,7 @@ theorem polynomialConnection_completedCoeff (a : pdCompletion D) :
   (congrArg (polynomialOneFormEquiv D d).symm
     (completedPolynomialDerivation_completedCoeff D d a)).trans (map_zero _)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The divided-power rule for the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The divided-power rule for the
 coefficient connection on the completed joint ideal. -/
 theorem polynomialConnection_dpow (n : ℕ) (x : T) (hx : x ∈ (T).ideal) :
     (polynomialConnection D d).toLinearMap ((T).dividedPowers.dpow (n + 1) x) =
@@ -139,7 +139,7 @@ theorem polynomialConnection_congr (n : ℕ) {x y : T}
   PDVertical.map_moduleLevel (polynomialOneFormEquiv D d).symm.toLinearMap
     (fun _ hz ↦ hz) (completedPolynomialDerivation_congr D d n h)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The coefficient connection is
+/-- Paper: Proposition I.1.7.2.1, p. 50. The coefficient connection is
 continuous for the factorial filtrations. -/
 theorem polynomialConnection_continuous :
     PDVertical.ModuleContinuous W W (polynomialConnection D d).toLinearMap :=

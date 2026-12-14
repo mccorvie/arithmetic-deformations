@@ -2,7 +2,7 @@
 
 [All chapters](README.md) · [Priorities](PRIORITIES.md)
 
-Source revision `9e29d9aab6fd`. The declaration index groups theorems by the paper, kind and number in their citation. It includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
+Source revision `6d15a24a9cb2`. The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
 
 <a id="r-adi-2-1-3"></a>
 
@@ -2237,7 +2237,10 @@ No matching theorem citation found.
 
 No direct link to a printed result in the concordance.
 
-No matching theorem citation found.
+| Lean declaration | Dependency scan |
+|---|---|
+| [`Connection.isIntegrable_iff_commute`](../../Masullo/GeneralBases/Sec3b.lean#L1444) | No gap found |
+| [`Connection.isIntegrable_iff_levels`](../../Masullo/GeneralBases/Sec3b.lean#L1725) | No gap found |
 
 <a id="r-adi-a-3-2-10"></a>
 
@@ -2293,7 +2296,11 @@ No matching theorem citation found.
 
 No direct link to a printed result in the concordance.
 
-No matching theorem citation found.
+| Lean declaration | Dependency scan |
+|---|---|
+| [`PDPoly.Column.homotopy_differential_zero`](../../Masullo/GeneralBases/Sec4_Contraction.lean#L66) | No gap found |
+| [`PDPoly.Column.differential_homotopy_add_homotopy_differential`](../../Masullo/GeneralBases/Sec4_Contraction.lean#L327) | No gap found |
+| [`PDPoly.Column.homotopy_natural`](../../Masullo/GeneralBases/Sec4_Contraction.lean#L341) | No gap found |
 
 <a id="r-adi-a-4-3-2"></a>
 
@@ -2325,7 +2332,12 @@ No matching theorem citation found.
 
 No direct link to a printed result in the concordance.
 
-No matching theorem citation found.
+| Lean declaration | Dependency scan |
+|---|---|
+| [`PDPoly.Mixed.jointLevel_double_le_separateLevel`](../../Masullo/GeneralBases/Sec4_Contraction.lean#L1524) | No gap found |
+| [`PDPoly.Mixed.separateLevel_le_jointLevel`](../../Masullo/GeneralBases/Sec4_Contraction.lean#L1530) | No gap found |
+| [`PDPoly.Mixed.differential_jointLevel_double_mem`](../../Masullo/GeneralBases/Sec4_Contraction.lean#L1609) | No gap found |
+| [`PDPoly.Mixed.quotientForms_limit_equiv`](../../Masullo/GeneralBases/Sec4_Contraction.lean#L1727) | No gap found |
 
 <a id="r-adi-a-4-4-5"></a>
 
@@ -2357,7 +2369,9 @@ No matching theorem citation found.
 
 No direct link to a printed result in the concordance.
 
-No matching theorem citation found.
+| Lean declaration | Dependency scan |
+|---|---|
+| [`AffineCris.RpiO`](../../Masullo/GeneralBases/Sec5a.lean#L957) | No gap found |
 
 <a id="r-adi-a-5-2-2"></a>
 
@@ -2365,7 +2379,16 @@ No matching theorem citation found.
 
 No direct link to a printed result in the concordance.
 
-No matching theorem citation found.
+| Lean declaration | Dependency scan |
+|---|---|
+| [`AffineCris.sectionEdge_natural`](../../Masullo/GeneralBases/Sec5.lean#L197) | No gap found |
+| [`AffineCris.coefficientEdge_natural`](../../Masullo/GeneralBases/Sec5.lean#L257) | No gap found |
+| [`AffineCris.exists_resolutionMap`](../../Masullo/GeneralBases/Sec5.lean#L628) | No gap found |
+| [`AffineCris.restriction_quasiIso`](../../Masullo/GeneralBases/Sec5.lean#L1364) | No gap found |
+| [`AffineCris.comparison_naturality`](../../Masullo/GeneralBases/Sec5.lean#L1439) | No gap found |
+| [`AffineCris.crystal_vanishingLimOne`](../../Masullo/GeneralBases/Sec5.lean#L1615) | No gap found |
+| [`AffineCris.chaoticH_derived`](../../Masullo/GeneralBases/Sec5.lean#L1916) | No gap found |
+| [`AffineCris.structure_open_resolution`](../../Masullo/GeneralBases/Sec5.lean#L3732) | No gap found |
 
 <a id="r-adi-a-5-2-3"></a>
 
@@ -2373,7 +2396,10 @@ No matching theorem citation found.
 
 No direct link to a printed result in the concordance.
 
-No matching theorem citation found.
+| Lean declaration | Dependency scan |
+|---|---|
+| [`AffineCris.exists_tensorForms`](../../Masullo/GeneralBases/Sec5.lean#L2795) | No gap found |
+| [`AffineCris.HFOmega_ADI`](../../Masullo/GeneralBases/Sec5.lean#L3373) | No gap found |
 
 <a id="r-adi-a-6-1-2"></a>
 

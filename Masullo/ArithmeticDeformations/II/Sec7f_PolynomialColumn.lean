@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_ColumnRetraction
-public import Masullo.ArithmeticDeformations.II.Sec7f_PolynomialColumn_Coefficients
-public import Masullo.ArithmeticDeformations.II.Sec7f_StageHomotopy
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.ColumnRetraction
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PolynomialColumn_Coefficients
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.StageHomotopy
 
 /-!
 # Polynomial coordinates on the distinguished column
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX lines 898–916).
+Proposition I.1.7.2.1, p. 50.
 For the polynomial presentation of the distinguished copy the differences
 from vertex zero give coordinates already on the ordinary PD envelope.
 We complete with the joint factorial filtration of the coefficient ideal and
@@ -115,7 +115,7 @@ local notation "D" => DividedPowerEnvelope.object (envelope A n)
 local notation "M" => DividedPowerEnvelope.object (mixedEnvelope A n π)
 local notation "W" => PDPoly D d
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The distinguished variable
+/-- Paper: Proposition I.1.7.2.1, p. 50. The distinguished variable
 minus its value evaluated at the first old vertex. -/
 @[expose] def difference (i : Fin d) : M :=
   presentationVertex A n π (MvPolynomial.X i) - oldVertex A n π 0 (π (MvPolynomial.X i))
@@ -124,7 +124,7 @@ theorem difference_mem (hA : VertexPresentation A) (i : Fin d) :
     difference A n π i ∈ (M).ideal :=
   relativeDifference_mem (mixedEnvelope A n π) _ (mixedDiagonal_ker A n π hA) i
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The mixed envelope is a relative
+/-- Paper: Proposition I.1.7.2.1, p. 50. The mixed envelope is a relative
 PD polynomial ring over the old envelope, with joint divided powers. -/
 def polynomialColumnIso (hA : VertexPresentation A) : M ≅ polynomialPD D d :=
   (exists_relativePolynomialIso (envelope A n) (mixedEnvelope A n π) _
@@ -274,7 +274,7 @@ local notation "D" => DividedPowerEnvelope.object (envelope A n)
 local notation "M" => DividedPowerEnvelope.object (mixedEnvelope A n π)
 local notation "B" => polynomialPD D d
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The factorial-completed mixed
+/-- Paper: Proposition I.1.7.2.1, p. 50. The factorial-completed mixed
 column as the joint completion of the PD polynomial ring over the old envelope. -/
 @[expose] def completedPolynomialColumnIso (hA : VertexPresentation A) :
     pdCompletion M ≅ pdCompletion B :=

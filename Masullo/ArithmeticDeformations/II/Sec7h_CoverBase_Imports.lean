@@ -1,5 +1,5 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.Descent.SmoothDescent
+public import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.CoverBase_Imports
 
-/-! Proof-only import for descent of smoothness in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

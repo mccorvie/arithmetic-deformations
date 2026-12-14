@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_DerivationLimit
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.DerivationLimit
 public import Masullo.GeneralBases.Sec4_Contraction
 
 /-!
 # The relative differential on the joint PD polynomial ring
 
-ADII v1, Proposition 7.2.2, pp. 15–16 (`prop:classfun`, TeX lines 898–920).
+Proposition I.1.7.2.1, p. 50.
 Write an element of the joint ideal as its positive-degree part plus its
 constant term in the old PD ideal. In the divided-power sum formula the
 relative differential kills every divided power of the constant term.
@@ -126,7 +126,7 @@ private def relativeDerivation : Derivation ℤ B Ω¹ :=
 
 end
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The relative universal PD
+/-- Paper: Proposition I.1.7.2.1, p. 50. The relative universal PD
 differential for the augmentation ideal obeys the chain rule for the full
 joint ideal, including polynomials with nonzero constant term. -/
 theorem dividedPowerDifferential_joint_dpow (n : ℕ) (x : B) (hx : x ∈ J) :
@@ -145,7 +145,7 @@ theorem dividedPowerDifferential_joint_dpow (n : ℕ) (x : B) (hx : x ∈ J) :
     change drel (ι _) = 0
     rw [dividedPowerDifferential, Derivation.map_algebraMap, map_zero]
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The polynomial differential
+/-- Paper: Proposition I.1.7.2.1, p. 50. The polynomial differential
 relative to the old ring, bundled for the joint divided powers. -/
 def jointPolynomialDerivation : DividedPowerDerivation ℤ W (algebraMap ℤ W) Ω¹ where
   toDerivation := relativeDerivation D d
@@ -227,7 +227,7 @@ attribute [local instance] jointCompletionAlgebra
 
 local notation "ΩC" => (C ⊗[B] Ω¹)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The polynomial derivation
+/-- Paper: Proposition I.1.7.2.1, p. 50. The polynomial derivation
 with values in one-forms after extension of scalars to the completion. -/
 def tensorPolynomialDerivation :
     letI := Module.compHom ΩC (toPDCompletion W).toRingHom
@@ -275,7 +275,7 @@ private local instance completedPolynomialFinite : Module.Finite C ΩC :=
 private local instance completedPolynomialFree : Module.Free C ΩC :=
   Module.Free.of_basis (completedPolynomialDifferentialBasis D d)
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The continuous PD derivation
+/-- Paper: Proposition I.1.7.2.1, p. 50. The continuous PD derivation
 on the joint factorial completion with values in completed relative one-forms. -/
 def completedPolynomialDerivation :
     DividedPowerDerivation ℤ C (algebraMap ℤ C) ΩC :=
@@ -315,14 +315,14 @@ theorem completedPolynomialDerivation_dpow_X (i : Fin d) (n : ℕ) :
     tensorPolynomialDerivation_dpow D d n _ (X_mem_jointIdeal D d i),
     jointPowers_X, tensorPolynomialDerivation_X]
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 15. The chain rule holds on the
+/-- Paper: Proposition I.1.7.2.1, p. 50. The chain rule holds on the
 entire completed joint ideal. -/
 theorem completedPolynomialDerivation_dpow (n : ℕ) (x : C) (hx : x ∈ (C).ideal) :
     completedPolynomialDerivation D d ((C).dividedPowers.dpow (n + 1) x) =
       (C).dividedPowers.dpow n x • completedPolynomialDerivation D d x :=
   (completedPolynomialDerivation D d).map_dpow (n + 1) (Nat.succ_pos n) x hx
 
-/-- Paper: ADII v1, Proposition 7.2.2, p. 16. Differentiation loses at most
+/-- Paper: Proposition I.1.7.2.1, p. 50. Differentiation loses at most
 one level of factorial precision. -/
 theorem completedPolynomialDerivation_congr (n : ℕ) {x y : C}
     (h : pdProjection W (n + 1) x = pdProjection W (n + 1) y) :

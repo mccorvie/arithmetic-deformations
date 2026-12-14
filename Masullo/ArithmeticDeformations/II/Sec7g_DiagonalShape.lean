@@ -1,13 +1,13 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_DiagonalTotal
-import Masullo.ArithmeticDeformations.II.Sec7g_AdditiveNormalization
-import Masullo.ArithmeticDeformations.II.Sec7g_EilenbergZilber
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.DiagonalTotal
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.AdditiveNormalization
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.EilenbergZilber
 
 /-!
 # The diagonal and the simple complex of normalized rows
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–956).
+Theorem I.3.2.1.4, p. 84.
 
 Use the comparisons of `Sec7g_DiagonalTotal` on the objects themselves.
 Both normalization inclusions become invertible in the derived category,
@@ -61,7 +61,7 @@ private def rowInclusionIso :
 local notation "mods" =>
   (forget₂ Algs (AlgCat Sh) ⋙ forget₂ (AlgCat Sh) (ModuleCat Sh))
 
-/-- Paper: Theorem 7.3.1, p. 16. The normalized diagonal of a bicosimplicial
+/-- Paper: Theorem I.3.2.1.4, p. 84. The normalized diagonal of a bicosimplicial
 algebra is naturally isomorphic in the derived category to the simple complex
 formed by normalizing in the inner direction and taking alternating cofaces
 in the outer direction. -/
@@ -77,7 +77,7 @@ public def diagonalTotalNatIso :
 
 end Comparison
 
-/-- Paper: Theorem 7.3.1, p. 16. The object comparison for an arbitrary
+/-- Paper: Theorem I.3.2.1.4, p. 84. The object comparison for an arbitrary
 bicosimplicial algebra over the completed base. -/
 public theorem diagonalTotal_iso
     (F : SimplexCategory ⥤ SimplexCategory ⥤ CommAlgCat.{0} Sh) :
@@ -104,7 +104,7 @@ private def familyNatIso :
       ((Functor.whiskeringRight SimplexCategory _ _).mapIso
         (asIso (onFamiliesComparison commonFunctor normalization))) (additiveTotal Sh ⋙ (Qh))
 
-/-- Paper: Theorem 7.3.1, p. 16. On any simplicial family of smooth affines,
+/-- Paper: Theorem I.3.2.1.4, p. 84. On any simplicial family of smooth affines,
 identify the normalized diagonal with the additive total of the products
 of the affine cochains in each simplicial degree. -/
 public def diagonalShapeIso (V : SimplicialObject (FormalCoproduct.{0} Aff)) :
@@ -120,7 +120,7 @@ public theorem diagonalShapeIso_naturality
       (diagonalShapeIso V).hom ≫ (Qh).map (additivePullback cochains g) :=
   familyNatIso.hom.naturality g.rightOp
 
-/-- Paper: Theorem 7.3.1, p. 16. The two cochain models represent isomorphic
+/-- Paper: Theorem I.3.2.1.4, p. 84. The two cochain models represent isomorphic
 derived objects for every simplicial family, without a covering hypothesis. -/
 public theorem diagonalShape (V : SimplicialObject (FormalCoproduct.{0} Aff)) :
     Nonempty ((Qh).obj (normalize (diagonal V)) ≅

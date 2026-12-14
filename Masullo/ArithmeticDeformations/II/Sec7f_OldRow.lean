@@ -1,10 +1,10 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Cochains
-public import Masullo.ArithmeticDeformations.II.Sec7f_RowMaps
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Cochains
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.RowMaps
 public import Masullo.ArithmeticDeformations.II.Sec7f_Core
 
-/-! ADII v1, Proposition 7.2.2, p. 15 (prop:classfun, lines 898–916).
+/-! Proposition I.1.7.2.1, p. 50.
 The horizontal part of the map from normalized classical cochains to W.
 Adjoin the distinguished last copy and tensor with the unit in form degree zero.
 -/
@@ -21,7 +21,7 @@ section
 
 variable (A : SmoothZ) {p q : ℕ}
 
-/-- Paper: Proposition 7.2.2, p. 15. Include the old vertices of Vᵖ, leaving the
+/-- Paper: Proposition I.1.7.2.1, p. 50. Include the old vertices of Vᵖ, leaving the
 last copy of A free. The target carries its A-action through this last copy. -/
 def oldSlot (p : ℕ) : (nerve A).obj ⦋p⦌ →+ slot A (p+1) :=
   (map (𝟙 A) (Fin.castSucc : Fin (p+1) → _)).hom.toLinearMap.toAddMonoidHom
@@ -188,7 +188,7 @@ section
 
 variable (A : SmoothZ)
 
-/-- Paper: Proposition 7.2.2, p. 15. The horizontal inclusion with degree-zero
+/-- Paper: Proposition I.1.7.2.1, p. 50. The horizontal inclusion with degree-zero
 forms written as scalars. -/
 def oldRow : integral.obj A ⟶ rowComplex A (ModuleCat.of A.obj A.obj) :=
   oldRowWith A (M := ModuleCat.of A.obj A.obj) (1 : A.obj)
@@ -224,7 +224,7 @@ theorem oldRow_naturality {B : SmoothZ} (f : A ⟶ B) :
   map_id _ := rowComplexMap_id _ (fun _ => rfl)
   map_comp f g := rowComplexMap_comp f _ g _ _ (fun _ => rfl)
 
-/-- Paper: Proposition 7.2.2, p. 15. Natural inclusion into the horizontal scalar row. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. Natural inclusion into the horizontal scalar row. -/
 @[expose] def oldRowNat : integral ⟶ scalarRows where
   app := oldRow
   naturality A _ f := oldRow_naturality A f
@@ -233,7 +233,7 @@ end
 
 section
 
-/-- Paper: Proposition 7.2.2, p. 15. The actual module of forms in degree zero. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. The actual module of forms in degree zero. -/
 @[expose] def zeroForms (A : SmoothZ) : ModuleCat.{0} A.obj :=
   ModuleCat.of A.obj (⋀[A.obj]^0 (KaehlerDifferential ℤ A.obj))
 
@@ -272,7 +272,7 @@ theorem zeroFormPull_one (f : A ⟶ B) :
     zeroFormPull f (zeroFormEquiv A 1) = zeroFormEquiv B 1 :=
   (zeroFormEquiv_naturality f 1).trans (congrArg (zeroFormEquiv B) (map_one f.hom.hom))
 
-/-- Paper: Proposition 7.2.2, p. 15. The old vertices in the normalized horizontal
+/-- Paper: Proposition I.1.7.2.1, p. 50. The old vertices in the normalized horizontal
 row `W^{p,0}`, with the actual exterior power as coefficients. -/
 def oldRowForms (A : SmoothZ) : integral.obj A ⟶ rowComplex A (zeroForms A) :=
   oldRowWith A (zeroFormEquiv A 1)
@@ -328,7 +328,7 @@ theorem oldRowForms_injective (A : SmoothZ) (p : ℕ) :
     intro x
     exact ConcreteCategory.congr_hom (HomologicalComplex.congr_hom (deRhamMap_comp f g) 0) x
 
-/-- Paper: Proposition 7.2.2, p. 15. The natural horizontal map NV → W in form degree zero. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. The natural horizontal map NV → W in form degree zero. -/
 @[expose] def oldRowFormsNat : integral ⟶ zeroFormRows where
   app := oldRowForms
   naturality _ _ f := oldRowForms_naturality f

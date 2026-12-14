@@ -3,6 +3,8 @@ module
 public import Masullo.ArithmeticDeformations.II.Sec10e
 public import Masullo.ArithmeticDeformations.II.Sec10b
 import Masullo.ArithmeticDeformations.II.Sec10f_Imports
+import Masullo.ArithmeticDeformations.II.Sec10f_EnlargedTaylor
+import Masullo.ArithmeticDeformations.II.Sec10f_EnlargedTaylor_Completion
 
 /-! ADII v1, §10.4, pp. 35–36 (TeX lines 2770–2822). The factorial completions `B̂^ord`
 and `B̂^Ad` of the two enlargements, their nerves, and Lemma 10.4.1. -/
@@ -814,16 +816,6 @@ theorem enlarged_cyclotomic_quotient (ν : Enlargement) (A : SmoothZ)
     rw [Finset.prod_pow, ← qInt_eq_prod_cycl (by omega)] at key
     exact (sweep_isIso_iff η a b hT _).mpr key
 
-/-- Paper: Lemma 10.4.1, p. 35. The two new constructions have the Taylor comparison
-of Proposition 10.1.1.
-Deviation: as in `taylor_comparison`, the equivalence is stated for each `A` and each
-choice of the two derived limits, not as a natural equivalence. -/
-theorem enlarged_taylor_comparison (ν : Enlargement) (A : SmoothZ)
-    {C T : DerivedCategory (ModuleCat.{0} Habiro)}
-    (hC : IsCyclotomicCompletion (derivedTotal (enlargedData ν) A) C) (hT : IsTaylorCompletion C T) :
-    Nonempty (T ≅ taylorRestrictedCochains A) := by
-  sorry
-
 /-- Paper: Lemma 10.4.1 (proof), p. 35. Localization at the new denominators leaves
 every quotient by `hˢ` unchanged, since `t_j(1) = 1`: the inclusion `B → B^ν` induces
 a bijection `B/hˢ → B^ν/hˢ` (the image of the ideal `hˢB` generates `hˢB^ν`). -/
@@ -956,5 +948,209 @@ theorem Gν_colon (U : ToricPresentation e R) (ν : Enlargement) (n s : ℕ) :
   exact Ideal.mul_mem_mul (Ideal.mem_span_singleton_self _)
     (Ideal.add_mem _ (Ideal.mul_mem_left _ _ hzF)
       (Ideal.mul_mem_left _ _ (Ideal.mul_mem_left _ _ hyF)))
+
+namespace EnlargedTaylor
+
+open ToricPresentation
+
+variable (U : ToricPresentation e R) (ν : Enlargement)
+
+private theorem fractions_mod (s : ℕ) :
+    (∀ x, algebraMap S (U.enlarged ν) (h ^ s) ∣ U.toEnlarged ν x → U.scalar (h ^ s) ∣ x) ∧
+    (∀ y, ∃ x, algebraMap S (U.enlarged ν) (h ^ s) ∣ y - U.toEnlarged ν x) := by
+  have hb : ∀ hle : Ideal.span {U.scalar (h ^ s)} ≤
+      ((Ideal.span {U.scalar (h ^ s)}).map (U.toEnlarged ν)).comap (U.toEnlarged ν),
+      Function.Bijective (Ideal.quotientMap _ (U.toEnlarged ν) hle) :=
+    fun _ => enlarged_quotient_h_bijective U ν s
+  rw [Ideal.map_span, Set.image_singleton] at hb
+  rw [← sweep_toEnlarged_scalar]
+  refine (sweep_bijective_iff _ _ _).mp (hb ?_)
+  rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap]
+  exact Ideal.mem_span_singleton_self _
+
+private theorem order_iff (n : ℕ) (hn : 0 < n) (x : U.toAmbient.Bf U.J) :
+    U.toEnlarged ν x ∈ U.Fν ν n ↔ x ∈ U.fractional.F n := by
+  rw [sweep_mem_F_iff U n hn, sweep_tau_eq]
+  rfl
+
+-- The original envelope uses H. At index 3n it maps into the enlarged G-level n.
+private theorem level (n : ℕ) :
+    U.fractional.H (3*n) ≤ (U.Gν ν n).comap (U.toEnlarged ν) := by
+  refine (U.fractional.H_three_le_G n).trans ?_
+  intro x hx
+  rw [Ideal.mem_comap]
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h1 := U.a_mem_Gν ν 0
+    rw [a, Finset.range_zero, Finset.prod_empty, map_one] at h1
+    exact (U.Gν ν 0).mem_of_dvd (one_dvd _) h1
+  obtain ⟨v, hv, rfl⟩ := (sweep_mem_G_iff U n hn x).mp hx
+  rw [map_mul, sweep_toEnlarged_scalar]
+  exact Ideal.mul_mem_mul (Ideal.mem_span_singleton_self _) ((order_iff U ν n hn v).mpr hv)
+
+-- Lift the order-n factor modulo hⁿ, so that it retains its rational Taylor order.
+private theorem lift_level (n : ℕ) (hn : 0 < n) (y : U.enlarged ν) (hy : y ∈ U.Gν ν n) :
+    ∃ x ∈ U.fractional.G n, algebraMap S (U.enlarged ν) h ∣ y - U.toEnlarged ν x := by
+  obtain ⟨v, hv, rfl⟩ := Ideal.mem_span_singleton_mul.mp hy
+  obtain ⟨u, hu⟩ := (fractions_mod U ν n).2 v
+  have hp : algebraMap S (U.enlarged ν) (h ^ n) ∈ U.Fν ν n := by
+    rw [← sweep_toEnlarged_scalar, order_iff U ν n hn, ToricPresentation.scalar, map_pow, map_pow]
+    exact h_pow_mem_F U.fractional n
+  have hf : u ∈ U.fractional.F n := (order_iff U ν n hn u).mp (by
+    simpa only [sub_sub_cancel] using sub_mem hv ((U.Fν ν n).mem_of_dvd hu hp))
+  refine ⟨U.scalar (d n) * u, (sweep_mem_G_iff U n hn _).mpr ⟨u, hf, rfl⟩, ?_⟩
+  rw [map_mul, sweep_toEnlarged_scalar, ← mul_sub]
+  exact dvd_mul_of_dvd_right ((map_dvd _ (dvd_pow_self h hn.ne')).trans hu) _
+
+private theorem reflect_level (n : ℕ) :
+    (U.Gν ν n ⊔ Ideal.span {algebraMap S (U.enlarged ν) h}).comap (U.toEnlarged ν) ≤
+      U.fractional.H n ⊔ Ideal.span {U.scalar h} := by
+  refine le_trans ?_ (sup_le_sup_right (U.fractional.G_le_H n) _)
+  intro x hx
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · exact Ideal.mem_sup_left (show x ∈ U.fractional.G 0 from Submodule.mem_top)
+  obtain ⟨y, hy, z, hz, he⟩ := Submodule.mem_sup.mp (Ideal.mem_comap.mp hx)
+  obtain ⟨u, hu, hd⟩ := lift_level U ν n hn y hy
+  have hi := (fractions_mod U ν 1).1
+  rw [pow_one] at hi
+  have hx' : U.scalar h ∣ x - u := hi _ (by
+    rw [map_sub, ← he, add_sub_right_comm]
+    exact dvd_add hd (Ideal.mem_span_singleton.mp hz))
+  exact Submodule.mem_sup.mpr ⟨u, hu, x-u, Ideal.mem_span_singleton.mpr hx', add_sub_cancel _ _⟩
+
+private def inclusion : U.habiroEnvelope →+* U.enlargedEnvelope ν :=
+  U.fractional.HSystem.map (U.GνSystem ν) (U.toEnlarged ν) (3 * ·)
+    (fun _ _ hle => Nat.mul_le_mul_left 3 hle) (level U ν)
+
+private theorem inclusion_scalars (x : Habiro) :
+    inclusion U ν (algebraMap Habiro U.habiroEnvelope x) =
+      algebraMap Habiro (U.enlargedEnvelope ν) x := by
+  apply Subtype.ext
+  funext n
+  let z : habiroSystem.limit := x
+  obtain ⟨s, hs⟩ := Ideal.Quotient.mk_surjective (z.val (3*n))
+  have hx := habiroSystem.compat z (show n ≤ 3*n by omega)
+  rw [← hs, Ideal.Quotient.factor_mk] at hx
+  let σ := (algebraMap P[e] (U.toAmbient.Bf U.J)).comp (algebraMap S P[e])
+  have hσ (r : ℕ) : habiroSystem.level r ≤ (U.fractional.H r).comap σ :=
+    Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (a_mem_H U.fractional r))
+  have hν (r : ℕ) : habiroSystem.level r ≤
+      (U.Gν ν r).comap (algebraMap S (U.enlarged ν)) :=
+    Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (U.a_mem_Gν ν r))
+  change Ideal.quotientMap _ _ (level U ν n) (Ideal.quotientMap _ _ (hσ (3*n)) (z.val (3*n))) =
+    Ideal.quotientMap _ _ (hν n) (z.val n)
+  rw [← hs, ← hx, Ideal.quotientMap_mk, Ideal.quotientMap_mk, Ideal.quotientMap_mk]
+  exact congrArg (Ideal.Quotient.mk _) (sweep_toEnlarged_scalar U ν s)
+
+private def arrow : U.habiroEnvelope ⟶ U.enlargedEnvelope ν :=
+  CommAlgCat.ofHom (R := Habiro) (X := (U.habiroEnvelope : Type))
+    (Y := (U.enlargedEnvelope ν : Type))
+    (show U.habiroEnvelope →ₐ[Habiro] U.enlargedEnvelope ν from
+      { inclusion U ν with commutes' := inclusion_scalars U ν })
+
+section Naturality
+
+variable {k : ℕ} {R' : Type} [CommRing R'] [Algebra S R'] {U} {V : ToricPresentation k R'}
+  (g : PresentationMap U.toAmbient U.J V.toAmbient V.J)
+
+private theorem coeff (p : P[e]) :
+    fractionalMap g (algebraMap P[e] (U.toAmbient.Bf U.J) p) =
+      algebraMap P[k] (V.toAmbient.Bf V.J) (g.toRingHom p) := by
+  let l : Nat.Primes := ⟨2, Nat.prime_two⟩
+  rw [← (U.toAmbient.includeFraction U.J l).commutes p, fractionalMap_includeFraction,
+    ← (V.toAmbient.includeFraction V.J l).commutes (g.toRingHom p)]
+  exact congrArg (V.toAmbient.includeFraction V.J l)
+    (Subtype.ext (IsLocalization.map_eq (M := U.denoms l) (T := V.denoms l)
+      (g.maps_denoms l) p))
+
+-- Clear a common denominator, whose image stays a unit under the substitution.
+private theorem fractions_natural (hg : ∀ x ∈ U.J, g.toRingHom x ∈ V.J)
+    (x : U.toAmbient.Bf U.J) :
+    enlargedMap g hg ν (U.toEnlarged ν x) = V.toEnlarged ν (fractionalMap g x) := by
+  apply Subtype.ext
+  change ToricPresentation.commonMap g (U.toCommon x) = V.toCommon (fractionalMap g x)
+  obtain ⟨⟨p, d⟩, hd⟩ := IsLocalization.surj (commonDenominators e) (U.toCommon x)
+  have hx : x * algebraMap P[e] (U.toAmbient.Bf U.J) d.val =
+      algebraMap P[e] (U.toAmbient.Bf U.J) p := by
+    apply U.toCommon_injective
+    rw [map_mul, AlgHom.commutes, AlgHom.commutes]
+    exact hd
+  apply ((IsLocalization.map_units (Localization (commonDenominators e)) d).map
+    (ToricPresentation.commonMap g)).mul_right_cancel
+  rw [← map_mul, hd, sweep_commonMap_algebraMap, sweep_commonMap_algebraMap,
+    ← V.toCommon.commutes (g.toRingHom d.val), ← map_mul, ← coeff g d.val,
+    ← map_mul, hx, coeff, AlgHom.commutes]
+
+private theorem arrow_natural (hg : ∀ x ∈ U.J, g.toRingHom x ∈ V.J) :
+    habiroEnvelopeMap g ≫ arrow V ν = arrow U ν ≫ enlargedEnvelopeMap g hg ν := by
+  refine CommAlgCat.hom_ext (AlgHom.ext fun x => Subtype.ext (funext fun n => ?_))
+  let z : U.fractional.HSystem.limit := x
+  change Ideal.quotientMap _ _ (level V ν n)
+      (Ideal.quotientMap _ _ (fractionalMap_H g (3*n)) (z.val (3*n))) =
+    Ideal.quotientMap _ _ (enlargedMap_Gν g hg ν n)
+      (Ideal.quotientMap _ _ (level U ν n) (z.val (3*n)))
+  obtain ⟨p, hp⟩ := Ideal.Quotient.mk_surjective (z.val (3*n))
+  rw [← hp]
+  exact congrArg (Ideal.Quotient.mk (V.Gν ν n)) (fractions_natural ν g hg p).symm
+
+end Naturality
+
+local notation "H" => algebraMap S Habiro h
+local notation "U₀" => forget₂ (CommAlgCat Habiro) (AlgCat Habiro) ⋙
+  forget₂ (AlgCat Habiro) (ModuleCat Habiro)
+
+private theorem smul_source (x : U.habiroEnvelope) :
+    H • x = U.fractional.HSystem.of (U.scalar h) * (show U.fractional.HSystem.limit from x) := by
+  rw [Algebra.smul_def, ← U.toHabiroEnvelope_algebraMap]
+  rfl
+
+private theorem smul_target (x : U.enlargedEnvelope ν) :
+    H • x = (U.GνSystem ν).of (algebraMap S (U.enlarged ν) h) *
+      (show (U.GνSystem ν).limit from x) := by
+  rw [Algebra.smul_def]
+  exact congrArg (· * (show (U.GνSystem ν).limit from x))
+    (habiroSystem.map_of (U.GνSystem ν) (algebraMap S (U.enlarged ν)) id monotone_id
+      (fun r => Ideal.span_le.mpr (Set.singleton_subset_iff.mpr (U.a_mem_Gν ν r))) h)
+
+private theorem arrow_reduction : Reduction H ((U₀).map (arrow U ν)) := by
+  have hc : U.fractional.HSystem.ColonShrinks (U.scalar h) := by
+    have hG := U.fractional.G_colonShrinks 1
+    rw [PNat.val_ofNat, pow_one] at hG
+    intro n
+    obtain ⟨m, hm, hcol⟩ := hG n
+    exact ⟨3*m, by omega, fun x hx =>
+      U.fractional.G_le_H n (hcol x (U.fractional.H_three_le_G m hx))⟩
+  have hd : (U.GνSystem ν).ColonShrinks (algebraMap S (U.enlarged ν) h) := by
+    refine fun n => ⟨n+1, Nat.le_succ n, fun x hx => Gν_colon U ν n 1 ?_⟩
+    rw [Submodule.mem_colon_singleton, smul_eq_mul, pow_one, mul_comm]
+    exact hx
+  have hs := (fractions_mod U ν 1).2
+  rw [pow_one] at hs
+  obtain ⟨lift, ker⟩ := map_modulo U.fractional.HSystem (U.GνSystem ν) (U.toEnlarged ν)
+    (u := (3 * ·)) (fun _ _ hle => Nat.mul_le_mul_left 3 hle) (level U ν) (fun _ => by omega)
+    (sweep_toEnlarged_scalar U ν h) hc hd (reflect_level U ν) hs
+  refine ⟨fun x y he => U.fractional.HSystem.regular_of_colonShrinks _ hc
+      ((smul_source U x).symm.trans (he.trans (smul_source U y))),
+    fun x y he => (U.GνSystem ν).regular_of_colonShrinks _ hd
+      ((smul_target U ν x).symm.trans (he.trans (smul_target U ν y))), ?_, ?_⟩
+  · intro y
+    obtain ⟨x, z, hz⟩ := lift y
+    exact ⟨x, z, hz.trans (smul_target U ν z).symm⟩
+  · intro x y he
+    obtain ⟨z, hz⟩ := ker x ⟨y, he.trans (smul_target U ν y)⟩
+    exact ⟨z, hz.trans (smul_source U z).symm⟩
+
+end EnlargedTaylor
+
+/-- Paper: Lemma 10.4.1, p. 35. The two new constructions have the Taylor comparison
+of Proposition 10.1.1.
+Deviation: as in `taylor_comparison`, the equivalence is stated for each `A` and each
+choice of the two derived limits, not as a natural equivalence. -/
+theorem enlarged_taylor_comparison (ν : Enlargement) (A : SmoothZ)
+    {C T : DerivedCategory (ModuleCat.{0} Habiro)}
+    (hC : IsCyclotomicCompletion (derivedTotal (enlargedData ν) A) C) (hT : IsTaylorCompletion C T) :
+    Nonempty (T ≅ taylorRestrictedCochains A) := by
+  exact EnlargedTaylor.comparison (enlargedData ν) (fun U => EnlargedTaylor.arrow U ν)
+    (fun g hg => EnlargedTaylor.arrow_natural ν g hg)
+    (fun U => EnlargedTaylor.arrow_reduction U ν) A hC hT
 
 end Masullo.ADII.Hab

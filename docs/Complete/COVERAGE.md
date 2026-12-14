@@ -1,6 +1,6 @@
 # What has been formalized
 
-This is a **partial formalization** of the 13 December 2026 manuscript. Start with the [chapter index](README.md) to find a printed result. The [statement comparison](../Concordance/scope.md) describes the mathematical differences for [28 priority results](PRIORITIES.md). The Lean files retain the numbering of the papers from which the book developed. In particular, ADIV concerns prismatic cohomology in **Part II**. Part IV of the book concerns arithmetic crystals.
+This is a **partial formalization** of the 13 December 2026 manuscript. Start with the [chapter index](README.md) to find a printed result. The [statement comparison](../Concordance/scope.md) describes the mathematical differences for [28 priority results](PRIORITIES.md). The [chapter import guide](MODULES.md) connects the first reorganized modules to their proof files. The namespace and some file names still reflect the earlier papers. In particular, ADIV concerns prismatic cohomology in **Part II**. Part IV of the book concerns arithmetic crystals.
 
 ## Four machine-checked statements
 
@@ -22,6 +22,15 @@ The following results have proofs in the library with no admitted steps in their
 - [Affine functoriality](ADII.md#r-adii-7-1-3) includes the zigzag of quasi-isomorphisms, independence of extra generators and composition of pullbacks in the derived category. [Totalization](ADII.md#r-adii-7-2-1) constructs a strict I-algebra model over the Taylor completion Ŝ. [Reduction](ADII.md#r-adii-7-2-2) gives a natural comparison with the de Rham complex.
 - [Étale descent](ADII.md#r-adii-7-3-1) includes affine hyperdescent, a global algebra model, functorial pullbacks and specialization. The proof of `globalization` constructs the model by comparing the bar construction on smooth charts with its values on an affine étale hypercover.
 - [Taylor stratifications](ADIV.md#r-adiv-4-1-4) exist for the specified finite locally free integrable PD quasi-nilpotent connections. For fixed charts, the identification with the connection determines a unique comparison isomorphism over the identity. [The lifting criterion](ADIV.md#r-adiv-4-1-6) compares lifts and compatible adic extensions given an adic realization equivalence.
+
+## Recent comparisons
+
+The [individual statements](PRIORITIES.md#individual-statements-in-parts-i-and-ii) link to the proofs and show the dependency scan for each declaration.
+
+- **Rational comparison.** The calculations for [I.3.1.3.1](I.3.md#r-i-3-1-3-1) include the enlarged envelopes and the original envelope at prime-power orders. The affine Taylor comparison is natural on smooth ℤ-algebras. A further calculation treats both enlargements object by object.
+- **Relative cohomology.** The chosen relative complex carries a q-connection in every degree. The full existence result in [I.3.5.5.1](I.3.md#r-i-3-5-5-1) still requires comparisons of the special fibre, rational diagrams and framed complexes.
+- **Change of frame.** Taylor transport for three lifts of one frame satisfies the integral cocycle, including at 2. The equivalence between different frames in [I.3.5.6.1](I.3.md#r-i-3-5-6-1) remains open.
+- **Prismatic comparisons.** The [affine Hodge–Tate calculation](II.3.md#r-ii-3-8-3-1) and its symbols have been proved. The spectral sequence in [II.3.8.3.2](II.3.md#r-ii-3-8-3-2), the general crystalline comparison and the generic-fibre étale comparison remain open.
 
 ## Reading proof status
 

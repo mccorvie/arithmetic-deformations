@@ -3,7 +3,7 @@ module
 public import Masullo.ArithmeticDeformations.II.Sec7b
 public import Mathlib.RingTheory.PiTensorProduct
 
-/-! ADII v1, Proposition 7.2.2, pp. 15–16. The classical nerve of the diagonal.
+/-! Proposition I.1.7.2.1, p. 50. The classical nerve of the diagonal.
 We allow arbitrary functions of the vertices so that the extra copy used for
 differentiation can also be identified with any of the old copies. -/
 
@@ -85,7 +85,7 @@ private theorem tensor_lift {T : Type} [CommRing T] (f : Fin (n+1) → A.obj →
     rw [MonoidHom.mulSingle_apply, Pi.mulSingle_eq_of_ne hj, map_one]
   · exact fun h => (h (Finset.mem_univ i)).elim
 
-/-- Paper: Proposition 7.2.2, p. 15. Multiplication on the tensor power of A. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. Multiplication on the tensor power of A. -/
 def diagonal (A : SmoothZ) (n : ℕ) : Power(A.obj,n) →+* A.obj :=
   (tensor_lift (A := A) (fun _ : Fin (n+1) => RingHom.id A.obj)).choose
 
@@ -93,13 +93,13 @@ private theorem diagonal_factor (i : Fin (n+1)) (x : A.obj) :
     diagonal A n (factor A i x) = x :=
   (tensor_lift (A := A) (fun _ : Fin (n+1) => RingHom.id A.obj)).choose_spec i x
 
-/-- Paper: Proposition 7.2.2, p. 15. The ordinary PD envelope of the diagonal
+/-- Paper: Proposition I.1.7.2.1, p. 50. The ordinary PD envelope of the diagonal
 before factorial completion. -/
 @[expose] def envelope (A : SmoothZ) (n : ℕ) :=
   ordinaryEnvelope (botDPRing (Power(A.obj,n))) (RingHom.id _) (RingHom.ker (diagonal A n))
     ((Ideal.map_bot (f := RingHom.id _)).le.trans bot_le)
 
-/-- Paper: Proposition 7.2.2, p. 15. One of the copies of A in the envelope. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. One of the copies of A in the envelope. -/
 def vertex (A : SmoothZ) {n : ℕ} (i : Fin (n+1)) : A.obj →+* (envelope A n).object :=
   (envelope A n).algebraMap.toRingHom.comp (factor A i)
 
@@ -158,7 +158,7 @@ theorem exists_reindex (f : A ⟶ B) (u : Fin (n+1) → Fin (m+1)) :
   obtain ⟨t, ht⟩ := exists_lift (envelope A n) _ p hc
   exact ⟨t, fun i x => (RingHom.congr_fun ht (factor A i x)).trans (hp i x)⟩
 
-/-- Paper: Proposition 7.2.2, p. 15. Relabelling on the classical PD envelope. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. Relabelling on the classical PD envelope. -/
 def reindex (f : A ⟶ B) (u : Fin (n+1) → Fin (m+1)) :=
   (exists_reindex f u).choose
 
@@ -173,7 +173,7 @@ section
 
 variable {D E F : DividedPowerRing.{0}}
 
-/-- Paper: Proposition 7.2.2, p. 15. Factorial completion, with the completed
+/-- Paper: Proposition I.1.7.2.1, p. 50. Factorial completion, with the completed
 base acting by setting q equal to one. -/
 @[expose] def complete (D : DividedPowerRing.{0}) : CommAlgCat.{0} Sh :=
   let R := (pdSystem D.dividedPowers).limit
@@ -233,7 +233,7 @@ theorem reindex_comp (f : A ⟶ B) (g : B ⟶ C) (u : Fin (n+1) → Fin (m+1)) (
   rw [reindex_vertex, reindex_vertex, reindex_vertex]
   rfl
 
-/-- Paper: Proposition 7.2.2, p. 15. The map on completed diagonal envelopes.
+/-- Paper: Proposition I.1.7.2.1, p. 50. The map on completed diagonal envelopes.
 It also applies to functions which do not preserve the vertex order. -/
 @[expose] def map (f : A ⟶ B) (u : Fin (n+1) → Fin (m+1)) :=
   completeMap (reindex f u)
@@ -248,7 +248,7 @@ theorem map_comp (f : A ⟶ B) (g : B ⟶ C) (u : Fin (n+1) → Fin (m+1)) (v : 
     map f u ≫ map g v = map (f ≫ g) (v ∘ u) := by
   rw [map, map, map, ← completeMap_comp, reindex_comp]
 
-/-- Paper: Proposition 7.2.2, p. 15. The classical cosimplicial algebra V. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. The classical cosimplicial algebra V. -/
 @[expose] def nerve (A : SmoothZ) : SimplexCategory ⥤ CommAlgCat.{0} Sh where
   obj a := complete (envelope A a.len).object
   map u := map (𝟙 A) u.toOrderHom
@@ -257,7 +257,7 @@ theorem map_comp (f : A ⟶ B) (g : B ⟶ C) (u : Fin (n+1) → Fin (m+1)) (v : 
     rw [map_comp, Category.id_comp]
     rfl
 
-/-- Paper: Proposition 7.2.2, p. 15. Strict functoriality in all smooth rings. -/
+/-- Paper: Proposition I.1.7.2.1, p. 50. Strict functoriality in all smooth rings. -/
 @[expose] def diagram : SmoothZ ⥤ (SimplexCategory ⥤ CommAlgCat.{0} Sh) where
   obj := nerve
   map f := {

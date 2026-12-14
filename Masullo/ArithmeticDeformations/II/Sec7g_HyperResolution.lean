@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_EtaleEvaluation
-public import Masullo.ArithmeticDeformations.II.Sec7g_Additive
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.EtaleEvaluation
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Additive
 public import Mathlib.Algebra.Homology.Functor
-import Masullo.ArithmeticDeformations.II.Sec7g_HyperResolution_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.HyperResolution_Imports
 
 /-!
 # Additive refinement invariance from a complex of étale sheaves
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955, especially 947 and 951).
+Theorem I.3.2.1.4, p. 84.
 We implement the additive comparison in the hypercover argument by two
 first-quadrant totalizations. Row acyclicity identifies the total of level
 sections with sections of the resolution at the identity of the base.
@@ -282,7 +282,7 @@ end Products
 
 variable (J : CochainComplex (Sheaf X.smallEtaleTopology (ModuleCat.{0} B)) ℕ)
 
-/-- Paper: Theorem 7.3.1, p. 16. The sheaf of complexes obtained by
+/-- Paper: Theorem I.3.2.1.4, p. 84. The sheaf of complexes obtained by
 evaluating every term and differential. The sheaf condition is tested
 degreewise, so chart evaluation applies directly to this sheaf. -/
 @[expose] def sectionSheaf : Sheaf X.smallEtaleTopology (CochainComplex (ModuleCat.{0} B) ℕ) where
@@ -303,7 +303,7 @@ theorem baseSections_eq :
       ((sheafToPresheaf X.smallEtaleTopology (ModuleCat.{0} B) ⋙
         (evaluation _ _).obj (op (Scheme.Etale.mk (𝟙 X)))).mapHomologicalComplex upN).obj J := rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. The sections of the coefficient complex on
+/-- Paper: Theorem I.3.2.1.4, p. 84. The sections of the coefficient complex on
 the realized levels of the hypercover, with the cosimplicial pullbacks. -/
 @[expose] def levelSections (U : AffineHypercover X) :
     SimplexCategory ⥤ CochainComplex (ModuleCat.{0} B) ℕ :=
@@ -324,7 +324,7 @@ augmentation of the realized simplicial scheme. -/
     (levels U).obj (op a) ⟶ Scheme.Etale.mk (𝟙 X) :=
   MorphismProperty.Over.homMk (U.augmentation.app (op a)) (Category.comp_id _)
 
-/-- Paper: Theorem 7.3.1, p. 16. Pullback of sections from the base to every level. -/
+/-- Paper: Theorem I.3.2.1.4, p. 84. Pullback of sections from the base to every level. -/
 @[expose] def sectionsAugmentation (U : AffineHypercover X) :
     (Functor.const SimplexCategory).obj (baseSections J) ⟶ levelSections J U where
   app a := (sectionSheaf J).obj.map (levelToBase U a).op
@@ -349,7 +349,7 @@ section Refinement
 
 variable {U V W : AffineHypercover X}
 
-/-- Paper: Theorem 7.3.1, p. 16. The map of cosimplicial complexes given
+/-- Paper: Theorem I.3.2.1.4, p. 84. The map of cosimplicial complexes given
 by restriction along a refinement over the base. -/
 @[expose] def levelSectionsMap (f : U.U ⟶ V.U)
     (hf : Functor.whiskerRight f realizeFamily ≫ V.augmentation = U.augmentation) :
@@ -399,7 +399,7 @@ theorem totalAugmentation_refinement (f : U.U ⟶ V.U)
   refine (totalAugmentation_naturality _ _ (𝟙 (baseSections J)) _ ?_).trans (Category.id_comp _)
   rw [CategoryTheory.Functor.map_id, Category.id_comp, sectionsAugmentation_refinement]
 
-/-- Paper: Theorem 7.3.1, p. 16. Row acyclicity on both hypercovers makes
+/-- Paper: Theorem I.3.2.1.4, p. 84. Row acyclicity on both hypercovers makes
 the comparison of total complexes of sections a quasi-isomorphism. -/
 theorem quasiIso_levelSectionsMap (f : U.U ⟶ V.U)
     (hf : Functor.whiskerRight f realizeFamily ≫ V.augmentation = U.augmentation)
@@ -411,7 +411,7 @@ theorem quasiIso_levelSectionsMap (f : U.U ⟶ V.U)
     totalAugmentation_refinement]
   exact totalAugmentation_quasiIso _ hU
 
-/-- Paper: Theorem 7.3.1, p. 16. A compatible pair of simplexwise
+/-- Paper: Theorem I.3.2.1.4, p. 84. A compatible pair of simplexwise
 quasi-isomorphisms to the level sections transfers refinement invariance
 to the original cosimplicial diagrams. -/
 theorem quasiIso_refinement_of_comparison (f : U.U ⟶ V.U)
@@ -450,7 +450,7 @@ private theorem rowSections_d (U : AffineHypercover X) (q n : ℕ) :
     (C₁ := D.obj ⦋n⦌) (C₂ := D.obj ⦋n + 1⦌) q)
     (fun i : Fin (n+2) => (-1 : ℤ) ^ i.val • D.map (SimplexCategory.δ i)) Finset.univ).trans rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. Identify a row of the double complex
+/-- Paper: Theorem I.3.2.1.4, p. 84. Identify a row of the double complex
 with the cochains of just one sheaf on the realized levels. -/
 def rowSectionsIso (U : AffineHypercover X) (q : ℕ) :
     (additiveBicomplex (levelSections J U)).flip.X q ≅
@@ -481,7 +481,7 @@ section Affine
 
 variable {F : smoothRings.FullSubcategory ⥤ CochainComplex (ModuleCat.{0} B) ℕ}
 
-/-- Paper: Theorem 7.3.1, p. 16. For a product diagram, check a comparison
+/-- Paper: Theorem I.3.2.1.4, p. 84. For a product diagram, check a comparison
 at a simplex by restricting to each affine component. The index set may
 be empty or infinite. -/
 theorem quasiIso_app_of_chart_maps (U : AffineHypercover X)
@@ -521,7 +521,7 @@ gives a cochain map on every affine étale chart, natural in the chart. -/
 theorem chartComparison_app_f (T : Y.obj.AffineEtaleᵒᵖ) (q : ℕ) :
     ((chartComparison α).app T).f q = (α.f q).app T := rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. Assemble the comparisons on affines by
+/-- Paper: Theorem I.3.2.1.4, p. 84. Assemble the comparisons on affines by
 taking products and gluing the resulting sections on each disjoint union. -/
 def affineComparison (U : AffineHypercover Y.obj) :
     U.U.rightOp ⋙ onFamilies F ⟶ levelSections I U :=
@@ -562,7 +562,7 @@ theorem affineComparison_chartEvaluation (U : AffineHypercover Y.obj)
     Pi.map_π, ← Category.assoc (piComparison _ K), piComparison_comp_π]
   exact congrArg (fun g => g.f q) (affineComparison_chart α U p i)
 
-/-- Paper: Theorem 7.3.1, p. 16. The comparison constructed on the affine
+/-- Paper: Theorem I.3.2.1.4, p. 84. The comparison constructed on the affine
 basis commutes with every refinement over the base. -/
 theorem affineComparison_refinement {U V : AffineHypercover Y.obj} (f : U.U ⟶ V.U)
     (hf : Functor.whiskerRight f realizeFamily ≫ V.augmentation = U.augmentation) :
@@ -581,7 +581,7 @@ theorem quasiIso_affineComparison_app (U : AffineHypercover Y.obj) (p : SimplexC
     QuasiIso ((affineComparison α U).app p) :=
   quasiIso_app_of_chart_maps I U (affineComparison α U) p _ hα (affineComparison_chart α U p)
 
-/-- Paper: Theorem 7.3.1, p. 16. For an affine functor compared to a
+/-- Paper: Theorem I.3.2.1.4, p. 84. For an affine functor compared to a
 resolution on the affine basis, row acyclicity and quasi-isomorphisms
 on the component charts imply additive invariance under refinement. -/
 theorem quasiIso_additivePullback_of_chartComparison {U V : AffineHypercover Y.obj}

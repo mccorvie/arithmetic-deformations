@@ -14,6 +14,8 @@ public import Mathlib.AlgebraicGeometry.Sites.EtalePoint
 public import Mathlib.Algebra.Category.Grp.EquivalenceGroupAddGroup
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
 import Masullo.ArithmeticDeformations.IV.Sec6_Imports
+import Masullo.ArithmeticDeformations.IV.Sec5b_HodgeTateComparison
+import Masullo.ArithmeticDeformations.IV.Sec5b_HodgeTateEdges
 
 /-! ADIV v1, pp. 29–34. The remaining primewise comparisons on formal affine
 charts, the common crystalline specialization, and cyclotomic interpolation. -/
@@ -529,7 +531,9 @@ theorem hodgeTate_symbols {R : Type u} [CommRing R] [Algebra (A ⧸ G.I) R]
           ∀ r : R, let form := r • exteriorPower.ιMulti R n (fun i => KaehlerDifferential.D A₀ R (x i))
             let coeff : (D.algebras.obj ⦋n⦌) ⧸ Jq ⦋n⦌ := (D.point ⦋n⦌).mark (pullbackCoordinate G R p r)
             symb (AdicCompletion.of m W (1 ⊗ₜ[A₀] form)) =
-              q (coeff * red ⦋n⦌ (∏ i, (D.algebras.map (edge i)).hom (b i))) := by sorry
+              q (coeff * red ⦋n⦌ (∏ i, (D.algebras.map (edge i)).hom (b i))) := by
+  exact hodgeTate_symbols_of_bijective N p V D _hD j
+    (HodgeTateCup.comparison_bijective p D _hD (j+1))
 
 /-- Paper: Equation (5.4.1), p. 31. The first-quadrant Hodge–Tate
 spectral sequence on the Adams pullback. Étale cohomology of continuous

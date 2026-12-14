@@ -7,7 +7,7 @@ public import StacksFrontier.RingTheory.DividedPowers.Ring.Basic
 /-!
 # Factorial completion of the classical divided power envelopes
 
-ADII v1, Proposition 7.2.2, p. 15. The maps used for classical Čech evaluation
+Proposition I.1.7.2.1, p. 50. The maps used for classical Čech evaluation
 can take values in an already completed envelope. We use the divided powers of
 GB Remark 2.1.5 and measure continuity by the original quotient projections.
 The factorial levels of the new PD ideal need only be contained in their kernels.
@@ -212,7 +212,7 @@ private theorem liftRingHom_isDPMorphism (g : pdCompletion E →+* pdCompletion 
 
 end Extension
 
-/-- Paper: ADII Proposition 7.2.2, p. 15. For the classical comparison, extend
+/-- Paper: Proposition I.1.7.2.1, p. 50. For the classical comparison, extend
 a PD map into a completed envelope across the factorial completion of its source. -/
 def liftPD (f : E ⟶ pdCompletion D) : pdCompletion E ⟶ pdCompletion D :=
   DividedPowers.DPMorphism.mk' (liftRingHom_isDPMorphism f _ (exists_liftRingHom f).choose_spec)
@@ -278,7 +278,7 @@ theorem pdCompletion_hom_ext {g h : pdCompletion E ⟶ pdCompletion D}
   exact (hm _ _ (rep m (le_max_left _ _))).symm.trans
     ((congrArg (fun y : pdCompletion D => y.val n) e).trans (hl _ _ (rep l (le_max_right _ _))))
 
-/-- The universal property used for ADII Proposition 7.2.2. A PD morphism
+/-- The universal property used for Proposition I.1.7.2.1, p. 50. A PD morphism
 into a completed envelope admits a unique continuous PD extension from the
 completed source. -/
 theorem existsUnique_liftPD (f : E ⟶ pdCompletion D) :
@@ -300,7 +300,7 @@ theorem liftPD_comp (f : E ⟶ pdCompletion D) (g : D ⟶ pdCompletion T) :
     (liftPD_continuous _)
   rw [← Category.assoc, toPDCompletion_liftPD, toPDCompletion_liftPD]
 
-/-- Paper: ADII Proposition 7.2.2, p. 15. Factorial completion acts functorially
+/-- Paper: Proposition I.1.7.2.1, p. 50. Factorial completion acts functorially
 on PD rings, in particular on maps between the classical envelopes. -/
 @[expose] def pdCompletionFunctor : DividedPowerRing.{u} ⥤ DividedPowerRing.{u} where
   obj := pdCompletion

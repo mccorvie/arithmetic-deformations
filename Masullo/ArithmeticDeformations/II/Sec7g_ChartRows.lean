@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_EtaleEvaluation
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.EtaleEvaluation
 public import Masullo.ArithmeticDeformations.II.Sec7h_Charts
 
 /-!
 # Chart sections and the augmented cosimplicial module of affine values
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, lines 926–955, especially 947 and 951).
+Theorem I.3.2.1.4, p. 84.
 `EtaleNerve.evaluationIso U e` applies the affine comparison `e` after restriction
 to each summand. Its projections determine the comparison for all hypercovers
 and compute pullbacks along simplicial maps and refinements.
@@ -30,7 +30,7 @@ variable {Y : smoothSchemes.FullSubcategory} {B : Type} [CommRing B]
     {A : smoothRings.FullSubcategory ⥤ ModuleCat.{0} B}
     (e : (restrictCharts Y B).obj F ≅ chartRings Y ⋙ A)
 
-/-- Paper: Theorem 7.3.1, p. 16. There is a unique family of cosimplicial
+/-- Paper: Theorem I.3.2.1.4, p. 84. There is a unique family of cosimplicial
 isomorphisms given on each projection by restriction followed by `e` and
 commuting with pullback along every refinement over the base. -/
 theorem existsUnique_chartRowsIso :
@@ -65,7 +65,7 @@ theorem evaluationIso_inv_ι (U : AffineHypercover Y.obj)
 
 variable {U V : AffineHypercover Y.obj}
 
-/-- Paper: Theorem 7.3.1, p. 16. Pullback along a refinement selects the
+/-- Paper: Theorem I.3.2.1.4, p. 84. Pullback along a refinement selects the
 specified target chart, then acts by the component ring map. -/
 @[reassoc]
 theorem evaluationIso_refinement_π (f : U.U ⟶ V.U)
@@ -82,7 +82,7 @@ theorem evaluationIso_refinement_π (f : U.U ⟶ V.U)
   erw [← Category.assoc, h, Category.assoc, onFamilies_map_π, ← Category.assoc,
     evaluationIso_hom_π, Category.assoc]
 
-/-- Paper: Theorem 7.3.1, p. 16. The same projection formula for every
+/-- Paper: Theorem I.3.2.1.4, p. 84. The same projection formula for every
 simplex operator computes both cofaces and codegeneracies. -/
 @[reassoc]
 theorem evaluationIso_map_π (U : AffineHypercover Y.obj) {a b : SimplexCategory}
@@ -110,7 +110,7 @@ variable {X : Scheme.{0}} {B : Type} [CommRing B]
   app a := MorphismProperty.Over.homMk (U.augmentation.app a) (Category.comp_id _)
   naturality _ _ f := MorphismProperty.Over.Hom.ext (U.augmentation.naturality f)
 
-/-- Paper: Theorem 7.3.1, p. 16. Restrict sections on the base to all
+/-- Paper: Theorem I.3.2.1.4, p. 84. Restrict sections on the base to all
 realized levels of the hypercover. -/
 def augmentSections (U : AffineHypercover X)
     (F : Sheaf X.smallEtaleTopology (ModuleCat.{0} B)) :
@@ -170,7 +170,7 @@ variable {B : Type} [CommRing B]
     (U : AffineHypercover (Spec R.obj))
     (e : (restrictCharts (affineBase R) B).obj F ≅ chartRings (affineBase R) ⋙ A)
 
-/-- Paper: Theorem 7.3.1, p. 16. The augmentation projected to one chart
+/-- Paper: Theorem I.3.2.1.4, p. 84. The augmentation projected to one chart
 is the action of its ring map after identifying sections on the base via `e`. -/
 @[reassoc]
 theorem evaluationIso_augmentation_π (a : SimplexCategory) (i : (U.U.obj (op a)).I) :
@@ -186,7 +186,7 @@ theorem evaluationIso_augmentation_π (a : SimplexCategory) (i : (U.U.obj (op a)
   erw [evaluationIso_hom_π, ← Category.assoc, ← F.obj.map_comp, ← op_comp, hg]
   exact e.hom.naturality g.op
 
-/-- Paper: Theorem 7.3.1, p. 16. The comparison carries the cosimplicial
+/-- Paper: Theorem I.3.2.1.4, p. 84. The comparison carries the cosimplicial
 augmentation of sections to the canonical augmentation on families. -/
 @[reassoc]
 theorem evaluationIso_augmentation :
@@ -199,7 +199,7 @@ theorem evaluationIso_augmentation :
   erw [NatTrans.comp_app, NatTrans.comp_app, Category.assoc, Category.assoc, augmentFamilies_π]
   exact evaluationIso_augmentation_π R U e a i
 
-/-- Paper: Theorem 7.3.1, p. 16. The map into zeroth cochains agrees
+/-- Paper: Theorem I.3.2.1.4, p. 84. The map into zeroth cochains agrees
 with the degree-zero map of the affine augmentation. -/
 @[reassoc]
 theorem evaluationIso_augmentation_zero :
@@ -209,7 +209,7 @@ theorem evaluationIso_augmentation_zero :
 
 attribute [local instance] cochainProducts
 
-/-- Paper: Theorem 7.3.1, p. 16. For degree `q` of a complex of coefficients,
+/-- Paper: Theorem I.3.2.1.4, p. 84. For degree `q` of a complex of coefficients,
 the same square computes the degree-zero component of `rowAugmentation`
 after comparing evaluation of the product with the product of evaluations. -/
 @[reassoc]

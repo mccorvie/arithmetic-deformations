@@ -1,7 +1,7 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_CellChains
-public import Masullo.ArithmeticDeformations.II.Sec7d_SimplexTensor
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.CellChains
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.SimplexTensor
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Homology.HomotopyCategory.KProjective
 public import Mathlib.CategoryTheory.Abelian.FunctorCategory
@@ -9,7 +9,7 @@ public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 /-!
 # Projective terms of the cell complex
 
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`, TeX lines 838–855).
+Theorem I.1.6.4.3, p. 46.
 The proof refers to the usual resolution of the constant diagram on Δ.
 For a nonempty finite tensor power, each dimension vector gives a projective
 diagram of free modules on tuples of simplex maps. Postcomposition preserves
@@ -65,7 +65,7 @@ def modulesDesc (v : ∀ b, Cells I b n → F.obj b)
     ((modulesDesc R v hv).app b).hom (gen R x) = v b x :=
   ModuleCat.freeDesc_apply (M := F.obj b) (TypeCat.ofHom (v b)) x
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: the free diagram of cells of fixed total degree is projective
 for a nonempty family of factors. Lift separately on each dimension vector. -/
 instance modules_projective [Nonempty I] (n : ℕ) : Projective (modules R I n) where
@@ -96,12 +96,12 @@ end Summands
 
 variable (r : LinearOrder I)
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: each chain term is projective in the cosimplicial module category. -/
 instance chains_projective [Nonempty I] (n : ℕ) : Projective ((chains R r).X n) :=
   modules_projective R n
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: the cell complex as a cohomologically indexed weight on Δ. -/
 @[expose] def cellWeight : CochainComplex (SimplexCategory ⥤ ModuleCat.{0} R) ℤ :=
   (chains R r).extend ComplexShape.embeddingDownNat
@@ -213,7 +213,7 @@ theorem cellWeight_d_gen_eq_sum (x : Cells I b (n + 1)) :
       ∑ i, ((cellWeightXIso R r n).inv.app b).hom ((axis R r i n b).hom (gen R x)) := by
   rw [cellWeight_d_gen_eq, chains_d_gen_eq_sum, map_sum]
 
-/-- Paper: ADII v1, Theorem 7.2.1, pp. 14–15.
+/-- Paper: Theorem I.1.6.4.3, p. 46.
 Reconstruction: the differential of a generator is the sum of the alternating
 face boundaries of its positive-dimensional factors, with the tensor signs. -/
 theorem cellWeight_d_gen (x : Cells I b (n + 1)) :

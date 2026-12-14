@@ -1,18 +1,17 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_BarYoneda
-public import Masullo.ArithmeticDeformations.II.Sec7g_SiteTest
-public import Masullo.ArithmeticDeformations.II.Sec7g_SmoothSite
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.BarYoneda
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.SiteTest
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.SmoothSite
 public import Mathlib.Algebra.Category.ModuleCat.Adjunctions
 public import Mathlib.CategoryTheory.Linear.FunctorCategory
 public import Mathlib.CategoryTheory.Linear.Yoneda
-import Masullo.ArithmeticDeformations.II.Sec7g_BarInjective_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.BarInjective_Imports
 
 /-!
 # Restricted sections of a complex of injectives on the smooth affine site
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–956, especially
-955). For the functorial pullbacks, take linear maps out of the free module
+Theorem I.3.2.1.4, p. 84. For the functorial pullbacks, take linear maps out of the free module
 on the restricted representable. The two free-forgetful adjunctions identify
 their underlying groups with `AffineBar.Representables.restrictedSections`.
 
@@ -65,7 +64,7 @@ instance moduleSections_additive : (moduleSections R).Additive where
 variable (J : CochainComplex (Sheaf etaleTopology (ModuleCat.{0} R)) ℕ)
   {Y Z : Scheme.{0}} {A : C}
 
-/-- Paper: Theorem 7.3.1, p. 16. The complex of restricted sections on
+/-- Paper: Theorem I.3.2.1.4, p. 84. The complex of restricted sections on
 arbitrary schemes, with pullback by precomposition. -/
 @[expose] def sectionComplex : Scheme.{0}ᵒᵖ ⥤ CochainComplex ModR ℕ :=
   sectionDiagram (((moduleSections R).mapHomologicalComplex upN).obj ((forgetJ).obj J))
@@ -148,7 +147,7 @@ private theorem freeEquiv_postcomp {G : Cᵒᵖ ⥤ ModR} (g : F ⟶ G)
 
 end
 
-/-- Paper: Theorem 7.3.1, p. 16. Forgetting scalars in degree `q` gives
+/-- Paper: Theorem I.3.2.1.4, p. 84. Forgetting scalars in degree `q` gives
 the abelian restricted sections, naturally for all maps of schemes. -/
 def sectionComplexIso (q : ℕ) :
     sectionComplex J ⋙ ev q ⋙ ForAb ≅ restrictedSections U ((J.X q).obj ⋙ ForAb) :=
@@ -275,7 +274,7 @@ theorem sectionBarCone_naturality (f : Y ⟶ Z) :
     sectionComplex_map_eval, Index.base_post]
   rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. The natural map from sections to the simple
+/-- Paper: Theorem I.3.2.1.4, p. 84. The natural map from sections to the simple
 complex on all affine chains over the base. -/
 def sectionBarComparison : sectionComplex J ⟶ bar U F ⋙ additiveTotal R where
   app Y := totalAugmentation (sectionBarCone J Y.unop)
@@ -397,7 +396,7 @@ local notation "ModSh" => (ModuleCat Sh : Type 1)
 
 variable (J : CochainComplex (Sheaf etaleTopology ModSh) ℕ)
 
-/-- Paper: Theorem 7.3.1, p. 16. Each injective coefficient sheaf gives a
+/-- Paper: Theorem I.3.2.1.4, p. 84. Each injective coefficient sheaf gives a
 quasi-isomorphism from restricted sections to the alternating bar cochains. -/
 theorem quasiIso_sectionBarRow (hJ : ∀ q, Injective (J.X q)) (Y : Scheme.{0}) (q : ℕ) :
     QuasiIso (rowAugmentation (sectionBarCone J Y) q) := by
@@ -405,7 +404,7 @@ theorem quasiIso_sectionBarRow (hJ : ∀ q, Injective (J.X q)) (Y : Scheme.{0}) 
   exact (quasiIso_sectionBarRow_iff J Y q).mpr
     (quasiIso_barAugmentation U ((sheafCompose etaleTopology (forget₂ ModSh Ab)).obj (J.X q)) Y)
 
-/-- Paper: Theorem 7.3.1, p. 16. For a nonnegative complex of injective
+/-- Paper: Theorem I.3.2.1.4, p. 84. For a nonnegative complex of injective
 sheaves of completed-base modules the natural comparison with the additive
 bar totalization is a quasi-isomorphism at every scheme. -/
 theorem quasiIso_sectionBarComparison (hJ : ∀ q, Injective (J.X q)) (Y : Scheme.{0}ᵒᵖ) :

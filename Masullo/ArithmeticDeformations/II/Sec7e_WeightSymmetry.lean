@@ -1,8 +1,8 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7e_WeightMultiplication
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.WeightMultiplication
 
-/-! ADII v1, Theorem 7.2.1, p. 14. The Koszul sign on a disjoint
+/-! Theorem I.1.6.4.3, p. 46. The Koszul sign on a disjoint
 union induces graded commutativity of the total product. -/
 
 public section

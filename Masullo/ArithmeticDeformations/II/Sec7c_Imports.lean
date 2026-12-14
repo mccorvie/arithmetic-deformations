@@ -1,3 +1,5 @@
 module
 
-/-! Proof-only imports for ADII §7. -/
+public import Masullo.PartI.Chapter3.EtaleFrames.Comparison_Imports
+
+/-! Compatibility import for the affine Taylor model. -/

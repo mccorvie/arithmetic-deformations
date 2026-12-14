@@ -1,6 +1,5 @@
 module
 
-public import Mathlib.Algebra.Homology.Factorizations.CM5a
-public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+public import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Imports
 
-/-! Proof-only imports for global sections in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

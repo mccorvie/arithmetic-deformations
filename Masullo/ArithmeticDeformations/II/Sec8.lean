@@ -1,5 +1,6 @@
 module
 
+public import Masullo.ArithmeticDeformations.II.Sec8d_EtaleComparison
 public import Masullo.ArithmeticDeformations.II.Sec8k
 public import Masullo.ArithmeticDeformations.II.Sec8m
 import Masullo.ArithmeticDeformations.II.Sec8_Imports

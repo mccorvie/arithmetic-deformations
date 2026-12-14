@@ -1,19 +1,19 @@
 module
 
 import StacksFrontier.CategoryTheory.Localization.DerivingAdjoints
-public import Masullo.ArithmeticDeformations.II.Sec7g
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Hyperdescent
 public import Masullo.ArithmeticDeformations.II.Sec7h_Charts
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-import Masullo.ArithmeticDeformations.II.Sec7h_Imports
-import Masullo.ArithmeticDeformations.II.Sec7h_Classes
-import Masullo.ArithmeticDeformations.II.Sec7h_Derived
+import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Classes
+import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Derived
 import Mathlib.CategoryTheory.Sites.Adjunction
 import Mathlib.Algebra.Homology.Functor
 import StacksFrontier.Homology.ExtendScalars.Flat
 import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 
-/-! ADII v1, §7.3. The underlying complexes of sheaves on the small étale site,
+/-! §I.3.2.1. The underlying complexes of sheaves on the small étale site,
 derived global sections, pullbacks and specialization. -/
 
 public section
@@ -68,7 +68,7 @@ private theorem restrictCharts_isRightAdjoint (B : Type) [CommRing B] :
 
 end EtaleComplexHelper
 
-/-- Paper: Theorem 7.3.1, p. 16. The associated complex of étale sheaves
+/-- Paper: Theorem I.3.2.1.4, p. 84. The associated complex of étale sheaves
 has the universal property of sheafification on the affine basis. -/
 theorem exists_etaleComplex {B : Type} [CommRing B]
     (F : smoothRings.FullSubcategory ⥤ CochainComplex (ModuleCat.{0} B) ℕ) :
@@ -79,7 +79,7 @@ theorem exists_etaleComplex {B : Type} [CommRing B]
   have := restrictCharts_isRightAdjoint Y B
   exact adj_complex (Adjunction.ofIsRightAdjoint (restrictCharts Y B)) _
 
-/-- Paper: Theorem 7.3.1, p. 16. The underlying complex of sheaves on the
+/-- Paper: Theorem I.3.2.1.4, p. 84. The underlying complex of sheaves on the
 full small étale site. Applying this construction to the ordinary de Rham
 diagram gives the integral étale de Rham complex. -/
 def etaleComplex {B : Type} [CommRing B]
@@ -111,7 +111,7 @@ private theorem resolve_nat {C : Type*} [Category* C] [Abelian C] [EnoughInjecti
 
 end ResolutionHelper
 
-/-- Paper: Theorem 7.3.1, p. 16. Resolve the nonnegative complex on the small
+/-- Paper: Theorem I.3.2.1.4, p. 84. Resolve the nonnegative complex on the small
 étale site by a nonnegative complex of injective sheaves. -/
 theorem exists_resolution {B : Type} [CommRing B]
     (F : smoothRings.FullSubcategory ⥤ CochainComplex (ModuleCat.{0} B) ℕ) :
@@ -119,7 +119,7 @@ theorem exists_resolution {B : Type} [CommRing B]
       (i : etaleComplex Y F ⟶ I), QuasiIso i ∧ ∀ n, Injective (I.X n) :=
   resolve_nat _
 
-/-- Paper: Theorem 7.3.1, p. 16. Bounded-below hypercohomology is computed
+/-- Paper: Theorem I.3.2.1.4, p. 84. Bounded-below hypercohomology is computed
 by evaluating the injective resolution at the terminal étale chart. -/
 def etaleSections {B : Type} [CommRing B]
     (F : smoothRings.FullSubcategory ⥤ CochainComplex (ModuleCat.{0} B) ℕ) :
@@ -537,7 +537,7 @@ private theorem faceMatching_succ (T : Scheme.{0}) (n : ℕ)
 
 end CoverHelper
 
-/-- Paper: Theorem 7.3.1, p. 16. Every smooth integral scheme has an affine
+/-- Paper: Theorem I.3.2.1.4, p. 84. Every smooth integral scheme has an affine
 étale hypercover. -/
 theorem exists_cover : Nonempty (AffineHypercover Y.obj) :=
   ⟨{ U := faceCover Y
@@ -551,16 +551,16 @@ theorem exists_cover : Nonempty (AffineHypercover Y.obj) :=
          have := congrArg (fun φ => φ.app a y) hb
          exact this.trans (Category.comp_id x) }⟩
 
-/-- Paper: Theorem 7.3.1, p. 16. Smooth schemes over S with their specified
+/-- Paper: Theorem I.3.2.1.4, p. 84. Smooth schemes over S with their specified
 structure morphisms. -/
 @[expose] def smoothOverS : ObjectProperty (Over (Scheme.Spec.obj (op (CommRingCat.of S)))) :=
   fun X => Smooth X.hom
 
-/-- Paper: Theorem 7.3.1, p. 16. The closed base immersion is induced by
+/-- Paper: Theorem I.3.2.1.4, p. 84. The closed base immersion is induced by
 evaluation of q at one. -/
 @[expose] def atOne := Scheme.Spec.map (CommRingCat.ofHom (Polynomial.evalRingHom (1 : ℤ))).op
 
-/-- Paper: Theorem 7.3.1, p. 16. Base change along q ↦ 1 sends every
+/-- Paper: Theorem I.3.2.1.4, p. 84. Base change along q ↦ 1 sends every
 smooth S-scheme to a smooth integral scheme. -/
 theorem fiber_smooth (X : smoothOverS.FullSubcategory) :
     smoothSchemes (((Over.pullback atOne).obj X.obj).left) := by
@@ -571,12 +571,12 @@ theorem fiber_smooth (X : smoothOverS.FullSubcategory) :
   rw [h]
   infer_instance
 
-/-- Paper: Theorem 7.3.1, p. 16. The special-fibre functor on schemes,
+/-- Paper: Theorem I.3.2.1.4, p. 84. The special-fibre functor on schemes,
 using the scheme-theoretic pullback. -/
 @[expose] def schemeFiber : smoothOverS.FullSubcategory ⥤ smoothSchemes.FullSubcategory :=
   smoothSchemes.lift (smoothOverS.ι ⋙ Over.pullback atOne ⋙ Over.forget _) fiber_smooth
 
-/-- Paper: Theorem 7.3.1, p. 16. The underlying q-crystalline complex is
+/-- Paper: Theorem I.3.2.1.4, p. 84. The underlying q-crystalline complex is
 derived global sections on the small étale site of the special fibre. -/
 @[expose] def globalQ (X : smoothOverS.FullSubcategory) := etaleSections (schemeFiber.obj X) cochains
 
@@ -691,7 +691,7 @@ private theorem transfer_resolution {C D E : Type*} [Category* C] [Category* D]
     quasiIso_iff_comp_right] at hl
   exact hl
 
-/-- Paper: Theorem 7.3.1, p. 16. A single injective resolution computes
+/-- Paper: Theorem I.3.2.1.4, p. 84. A single injective resolution computes
 the chosen sections and receives the comparison from the affine basis.
 After sheafification on that basis, the comparison is a quasi-isomorphism. -/
 theorem exists_chart_resolution
@@ -1069,7 +1069,7 @@ private theorem compare_sections
 
 end ScalarRestriction
 
-/-- Paper: Theorem 7.3.1, p. 16. Derived extension of scalars of the global
+/-- Paper: Theorem I.3.2.1.4, p. 84. Derived extension of scalars of the global
 sections to ℤ gives integral de Rham hypercohomology on the same small étale site. -/
 theorem global_specialization (X : smoothOverS.FullSubcategory) :
     let tensorZ := (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{0,0,0}
@@ -1078,7 +1078,7 @@ theorem global_specialization (X : smoothOverS.FullSubcategory) :
   obtain ⟨W, i, j, hi, hj⟩ := reduction_as_diagrams
   exact compare_sections (schemeFiber.obj X) i j hi hj
 
-/-- Paper: Theorem 7.3.1, p. 16. On the base scheme itself the specialized
+/-- Paper: Theorem I.3.2.1.4, p. 84. On the base scheme itself the specialized
 global complex has nonzero degree-zero cohomology. -/
 theorem global_point_witness :
     ∃ X : smoothOverS.FullSubcategory, IsIso X.obj.hom ∧

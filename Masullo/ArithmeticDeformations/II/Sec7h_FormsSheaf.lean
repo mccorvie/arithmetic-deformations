@@ -1,13 +1,13 @@
 module
 
 public import Masullo.ArithmeticDeformations.II.Sec7h_Charts
-public import Masullo.ArithmeticDeformations.II.Sec7g_EtaleForms
-import Masullo.ArithmeticDeformations.II.Sec7h_FormsSheaf_Imports
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.EtaleForms
+import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.FormsSheaf_Imports
 
 /-!
 # Ordinary differential forms on the small étale site
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, TeX lines 926–955, especially 951 and 955).
+Theorem I.3.2.1.4, p. 84.
 
 On a smooth affine chart the module of forms is finite projective. Étale base change
 transports it to all charts over it. Thus one can glue forms by gluing scalar coordinates
@@ -50,7 +50,7 @@ theorem chartFormsMap_comp (f : U ⟶ V) (g : V ⟶ W) (q : ℕ)
     chartFormsMap Y (f ≫ g) q ω = chartFormsMap Y g q (chartFormsMap Y f q ω) :=
   ConcreteCategory.congr_hom (((chartComplex Y deRham).X q).map_comp f g) ω
 
-/-- Paper: Theorem 7.3.1, p. 16. Evaluating the pullback of forms on
+/-- Paper: Theorem I.3.2.1.4, p. 84. Evaluating the pullback of forms on
 a simple tensor uses precisely the restriction map in the de Rham row. -/
 theorem chartFormsEquiv_tmul (f : U ⟶ V) (q : ℕ)
     (b : (CR).obj V) (ω : Forms ((CR).obj U) q) :
@@ -81,7 +81,7 @@ theorem chartFormsMap_smul (f : U ⟶ V) (q : ℕ)
       subst k
       rfl }
 
-/-- Paper: Theorem 7.3.1, p. 16. Over a fixed affine chart, restriction of forms
+/-- Paper: Theorem I.3.2.1.4, p. 84. Over a fixed affine chart, restriction of forms
 corresponds to tensoring the map of coordinate rings with the identity on forms. -/
 theorem chartFormsEquiv_naturality (f : U ⟶ V) (g : V ⟶ W) (k : U ⟶ W) (h : f ≫ g = k)
     (q : ℕ) :
@@ -141,7 +141,7 @@ coordinate rings of all charts over it. -/
     intro x
     exact LinearMap.rTensor_comp_apply M ψ.toLinearMap φ.toLinearMap x
 
-/-- Paper: Theorem 7.3.1, p. 16. On the slice over an affine chart the
+/-- Paper: Theorem I.3.2.1.4, p. 84. On the slice over an affine chart the
 ordinary row is naturally the tensor presheaf of forms on the fixed chart. -/
 def chartFormsTensorIso (q : ℕ) :
     chartTensor Y U (Forms ((CR).obj (op U)) q) ≅
@@ -327,7 +327,7 @@ end Cartesian
 
 variable (Y : smoothSchemes.FullSubcategory) (q : ℕ)
 
-/-- Paper: Theorem 7.3.1, p. 16. Each ordinary de Rham row satisfies the
+/-- Paper: Theorem I.3.2.1.4, p. 84. Each ordinary de Rham row satisfies the
 sheaf condition on the affine étale basis. -/
 theorem chartForms_isSheaf :
     Presheaf.IsSheaf (Scheme.AffineEtale.topology Y.obj) ((chartComplex Y deRham).X q) := by
@@ -336,13 +336,13 @@ theorem chartForms_isSheaf :
   exact Masullo.ADIV.projective_sheafFor (formsModules Y q) (formsModules_finiteCartesian Y q)
     S (chartRings_isSheaf Y S hS)
 
-/-- Paper: Theorem 7.3.1, p. 16. The sheaf of ordinary integral `q`-forms
+/-- Paper: Theorem I.3.2.1.4, p. 84. The sheaf of ordinary integral `q`-forms
 on the small étale site, extended from the affine basis. -/
 def etaleFormsSheaf : Sheaf Y.obj.smallEtaleTopology (ModuleCat.{0} ℤ) :=
   (Scheme.AffineEtale.sheafEquiv Y.obj (ModuleCat.{0} ℤ)).functor.obj
     ⟨_, chartForms_isSheaf Y q⟩
 
-/-- Paper: Theorem 7.3.1, p. 16. On all affine charts, naturally in chart
+/-- Paper: Theorem I.3.2.1.4, p. 84. On all affine charts, naturally in chart
 morphisms, the sheaf recovers the given de Rham row. -/
 def etaleFormsSheafIso :
     (restrictCharts Y ℤ).obj (etaleFormsSheaf Y q) ≅ (chartComplex Y deRham).X q :=
@@ -350,7 +350,7 @@ def etaleFormsSheafIso :
     ((Scheme.AffineEtale.sheafEquiv Y.obj (ModuleCat.{0} ℤ)).unitIso.symm.app
       ⟨_, chartForms_isSheaf Y q⟩)
 
-/-- Paper: Theorem 7.3.1, p. 16. The ordinary row admits a sheaf on the
+/-- Paper: Theorem I.3.2.1.4, p. 84. The ordinary row admits a sheaf on the
 small étale site with its specified restriction to affine charts. -/
 theorem exists_etaleFormsSheaf :
     ∃ F : Sheaf Y.obj.smallEtaleTopology (ModuleCat.{0} ℤ),

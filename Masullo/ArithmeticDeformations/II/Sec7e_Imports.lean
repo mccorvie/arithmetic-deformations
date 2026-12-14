@@ -1,3 +1,5 @@
 module
 
-/-! Proof-only imports for algebra totalization in ADII §7.2. -/
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.Imports
+
+/-! Compatibility import for the Taylor model in §I.1.6.4. -/

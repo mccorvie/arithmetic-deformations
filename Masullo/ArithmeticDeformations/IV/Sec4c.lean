@@ -10,6 +10,10 @@ public import Masullo.GeneralBases.Sec6
 import Masullo.ArithmeticDeformations.IV.Sec4c_Imports
 import Masullo.ArithmeticDeformations.IV.Sec4c_Restriction
 import Masullo.ArithmeticDeformations.IV.Sec4c_RestrictionMap
+import Masullo.ArithmeticDeformations.IV.Sec4c_BinaryDescent
+import Masullo.ArithmeticDeformations.IV.Sec4c_CoverGeometry
+import Masullo.ArithmeticDeformations.IV.Sec4c_ChartDescent
+import Masullo.ArithmeticDeformations.IV.Sec4c_GeneratorChange
 
 /-! ADIV v1 §4.2. The relative diagonal direct image, (4.2.1) and (4.2.2). -/
 
@@ -75,8 +79,11 @@ private theorem restriction_comparison [Smooth g] (_hc : G.IsICrystalline)
   obtain ⟨r, hr, hrd⟩ := SmoothTests.restrict_resolution H I J e.hom
   obtain ⟨q, hq⟩ := SmoothTests.restrict_sections H I J K η r hd hrd
   refine ⟨H, hfull, hfaith, him, hobj, e, r, q, ?_, hr, hrd, hq⟩
-  -- It remains to compare derived sections for these coefficients.
-  sorry
+  open SmoothTests.ChartDiagram in
+    exact comparison_of_basic J T H I K η hη hd r hrd e him hr q hq
+      (fun a => generator_change _hc T I a)
+      (reduced_basicDescent_of_excision (totals T I) (basicCoverGeometry g)
+        (totals_terms T I) (Binary.reduced_binary_excision T _hc I))
 
 end
 

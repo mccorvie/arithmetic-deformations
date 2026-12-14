@@ -1,9 +1,9 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Evaluation
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Evaluation
 import StacksFrontier.Algebra.Homology.DerivedCategory.KInjective.AdjointAndProducts
 
-/-! ADII v1, Proposition 7.2.2, p. 15. Descent of evaluation to integral
+/-! Proposition I.1.7.2.1, p. 50. Descent of evaluation to integral
 normalized cochains. On the target the completed base already acts through ℤ. -/
 
 public section
@@ -21,7 +21,7 @@ local notation "restrict" => Functor.mapHomologicalComplex (ModuleCat.restrictSc
 local notation "ints" => Functor.mapHomologicalComplex (ModuleCat.restrictScalars (algebraMap ℤ Sh))
   (ComplexShape.up ℕ)
 
-/-- Paper: Proposition 7.2.2, p. 15. The integral normalized cochains of V.
+/-- Paper: Proposition I.1.7.2.1, p. 50. The integral normalized cochains of V.
 The differential and the maps on these submodules are the alternating cofaces
 and the restrictions of the completed PD maps. -/
 @[expose] def integral : SmoothZ ⥤ CochainComplex (ModuleCat.{0} ℤ) ℕ :=
@@ -97,7 +97,7 @@ private theorem descend_post {B : SmoothZ} (g : D ⟶ nerve A) (f : A ⟶ B) :
 
 end
 
-/-- Paper: Proposition 7.2.2, p. 15. Evaluation on reduced normalized cochains,
+/-- Paper: Proposition I.1.7.2.1, p. 50. Evaluation on reduced normalized cochains,
 natural for every morphism of smooth integral algebras. -/
 def comparison : cochains ⋙ baseChange ⟶ integral where
   app A := descend (A := A) (D := common A) (commonEvaluation.app A)

@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7b
+public import Masullo.PartI.Chapter1.TaylorModel.Presentations.Common
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
-import Masullo.ArithmeticDeformations.II.Sec7i_Diagonal
+import Masullo.PartI.Chapter1.TaylorModel.Totalization.Diagonal
 import Mathlib.Algebra.Category.ModuleCat.AB
 import Mathlib.Algebra.Category.Ring.Limits
 import Mathlib.CategoryTheory.Limits.Over
 import Mathlib.CategoryTheory.Linear.FunctorCategory
 
-/-! Derived completeness of the normalized diagonal in ADII §7.3.
+/-! Derived completeness of the normalized diagonal in §I.3.2.1.
 
 The test for completeness at a scalar is invertibility of
 `oneSubSmulShift` on a countable product. Alternating cochains, extension
@@ -16,7 +16,7 @@ by zero and passage to the derived category preserve those products.
 We can therefore test the shift map on a bicosimplicial module before
 taking the diagonal. In each row it induces a quasi-isomorphism, so the
 diagonal lemma applies. The Dold–Kan projector identifies the normalized
-subcomplex used in §7.1 with the alternating complex up to quasi-isomorphism.
+subcomplex used in §I.1.6.4 with the alternating complex up to quasi-isomorphism.
 This argument needs completeness only of the row complexes. -/
 
 noncomputable section
@@ -261,7 +261,7 @@ private theorem inclusion_quasiIso : QuasiIso (inclusion D) := by
         exact DFunLike.congr_fun (congrArg ModuleCat.Hom.hom (hσ n i)) x
     exact ⟨ModuleCat.ofHom ((p.f n).hom.codRestrict _ hm), rfl⟩
 
-/-- Paper: Theorem 7.2.1, p. 14. Include the joint kernels of the
+/-- Paper: Theorem I.1.6.4.3, p. 46. Include the joint kernels of the
 codegeneracies into all alternating cochains, naturally in the algebra. -/
 public def normalizationInclusion :
     normalization ⟶ (Functor.whiskeringRight _ _ _).obj
@@ -275,11 +275,11 @@ public def normalizationInclusion :
     intro x
     exact normalizeMap_apply_val f n x
 
-/-- Paper: Theorem 7.2.1, p. 14. This map is the literal inclusion on terms. -/
+/-- Paper: Theorem I.1.6.4.3, p. 46. This map is the literal inclusion on terms. -/
 public theorem normalizationInclusion_apply (n : ℕ) (x : normalizedTerm D n) :
     ((normalizationInclusion.app D).f n) x = x.val := by rfl
 
-/-- Paper: Theorem 7.2.1, p. 14. Normalizing does not change cohomology. -/
+/-- Paper: Theorem I.1.6.4.3, p. 46. Normalizing does not change cohomology. -/
 public theorem quasiIso_normalizationInclusion : QuasiIso (normalizationInclusion.app D) :=
   inclusion_quasiIso D
 

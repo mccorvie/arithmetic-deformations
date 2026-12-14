@@ -216,6 +216,12 @@ def relEtaleComplex (f : X ⟶ Spec (CommRingCat.of R)) [Smooth f] {B : Type} [C
     CochainComplex (Sheaf X.smallEtaleTopology (ModuleCat.{0} B)) ℕ :=
   (exists_relEtaleComplex f G).choose
 
+/-- The associated complex is the choice supplied by the universal property on the affine basis. -/
+theorem relEtaleComplex_choice (f : X ⟶ Spec (CommRingCat.of R)) [Smooth f] {B : Type} [CommRing B]
+    (G : (smoothAlgebras R).FullSubcategory ⥤ CochainComplex (ModuleCat.{0} B) ℕ) :
+    relEtaleComplex f G = (exists_relEtaleComplex f G).choose := by
+  rw [relEtaleComplex]
+
 /-- Paper: Theorem 9.3.1, p. 26. A nonnegative injective resolution of the étale complex. -/
 theorem exists_relResolution (f : X ⟶ Spec (CommRingCat.of R)) [Smooth f] {B : Type}
     [CommRing B] (G : (smoothAlgebras R).FullSubcategory ⥤ CochainComplex (ModuleCat.{0} B) ℕ) :
@@ -235,6 +241,16 @@ def relEtaleSections (f : X ⟶ Spec (CommRingCat.of R)) [Smooth f] {B : Type} [
   let K := (Γ.mapHomologicalComplex upN).obj (exists_relResolution f G).choose
   DerivedCategory.Q.obj (K.extend ComplexShape.embeddingUpNat)
 
+/-- Compute derived global sections on the chosen nonnegative injective resolution. -/
+theorem relEtaleSections_choice (f : X ⟶ Spec (CommRingCat.of R)) [Smooth f] {B : Type} [CommRing B]
+    (G : (smoothAlgebras R).FullSubcategory ⥤ CochainComplex (ModuleCat.{0} B) ℕ) :
+    relEtaleSections f G =
+      let Xid : X.Etale := MorphismProperty.Over.mk ⊤ (𝟙 X) inferInstance
+      let Γ := sheafToPresheaf X.smallEtaleTopology (ModuleCat.{0} B) ⋙ (evaluation _ _).obj (op Xid)
+      let K := (Γ.mapHomologicalComplex upN).obj (exists_relResolution f G).choose
+      DerivedCategory.Q.obj (K.extend ComplexShape.embeddingUpNat) := by
+  rw [relEtaleSections]
+
 /-- Paper: Theorem 9.3.1, p. 26. The cohomology `Hⁱ(RΓ(X, G))` of derived global
 sections. -/
 @[expose] def relCoh (f : X ⟶ Spec (CommRingCat.of R)) [Smooth f] {B : Type} [CommRing B]
@@ -246,15 +262,6 @@ sections. -/
 @[expose] def relDeRhamCoh (f : X ⟶ Spec (CommRingCat.of R)) [Smooth f] (i : ℤ) :
     ModuleCat.{0} R :=
   relCoh f (relDeRham R) i
-
-/-- Paper: Theorem 9.3.1, p. 26. Non-vacuity witness for the hypotheses of the global
-part: `Spec R` is proper over itself, and its relative de Rham cohomology is finite
-projective in every degree (it is `R` in degree `0` and vanishes elsewhere). -/
-theorem relDeRhamCoh_witness (R : Type) [CommRing R] :
-    IsProper (𝟙 (Spec (CommRingCat.of R))) ∧
-      ∀ i : ℤ, Module.Finite R (relDeRhamCoh (𝟙 (Spec (CommRingCat.of R))) i) ∧
-        Module.Projective R (relDeRhamCoh (𝟙 (Spec (CommRingCat.of R))) i) := by
-  sorry
 
 end Sections
 

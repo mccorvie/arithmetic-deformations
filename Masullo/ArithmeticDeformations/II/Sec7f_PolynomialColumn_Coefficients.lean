@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_PolynomialColumn_Relative
-public import Masullo.ArithmeticDeformations.II.Sec7b_PDCompletion
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PolynomialColumn_Relative
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.PDCompletion
 
 /-!
 # Coefficients in the factorial-completed relative PD polynomial ring
 
-ADII v1, Proposition 7.2.2, p. 15 (`prop:classfun`, TeX line 916).
+Proposition I.1.7.2.1, p. 50.
 Use the two cofinal filtrations of `PDPoly.Mixed`. At separated order r,
 degrees below r are read modulo the old factorial level and all other
 degrees modulo r!. Thus each coefficient lives in the old completion and,

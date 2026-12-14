@@ -6,7 +6,7 @@ This repository contains Alessandro Maria Masullo’s *Arithmetic Deformations o
 - [See what the proofs cover](docs/Complete/COVERAGE.md) and [compare the Lean statements with the manuscript](docs/Concordance/scope.md).
 - [Inspect the four audited statements](Statements.lean) and [their proofs](Main.lean).
 
-The chapter guide follows the final manuscript. Some Lean files retain earlier paper numbers. The library includes unfinished proofs. [Challenge.lean](Challenge.lean) is a comparison harness with placeholders for the four statements.
+The [chapter imports](docs/Complete/MODULES.md) cover the affine Taylor construction, descent, the absolute complex and its operations, and the primewise comparison. Other files still use the earlier paper numbering. The library includes unfinished proofs. [Challenge.lean](Challenge.lean) is a comparison harness with placeholders for the four statements.
 
 ## Contents
 
@@ -31,15 +31,19 @@ lake build Masullo Challenge Main
 python3 scripts/check-targets.py
 ```
 
-The first command reconstructs the pinned Tau Ceti dependency using the supplied patch and verifies its Git tree. The final command checks the four audited targets. See [SOURCE_REVISION](SOURCE_REVISION) and [LEAN_SOURCE_SHA256](LEAN_SOURCE_SHA256) for the source revision and file hashes.
+The first command reconstructs the pinned Tau Ceti dependency using the supplied patch and verifies its Git tree. The final command checks the four audited targets. For additional proofs and open statements, see the [individual comparisons](docs/Complete/PRIORITIES.md#individual-statements-in-parts-i-and-ii). See [SOURCE_REVISION](SOURCE_REVISION) and [LEAN_SOURCE_SHA256](LEAN_SOURCE_SHA256) for the source revision and file hashes.
 
-## Building the Paper
+## Building the paper
+
+Run these commands from the repository root. The rebuilt PDF goes into `build/paper/`.
 
 ```bash
-cd paper
-latexmk -pdf Arithmetic-Deformations-Complete.tex
+mkdir -p build/paper
+latexmk -pdf -outdir=build/paper -usepretex='\def\bmmax{0}\def\hmmax{0}' paper/Arithmetic-Deformations-Complete.tex
 ```
 
-## Privacy & Licensing
+The build command limits the math alphabets reserved by the `bm` package. This avoids a font allocation error with pdfLaTeX on TeX Live 2025. The TeX source contains its preamble inline. The separate `packages.tex` is included as supplied. Page references in the guide follow the supplied PDF. Local builds can differ slightly in layout.
 
-This repository is private. The manuscript files in `paper/` are private and remain separate from the licensing of the Lean formalization code or dependencies.
+## Manuscript and dependencies
+
+The manuscript files in `paper/` remain separate from the licensing of the Lean code and its dependencies. See the [upstream Tau Ceti license](vendor/LICENSE-TauCeti).

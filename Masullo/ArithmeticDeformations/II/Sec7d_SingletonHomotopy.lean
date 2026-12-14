@@ -1,12 +1,12 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d_WeightedHom
-public import Masullo.ArithmeticDeformations.II.Sec7d_SimplexChains
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.WeightedHom
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.SimplexChains
 
 /-!
 # Alternating coface homotopies on the singleton weighted total
 
-ADII v1, Theorem 7.2.1, pp. 14–15 (`thm:infty`, TeX lines 838–854).
+Theorem I.1.6.4.3, p. 46.
 For the resolution of the constant diagram on Δ, linear Yoneda identifies a cochain
 of total degree `n` with an unrestricted family in bidegrees `(p, n - p)`.
 In the Hom differential the coface term has sign `(-1)^(n+1)`, so a homotopy in

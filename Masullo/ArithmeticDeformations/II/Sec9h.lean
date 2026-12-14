@@ -4,6 +4,7 @@ public import Masullo.ArithmeticDeformations.II.Sec9g2
 import Masullo.ArithmeticDeformations.II.Sec9h_Imports
 import Masullo.ArithmeticDeformations.II.Sec9h_Diagonal
 import Masullo.ArithmeticDeformations.II.Sec9h_Taylor
+import Masullo.ArithmeticDeformations.II.Sec9h_PDCoefficients_Inverse
 import Mathlib.LinearAlgebra.TensorProduct.Lift
 
 /-! ADII v1, §9.4, p. 28 (TeX lines 1925–2109). The symmetric monoidal category
@@ -1236,12 +1237,22 @@ private theorem sec9h_self_zero (F : ZFrame 0 R) : Nonempty (CanonicalFrameChang
 
 end Sec9hZero
 
+private def sec9h_taylor (F : ZFrame d R) (p : ℕ) [Fact p.Prime] : Sec9hTaylor F p where
+  Γ := pdTaylorCoeff
+  diag := pdTaylorCoeff_diag
+  change T a b c U f hf _ c' := pdTaylorCoeff_change T a b c U f hf c'
+  τ := pdTaylorTransport
+  eval _ _ _ c := pdTaylorTransport_eval c
+  inverse _ _ _ c := pdTaylorTransport_inverse c (sec9h_swap c)
+  dilation _ _ _ c := pdTaylorTransport_dilation c
+
 /-- Paper: Theorem 9.4.1, p. 28. Non-vacuity witness for `CanonicalFrameChange`: the
 identity of `𝒬_x(R)` is a canonical change from `x` to itself, since
 `∂_{q,j}(xᵢ) = δᵢⱼ` and `∂ⱼ(xᵢ) = δᵢⱼ`. -/
 theorem nonempty_canonicalFrameChange_self (F : ZFrame d R) :
     Nonempty (CanonicalFrameChange F F) := by
-  sorry
+  exact sec9h_self_of_mixed F (fun m j => (precPartial_spec F m j).2)
+    (sec9h_mixed_of_taylor F (sec9h_taylor F))
 
 /-- Paper: Theorem 9.4.1 (Conjecture 7.5 with quasi-nilpotent special fibre), p. 28.
 For two étale frames `x, y` of `R` there is a canonical symmetric monoidal equivalence

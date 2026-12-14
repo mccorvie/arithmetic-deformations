@@ -1,5 +1,5 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_BoundaryLift
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.HyperInjective_Imports
 
-/-! Proof-only imports for the injective sheaf calculation in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

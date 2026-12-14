@@ -2,12 +2,12 @@ module
 
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 public import Mathlib.CategoryTheory.Sites.LocallySurjective
-import Masullo.ArithmeticDeformations.II.Sec7g_BoundaryLift_Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Affine.BoundaryLift_Imports
 
 /-!
 # Local boundary fillers and matching maps
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, lines 926–955).
+Theorem I.3.2.1.4, p. 84.
 The proof starts with an étale hypercover. Here we identify the matching condition
 in positive degrees for a simplicial presheaf on any site of the indicated size.
 
@@ -121,7 +121,7 @@ end Restriction
 
 variable {C : Type 1} [Category.{0} C] (K : SimplicialObject (Cᵒᵖ ⥤ Type))
 
-/-- Paper: Theorem 7.3.1, p. 16. A section of the matching object in degree
+/-- Paper: Theorem I.3.2.1.4, p. 84. A section of the matching object in degree
 `n + 1` specifies exactly a boundary in the simplicial set of sections over `T`. -/
 noncomputable def boundaryEquiv (n : ℕ) (T : C) :
     (((SimplicialObject.cosk n).obj K).obj (op ⦋n + 1⦌)).obj (op T) ≃
@@ -162,7 +162,7 @@ theorem boundaryEquiv_naturality (n : ℕ) {T V : C} (p : V ⟶ T)
     Category.assoc, SSet.yonedaEquiv_symm_comp]
   rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. The sieve of arrows along which a given
+/-- Paper: Theorem I.3.2.1.4, p. 84. The sieve of arrows along which a given
 boundary extends to a simplex. -/
 @[expose] def fillingSieve {T : C} {m : ℕ}
     (b : (∂Δ[m] : SSet) ⟶ K.flip.obj (op T)) : Sieve T where
@@ -207,7 +207,7 @@ theorem isLocallySurjective_iff (n : ℕ) :
     rw [imageSieve_eq_fillingSieve]
     exact h T _
 
-/-- Paper: Theorem 7.3.1, p. 16. Local boundary fillers give the higher matching
+/-- Paper: Theorem I.3.2.1.4, p. 84. Local boundary fillers give the higher matching
 condition for the hypercover, with the augmentation and relation maps handled separately. -/
 theorem isLocallySurjective_of_boundary_lifts
     (h : ∀ (T : C) (m : ℕ) (b : (∂Δ[m] : SSet) ⟶ K.flip.obj (op T)),

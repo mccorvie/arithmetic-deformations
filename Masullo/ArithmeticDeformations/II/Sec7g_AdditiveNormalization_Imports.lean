@@ -1,5 +1,5 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7e_NormalizedProducts
-public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
-public import StacksFrontier.Algebra.Homology.TotalComplexQuasiIso
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.AdditiveNormalization_Imports
+
+/-! Compatibility import for étale descent in §I.3.2.1. -/

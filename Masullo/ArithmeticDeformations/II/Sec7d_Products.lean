@@ -5,8 +5,7 @@ public import Masullo.ArithmeticDeformations.II.Sec7d
 /-!
 # Small products of positive fibrant ℐ-chain algebras
 
-ADII v1, Theorems 7.2.1 and 7.3.1 (pp. 14 and 16, `thm:infty` and
-`thm:descent`). For the disjoint unions in a hypercover we construct the
+Theorems I.1.6.4.3 and I.3.2.1.4, pp. 46 and 84. For the disjoint unions in a hypercover we construct the
 strict product at every finite set and in every degree. Exact products of
 modules keep the diagram positive fibrant. The resulting product functor
 preserves objectwise weak equivalences.
@@ -158,7 +157,7 @@ private theorem product_laws : (productOperations A).Laws where
 
 end Laws
 
-/-- Paper: Theorem 7.3.1, p. 16. The strict product of a small family of positive
+/-- Paper: Theorem I.3.2.1.4, p. 84. The strict product of a small family of positive
 fibrant ℐ-chain algebras, including the empty family. -/
 @[expose] def product : ChainAlgebra R where
   toExternalProduct := productOperations A
@@ -201,7 +200,7 @@ theorem product_hom_ext {B : ChainAlgebra R} {f g : B ⟶ product A}
   exact (productLevelIsLimit A I).hom_ext fun j =>
     congrArg (fun m => m.app I) (h j.as)
 
-/-- Paper: Theorem 7.3.1, p. 16. The algebra projections form a universal cone. -/
+/-- Paper: Theorem I.3.2.1.4, p. 84. The algebra projections form a universal cone. -/
 def productIsLimit : IsLimit (Fan.mk _ (productπ A)) :=
   Fan.IsLimit.mk _ (fun s => productLift A s.proj)
     (fun s i => productLift_π A s.proj i)
@@ -273,7 +272,7 @@ variable {ι : Type}
 instance instHasProductsIAlgebra : HasProducts.{0} IAlgebra where
   hasLimitsOfShape_discrete _ := Adjunction.hasLimitsOfShape_of_equivalence presentation.functor
 
-/-- Paper: Theorem 7.2.1, p. 14. The underlying complex functor preserves small products. -/
+/-- Paper: Theorem I.1.6.4.3, p. 46. The underlying complex functor preserves small products. -/
 instance instPreservesProductsUnderlying (ι : Type) :
     PreservesLimitsOfShape (Discrete ι) underlying :=
   comp_preservesLimitsOfShape presentation.functor (ChainAlgebra.evaluation (CommRingCat.of Sh))
@@ -299,7 +298,7 @@ theorem weakEquivalences_piMap {X Y : ι → IAlgebra} (f : ∀ i, X i ⟶ Y i)
   weakEquivalences_limMap (Discrete.natTrans (F := Discrete.functor X) (G := Discrete.functor Y)
     (fun j => f j.as)) (fun j => hf j.as)
 
-/-- The product functor followed by localization inverts the diagram equivalences of §7.2. -/
+/-- The product functor followed by localization inverts the diagram equivalences of §I.1.6.4. -/
 theorem product_inverts (ι : Type) :
     (diagramEquivalences weakEquivalences (Discrete ι)).IsInvertedBy
       (lim ⋙ weakEquivalences.Q) := by
@@ -359,7 +358,7 @@ private theorem quasiIso_piComparison_iff
     exact α.naturality (Pi.π D i)
   rw [← quasiIso_iff_comp_right _ (Limits.Pi.map a), comm, quasiIso_iff_comp_left]
 
-/-- Paper: Theorem 7.3.1, p. 16. A natural zigzag of underlying quasi-isomorphisms
+/-- Paper: Theorem I.3.2.1.4, p. 84. A natural zigzag of underlying quasi-isomorphisms
 transfers the product comparison for a complex-valued functor to the corresponding
 algebra-valued functor. The comparison uses the original component projections. -/
 theorem weakEquivalences_piComparison_iff_of_zigzag (T : C ⥤ IAlgebra)

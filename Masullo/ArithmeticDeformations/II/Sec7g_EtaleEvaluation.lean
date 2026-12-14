@@ -1,14 +1,14 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_EtaleNerve
-public import Masullo.ArithmeticDeformations.II.Sec7g_EtaleSums
-public import Masullo.ArithmeticDeformations.II.Sec7g_Additive
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.EtaleNerve
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.EtaleSums
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Additive
 public import Masullo.ArithmeticDeformations.II.Sec7h_Charts
 
 /-!
 # Evaluating étale sheaves on an affine hypercover
 
-ADII v1, Theorem 7.3.1, p. 16 (`thm:descent`, lines 926–955, especially 947 and 951).
+Theorem I.3.2.1.4, p. 84.
 The maps between the given families specify maps of summands. The sheaf condition
 on the actual scheme coproduct identifies its sections with a product, including
 for an empty or infinite family. `chartEvaluationIso` gives the comparison for any
@@ -28,7 +28,7 @@ section Charts
 
 local notation "spec" => (smoothRings.ι.op ⋙ Scheme.Spec)
 
-/-- Paper: Theorem 7.3.1, p. 16. The components of a level with their
+/-- Paper: Theorem I.3.2.1.4, p. 84. The components of a level with their
 structure morphisms to the base, as objects of the affine étale site. -/
 @[expose] def chartFamily (U : AffineHypercover X) (a : SimplexCategoryᵒᵖ) :
     FormalCoproduct.{0} X.AffineEtale where
@@ -62,7 +62,7 @@ private theorem chartFamilyMap_congr {f g : U.U.obj a ⟶ V.U.obj b}
   subst g
   rfl
 
-/-- Paper: Theorem 7.3.1, p. 16. The simplicial family of affine étale
+/-- Paper: Theorem I.3.2.1.4, p. 84. The simplicial family of affine étale
 charts underlying the realized simplicial scheme. -/
 @[expose] def charts (U : AffineHypercover X) :
     SimplicialObject (FormalCoproduct.{0} X.AffineEtale) where
@@ -90,7 +90,7 @@ section Evaluation
 
 variable {U V : AffineHypercover X}
 
-/-- Paper: Theorem 7.3.1, p. 16. Take products of a presheaf's values on
+/-- Paper: Theorem I.3.2.1.4, p. 84. Take products of a presheaf's values on
 the affine charts, with pullbacks given by the simplicial family. -/
 @[expose] def chartProducts (U : AffineHypercover X) (D : Type*) [Category* D] [HasProducts.{0} D] :
     (X.AffineEtaleᵒᵖ ⥤ D) ⥤ (SimplexCategory ⥤ D) :=
@@ -124,7 +124,7 @@ private theorem chartLevel_naturality (F : Sheaf X.smallEtaleTopology D)
     (MorphismProperty.Over.homMk (realizeFamily.map g) hg)
     (fun i => MorphismProperty.Over.Hom.ext (ι_realizeFamily g i))
 
-/-- Paper: Theorem 7.3.1, p. 16. Sections over the entire levels identify
+/-- Paper: Theorem I.3.2.1.4, p. 84. Sections over the entire levels identify
 cosimplicially with the products of the sections over their affine charts. -/
 def chartEvaluationIso (U : AffineHypercover X) (F : Sheaf X.smallEtaleTopology D) :
     (levels U).rightOp ⋙ F.obj ≅
@@ -174,7 +174,7 @@ variable {Y : smoothSchemes.FullSubcategory} {B : Type} [CommRing B]
     {F G : Sheaf Y.obj.smallEtaleTopology (ModuleCat.{0} B)}
     {E H : smoothRings.FullSubcategory ⥤ ModuleCat.{0} B}
 
-/-- Paper: Theorem 7.3.1, p. 16. The isomorphism of functors from sheaves
+/-- Paper: Theorem I.3.2.1.4, p. 84. The isomorphism of functors from sheaves
 of modules to cosimplicial modules, using restriction to the affine basis. -/
 @[expose] def chartEvaluationNatIso (Y : smoothSchemes.FullSubcategory)
     (U : AffineHypercover Y.obj) (B : Type) [CommRing B] :
@@ -183,7 +183,7 @@ of modules to cosimplicial modules, using restriction to the affine basis. -/
       restrictCharts Y B ⋙ chartProducts U (ModuleCat.{0} B) :=
   NatIso.ofComponents (chartEvaluationIso U) (fun α => chartEvaluationIso_naturality U α)
 
-/-- Paper: Theorem 7.3.1, p. 16. Given the identification on the affine
+/-- Paper: Theorem I.3.2.1.4, p. 84. Given the identification on the affine
 étale basis, evaluating the sheaf on whole levels gives the cosimplicial
 module of products for the original smooth-ring diagram. Applying `chartRings`
 to the charts recovers the given rings and component maps definitionally. -/
@@ -205,7 +205,7 @@ theorem evaluationIso_hom_π (U : AffineHypercover Y.obj)
   erw [Category.assoc, Pi.map_π, ← Category.assoc]
   exact (chartEvaluationIso_hom_π U F a i) =≫ e.hom.app (op ((chartFamily U (op a)).obj i))
 
-/-- Paper: Theorem 7.3.1, p. 16. The comparison intertwines pullback along
+/-- Paper: Theorem I.3.2.1.4, p. 84. The comparison intertwines pullback along
 a refinement over the fixed base with the map on products of affine values. -/
 @[reassoc]
 theorem evaluationIso_refinement {U V : AffineHypercover Y.obj}
@@ -217,7 +217,7 @@ theorem evaluationIso_refinement {U V : AffineHypercover Y.obj}
   exact ((chartEvaluationIso V F).hom ≫= ((chartProductsMap _ f hf).naturality e.hom).symm).trans
     (Category.assoc _ _ _).symm
 
-/-- Paper: Theorem 7.3.1, p. 16. A map of sheaves and a map of smooth-ring
+/-- Paper: Theorem I.3.2.1.4, p. 84. A map of sheaves and a map of smooth-ring
 diagrams agreeing under the affine identifications give the same map of
 cosimplicial modules under the comparison. -/
 @[reassoc]

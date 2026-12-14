@@ -1,5 +1,5 @@
 module
 
-public import StacksFrontier.AlgebraicTopology.SimplicialObject.Homotopy.Cosimplicial
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.OrdinalContractions_Imports
 
-/-! Proof-only import for passing cosimplicial homotopies to alternating cochains. -/
+/-! Compatibility import for the Taylor model in §I.1.6.4. -/

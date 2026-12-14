@@ -638,18 +638,6 @@ complex of the actual marked diagram of commutative B-algebras. -/
   let K := (AlgebraicTopology.alternatingCofaceMapComplex _).obj (D ⋙ U)
   DerivedCategory.Q.obj (K.extend ComplexShape.embeddingUpNat)
 
-/-- Paper: Equation (5.3.1), p. 30. The affine crystalline specialization,
-computed by the completed de Rham resolution of the smooth lift over S.
-Its geometric crystalline argument is the ordinary special fibre of R. -/
-theorem affine_crystalline (D : MarkedDiagram (G := G) (R := R) N V p) (_hD : D.IsAdamsDiagonal) :
-    let K := affineComplex (@MarkedDiagram.algebras A _ G R rRing rAlgebra N V p D)
-    let ρ : A₀ →+* S := Ideal.quotientMap IB (toCompletedBase G p) Ideal.le_comap_map
-    letI := ρ.toAlgebra
-    let lift : Type u := TensorProduct A₀ S R
-    Nonempty ((scalarExtension (Ideal.Quotient.mk IB)).obj K ≅
-      (pComp S).obj (DerivedCategory.Q.obj
-        ((KaehlerDifferential.deRhamComplex S lift).extend ComplexShape.embeddingUpNat))) := by sorry
-
 /-- Paper: Equation (5.3.3), p. 31. At a crystalline target the special
 fibre for the crystalline site uses the untwisted map to D/H. The
 intermediate prismatic argument uses ψ after that ordinary map, and the
@@ -673,28 +661,6 @@ theorem affine_dividedPower_specialization (F : MarkedDiagram N V p) (_hF : F.Is
     ∃ E : RelativeCech p twisted, Nonempty (K ≅ affineComplex E.rings) ∧
       Nonempty ((ModuleCat.uliftFunctor.{u+1,u} D).mapDerivedCategory.obj (affineComplex E.rings) ≅
         crystallineSections p γ fibre hp) := by sorry
-
-/-- Paper: Theorem 5.4.1, p. 31. Sections of the Hodge–Tate cohomology
-sheaves on a smooth formal affine, with the dual conormal in degree j.
-Continuous forms are the completed base change of the algebraic forms. -/
-theorem affine_hodgeTate (D : MarkedDiagram (G := G) (R := R) N V p) (_hD : D.IsAdamsDiagonal) (j : ℕ) :
-    let K := affineComplex (@MarkedDiagram.algebras A _ G R rRing rAlgebra N V p D)
-    letI : Algebra A₀ C := (completedResidue G p).toAlgebra
-    let Ωj : Type u := TensorProduct A₀ C (⋀[R]^j (KaehlerDifferential A₀ R))
-    let L := linePower (ModuleCat.of C (Ideal.Cotangent J)) (-(j : ℤ))
-    Nonempty (((AdicCompletion (pIdeal C) Ωj) ⊗[C] L) ≃ₗ[C]
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} C) (j : ℤ)).obj ((scalarExtension π).obj K) : ModuleCat.{u} C)) := by sorry
-
-/-- Paper: §5.4, p. 32. The completed de Rham comparison extends prismatic
-coefficients along π ∘ φ. The underlying formal affine is the Adams pullback,
-whose algebraic smooth model uses σₚ. -/
-theorem affine_deRham (D : MarkedDiagram (G := G) (R := R) N V p) (_hD : D.IsAdamsDiagonal) :
-    let K := affineComplex (@MarkedDiagram.algebras A _ G R rRing rAlgebra N V p D)
-    letI : Algebra A₀ C := (completedResidue G p).toAlgebra
-    let T : Type u := TensorProduct A₀ C R
-    Nonempty ((pComp C).obj ((scalarExtension ((Ideal.Quotient.mk J).comp (completedFrobenius p N))).obj K) ≅
-      (pComp C).obj (DerivedCategory.Q.obj
-        ((KaehlerDifferential.deRhamComplex C T).extend ComplexShape.embeddingUpNat))) := by sorry
 
 end Affine
 
@@ -769,15 +735,6 @@ structure LaurentChart where
   frob : laurent ⟶ laurent
   frob_loc (a : SimplexCategory) (x : charts.obj a) :
     (frob.app a).hom (loc a x) = loc a (@DeltaRing.frobenius p.val _ _ _ (stage a).delta x)
-
-/-- Paper: Theorem 5.5.1, p. 32. Prismatic base change on an affine
-supplies the bounded-prism pushouts and the localized Frobenius diagram. -/
-theorem laurentChart_exists (hD : D.IsCechAlexander) :
-    let m := Ideal.span {(p.val : B'), T.e}
-    ∃ L : LaurentChart T D,
-      Nonempty (affineComplex L.charts ≅
-        (completionFunctor m (Submodule.fg_span ((Set.finite_singleton _).insert _))).obj
-          ((scalarExtension (algebraMap (CompletedBase G p) B')).obj (affineComplex D.algebras))) := by sorry
 
 /-- Paper: Equation (5.5.1), p. 32. The two-term free resolution of ℤ/m
 makes derived reduction a cone. The second cone, shifted by −1, takes

@@ -1,7 +1,5 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7e_NormalizedProducts
-public import Masullo.ArithmeticDeformations.II.Sec7i_Diagonal
-public import Masullo.ArithmeticDeformations.II.Sec7i_Complete
+public import Masullo.PartI.Chapter3.EtaleDescent.Global.BarCovers_Imports
 
-/-! Proof-only imports for the comparison of bars on affine covers in ADII §7.3. -/
+/-! Compatibility import for étale descent in §I.3.2.1. -/

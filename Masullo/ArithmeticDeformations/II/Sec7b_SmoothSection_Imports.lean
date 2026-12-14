@@ -1,5 +1,5 @@
 module
 
-public import StacksFrontier.RingTheory.Smooth.Lifting
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.SmoothSection_Imports
 
-/-! Proof-only import for lifting through nil ideals in ADII §7. -/
+/-! Compatibility import for the Taylor model in §I.1.7.2. -/
