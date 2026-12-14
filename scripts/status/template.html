@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arithmetic Deformations · Lean formalization status</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<style>
+:root{
+  --done:#4fae6c; --partial:#a8dcb5; --open:#f3d98b; --none:#ffffff;
+  --ink:#1c2430; --muted:#5d6878; --line:#d8dde5; --bg:#f6f7f9; --card:#fff;
+  --uses:#2563eb; --usedby:#d9480f; --accent:#1f6f43;
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:#1d5fa8;text-decoration:none} a:hover{text-decoration:underline}
+header{background:#14281d;color:#eef5f0;padding:22px 28px 18px}
+header h1{margin:0 0 4px;font-size:22px;font-weight:650;letter-spacing:.2px}
+header .sub{color:#b9cfc1;font-size:13px}
+header .sub a{color:#d6efe0}
+main{max-width:1240px;margin:0 auto;padding:18px 20px 60px}
+h2{font-size:17px;margin:30px 0 10px;font-weight:650}
+h2 .hint{font-weight:400;color:var(--muted);font-size:13px;margin-left:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.card .v{font-size:24px;font-weight:650;margin-top:2px}
+.card .s{font-size:12px;color:var(--muted)}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:10px}
+.hero .top{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.hero .big{font-size:30px;font-weight:700;color:var(--accent)}
+.bar{display:flex;height:16px;border-radius:5px;overflow:hidden;background:#eef0f3;border:1px solid #cfd5dd}
+.bar>span{display:block;height:100%}
+.hero .bar{height:26px;margin:10px 0 8px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #b8c0cc;vertical-align:-2px;margin-right:5px}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:6px 10px;border-bottom:1px solid #edf0f4;text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:600;background:#fafbfc}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.part td{background:#f1f5f2;font-weight:650;font-size:12.5px;color:#2d4636}
+tr.ch{cursor:pointer} tr.ch:hover td{background:#f7faf8}
+.note{background:#fffbea;border:1px solid #efe1a6;border-radius:8px;padding:10px 12px;font-size:13px;color:#5b4b12;margin:10px 0}
+/* ---- map ---- */
+.controls{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px 10px 0 0;padding:9px 12px;font-size:13px}
+.controls input[type=search]{padding:5px 9px;border:1px solid #c9d0da;border-radius:6px;width:260px;font-size:13px}
+#mapwrap{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow-x:auto;padding:6px 0 14px}
+#map{position:relative;margin:0 auto}
+#map svg{position:absolute;left:0;top:0;pointer-events:none}
+.band{position:absolute;left:12px;font-weight:650;font-size:13px;color:#2d4636;border-bottom:2px solid #cfe3d6;padding-bottom:2px}
+.colhead{position:absolute;font-size:12px;color:var(--muted);line-height:1.25;max-height:31px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.colhead b{color:var(--ink)}
+.box{position:absolute;border:1.5px solid #8a96a6;border-radius:7px;cursor:pointer;overflow:hidden;background:#fff;
+     transition:box-shadow .12s,opacity .12s,border-color .12s}
+.box .fill{position:absolute;inset:0;z-index:0}
+.box .in{position:relative;z-index:1;padding:4px 7px;display:flex;flex-direction:column;height:100%}
+.box .row1{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.box .id{font-weight:700;font-size:12px}
+.box .cnt{font-size:11px;color:#28323f;font-variant-numeric:tabular-nums;white-space:nowrap}
+.box .t{font-size:11px;line-height:1.2;color:#253040;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.box.empty{border-style:dashed;border-color:#b9c1cc;cursor:default}
+.box.empty .t,.box.empty .id{color:#8b95a3}
+.box:hover{box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.box.sel{border-color:#111;box-shadow:0 0 0 2px #111}
+.box.dim{opacity:.35}
+.box.huses{border-color:var(--uses);box-shadow:0 0 0 2px var(--uses)}
+.box.husedby{border-color:var(--usedby);box-shadow:0 0 0 2px var(--usedby)}
+.box.hit{box-shadow:0 0 0 3px #7c3aed}
+.star{color:#b7791f;font-size:11px}
+/* ---- drawer ---- */
+#drawer{position:fixed;top:0;right:0;width:min(600px,100%);height:100%;background:#fff;border-left:1px solid var(--line);
+  box-shadow:-6px 0 24px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .18s;z-index:20;display:flex;flex-direction:column}
+#drawer.open{transform:none}
+#drawer .dh{padding:14px 18px 10px;border-bottom:1px solid var(--line)}
+#drawer .dh h3{margin:0 0 4px;font-size:16px}
+#drawer .db{overflow-y:auto;padding:8px 18px 40px;flex:1}
+#drawer .close{float:right;border:0;background:#eef0f3;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0}
+.chip{font-size:11.5px;padding:1px 7px;border-radius:10px;border:1px solid #cdd4dd;background:#f6f8fa;cursor:pointer}
+.chip.u{border-color:#9fb8ef;background:#eef3fe} .chip.b{border-color:#f3b89c;background:#fff3ec}
+.item{border-bottom:1px solid #eef0f3;padding:7px 0}
+.item.nr{opacity:.78}
+.item .ih{display:flex;gap:8px;align-items:baseline;cursor:pointer}
+.dot{flex:none;width:11px;height:11px;border-radius:50%;border:1px solid #9aa4b2;margin-top:3px}
+.item .num{font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.item .kind{color:var(--muted);white-space:nowrap}
+.item .meta{font-size:12px;color:var(--muted);margin:2px 0 0 19px}
+.item .det{display:none;margin:6px 0 2px 19px;font-size:12.5px}
+.item.x .det{display:block}
+.det .blk{margin:6px 0}
+.det .lab{font-weight:600;font-size:12px;color:#3c4757}
+.decls{max-height:260px;overflow:auto;border:1px solid #eef0f3;border-radius:6px;margin-top:3px}
+.decls div{display:flex;justify-content:space-between;gap:8px;padding:2px 7px;font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;border-bottom:1px solid #f4f5f7}
+.decls .st{flex:none;font-family:inherit}
+.st-c{color:#1f7a3f}.st-o{color:#b42318}.st-d{color:#b54708}.st-l{color:#6941c6}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:9px;margin-left:4px;white-space:nowrap}
+.tag.aud{background:#fdf3d7;color:#7a5a00;border:1px solid #ecd28b}
+.tag.warn{background:#fff1f0;color:#a8071a;border:1px solid #ffccc7}
+.tag.scope{background:#eef3fe;color:#1d4ed8;border:1px solid #c7d7fb}
+.small{font-size:12px;color:var(--muted)}
+ul.meth{padding-left:20px} ul.meth li{margin:4px 0}
+code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#f1f3f6;padding:0 4px;border-radius:4px}
+.katex{font-size:1em}
+</style>
+</head>
+<body>
+<header>
+  <h1>Arithmetic Deformations of Crystalline Cohomology — Lean formalization status</h1>
+  <div class="sub" id="sub"></div>
+</header>
+<main>
+  <div class="hero" id="hero"></div>
+  <div class="cards" id="cards"></div>
+
+  <h2>Section map <span class="hint">Boxes are sections of the book; green fill is the share of numbered results formalized. Arrows run from a section to the sections whose statements or proofs cite it. Hover to trace, click for details.</span></h2>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search results (e.g. II.3.7.1.2, Kronecker, crystal)…">
+    <label><input type="checkbox" id="showAll" checked> show all arrows</label>
+    <label><input type="checkbox" id="crossOnly"> cross-chapter only</label>
+    <label>min. citations per arrow <input type="range" id="minW" min="1" max="8" value="1" style="vertical-align:middle"> <span id="minWv">1</span></label>
+    <span class="legend"><span><span class="sw" style="background:var(--uses);border-color:var(--uses)"></span>uses</span><span><span class="sw" style="background:var(--usedby);border-color:var(--usedby)"></span>used by</span></span>
+  </div>
+  <div id="mapwrap"><div class="legend" style="padding:4px 14px 6px" id="maplegend"></div><div id="map"></div></div>
+
+  <h2>Progress by chapter <span class="hint">Numbered results only (theorems, propositions, lemmas, corollaries)</span></h2>
+  <table id="chtable"></table>
+
+  <h2>The Lean library</h2>
+  <div class="cards" id="leancards"></div>
+  <h2 style="font-size:15px">Code by area <span class="hint">Namespaces still follow the earlier papers; the arrows show where each one landed in the book</span></h2>
+  <table id="areatable"></table>
+
+  <h2>How this is computed</h2>
+  <div id="method"></div>
+</main>
+<aside id="drawer"><div class="dh" id="dh"></div><div class="db" id="db"></div></aside>
+
+<script>
+const D = /*__DATA__*/null;
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+const $ = s => document.querySelector(s);
+const fmt = n => (n||0).toLocaleString('en-US');
+const pct = (a,b) => b ? Math.round(100*a/b) : 0;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ST = {
+  done:   {label:'Formalized — every linked Lean declaration gap-free', short:'Formalized', color:'var(--done)'},
+  partial:{label:'Partially formalized — some linked declarations gap-free', short:'Partial', color:'var(--partial)'},
+  open:   {label:'Stated in Lean — proofs incomplete', short:'Stated only', color:'var(--open)'},
+  none:   {label:'No Lean counterpart', short:'Not formalized', color:'var(--none)'},
+};
+const ORDER = ['done','partial','open','none'];
+const DST = {'No gap found':['c','gap-free'], 'Open here':['o','open here'], 'Depends on a gap':['d','depends on a gap'], 'Literature assumption':['l','literature assumption']};
+const BR = D.git.branch && D.git.branch !== 'HEAD' ? D.git.branch : 'main';
+const gh = (path, l1, l2) => `${D.repo}/blob/${BR}/${path}` + (l1 ? `#L${l1}` + (l2 && l2 !== l1 ? `-L${l2}` : '') : '');
+const PARTS = {I:'Part I · Global q-crystalline cohomology', II:'Part II · Global prismatic cohomology', III:'Part III · Global Lubin–Tate structures', IV:'Part IV · Arithmetic crystals', A:'Appendices', B:'Appendices'};
+
+// ------- tiny TeX renderer for titles -------
+function tex(s){
+  s = String(s ?? '');
+  const parts = s.split(/(\$[^$]+\$)/g);
+  return parts.map(p => {
+    if (p.length > 1 && p[0] === '$' && p.endsWith('$')) {
+      const src = p.slice(1, -1);
+      if (window.katex) { try { return katex.renderToString(src, {throwOnError:false}); } catch(e){} }
+      return '<i>' + esc(src.replace(/\\(mathbf|mathrm|mathcal|operatorname|bm)\{([^}]*)\}/g,'$2').replace(/\\zeta/g,'ζ').replace(/\\geq/g,'≥').replace(/\\leq/g,'≤').replace(/\\lambda/g,'λ').replace(/\\Lambda/g,'Λ').replace(/\\infty/g,'∞').replace(/\\[a-zA-Z]+/g,'').replace(/[{}]/g,'')) + '</i>';
+    }
+    return esc(p.replace(/\\'e/g,'é').replace(/\\'E/g,'É').replace(/---/g,'—').replace(/--/g,'–'));
+  }).join('');
+}
+
+const S = D.summary, items = D.items;
+const byNum = {}; items.forEach(i => { if (i.number) byNum[i.number] = i; });
+const secById = {}; D.sections.forEach(s => secById[s.id] = s);
+const secOf = n => { const p = n.split('.'); return (p[0]==='A'||p[0]==='B') ? p.slice(0,2).join('.') : p.slice(0,3).join('.'); };
+function stackBar(c, total, cls=''){
+  return `<div class="bar ${cls}">` + ORDER.filter(k=>k!=='none').map(k => c[k] ? `<span style="width:${100*c[k]/total}%;background:${ST[k].color}" title="${ST[k].short}: ${c[k]}"></span>` : '').join('') + '</div>';
+}
+
+// ------- header & hero -------
+$('#sub').innerHTML = `Manuscript by Alessandro Maria Masullo (revised 13 December 2026) · repository <a href="${D.repo}">${D.repo.replace('https://github.com/','')}</a> @ <code style="background:#24412f;color:#d6efe0">${esc(D.git.head)}</code> · generated ${esc(D.generated.replace('T',' '))} · <a href="${gh('paper/Arithmetic-Deformations-Complete.pdf')}">PDF</a> · <a href="${gh('docs/Complete/README.md')}">reader’s guide</a>`;
+const fin = (S.done||0), part = (S.partial||0);
+$('#hero').innerHTML = `
+  <div class="top"><span class="big">${fin} / ${S.results}</span>
+  <span>numbered results formalized with no gaps found, plus <b>${part}</b> partially formalized and <b>${S.open||0}</b> stated in Lean with incomplete proofs.
+  <b>${S.none||0}</b> have no Lean counterpart.</span></div>
+  ${stackBar(S, S.results)}
+  <div class="legend">${ORDER.map(k=>`<span><span class="sw" style="background:${ST[k].color}"></span>${ST[k].label} <b>${S[k]||0}</b> (${pct(S[k]||0,S.results)}%)</span>`).join('')}</div>
+  <div class="note" style="margin-bottom:0">“Formalized” is measured on the Lean statements, most of which were written against the <i>earlier papers</i> (ADI–ADIV, GB) and later mapped onto the book.
+  A gap-free proof may cover only part of the printed result, so read the <span class="tag scope">scope</span> notes. Only the <b>${S.audited}</b> comparator statements <span class="star">★</span> have a kernel and axiom audit, and those cover a precise slice of each result too.</div>`;
+
+$('#maplegend').innerHTML = ORDER.map(k=>`<span><span class="sw" style="background:${ST[k].color}"></span>${ST[k].short}</span>`).join('') +
+  `<span>Box label <b>a+b/n</b>: a formalized and b partial out of n numbered results</span><span><span class="star">★</span> audited comparator statement</span><span>dashed: no numbered results</span>`;
+const L = D.lean, LT = L.totals, K = L.kinds, DS = D.decl_status;
+$('#cards').innerHTML = [
+  ['Book results', fmt(S.results), `${S.items} items in total, incl. ${fmt(S.nonresult_kinds.Definition||0)} definitions`],
+  ['With earlier-paper link', fmt(S.with_earlier), `${pct(S.with_earlier,S.results)}% of results map to ADI–ADIV`],
+  ['Audited statements ★', S.audited, 'kernel + axiom checked targets'],
+  ['Lean lines', fmt(LT.lines), `${fmt(LT.code)} code lines in ${fmt(LT.files)} files`],
+  ['Lean theorems', fmt(K.theorem), `plus ${fmt(K.def)} definitions`],
+  ['sorry', fmt(LT.sorry), `in ${L.sorry_files.length} files`],
+].map(c => `<div class="card"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><div class="s">${c[2]}</div></div>`).join('');
+
+// ------- map -------
+const BANDS = [['I.1','I.2','I.3'],['II.1','II.2','II.3'],['III.1','III.2','III.3','III.4'],['IV.1','IV.2','A','B']];
+const BAND_TITLES = [PARTS.I, PARTS.II, PARTS.III, 'Part IV · Arithmetic crystals  ·  Appendices A–B'];
+const chTitle = {}; D.chapters.forEach(c => chTitle[c.id] = c.title);
+const COLW = 290, BOXW = 232, BOXH = 50, GAP = 10, PAD = 14;
+const pos = {};
+let y = 10, mapH = 0;
+const mapEl = $('#map');
+let html = '';
+BANDS.forEach((band, bi) => {
+  html += `<div class="band" style="top:${y}px;width:${COLW*4-10}px">${esc(BAND_TITLES[bi])}</div>`;
+  y += 30;
+  let maxRows = 0;
+  band.forEach((ch, ci) => {
+    const x = PAD + ci * COLW;
+    const t = chTitle[ch] || '';
+    html += `<div class="colhead" title="${esc(ch+' · '+t)}" style="left:${x}px;top:${y}px;width:${BOXW}px"><b>${ch}</b> · ${tex(t)}</div>`;
+    const secs = D.sections.filter(s => s.chapter === ch);
+    secs.forEach((s, r) => { pos[s.id] = {x, y: y + 40 + r*(BOXH+GAP), band: bi, col: ci, row: r}; });
+    maxRows = Math.max(maxRows, secs.length);
+  });
+  y += 40 + maxRows*(BOXH+GAP) + 16;
+});
+mapH = y;
+const mapW = PAD + COLW*4;
+mapEl.style.width = mapW + 'px'; mapEl.style.height = mapH + 'px';
+
+D.sections.forEach(s => {
+  const p = pos[s.id]; if (!p) return;
+  const n = s.n_results;
+  let fill = '#fff';
+  if (n) {
+    const a = 100*s.done/n, b = a + 100*s.partial/n, c = b + 100*s.open/n;
+    fill = `linear-gradient(to right, var(--done) 0 ${a}%, var(--partial) ${a}% ${b}%, var(--open) ${b}% ${c}%, #fff ${c}% 100%)`;
+  }
+  const stars = s.audited ? `<span class="star" title="${s.audited} audited comparator statement(s)">${'★'.repeat(s.audited)}</span> ` : '';
+  const cnt = n ? `${stars}${s.done}${s.partial?'+'+s.partial:''}/${n}` : (s.n_items ? `${s.n_items} items` : '');
+  const tip = n ? `${s.id} ${s.title}\n${n} numbered results: ${s.done} formalized, ${s.partial} partial, ${s.open} stated only, ${s.none} not formalized` : `${s.id} ${s.title}\nNo numbered results`;
+  html += `<div class="box ${n||s.n_items?'':'empty'}" data-sec="${s.id}" title="${esc(tip)}" style="left:${p.x}px;top:${p.y}px;width:${BOXW}px;height:${BOXH}px">
+    <div class="fill" style="background:${fill}"></div>
+    <div class="in"><div class="row1"><span class="id">${s.id}</span><span class="cnt">${cnt}</span></div><div class="t">${tex(s.title)}</div></div></div>`;
+});
+mapEl.innerHTML = `<svg width="${mapW}" height="${mapH}" id="svg"><defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a6676"/></marker>
+  <marker id="ahU" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+  <marker id="ahB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9480f"/></marker>
+  </defs><g id="edges"></g></svg>` + html;
+
+function edgePath(a, b){
+  const A = pos[a], B = pos[b];
+  const ay = A.y + BOXH/2, by = B.y + BOXH/2;
+  if (A.band === B.band && A.col === B.col) {           // same chapter: arc on the right
+    const x = A.x + BOXW, off = Math.min(52, 12 + 7*Math.abs(A.row - B.row));
+    return `M${x},${ay} C${x+off},${ay} ${x+off},${by} ${x+2},${by}`;
+  }
+  if (A.band === B.band) {                               // same band, other column
+    const fwd = B.col > A.col;
+    const x1 = fwd ? A.x + BOXW : A.x, x2 = fwd ? B.x - 2 : B.x + BOXW + 2;
+    const dx = Math.max(30, Math.abs(x2 - x1)/2) * (fwd ? 1 : -1);
+    return `M${x1},${ay} C${x1+dx},${ay} ${x2-dx},${by} ${x2},${by}`;
+  }
+  const down = B.y > A.y;                                // across bands
+  const x1 = A.x + BOXW*0.5 + (B.col - A.col)*12, x2 = B.x + BOXW*0.5 + (A.col - B.col)*12;
+  const y1 = down ? A.y + BOXH : A.y, y2 = down ? B.y - 2 : B.y + BOXH + 2;
+  const dy = Math.max(40, Math.abs(y2 - y1)/3) * (down ? 1 : -1);
+  return `M${x1},${y1} C${x1},${y1+dy} ${x2},${y2-dy} ${x2},${y2}`;
+}
+const usesOf = {}, usedBy = {};
+D.edges.forEach(([a,b,w]) => { (usesOf[b] ||= []).push([a,w]); (usedBy[a] ||= []).push([b,w]); });
+
+let focus = null, selected = null;
+function drawEdges(){
+  const showAll = $('#showAll').checked, cross = $('#crossOnly').checked, minW = +$('#minW').value;
+  const f = focus || selected;
+  let out = '';
+  D.edges.forEach(([a,b,w]) => {
+    if (!pos[a] || !pos[b] || w < minW) return;
+    if (cross && secById[a].chapter === secById[b].chapter) return;
+    let cls = null;
+    if (f) { if (b === f) cls = 'U'; else if (a === f) cls = 'B'; }
+    if (!cls && f) { if (showAll) out += `<path d="${edgePath(a,b)}" fill="none" stroke="#9aa4b2" stroke-opacity=".07" stroke-width="1"/>`; return; }
+    if (!cls && !showAll) return;
+    const sw = (1 + Math.log2(w)*0.9).toFixed(2);
+    if (cls === 'U') out += `<path d="${edgePath(a,b)}" fill="none" stroke="#2563eb" stroke-opacity=".9" stroke-width="${+sw+0.6}" marker-end="url(#ahU)"><title>${a} → ${b}: ${w} citation(s)</title></path>`;
+    else if (cls === 'B') out += `<path d="${edgePath(a,b)}" fill="none" stroke="#d9480f" stroke-opacity=".9" stroke-width="${+sw+0.6}" marker-end="url(#ahB)"/>`;
+    else out += `<path d="${edgePath(a,b)}" fill="none" stroke="#5a6676" stroke-opacity=".22" stroke-width="${sw}" marker-end="url(#ah)"/>`;
+  });
+  $('#edges').innerHTML = out;
+  document.querySelectorAll('.box').forEach(el => {
+    const s = el.dataset.sec;
+    el.classList.toggle('huses', !!f && (usesOf[f]||[]).some(([a,w]) => a === s && w >= minW));
+    el.classList.toggle('husedby', !!f && (usedBy[f]||[]).some(([b,w]) => b === s && w >= minW));
+    el.classList.toggle('dim', !!f && s !== f && !el.classList.contains('huses') && !el.classList.contains('husedby'));
+    el.classList.toggle('sel', s === selected);
+  });
+}
+['showAll','crossOnly','minW'].forEach(id => $('#'+id).addEventListener('input', () => { $('#minWv').textContent = $('#minW').value; drawEdges(); }));
+document.querySelectorAll('.box').forEach(el => {
+  el.addEventListener('mouseenter', () => { focus = el.dataset.sec; drawEdges(); });
+  el.addEventListener('mouseleave', () => { focus = null; drawEdges(); });
+  el.addEventListener('click', () => openSection(el.dataset.sec));
+});
+drawEdges();
+
+// ------- drawer -------
+function itemRow(i){
+  const st = i.result ? i.status : (i.n_decls ? i.status : null);
+  const dot = st ? `<span class="dot" style="background:${ST[st].color}" title="${ST[st].label}"></span>` : `<span class="dot" style="background:#f4f5f7;border-style:dashed" title="not a numbered result"></span>`;
+  const tags = (i.audited ? `<span class="tag aud" title="${esc(i.audited)}">★ audited</span>` : '') +
+               (i.claim_open ? `<span class="tag warn" title="${esc(i.claim_open)}">main claim open</span>` : '') +
+               (i.scope ? `<span class="tag scope">scope</span>` : '');
+  const meta = [];
+  if (i.page) meta.push(`p. ${i.page}`);
+  if (i.earlier.length) meta.push('earlier: ' + i.earlier.map(esc).join(', '));
+  if (i.n_decls) meta.push(`Lean: ${i.n_clear}/${i.n_decls} declarations gap-free`);
+  let det = '';
+  if (i.audited) det += `<div class="blk"><span class="lab">Comparator target</span> <code>${esc(i.audited)}</code> in <a href="${gh('Main.lean')}">Main.lean</a> (statement in <a href="${gh('Statements.lean')}">Statements.lean</a>)</div>`;
+  if (i.claim_open) det += `<div class="blk"><span class="lab">Why partial:</span> ${esc(i.claim_open)}</div>`;
+  if (i.main.length) det += `<div class="blk"><span class="lab">Main statements</span>` + i.main.map(m => `<div>• ${esc(m[0])} — <code>${esc(m[1])}</code> <span class="st-${(DST[m[2]]||['o'])[0]}">${esc((DST[m[2]]||[0,m[2]])[1])}</span></div>`).join('') + `</div>`;
+  if (i.scope) det += `<div class="blk"><span class="lab">Lean statements cover:</span> ${esc(i.scope.lean)}<br><span class="lab">Differences from the printed statement:</span> ${esc(i.scope.compare)}</div>`;
+  if (i.uses.length) det += `<div class="blk"><span class="lab">Cites</span><div class="chips">${i.uses.map(u => `<span class="chip" data-goto="${u}">${u}</span>`).join('')}</div></div>`;
+  if (i.tex) det += `<div class="blk"><a href="${gh('paper/Arithmetic-Deformations-Complete.tex', i.tex[0], i.tex[1])}">TeX source</a> · <a href="${gh('docs/Complete/'+i.chapter+'.md')}">chapter guide</a></div>`;
+  if (i.decls.length) det += `<div class="blk"><span class="lab">Linked Lean declarations (${i.decls.length})</span><div class="decls">` +
+     i.decls.map(d => { const s = DST[d[3]] || ['o', d[3]]; return `<div><a href="${gh(D.files[d[1]], d[2])}" title="via ${esc(d[4].join(', '))}">${esc(d[0])}</a><span class="st st-${s[0]}">${s[1]}</span></div>`; }).join('') + `</div></div>`;
+  return `<div class="item ${i.result?'':'nr'}" id="it-${esc(i.number||'')}"><div class="ih">${dot}<span class="num">${esc(i.number||'—')}</span><span class="kind">${esc(i.kind)}</span><span>${tex(i.title)} ${tags}</span></div>
+    <div class="meta">${meta.join(' · ')}</div>${det ? `<div class="det">${det}</div>` : ''}</div>`;
+}
+function wireDrawer(){
+  document.querySelectorAll('#db .ih').forEach(h => h.addEventListener('click', () => h.parentElement.classList.toggle('x')));
+  document.querySelectorAll('#drawer [data-goto]').forEach(c => c.addEventListener('click', e => { e.stopPropagation(); gotoItem(c.dataset.goto); }));
+  document.querySelectorAll('#drawer [data-sec]').forEach(c => c.addEventListener('click', e => { e.stopPropagation(); openSection(c.dataset.sec); }));
+  $('#drawer .close').addEventListener('click', closeDrawer);
+}
+function openSection(id, scrollTo){
+  const s = secById[id]; if (!s) return;
+  selected = id; drawEdges();
+  const its = items.filter(i => i.number && secOf(i.number) === id);
+  const uses = (usesOf[id]||[]).sort((x,y)=>y[1]-x[1]), by = (usedBy[id]||[]).sort((x,y)=>y[1]-x[1]);
+  $('#dh').innerHTML = `<button class="close">close ✕</button><h3>${id} · ${tex(s.title)}</h3>
+    <div class="small">${PARTS[id.split('.')[0]]} · chapter ${s.chapter} · ${tex(chTitle[s.chapter]||'')}</div>
+    ${s.n_results ? `<div style="margin:8px 0 4px">${stackBar(s, s.n_results)}</div><div class="small">${s.n_results} numbered results: <b>${s.done}</b> formalized · <b>${s.partial}</b> partial · <b>${s.open}</b> stated only · <b>${s.none}</b> not formalized · ${s.n_items} items in all</div>` : `<div class="small">No numbered results in this section.</div>`}
+    ${uses.length ? `<div class="chips"><span class="small">uses:</span>${uses.map(([a,w]) => `<span class="chip u" data-sec="${a}" title="${w} citation(s)">${a}</span>`).join('')}</div>` : ''}
+    ${by.length ? `<div class="chips"><span class="small">used by:</span>${by.map(([b,w]) => `<span class="chip b" data-sec="${b}" title="${w} citation(s)">${b}</span>`).join('')}</div>` : ''}
+    <div class="small"><a href="${gh('paper/Arithmetic-Deformations-Complete.tex', s.tex_line)}">TeX</a> · click an item for its Lean declarations</div>`;
+  $('#db').innerHTML = its.map(itemRow).join('') || '<p class="small">Nothing indexed here.</p>';
+  $('#drawer').classList.add('open'); wireDrawer();
+  if (scrollTo) { const el = document.getElementById('it-'+scrollTo); if (el) { el.classList.add('x'); el.scrollIntoView({block:'center'}); el.style.background='#f4efff'; } }
+  else $('#db').scrollTop = 0;
+}
+function gotoItem(n){ openSection(secOf(n), n); }
+function closeDrawer(){ $('#drawer').classList.remove('open'); selected = null; drawEdges(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+window.statusTracker = {openSection, gotoItem};
+if (location.hash.length > 1) { const h = decodeURIComponent(location.hash.slice(1)); if (secById[h]) openSection(h); else if (byNum[h]) gotoItem(h); }
+
+// ------- search -------
+$('#q').addEventListener('input', () => {
+  const q = $('#q').value.trim().toLowerCase();
+  document.querySelectorAll('.box').forEach(b => b.classList.remove('hit'));
+  if (q.length < 2) { if (!selected) $('#drawer').classList.remove('open'); return; }
+  const hits = items.filter(i => i.number && ((i.number.toLowerCase().startsWith(q)) || i.title.toLowerCase().includes(q) || i.earlier.some(e => e.toLowerCase().includes(q))));
+  const secs = new Set(hits.map(i => secOf(i.number)));
+  document.querySelectorAll('.box').forEach(b => b.classList.toggle('hit', secs.has(b.dataset.sec)));
+  $('#dh').innerHTML = `<button class="close">close ✕</button><h3>Search: “${esc(q)}”</h3><div class="small">${hits.length} matching items in ${secs.size} sections</div>`;
+  $('#db').innerHTML = hits.slice(0, 200).map(itemRow).join('');
+  $('#drawer').classList.add('open'); wireDrawer();
+});
+
+// ------- chapter table -------
+let t = `<tr><th>Chapter</th><th class="n">Pages</th><th class="n">Results</th><th style="width:34%">Progress</th><th class="n">Formalized</th><th class="n">Partial</th><th class="n">Stated only</th><th class="n">Not formalized</th><th class="n">Lean decls</th></tr>`;
+let lastPart = null;
+const tot = {done:0,partial:0,open:0,none:0,n:0,d:0};
+D.chapters.forEach(c => {
+  const p = PARTS[c.part];
+  if (p !== lastPart) { t += `<tr class="part"><td colspan="9">${esc(p)}</td></tr>`; lastPart = p; }
+  const secs = D.sections.filter(s => s.chapter === c.id);
+  const agg = {done:0,partial:0,open:0,none:0,n:0,d:0};
+  secs.forEach(s => { agg.done+=s.done; agg.partial+=s.partial; agg.open+=s.open; agg.none+=s.none; agg.n+=s.n_results; agg.d+=s.n_decls; });
+  Object.keys(tot).forEach(k => tot[k] += agg[k]);
+  const pages = items.filter(i => i.chapter === c.id && i.page).map(i => i.page);
+  t += `<tr class="ch" data-first="${secs.find(s=>s.n_results)?.id || secs[0]?.id}"><td><b>${c.id}</b> · ${tex(c.title)}</td><td class="n">${pages.length ? Math.min(...pages)+'–'+Math.max(...pages) : ''}</td><td class="n">${agg.n}</td>
+    <td>${agg.n ? stackBar(agg, agg.n) : ''}</td><td class="n">${agg.done}</td><td class="n">${agg.partial}</td><td class="n">${agg.open}</td><td class="n">${agg.none}</td><td class="n">${fmt(agg.d)}</td></tr>`;
+});
+t += `<tr class="part"><td>Total</td><td></td><td class="n">${tot.n}</td><td>${stackBar(tot, tot.n)}</td><td class="n">${tot.done}</td><td class="n">${tot.partial}</td><td class="n">${tot.open}</td><td class="n">${tot.none}</td><td class="n"></td></tr>`;
+$('#chtable').innerHTML = t;
+document.querySelectorAll('tr.ch').forEach(r => r.addEventListener('click', () => { openSection(r.dataset.first); document.querySelector(`.box[data-sec="${r.dataset.first}"]`)?.scrollIntoView({block:'center', behavior:'smooth'}); }));
+
+// ------- Lean -------
+$('#leancards').innerHTML = [
+  ['Lean files', fmt(LT.files), `under Masullo/ plus 3 comparator files`],
+  ['Lines', fmt(LT.lines), `${fmt(LT.code)} code · ${fmt(LT.comment)} comment · ${fmt(LT.blank)} blank`],
+  ['theorem / lemma', fmt(K.theorem), 'declarations'],
+  ['def / abbrev', fmt((K.def||0)+(K.abbrev||0)), `${fmt((K.structure||0)+(K.class||0)+(K.inductive||0))} structures/classes/inductives · ${fmt(K.instance)} instances`],
+  ['sorry', fmt(LT.sorry), `${L.sorry_files.length} files · ${fmt(K.standard_result||0)} literature axiom(s)`],
+  ['Linked to the book', fmt(D.n_cited_decls), `${fmt(DS['No gap found'])} gap-free · ${fmt(DS['Open here'])} open · ${fmt(DS['Depends on a gap'])} depend on a gap · ${fmt(DS['Literature assumption']||0)} literature`],
+].map(c => `<div class="card"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><div class="s">${c[2]}</div></div>`).join('');
+const maxLines = Math.max(...Object.values(L.areas).map(a => a.lines));
+$('#areatable').innerHTML = `<tr><th>Area</th><th class="n">Files</th><th class="n">Lines</th><th style="width:26%"></th><th class="n">Theorems</th><th class="n">Defs</th><th class="n">sorry</th></tr>` +
+  Object.entries(L.areas).map(([k,a]) => `<tr><td>${esc(k)}</td><td class="n">${fmt(a.files)}</td><td class="n">${fmt(a.lines)}</td>
+  <td><div class="bar" style="height:10px"><span style="width:${100*a.lines/maxLines}%;background:#7aa58a"></span></div></td>
+  <td class="n">${fmt(a.theorem)}</td><td class="n">${fmt((a.def||0)+(a.abbrev||0))}</td><td class="n">${fmt(a.sorry||0)}</td></tr>`).join('');
+
+// ------- methodology -------
+const ov = Object.entries(D.overrides).map(([k,v]) => `<li><b>${k}</b> — ${esc(v)}</li>`).join('');
+$('#method').innerHTML = `<ul class="meth">
+<li><b>Book items.</b> The ${S.items} items and ${S.results} numbered results (theorems, propositions, lemmas, corollaries) come from the reader’s guide <a href="${gh('docs/Complete/README.md')}">docs/Complete</a> and <a href="${gh('docs/Concordance/complete.tsv')}">complete.tsv</a>. The builder recomputes the numbering from the TeX source and gets ${D.tex_check.n_mismatch} mismatches against the guide.</li>
+<li><b>Lean declarations linked to a result.</b> These are the declarations that cite the result’s book number directly, the declarations that cite the matching earlier-paper result (ADI–ADIV, GB) in the concordance, and the main statements listed in <a href="${gh('docs/Complete/PRIORITIES.md')}">PRIORITIES.md</a>.</li>
+<li><b>Gap status</b> comes from the dependency scan recorded in the guides at source revision <code>${esc(D.git.source_revision)}</code>. ${D.git.hash_bad === 0 ? `All ${fmt(D.git.hash_ok)} Lean files still match <code>LEAN_SOURCE_SHA256</code>, so the scan describes the current code.` : `<b>${D.git.hash_bad} files have changed since the scan</b> (${D.git.hash_ok} unchanged), so the statuses may be stale.`} A <code>sorry</code> or a cited literature assumption counts as a gap.</li>
+<li><b>Status of a result.</b> <i>Formalized</i>: at least one linked declaration, and every linked declaration is gap-free. <i>Partial</i>: some linked declarations are gap-free and some are not. <i>Stated only</i>: linked declarations exist but none is gap-free. <i>Not formalized</i>: no linked declaration. The guides say the main assertion of these results is still open even though their cited declarations are gap-free, so they are capped at <i>partial</i>:<ul>${ov}</ul></li>
+<li><b>Audited ★.</b> The four comparator targets in <a href="${gh('Statements.lean')}">Statements.lean</a> / <a href="${gh('Main.lean')}">Main.lean</a> are checked by <code>scripts/check-targets.py</code>, which allows only the standard axioms. Nothing else has had a kernel audit.</li>
+<li><b>Arrows.</b> There is an arrow from section X to section Y when a statement or proof in Y uses <code>\\ref</code>/<code>\\eqref</code> on a label defined in X. Text outside theorem-like environments and proofs is ignored. That gives ${D.edges.length} arrows from ${fmt(D.tex_check.n_refs)} references. A citation is evidence of a dependency, not a proof of one.</li>
+<li><b>Lean statistics</b> come from a static scan of the source with no build. Comments and strings are stripped before counting. <code>lemma</code> is counted as <code>theorem</code>, and the placeholders in <code>Challenge.lean</code> are excluded.</li>
+<li>This page is generated from the repository by <code>scripts/status/build_status.py</code>.</li>
+</ul>`;
+
+});
+</script>
+</body>
+</html>

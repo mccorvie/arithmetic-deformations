@@ -2,6 +2,7 @@
 
 This repository contains Alessandro Maria Masullo’s *Arithmetic Deformations of Crystalline Cohomology* (revised 13 December 2026) and a partial Lean 4 formalization.
 
+- **[Formalization status tracker](https://mccorvie.github.io/arithmetic-deformations-masullo/status/)**: progress by chapter and section, with dependencies and Lean statistics.
 - [Read the manuscript](paper/Arithmetic-Deformations-Complete.pdf) or [browse the formalization by chapter](docs/Complete/README.md).
 - [See what the proofs cover](docs/Complete/COVERAGE.md) and [compare the Lean statements with the manuscript](docs/Concordance/scope.md).
 - [Inspect the four audited statements](Statements.lean) and [their proofs](Main.lean).
