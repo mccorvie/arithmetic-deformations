@@ -1,0 +1,3 @@
+module
+
+public import StacksFrontier.RingTheory.DividedPowers.MultiIndexBinomial

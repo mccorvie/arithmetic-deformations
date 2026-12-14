@@ -1,0 +1,448 @@
+number	kind	page	tex_line	tex_end	labels	candidates	title
+I.1.2.2.1	proposition	31	1971	1985	1:prop:ad-tensor	-	The tensor product and the prime-power Adams algebra
+I.1.2.3.1	lemma	32	2059	2069	1:lem:onep	ADII 2.1.3	Equations and fractions modulo powers of $h$
+I.1.2.3.2	lemma	33	2157	2165	1:lem:polynomial-fractions	-	Equations for a polynomial presentation
+I.1.2.4.1	proposition	34	2246	2255	1:prop:fibre	ADII 2.1.4	Integral special fibre
+I.1.2.4.3	proposition	35	2307	2318	1:prop:local	ADII 2.2.1	Local equations and functoriality
+I.1.3.1.1	lemma	36	2412	2419	1:lem:orders	ADII 3.1.1	Integral quotients and cancellation
+I.1.3.2.1	lemma	37	2464	2471	1:lem:denom	ADII 3.2.1	A common denominator for the neighbourhood of order $r$
+I.1.3.3.2	theorem	38	2576	2584	1:thm:fil	ADII 3.3.2	The image of the $h$-factorial filtration at $q=1$
+I.1.4.1.1	lemma	38	2619	2627	1:lem:colon	ADII 4.1.1	Reduction modulo $h^m$ and the inverse limit
+I.1.4.2.1	theorem	39	2675	2695	1:thm:complete	ADII 4.1.2	Specialization of the completed $q$-divided power envelope
+I.1.5.1.1	lemma	40	2766	2772	1:lem:jack	ADII 5.1.1	Stability under a Jackson differential
+I.1.6.2.1	proposition	42	2948	2959	1:prop:hab-classical	-	Cyclotomic quotients and the affine crystalline comparison
+I.1.6.3.1	theorem	43	3032	3039	1:thm:hab-independence	-	Independence of the polynomial presentation
+I.1.6.4.2	lemma	45	3202	3211	1:lem:choices	ADII 7.1.2	Computation by a single presentation
+I.1.6.4.3	theorem	46	3248	3258	1:thm:infty	ADII 7.2.1	Functoriality of the $q$-crystalline complex
+I.1.7.1.1	theorem	47	3359	3369	1:thm:double	ADII 6.1.1	The cochain maps of the double complex
+I.1.7.1.4	proposition	49	3569	3573	1:prop:column-prime-power	-	The column comparison on the localized prime-power divisor
+I.1.7.2.1	proposition	50	3662	3669	1:prop:classfun	ADII 7.2.2	Naturality of the de Rham comparison
+I.2.1.2.1	theorem	55	3973	3988	1:thm:hab-site-sections	-	Cohomology of the $q$-crystalline site
+I.2.2.1.1	proposition	57	4081	4104	1:prop:hab-transport	-	Crystals and compatible stratifications
+I.2.2.2.1	lemma	57	4162	4176	1:lem:ii-fac-newton	-	A basis on the divided diagonal
+I.2.2.2.2	lemma	59	4266	4285	1:lem:ii-fac-series	-	Series on the completed diagonal
+I.2.2.3.2	proposition	60	4391	4404	1:prop:factorial-criterion	-	A criterion for $h$-factorial quasi-nilpotence
+I.2.2.3.3	theorem	61	4472	4503	1:thm:ii-fac-connection	-	Crystals and connections
+I.2.3.2.1	theorem	64	4723	4730	1:thm:hab-connected-site	-	Zariski descent on connected affine opens
+I.2.3.3.1	theorem	65	4814	4826	1:thm:base-topologies	-	The two topologies at $q=1$ and at roots of prime-power order
+I.2.3.3.2	proposition	66	4939	4947	1:prop:proper-unbounded	-	Cohomology of the projective line in arbitrarily high degrees
+I.2.3.4.1	proposition	67	5017	5021	1:prop:etale-diff	-	Failure of the comparison between Zariski and \'etale hypercohomology
+I.2.3.4.2	corollary	67	5071	5082	1:cor:not-qc	-	Failure of quasi-coherence after finite reduction
+I.2.3.5.1	theorem	68	5133	5152	1:thm:change-envelope	-	Change of envelope over the Habiro ring
+I.3.1.1.1	theorem	73	5376	5391	1:thm:crystalline	-	The crystalline comparison
+I.3.1.2.1	lemma	74	5475	5485	1:lem:hab-prec	ADII 10.4.1	Finite cyclotomic and Taylor thickenings
+I.3.1.3.1	theorem	76	5596	5618	1:thm:hab-rat	ADII 10.5.1	The rational Hodge--Tate and de Rham comparisons
+I.3.1.4.1	theorem	79	5933	5945	1:thm:local-ht	-	The Hodge--Tate comparison at a primitive $p$th root of unity
+I.3.1.4.2	proposition	81	6050	6059	1:prop:hab-global-ht	-	Hodge--Tate spectral sequence
+I.3.1.5.1	proposition	81	6109	6130	1:prop:adams-ht	-	Change of envelope at $q=\zeta_{p^a}$ after localization at $p$
+I.3.1.5.2	proposition	82	6193	6200	1:prop:prime-power-torsion	-	Torsion at a root of order $p^a$ for $a\geq2$
+I.3.2.1.1	lemma	83	6272	6278	1:lem:s2-nil	ADII 8.1.1	The completed structure sheaf and the small \'etale sites
+I.3.2.1.3	proposition	84	6342	6354	1:prop:hab-taylor	ADII 10.1.1	Taylor comparison
+I.3.2.1.4	theorem	84	6390	6406	1:thm:descent 1:thm:s2-site	ADII 7.3.1 | ADII 8.2.1	\'Etale descent for the completed structure sheaf
+I.3.2.3.1	proposition	86	6502	6508	1:prop:etale	ADII 6.2.1	Comparison with the Aomoto--Jackson complex
+I.3.2.4.1	theorem	88	6672	6688	1:thm:aff	ADII 7.1.3	Affine functoriality and independence of \'etale coordinates
+I.3.2.4.2	corollary	89	6727	6737	1:cor:hab-framed	-	The framed comparison and its reduction at $q=1$
+I.3.3.1.1	proposition	89	6815	6823	1:prop:prime	ADII 4.2.1	The comparison with the $q$-divided power envelope at $p$
+I.3.3.2.1	corollary	90	6872	6878	1:cor:joint	-	Completion of the complex at $(p,h)$
+I.3.4.1.1	lemma	91	6956	6970	1:lem:s2-log	ADII 9.4.2	Finite logarithm
+I.3.4.2.1	theorem	92	7060	7075	1:thm:ii-crystal-equivalence	ADII 8.3.1	Crystals for the completed structure sheaf
+I.3.4.2.2	lemma	93	7110	7120	1:lem:ii-newton-topology	ADII 8.3.2	Coefficients of a completed diagonal
+I.3.4.2.3	lemma	94	7193	7202	1:lem:ii-transport	ADII 8.3.3	The Taylor isomorphism in \'etale coordinates
+I.3.4.2.5	lemma	95	7303	7312	1:lem:ii-crystal-lifting	ADII 8.3.4	Lifting descent data through $h$
+I.3.4.3.1	proposition	98	7527	7538	1:prop:ii-crystal-functorial	ADII 8.4.1	Functorial pullback
+I.3.5.1.1	theorem	98	7601	7613	1:thm:s2-absolute	ADII 9.1.1	The intrinsic complex and its special fibre (Conjectures 1.1 and 3.1)
+I.3.5.2.1	lemma	99	7672	7690	1:lem:s2-finite-ops	-	Two substitutions on the finite quotients
+I.3.5.2.2	proposition	101	7786	7794	1:prop:s2-ops	ADII 9.1.2	Frobenius and change of the parameter (Conjectures 6.1 and 6.2)
+I.3.5.3.1	theorem	102	7898	7907	1:thm:s2-period	ADII 9.2.1	The comparison over the period ring (Conjecture 4.3)
+I.3.5.3.2	theorem	103	7979	8000	1:thm:s2-betti	ADII 9.2.2	The Betti comparison for smooth proper schemes (Conjecture 3.3)
+I.3.5.3.3	proposition	104	8127	8149	1:prop:hab-moduli	ADII 9.2.3	Comparison isomorphisms and their lattices
+I.3.5.4.1	proposition	106	8265	8281	1:prop:s2-rel-fac	-	The relative crystalline comparison over the Habiro ring
+I.3.5.5.1	theorem	107	8357	8366	1:thm:s2-rel	ADII 9.3.1	Relative cohomology and projectivity (Conjectures 7.1 and 7.2)
+I.3.5.5.2	corollary	109	8519	8525	1:cor:s2-gm	ADII 9.3.2	The connection on relative cohomology
+I.3.5.6.1	theorem	110	8629	8636	1:thm:s2-qn	ADII 9.4.1	Change of coordinates with quasi-nilpotent special fibre (Conjecture 7.5)
+I.3.5.6.2	lemma	110	8672	8678	1:lem:s2-local-qn	ADII 9.4.3	Taylor coefficients at a prime
+I.3.5.7.1	lemma	112	8815	8824	1:lem:s2-jets	ADII 9.5.1	Evaluation on the ordinary diagonal
+I.3.5.7.3	lemma	113	8902	8912	1:lem:s2-overlap	ADII 9.5.2	Horizontality of mixed evaluation
+II.1.2.1.4	lemma	140	11690	11698	2:lem:i-crys-divisor	ADIV 1.1.4	A sufficient condition for the $I$-crystalline property
+II.1.3.2.2	lemma	143	11947	11954	2:lem:ad-orders	ADIV 2.1.2	The denominators near the special fibre
+II.1.3.2.3	lemma	144	11989	12002	2:lem:ad-finite	ADIV 2.1.4	Equations for the divisions
+II.1.3.3.1	lemma	145	12103	12112	2:lem:diag-discrete	ADIV 3.1.2	The special fibre before $h$-factorial completion
+II.1.4.1.2	lemma	147	12221	12225	2:lem:fac-base	ADIV 2.2.2	Reduction of the scalar factorial
+II.1.4.1.3	corollary	147	12248	12256	2:cor:change-envelope	-	Change of envelope on a global prism
+II.1.4.2.1	theorem	148	12348	12365	2:thm:fac-toric	ADIV 2.2.3	Derived reduction of the $h$-factorial filtration in the variables
+II.1.4.3.1	lemma	150	12487	12496	2:lem:diag-estimate	ADIV 3.2.1	A sufficient integral estimate
+II.1.4.3.2	theorem	150	12539	12559	2:thm:i-crys-cofinal	ADIV 3.2.2	Uniform cofinality of the diagonal ideals
+II.1.4.3.3	proposition	152	12662	12667	2:prop:i-crys-converse	-	The $I$-crystalline condition on the affine line
+II.1.5.2.1	lemma	153	12769	12777	2:lem:new-div	-	Reduction modulo a power of $J_n$ for $n>1$
+II.1.5.3.1	proposition	153	12823	12836	2:prop:new-h	-	Reduction modulo $I^s$ of the $h$-factorial completion
+II.1.5.3.2	theorem	154	12883	12891	2:thm:diag-fibre	ADIV 3.2.3	Reduction of the completed diagonal envelope
+II.1.6.2.1	lemma	155	12985	12993	2:lem:scalar	-	Completeness for the scalar ideals
+II.2.1.2.1	lemma	159	13198	13204	2:lem:fac-limits	-	Sections over all the presentations
+II.2.1.2.2	proposition	159	13240	13244	2:prop:vertical	-	Comparison of the \'etale and Zariski topologies on the charts
+II.2.2.1.1	proposition	160	13292	13310	2:prop:fac-crystals	ADIV 4.1.2	Crystals and stratifications on the successive quotients
+II.2.2.2.2	theorem	161	13440	13450	2:thm:crystal-connection	ADIV 4.1.2	Crystals and integrable connections
+II.2.2.3.1	lemma	163	13536	13544	2:lem:fac-effective	-	Finite projective modules on the inverse limit
+II.2.3.1.2	proposition	165	13761	13771	2:prop:six-point	-	The intersection of the divisors of orders two and six
+II.2.3.2.1	theorem	166	13893	13914	2:thm:new-special	-	The crystalline comparison
+II.2.3.3.2	corollary	168	14042	14049	-	-	Failure of quasi-coherence on the base
+II.3.1.2.1	lemma	173	14243	14249	2:lem:ht-open-generic	-	The Bockstein after inverting $p$
+II.3.1.3.1	theorem	175	14388	14400	2:thm:ht-open	-	Hodge--Tate comparison on the localized divisor
+II.3.1.3.2	proposition	176	14477	14483	2:prop:ht-open-sequence	-	Hodge--Tate spectral sequence
+II.3.2.1.1	proposition	177	14541	14554	2:prop:order-q	-	Rational Hodge--Tate comparison at the divisor of order $n$
+II.3.3.2.1	lemma	179	14730	14739	2:lem:new-orders	-	Comparison modulo $I^s$ at each factorial order
+II.3.3.3.1	lemma	179	14805	14815	2:lem:diag-site-sections	ADIV 3.1.4	Sections of the completed structure sheaf
+II.3.3.3.2	theorem	180	14862	14876	2:thm:diag-global	ADIV 3.2.4	Descent and reduction of cohomology with completed coefficients
+II.3.3.3.3	corollary	180	14901	14913	2:cor:cyclotomic-taylor	-	The cyclotomic case
+II.3.3.3.4	corollary	181	14948	14953	2:cor:proper-finiteness	ADIV 3.2.5	Finiteness for smooth proper schemes
+II.3.4.1.2	lemma	182	15044	15049	2:lem:crystal-effect	ADIV 4.1.3	Effectivity of the modules on a completed chart
+II.3.4.1.3	theorem	182	15099	15115	2:thm:crystal-fibre	ADIV 4.1.4	The connection on the special fibre
+II.3.4.1.4	corollary	184	15211	15221	2:cor:crystal-coeff	ADIV 4.1.5	De Rham comparison with coefficients
+II.3.4.2.1	corollary	184	15262	15269	2:cor:crystal-lift	ADIV 4.1.6	A criterion for lifting
+II.3.5.1.2	theorem	187	15451	15462	2:thm:crystal-site-functor	ADIV 4.2.2	Functoriality of cohomology with completed coefficients
+II.3.5.2.2	theorem	188	15594	15617	2:thm:relative-crystal-perfect	ADIV 4.2.4	The smooth proper relative complex
+II.3.5.2.3	corollary	191	15788	15796	2:cor:relative-crystal-sections	ADIV 4.2.5	Sections of the relative complex
+II.3.5.2.4	corollary	191	15852	15864	2:cor:relative-crystal-bundles	ADIV 4.2.6	Locally free higher direct images
+II.3.6.1.2	lemma	193	15997	16005	2:lem:top	ADIV 1.1.2	The two ideals of completion at $p$
+II.3.6.2.1	lemma	194	16038	16041	2:lem:torsion	ADIV 1.2.1	Completion in the presence of bounded torsion
+II.3.6.2.2	theorem	194	16072	16084	2:thm:comparison	ADIV 1.2.2	The bounded prism at a prime
+II.3.6.4.1	theorem	197	16330	16338	2:thm:ad-local	ADIV 2.1.5	The envelope at a prime
+II.3.6.5.1	theorem	199	16430	16446	2:thm:ad-global	ADIV 2.1.6	Global universal property
+II.3.7.1.1	lemma	201	16635	16644	2:lem:p-factorial	ADIV 5.1.1	The two completions of the Adams envelope at a prime
+II.3.7.1.2	theorem	202	16723	16731	2:thm:p-comparison	ADIV 5.1.2	Primewise prismatic comparison
+II.3.7.1.4	theorem	205	16939	16950	2:thm:fac-p	-	Prismatic comparison after completion at $(p,I)$
+II.3.8.1.2	theorem	207	17151	17160	2:thm:p-global-tate	ADIV 5.2.2	Specialization of the global Tate line
+II.3.8.2.1	theorem	208	17226	17240	2:thm:p-crys	ADIV 5.3.1	$p$-adic crystalline comparison
+II.3.8.3.1	theorem	209	17362	17368	2:thm:p-ht	ADIV 5.4.1	Hodge--Tate comparison
+II.3.8.3.2	proposition	210	17400	17415	2:prop:p-ht-sequence	ADIV 5.4.1	Hodge--Tate spectral sequence
+II.3.8.4.1	theorem	211	17494	17508	2:thm:p-etale	ADIV 5.5.1	\'Etale comparison
+III.1.2.2.2	lemma	235	19215	19223	3:lem:ii16-ideal-multiplication	ADIII 1.5	Multiplication of principalizers
+III.1.2.3.2	theorem	236	19354	19369	3:thm:global-relative-formal-module	ADIII 1.9	The global formal module and its relative Frobenius isogenies
+III.1.2.3.4	lemma	237	19385	19396	3:lem:ii16-local-equation	ADIII 1.11	The local equation for the ideal sum
+III.1.2.3.5	lemma	237	19420	19431	3:lem:ii16-integral-inverse	ADIII 1.12	Integrality after applying the inverse logarithm
+III.1.3.1.2	proposition	239	19615	19620	3:pr:principalizers	ADIII 2.2	Existence and norms of coherent principalizers
+III.1.3.1.3	lemma	240	19635	19643	3:lem:ii16-coherent-norm	ADIII 2.3	The norm of a coherent principalizer
+III.1.3.1.5	lemma	240	19673	19683	3:lem:ii16-class-groups	ADIII 2.5	Class groups in the transfer diagram
+III.1.3.1.6	proposition	241	19794	19808	3:pr:iii-factors-transfer	ADIII 2.1.1	The transfer and its image modulo norms
+III.1.3.2.2	lemma	247	20234	20238	3:lem:ii16-transfer-hom	ADIII 2.7	The transfer on abelianizations
+III.1.3.2.4	lemma	247	20264	20280	3:lem:simultaneous-transfer	ADIII 2.8	Simultaneous transfer through the cyclic subextensions
+III.1.3.2.7	lemma	248	20327	20338	3:lem:ii16-transfer-module	ADIII 2.11	Calculation of the transfer in the auxiliary module
+III.1.3.2.9	lemma	248	20382	20393	3:lem:ii16-first-transfer	ADIII 2.13	The first transfer identity
+III.1.3.2.11	lemma	249	20432	20448	3:lem:ii16-cofactor	ADIII 2.15	A cofactor identity over the polynomial ring
+III.1.3.2.13	lemma	250	20497	20499	3:lem:ii16-cancellation	ADIII 2.17	Cancellation of the partial sums
+III.2.1.1.2	lemma	256	20837	20842	3:lem:ii16-local-kernel	ADIII 3.2	The local kernel of the twisted composite
+III.2.1.2.1	lemma	257	20892	20895	3:lem:ii16-discrete-kernel	ADIII 3.3	The kernel on a discrete test algebra
+III.2.2.2.1	theorem	258	21015	21046	3:th:main	ADIII 4.3	Kronecker--Weber for ray class point fields
+III.2.2.2.2	lemma	258	21048	21052	3:lem:ii16-point-stabilizers	ADIII 4.4	Stabilizers and point fields
+III.2.3.1.3	lemma	259	21147	21156	3:lem:ii16-ray-sequence	ADIII 5.3	The exact sequence of residues and signs
+III.2.3.2.1	lemma	260	21227	21230	3:lem:ii16-norm-ideals	ADIII 5.4	Norms of fractional ideals from the Hilbert class field
+III.2.3.2.3	lemma	261	21253	21257	3:lem:ii16-norm-choice	ADIII 5.6	Independence of the norm generator
+III.2.3.2.4	lemma	261	21266	21268	3:lem:ii16-local-norm	ADIII 5.7	Local norms at the finite part of the modulus
+III.2.3.2.5	lemma	261	21290	21295	3:lem:signed-norm-surjective	ADIII 5.8	Signed classes represented by norms of principal ideals
+III.2.3.2.7	lemma	261	21329	21339	3:lem:ii16-norm-factor	ADIII 5.10	The norm character on a ray class
+III.2.4.1.2	lemma	262	21415	21419	3:lem:ii16-primitive-components	ADIII 6.2	The primitive components
+III.2.4.1.4	lemma	263	21447	21452	3:lem:ii16-perm-bijection	ADIII 6.4	Action on unit orbits
+III.2.4.1.5	theorem	263	21484	21493	3:th:formal-ideal-action	ADIII 6.5	The ray class action on primitive signed orbits
+III.2.4.1.6	lemma	263	21495	21501	3:lem:ii16-principal-multiplier	ADIII 6.6	The multiplier of a principal ideal
+III.2.4.1.7	lemma	264	21572	21575	3:lem:ii16-return	ADIII 6.7	Return to the initial component
+III.2.4.2.1	lemma	264	21607	21611	3:lem:ii16-avoid-primes	ADIII 6.8	Removing finitely many primes from a ray ideal class
+III.2.4.2.2	proposition	265	21638	21656	3:pr:independent-frobenius-realization	ADIII 6.9	Recognition of the Artin action by reduction at primes
+III.2.4.2.4	lemma	265	21708	21711	3:lem:ii16-good-neighbourhood	ADIII 6.10	The formal neighbourhood away from the level
+III.2.4.3.2	lemma	266	21775	21784	3:lem:ii16-idele-kernel	ADIII 6.12	The idelic kernel
+III.2.4.3.3	lemma	267	21818	21826	3:lem:ii16-local-ideles	ADIII 6.13	The contribution of one place
+III.2.4.3.4	lemma	267	21876	21881	3:lem:ii16-principal-product	ADIII 6.14	The product on principal id\`eles
+III.2.5.1.2	lemma	268	21959	21963	3:lem:ii711-normality	ADIII 7.2	Surjectivity and normality
+III.2.5.1.3	lemma	268	21986	21989	3:lem:ii711-split-uniqueness	ADIII 7.3	Recognition by completely split primes
+III.2.5.1.4	proposition	269	22022	22033	3:prop:signed-split-primes	ADIII 7.4	The splitting criterion for the point field
+III.2.5.2.1	lemma	269	22081	22094	3:lem:ii711-existence	ADIII 7.5	Realization of the signed character
+III.2.5.2.3	lemma	270	22154	22164	3:lem:ii711-positive	ADIII 7.7	The character over the signed Hilbert class field
+III.2.5.2.5	lemma	271	22196	22201	3:lem:ii711-sign-inertia	ADIII 7.9	The action of real conjugation
+III.2.5.3.2	lemma	271	22252	22257	3:lem:ii711-ann-strata	ADIII 7.11	The fixed-annihilator orbits
+III.2.5.3.3	lemma	272	22290	22296	3:lem:ii711-point-fields	ADIII 7.12	The field of an individual orbit
+III.2.6.1.4	lemma	273	22409	22416	3:lem:ii711-unramified-descent	ADIII 8.4	The unramified factors over the local integers
+III.2.6.2.1	proposition	274	22464	22475	3:pr:signed-local-symbol	ADIII 8.5	Local reciprocity on signed division points
+III.2.6.3.1	lemma	274	22532	22540	3:lem:ii711-local-kernel	ADIII 8.6	The norm subgroup at a prime-power level
+III.2.6.3.3	lemma	275	22577	22587	3:lem:ii711-decomposition	ADIII 8.8	Inertia and the number of primes at signed level
+III.2.6.4.2	lemma	276	22646	22654	3:lem:ii711-local-order	ADIII 8.10	Flat descent of the invariant order
+III.2.6.4.4	lemma	276	22693	22702	3:lem:ii711-patching	ADIII 8.12	Patching orders inside the integral closure
+III.2.6.4.5	proposition	277	22748	22757	3:pr:signed-integral	ADIII 8.13	The finite flat scheme of signed orbits
+III.2.7.1.3	lemma	278	22824	22828	3:lem:ii711-local-agreement	ADIII 9.3	Equality of the two local fields
+III.2.7.2.1	lemma	278	22867	22876	3:lem:ii711-twists	ADIII 9.4	The ambiguity left by the local actions
+III.2.7.2.2	lemma	278	22899	22903	3:lem:ii711-distinct-twists	ADIII 9.5	Different twists at a prime-power level
+III.2.7.3.2	lemma	279	22960	22964	3:lem:ii711-orbit-generator	ADIII 9.7	A uniformizer of the local orbit field
+III.3.1.1.2	lemma	284	23120	23125	3:lem:ii711-tower-splitting	ADIII 10.2	The finite subextensions of the signed tower
+III.3.1.1.4	theorem	285	23187	23197	3:th:full-signed-tower	ADIII 10.4	Kronecker--Weber for the maximal abelian extension
+III.3.1.2.2	lemma	286	23306	23314	3:lem:ii711-sign-ideles	ADIII 10.6	The sign id\`eles at finitely many odd primes
+III.3.1.2.3	proposition	286	23370	23375	3:pr:single-prime-tower	ADIII 10.7	Infinite index of the compositum at prime powers
+III.3.1.3.1	lemma	287	23407	23422	3:lem:ii711-quadratic-roots	ADIII 10.8	The two square roots for a real quadratic field
+III.3.2.1.2	lemma	288	23483	23494	3:lem:ii711-uniform-convergence	ADIII 11.2	Convergence under the principalizer bound
+III.3.2.1.3	proposition	288	23527	23533	3:pr:arch-principalizers	ADIII 11.3	A simultaneous archimedean bound for the principalizers
+III.3.2.1.5	lemma	289	23597	23601	3:lem:ii711-inverse	ADIII 11.5	A common domain for the inverse logarithms
+III.3.2.1.7	lemma	289	23632	23643	3:lem:ii711-germ-law	ADIII 11.7	The local group law and the action of ideals
+III.3.2.1.8	lemma	289	23658	23662	3:lem:ii711-bounded-law	ADIII 11.8	The domain of the sum
+III.3.2.1.11	proposition	290	23733	23742	3:pr:arch-cm-comparison	ADIII 11.10	The analytic germ in the imaginary quadratic case
+III.3.2.1.13	lemma	291	23778	23791	3:lem:ii711-weber-values	ADIII 11.12	Evaluation at a primitive CM division class
+III.3.2.1.15	lemma	291	23842	23848	3:lem:ii711-cm-integrality	ADIII 11.13	The integral comparison in class number one
+III.3.2.1.18	lemma	292	23889	23897	3:lem:ii711-finite-invariants	ADIII 11.16	Invariants of the torsion units
+III.3.2.1.19	lemma	292	23917	23922	3:lem:ii711-finite-block-quotient	ADIII 11.17	The finite unit quotient of a block
+III.3.2.1.20	proposition	293	23961	23969	3:prop:analytic-weber-obstruction	ADIII 11.18	Meromorphic invariants of a unit group of positive rank
+III.3.2.1.21	lemma	293	23998	24002	3:lem:ii711-topological-obstruction	ADIII 11.19	Orbit accumulation on a single block
+III.3.2.1.24	lemma	293	24031	24037	3:lem:ii711-mixed-invariants	ADIII 11.21	Invariants and the diagonal torus
+III.3.2.2.3	lemma	295	24149	24154	3:lem:ii711-formal-adams	ADIII 11.24	Frobenius lifts on the formal module
+III.3.2.2.5	lemma	295	24189	24198	3:lem:ii711-monoid-annihilator	ADIII 11.26	The annihilator after an ideal isogeny
+III.3.2.2.6	proposition	296	24236	24253	3:pr:formal-ray-monoid	ADIII 11.27	The action of the Deligne--Ribet monoid on division orbits
+III.3.2.2.7	lemma	296	24306	24309	3:lem:ii711-generic-germ	ADIII 11.28	The kernel in an ordinary characteristic-zero germ
+III.4.1.2.1	theorem	305	27746	27756	3lt:ind	-	Individual pullbacks and independence of coordinates
+III.4.1.3.1	theorem	308	27958	27963	3lt:nofun	-	Ramification and pullbacks
+III.4.2.1.1	lemma	310	28152	28159	3lt:fibre	-	The fibre of the fractions
+III.4.2.1.2	lemma	311	28220	28228	3lt:completion	-	Reduction of the factorial completion
+III.4.2.2.1	theorem	312	28297	28313	3lt:global	-	Independence of the presentation and rational Hodge--Tate comparison
+III.4.2.2.2	proposition	314	28410	28414	3lt:etale	-	\'Etale descent
+III.4.2.3.1	theorem	316	28596	28603	3lt:newcris	-	Comparison with ramified crystalline cohomology
+III.4.2.3.2	theorem	318	28741	28754	3lt:berthelot	-	Comparison with the complex of divided differences
+III.4.2.3.3	proposition	320	28887	28894	3lt:tatecomp	-	A differential description of the comparison
+III.4.2.4.1	theorem	321	28945	28960	3lt:commute	-	Commutation of completions and torsion
+III.4.2.4.2	theorem	322	29050	29063	3lt:formal	-	Independence, functoriality and the special fibre
+III.4.2.4.3	lemma	324	29140	29148	3lt:h-kernel	-	The powers of $h$ on the finite quotients
+III.4.2.4.4	proposition	324	29172	29181	3lt:h-pieces	-	The graded pieces of Lubin--Tate cohomology
+III.4.3.1.3	theorem	326	29347	29359	3lt:crystal-thm	-	Lubin--Tate crystals and Grothendieck connections
+III.4.3.2.1	lemma	327	29428	29438	3lt:crystal-basis	-	A basis of the divided diagonal
+III.4.3.3.1	lemma	329	29613	29623	3lt:crystal-extraction	-	Extraction of the coefficients
+III.4.3.3.2	proposition	330	29686	29696	3lt:crystal-series	-	Convergence for the $h$-factorial filtration
+III.4.3.4.2	theorem	331	29829	29867	3lt:crystal-operator-thm	-	Lubin--Tate crystals in terms of the higher operators
+III.4.3.5.1	theorem	334	30081	30093	3lt:crystal-reduction	-	Specialization of Lubin--Tate crystals
+III.4.4.1.1	theorem	336	30249	30260	3lt:ht	-	Integral Hodge--Tate comparison in an \'etale chart
+III.4.4.2.1	theorem	338	30397	30421	3lt:marks	-	Local and period comparisons
+III.4.4.3.1	proposition	339	30518	30527	3lt:vonly	-	Completion at a finite place
+III.4.4.3.2	theorem	340	30563	30572	3lt:marabs	-	Marks, the absolute \'etale comparison
+III.4.4.3.3	theorem	341	30613	30627	3lt:towercomp	-	\'Etale realizations of the global complex
+III.4.4.4.1	theorem	342	30755	30764	3lt:higher	-	Cohomology in arbitrarily high degrees
+III.4.5.1.1	theorem	344	30893	30906	3lt:main	-	The local criterion for a functorial comparison
+III.4.5.2.1	theorem	346	31000	31009	3lt:coresplit	-	The integral decomposition at a place
+III.4.5.3.1	theorem	348	31209	31229	3lt:decal	-	The general de Rham comparison after d\'ecalage
+III.4.5.5.1	theorem	354	31643	31655	3lt:graded-thm	-	The functorial comparison of the graded pieces
+III.4.5.5.2	proposition	354	31713	31724	3lt:graded-weight	-	The difference of the two exponents on the affine line
+III.4.6.1.1	lemma	356	31852	31856	3lt:bdry	-	The boundary and the order of vanishing
+III.4.6.2.1	proposition	359	32115	32120	3lt:inert	-	The obstruction in residue degree greater than one
+IV.1.1.1.1	theorem	377	33207	33222	iv:main	-	The integral quotient
+IV.1.1.4.1	lemma	379	33356	33361	iv:horiz	-	The cover at the horizontal point
+IV.1.2.2.1	proposition	380	33473	33481	iv:arithpi	-	The arithmetic generic fibre
+IV.1.2.3.1	theorem	381	33537	33553	iv:geompi	-	The geometric generic fibre
+IV.1.2.4.1	corollary	382	33626	33638	iv:genimage	-	Image and kernel of the geometric homomorphism
+IV.1.2.5.1	corollary	382	33671	33685	iv:genintimage	-	Images in the integral fundamental group
+IV.1.3.1.1	lemma	384	33775	33783	iv:tail	-	Extension to all but finitely many members
+IV.1.4.2.1	lemma	386	33991	33996	iv:tors	-	Extension of the sheets at torsion points
+IV.1.4.2.2	lemma	387	34043	34048	iv:endpoint	-	Extension at the residue characteristic
+IV.1.5.1.1	lemma	388	34125	34134	iv:compat	-	Compatibility with the family test
+IV.1.5.2.1	corollary	390	34331	34341	iv:largecor	-	The two arithmetic generic loci
+IV.1.6.2.1	proposition	391	34437	34442	iv:dense	-	Continuous equivariance on the completion
+IV.1.6.3.1	theorem	391	34491	34504	iv:localth	-	Local comparison
+IV.1.6.4.1	corollary	393	34654	34669	iv:spcor	-	Specialization of the local fundamental groups
+IV.1.7.1.1	proposition	395	34781	34801	iv:comparison	-	The comparison at $w$
+IV.1.7.2.1	proposition	395	34865	34877	iv:character	-	The scalar character
+IV.1.7.3.1	proposition	397	34988	34992	iv:nolift	-	Two limitations of the comparison
+IV.1.8.1.1	theorem	398	35066	35083	iv:intermediate	-	The intermediate quotient with discrete scalars
+IV.1.8.3.1	lemma	399	35181	35187	iv:unitlemma	-	Extension of the action on a finite cover
+IV.1.8.4.1	corollary	400	35292	35304	iv:intermaps	-	Images and kernels of the two maps
+IV.1.9.1.1	theorem	402	35478	35494	iv:cft-artin	-	The kernel of the Artin map
+IV.1.9.2.1	proposition	403	35552	35563	iv:cft-ab	-	The coefficient and scalar factors
+IV.1.9.3.1	proposition	404	35620	35627	iv:cft-local	-	The kernel of the component projections
+IV.1.10.1.1	proposition	405	35716	35727	iv:univ	-	The pointed tower
+IV.1.10.1.2	proposition	405	35768	35775	iv:obst	-	Why the quotient remains
+IV.1.10.3.1	proposition	407	35906	35921	iv:localuniv	-	The local universal systems
+IV.2.1.2.3	proposition	412	36264	36269	sht:restriction	-	Restriction of an adic extension
+IV.2.2.2.2	proposition	414	36475	36479	sht:descent	-	Descent of the moduli functor
+IV.2.2.3.1	proposition	415	36536	36547	sht:tangent	-	Infinitesimal automorphisms and deformations
+IV.2.3.2.1	lemma	417	36702	36720	sht:cancel	-	Cancellation at successive division divisors
+IV.2.3.3.1	theorem	417	36765	36776	sht:HN	-	The Harder--Narasimhan filtration
+IV.2.4.1.1	proposition	418	36855	36868	sht:smith	-	The stratum at a division divisor
+IV.2.4.2.1	proposition	419	36924	36937	sht:chain	-	Successive modifications
+IV.2.4.3.1	proposition	420	36989	36994	sht:failure	-	The unrestricted global stack
+IV.2.4.4.1	theorem	420	37058	37065	sht:bounded	-	Finite type at a finite place
+IV.2.4.5.1	proposition	422	37186	37190	sht:localHN	-	The slope loci on a bounded closed fibre
+IV.2.5.2.1	proposition	424	37417	37425	sht:criterion	-	A criterion for the cohomology of a crystal
+IV.2.5.3.1	theorem	425	37490	37506	sht:directimage	-	Lubin--Tate cohomology gives shtukas
+IV.2.5.3.2	lemma	426	37538	37546	sht:scalarlemma	-	Extension of scalars in the two degrees
+IV.2.5.3.3	lemma	426	37615	37624	sht:count	-	Counting the fixed vectors
+IV.2.5.3.4	corollary	428	37731	37739	sht:hull	-	The double dual
+IV.2.5.4.1	proposition	429	37832	37841	sht:pointcrystal	-	The cohomology crystal on the point
+IV.2.5.4.2	corollary	429	37878	37891	sht:relative	-	Higher direct images in a smooth proper family
+IV.2.6.2.1	proposition	431	38096	38103	sht:five	-	A degree zero obstruction
+IV.2.7.1.1	lemma	432	38177	38185	sht:periodmap	-	The parameter at each division point
+IV.2.7.2.1	theorem	433	38244	38252	sht:flag	-	Specialization of the Hodge filtration
+IV.2.7.3.1	theorem	434	38330	38347	sht:bkf	-	The local constituent with its Frobenius
+IV.2.8.2.1	theorem	436	38531	38545	sht:specializes	-	Specialization to the spaces of local shtukas
+IV.2.8.2.2	corollary	437	38601	38609	sht:simultaneous	-	Simultaneous specialization
+IV.2.8.3.1	proposition	438	38676	38685	sht:adicsp	-	Specialization of the adic extension in families
+IV.2.9.2.1	theorem	439	38786	38792	sht:arithimage	-	The image at the first division divisor
+IV.2.9.3.1	proposition	440	38879	38885	sht:ordinary	-	Ordinary and supersingular reduction
+A.2.1.3	lemma	459	40084	40091	A:lem:i13-gaussian	ADI 2.1.3	The Gaussian binomial identity
+A.2.2.3	lemma	459	40127	40134	A:lem:i13-scalings	ADI 2.2.2	Lifting the individual scalings
+A.2.2.5	lemma	460	40168	40172	A:lem:i13-jackson	ADI 2.2.4	Differential and special fibre
+A.2.3.5	lemma	462	40324	40328	A:lem:i13-extends	ADI 2.3.5	Exterior powers after localization
+A.2.3.6	lemma	462	40357	40364	A:lem:i13-recursion	ADI 2.3.6	Denominators of the corrected powers
+A.2.3.7	lemma	463	40378	40381	A:lem:i13-htorsion	ADI 2.3.7	Regularity of the completion
+A.2.3.8	lemma	463	40389	40398	A:lem:sp	ADI 2.3.8	Specialization and addition of the corrected powers
+A.2.3.9	lemma	463	40409	40414	A:lem:i13-difference	ADI 2.3.9	The difference of two rank-one elements
+A.2.3.12	proposition	464	40465	40485	A:prop:axioms	ADI 2.3.11	Scalar multiplication, products and iteration of the corrected powers
+A.2.3.13	lemma	464	40496	40508	A:lem:i13-lowpowers	ADI 2.3.12	The second and third corrected powers
+A.2.4.2	lemma	465	40556	40560	A:lem:i13-nakayama	ADI 2.4.2	Reduction and derived completeness
+A.3.1.2	lemma	466	40627	40630	A:lem:i13-graphregular	ADI 3.1.2	Regularity of the graph equations
+A.3.1.6	lemma	467	40669	40676	A:lem:i13-graphbasis	ADI 3.1.5	Leading terms of the graph symbols
+A.3.1.7	proposition	467	40716	40733	A:prop:graph	ADI 3.1.6	The basis of the graph module and its special fibre
+A.3.2.2	proposition	468	40819	40836	A:prop:jack	ADI 3.2.2	Jackson derivatives of the corrected powers of the graph equations
+A.3.2.4	lemma	470	40904	40908	A:lem:i13-graphpullback	ADI 3.2.3	Pullback by a polynomial substitution
+A.3.3.3	lemma	470	40980	40989	A:lem:i13-mixed	ADI 3.3.3	Relations among the mixed powers
+A.3.3.5	lemma	471	41060	41069	A:lem:i13-weighted	ADI 3.3.5	Cofinality of the weighted neighbourhoods
+A.3.3.7	lemma	472	41112	41122	A:lem:i13-layers	ADI 3.3.6	Exactness of the successive layers
+A.3.3.8	proposition	473	41206	41228	A:prop:generalreduction	ADI 3.3.7	Completion and reduction of the coefficient module
+A.3.3.10	lemma	474	41292	41296	A:lem:i13-hybasis	ADI 3.3.9	A basis for the hyperbola
+A.3.3.11	lemma	475	41315	41324	A:lem:i13-hyprod	ADI 3.3.10	Products of the rank-one difference powers
+A.3.3.12	lemma	475	41362	41375	A:lem:i13-hypercomparison	ADI 3.3.11	The completed comparison on the hyperbola
+A.3.3.14	lemma	477	41474	41478	A:lem:i13-standard	ADI 3.3.13	Regularity of the augmented equations
+A.3.3.15	proposition	477	41510	41518	A:prop:standardetale	ADI 3.3.14	The comparison for a standard \'etale presentation
+A.3.3.17	lemma	479	41671	41675	A:lem:i13-idempotent	ADI 3.3.16	The diagonal idempotent
+A.3.3.20	proposition	480	41745	41754	A:prop:largerfaces	ADI 3.3.18	The factor inclusions
+A.3.3.21	proposition	482	41854	41862	A:prop:largercocycle	ADI 3.3.19	Composition of the comparisons
+A.3.3.23	lemma	482	41892	41896	A:lem:i13-translatededges	ADI 3.3.20	The third translated edge
+A.3.3.24	lemma	483	41928	41932	A:lem:i13-rankonegraphs	ADI 3.3.21	Composition for rank-one substitutions
+A.3.3.25	lemma	483	41960	41967	A:lem:i13-commonsection	ADI 3.3.22	Comparison through a common section
+A.3.4.2	lemma	484	42046	42062	A:lem:framevertex	ADI 3.4.2	An augmented presentation for a system of \'etale coordinates
+A.3.4.3	proposition	486	42173	42186	A:prop:frameindependence	ADI 3.4.3	Independence of the choice of \'etale coordinates
+A.3.4.5	lemma	487	42298	42304	A:lem:i13-lift	ADI 3.4.5	The list of equations after adjoining parameters
+A.3.4.6	proposition	488	42336	42346	A:prop:chosenpullback	ADI 3.4.6	Pullback for a chosen lift
+A.3.4.8	lemma	489	42401	42405	A:lem:i13-liftgraph	ADI 3.4.8	Pullback through the graph of a lift
+A.3.4.10	proposition	489	42453	42464	A:prop:changeframepullback	ADI 3.4.10	Change of \'etale coordinates for a fixed pullback
+A.3.4.12	lemma	491	42598	42604	A:lem:i13-cyclotomic	ADI 3.4.12	A cyclotomic congruence
+A.3.4.13	lemma	492	42617	42631	A:lem:permcoeff	ADI 3.4.13	Divided differences of two lifts of a parameter
+A.3.4.14	proposition	493	42743	42748	A:prop:permutationhomotopy	ADI 3.4.14	A homotopy for permutations
+A.3.4.15	lemma	494	42836	42840	A:lem:i13-liftpermutation	ADI 3.4.15	Independence of the parameter lift in a fixed target
+A.3.4.16	lemma	495	42850	42856	A:lem:i13-liftcomparison	ADI 3.4.16	Independence of the presentations with chosen equations
+A.3.4.18	lemma	495	42918	42927	A:lem:i13-composablelifts	ADI 3.4.18	The composite parameter lift
+A.3.4.19	proposition	496	42963	42979	A:prop:composablepullback	ADI 3.4.19	Compatibility with composition
+A.3.5.2	lemma	498	43132	43135	A:lem:i13-etalesite	ADI 3.5.2	The small \'etale sites of the thickenings $X^{(m)}$
+A.3.5.3	proposition	498	43157	43166	A:prop:inheriteddescent	ADI 3.5.3	Descent with inherited \'etale coordinates
+A.3.5.5	lemma	499	43214	43219	A:lem:i13-inherited	ADI 3.5.5	Agreement of affine pullback and restriction
+A.3.6.2	proposition	500	43293	43299	A:prop:sheafifiedfaces	ADI 3.6.2	The factor inclusions on the small \'etale site
+A.3.6.4	lemma	502	43419	43424	A:lem:i13-finiteorder	ADI 3.6.4	Order of the operators with values in $H_{m,\ell,N}$
+A.3.6.6	lemma	502	43461	43464	A:lem:i13-etalehomotopy	ADI 3.6.6	Extension of the permutation homotopy
+A.3.6.8	lemma	503	43501	43506	A:lem:i13-overaug	ADI 3.6.8	The homotopy over the augmentation
+A.3.6.9	proposition	503	43532	43540	A:prop:etaletriangle	ADI 3.6.9	The triangle on an overlap
+A.3.6.11	proposition	504	43635	43643	A:prop:fixedetaleflag	ADI 3.6.11	The complexes of an \'etale flag
+A.4.1.3	lemma	506	43760	43772	A:lem:i46-graph-list	ADI 4.1.3	Regular equations for a polynomial graph
+A.4.1.5	lemma	507	43847	43854	A:lem:i46-face-envelope	ADI 4.1.5	Independence of the generators and maps on faces
+A.4.1.6	lemma	507	43873	43883	A:lem:primeaff-flat	ADI 4.1.6	Reduction and flatness of the coefficient envelope
+A.4.1.9	lemma	509	44010	44016	A:lem:i46-jackson-stability	ADI 4.1.8	Stability under Jackson differentiation
+A.4.1.10	lemma	509	44051	44067	A:lem:primeaff-lastvertex	ADI 4.1.9	The section at the last algebra
+A.4.1.11	proposition	510	44115	44141	A:prop:padicmixed	ADI 4.1.10	The chosen and the primewise graph maps
+A.4.2.4	lemma	513	44400	44405	A:lem:i46-empty-fibre	ADI 4.2.4	Strings with empty special fibre
+A.4.2.6	lemma	514	44438	44443	A:lem:i46-taylor	ADI 4.2.6	Comparison of the two differentials by Taylor expansion
+A.4.2.9	lemma	514	44493	44508	A:lem:affdiag-evaluation	ADI 4.2.8	Ordinary evaluation at a prime
+A.4.2.11	lemma	516	44666	44677	A:lem:i46-strict-fibres	ADI 4.2.10	Strict maps of arithmetic fibres
+A.4.2.12	lemma	517	44695	44703	A:lem:affdiag-vertex	ADI 4.2.11	The complex at the last object
+A.4.2.13	proposition	518	44791	44807	A:prop:affdiag-kan	ADI 4.2.12	Recovery of the affine diagram from its strings
+A.4.2.16	lemma	520	44932	44937	A:lem:i46-change-presentations	ADI 4.2.14	Changing the polynomial presentations in a diagram
+A.4.2.17	lemma	520	44958	44966	A:lem:affdiag-special	ADI 4.2.15	Ordinary specialization of the affine diagram
+A.4.2.18	proposition	521	45029	45044	A:prop:affdiag-completediagram	ADI 4.2.16	The completed affine diagram
+A.4.2.20	lemma	522	45143	45166	A:lem:affcomp-evaluation	ADI 4.2.18	Ordinary evaluation of the graph with its chosen equations
+A.4.2.21	lemma	523	45229	45253	A:lem:affcomp-mixed	ADI 4.2.19	Compatibility of the primewise comparison with evaluation
+A.4.2.22	proposition	524	45328	45344	A:prop:affcomp-recovery	ADI 4.2.20	Recovery of the integral affine pullbacks
+A.4.2.23	proposition	525	45439	45462	A:prop:affcomp-transport	ADI 4.2.21	The coherent affine functor on the completed presentation complexes
+A.5.1.5	proposition	529	45789	45799	A:prop:enhanced-derived-input	ADI 5.1.3	Extension to derived algebras
+A.5.2.3	lemma	531	45927	45932	A:lem:i46-admissible	ADI 5.2.3	Action on the structure modules
+A.5.2.7	lemma	532	45986	45995	A:lem:i46-rank-one	ADI 5.2.6	Descent of $\ccO_{q;a,b}$ for rank-one localizations
+A.5.3.1	lemma	532	46026	46031	A:lem:i46-constant-coefficient	ADI 5.3.1	The constant coefficient at the augmentation $Y\mapsto2$
+A.5.3.2	proposition	533	46082	46087	A:prop:sitecoefficientobstruction	ADI 5.3.2	An obstruction to changing the chosen equations
+A.5.4.3	lemma	535	46230	46238	A:lem:i46-single-limit	ADI 5.4.3	Derived sections of the inverse limit
+A.5.4.4	proposition	535	46265	46279	A:prop:localqalexander	ADI 5.4.4	The \v{C}ech--Alexander comparison for one presentation
+A.5.4.6	proposition	537	46440	46450	A:prop:finitepolyqalex	ADI 5.4.5	The polynomial comparison before completion
+A.5.5.2	lemma	539	46574	46579	A:lem:i46-subwords	ADI 5.5.2	Regularity and restriction along subsequences
+A.5.5.6	lemma	540	46635	46638	A:lem:i46-transported-flag	ADI 5.5.5	Invariance under recorded isomorphisms
+A.5.5.7	lemma	540	46653	46661	A:lem:flagcoeffreduction	ADI 5.5.6	Reduction of the coefficients of a flag
+A.5.5.8	proposition	541	46705	46719	A:prop:flagcoeffalexander	ADI 5.5.7	Restriction to the distinguished presentation
+A.5.5.9	lemma	542	46832	46838	A:lem:i46-not-initial	ADI 5.5.8	Failure of initiality for the single-presentation diagram
+A.5.6.1	lemma	543	46872	46882	A:lem:i46-basis-hyperdescent	ADI 5.6.1	Hyperdescent on the basis of affines with \'etale coordinates
+A.5.6.2	proposition	544	46919	46935	A:prop:globaletale	ADI 5.6.2	The complex on the small \'etale site
+A.5.7.2	lemma	545	47062	47072	A:lem:i46-global-site-projection	ADI 5.7.2	Projection of the presentation site to the special fibre
+A.5.7.4	lemma	546	47102	47108	A:lem:i46-nilpotence	ADI 5.7.4	A nilpotent thickening supporting the structure module
+A.5.7.6	lemma	546	47136	47140	A:lem:i46-independent-thickening	ADI 5.7.6	Independence of the thickening and functoriality
+A.5.7.8	lemma	546	47161	47170	A:lem:i46-global-limit	ADI 5.7.8	Derived limit on the presentation site
+A.5.7.10	proposition	547	47243	47256	A:prop:markedflagdirectimage	ADI 5.7.10	Direct image from the site of flags
+A.5.7.11	proposition	549	47368	47376	A:prop:full-site-test	ADI 5.7.11	Reduction to the special fibre for the full presentation site
+A.5.8.4	lemma	550	47491	47499	A:lem:i46-tower-comparison	ADI 5.8.4	The tower on the distinguished sequences
+A.5.8.6	lemma	551	47542	47546	A:lem:i46-tower-roof	ADI 5.8.6	Simultaneous choice of the roof
+A.5.8.8	lemma	551	47575	47585	A:lem:i46-codegeneracies	ADI 5.8.8	Adding the codegeneracies
+A.5.8.10	lemma	552	47638	47644	A:lem:i46-resolution-cover	ADI 5.8.10	Coverings on the site of resolutions
+A.5.8.13	proposition	553	47715	47730	A:prop:qindexedglobal	ADI 5.8.13	Direct image from the site of resolutions
+A.5.8.15	lemma	555	47880	47888	A:lem:i46-basis-sections	ADI 5.8.15	Derived sections from the affine basis
+A.5.8.17	lemma	555	47934	47941	A:lem:i46-augmented-special	ADI 5.8.17	The augmentation and its special fibre
+A.5.8.19	proposition	556	47990	48001	A:prop:globalCechAlexanderdescent	ADI 5.8.19	\'Etale descent
+A.5.8.20	lemma	556	48042	48051	A:lem:i46-two-open	ADI 5.8.20	The two-open formula
+A.5.8.22	theorem	557	48117	48154	A:thm:framedqglobalisation	ADI 5.8.21	Globalisation of the $q$-de Rham complex with \'etale coordinates
+A.5.9.2	lemma	559	48253	48256	A:lem:i46-regular-base	ADI 5.9.2	Finite resolutions over the completed base
+A.5.9.3	proposition	559	48280	48285	A:prop:properqfinite	ADI 5.9.3	Perfectness for proper smooth schemes
+A.5.9.4	proposition	560	48363	48369	A:prop:properproducts	ADI 5.9.4	Products of projective lines
+A.5.10.4	lemma	561	48455	48459	A:lem:i46-smooth-finality	ADI 5.10.3	Finality of a smooth approximation
+A.5.10.5	lemma	561	48471	48481	A:lem:i46-approx-fibre	ADI 5.10.4	The special fibre of a smooth approximation
+A.5.10.7	lemma	562	48519	48530	A:lem:i46-inherited-colimit	ADI 5.10.6	Calculation in inherited \'etale coordinates
+A.6.1.4	lemma	563	48638	48649	A:lem:i46-prime-projection	ADI 6.1.4	Projection to one prime
+A.6.1.5	lemma	564	48664	48669	A:lem:i46-crys-graph	ADI 6.1.5	The graph presentation on a chart with \'etale coordinates
+A.6.1.6	lemma	564	48711	48716	A:lem:i46-crys-edges	ADI 6.1.6	Naturality for inclusions of graph factors
+A.6.1.7	theorem	565	48765	48852	A:thm:qcomparisonisomorphisms	ADI 6.1.7	Comparison with $p$-adic $q$-crystalline cohomology
+A.6.1.9	lemma	567	48992	49000	A:lem:i46-perfect-p-completion	ADI 6.1.8	Completing a perfect complex at a prime
+A.6.1.10	proposition	568	49024	49037	A:prop:properqpadiccomparison	ADI 6.1.9	The $p$-adic comparison for proper smooth schemes
+A.7.1.3	lemma	569	49166	49169	A:lem:i7-graph-arrows	ADI 7.1.3	Maps of constant presentations
+A.7.1.4	lemma	570	49207	49211	A:lem:i7-graph-product	ADI 7.1.4	External products on graphs
+A.7.1.5	lemma	571	49279	49287	A:lem:i7-product-kan	ADI 7.1.5	Products after passage to the affine diagram
+A.7.1.6	theorem	572	49358	49367	A:th:scholze-functor	ADI 7.1.6	The functorial $E_\infty$-algebra and its special fibre
+A.7.2.2	lemma	573	49515	49522	A:lem:i7-graph-frobenius	ADI 7.2.2	Frobenius on the primewise complex
+A.7.2.3	lemma	574	49546	49555	A:lem:i7-graph-parameter	ADI 7.2.3	Change of parameter on a primewise graph
+A.7.2.4	proposition	574	49600	49607	A:prop:scholze-operations	ADI 7.2.4	Frobenius and change of the parameter
+A.7.2.6	lemma	575	49693	49703	A:lem:i7-tate	ADI 7.2.6	The two operations on the Tate generator
+A.7.2.7	lemma	576	49735	49738	A:lem:i7-tate-taylor	ADI 7.2.7	Ordinary comparison of the Tate class
+A.7.3.3	lemma	577	49792	49799	A:lem:i7-relative-section	ADI 7.3.3	The last object over the base with \'etale coordinates
+A.7.3.5	lemma	577	49870	49875	A:lem:i7-relative-eval	ADI 7.3.5	Denominators in relative evaluation
+A.7.3.6	theorem	578	49908	49918	A:thm:scholze-relative-construction	ADI 7.3.6	The relative $q$-de Rham algebra
+A.7.3.7	lemma	579	49985	49993	A:lem:i7-relative-boundaries	ADI 7.3.7	Lifting cohomology from $h^{m-1}$ to $h^m$
+A.7.3.8	proposition	579	50025	50031	A:prop:scholze-relative-projectivity	ADI 7.3.8	Projectivity over a base with \'etale coordinates
+A.7.3.10	lemma	580	50078	50083	A:lem:i7-graph-derivative	ADI 7.3.10	Ordinary derivatives on a rationalized graph
+A.7.3.11	lemma	580	50113	50118	A:lem:i7-gm-graph	ADI 7.3.11	The base operator on relative graphs
+A.7.3.12	proposition	581	50204	50210	A:prop:scholze-gauss-manin	ADI 7.3.12	The relative $q$-connection
+A.7.4.2	lemma	582	50293	50301	A:lem:i7-torus-scaling	ADI 7.4.2	Semilinear operators in \'etale torus parameters
+A.7.4.3	proposition	582	50328	50336	A:prop:scholze-toric-connections	ADI 7.4.3	Monomial changes of coordinates on the torus
+A.7.4.4	lemma	583	50364	50368	A:lem:i7-signed-coordinate	ADI 7.4.4	A signed permutation of \'etale coordinates
+A.7.4.5	lemma	583	50383	50393	A:lem:i7-log-connection	ADI 7.4.5	The logarithm of a semilinear scaling
+A.7.4.6	proposition	584	50443	50453	A:prop:scholze-rational-connections	ADI 7.4.6	Changes of \'etale coordinates over the rational completed base
+A.7.5.2	lemma	585	50596	50603	A:lem:i7-betti-perfect	ADI 7.5.2	Coefficient rings and rational reductions
+A.7.5.3	proposition	586	50654	50665	A:prop:scholze-betti-criterion	ADI 7.5.3	The case of free de Rham cohomology
+A.7.5.4	lemma	586	50695	50699	A:lem:i7-betti-lines	ADI 7.5.4	Products of projective lines
+A.7.5.6	lemma	587	50720	50727	A:lem:i7-elliptic-betti	ADI 7.5.6	The elliptic calculation
+A.7.5.7	lemma	588	50813	50821	A:lem:i7-linear-frobenius	ADI 7.5.7	The linearized Frobenius away from its divisor
+A.7.5.8	lemma	589	50897	50899	A:lem:i7-local-support	ADI 7.5.8	Torsion support above a fixed prime
+A.7.5.9	lemma	589	50932	50936	A:lem:i7-pid	ADI 7.5.9	The coefficient ring after inverting the parameter
+A.7.5.10	proposition	589	50972	50978	A:prop:scholze-integral-support	ADI 7.5.10	The elementary divisors after inverting $h$
+A.7.5.12	lemma	590	51036	51042	A:lem:i7-betti-descent	ADI 7.5.11	Descent of the Betti elementary divisors
+A.7.6.2	lemma	591	51125	51136	A:lem:i7-period-scalars	ADI 7.6.2	Residues and finite scalar extensions
+A.7.6.3	lemma	592	51176	51183	A:lem:i7-period-graphs	ADI 7.6.3	Change of coefficients on the graph of a constant family
+A.7.6.6	lemma	593	51274	51282	A:lem:i7-bounded-prism	ADI 7.6.5	The ideal and completion of a test prism
+A.7.6.7	lemma	593	51299	51309	A:lem:i7-prism-lifts	ADI 7.6.6	The prisms representing lifts of parameters
+A.7.6.8	lemma	594	51361	51364	A:lem:i7-prism-cech	ADI 7.6.7	Acyclicity for the sheaf of lifts
+A.7.6.9	lemma	594	51395	51405	A:lem:i7-period-geometric	ADI 7.6.8	Geometric base change on a constant family
+A.7.6.10	lemma	595	51449	51462	A:lem:i7-two-period-values	ADI 7.6.9	The two completed scalar extensions
+A.7.6.12	lemma	595	51488	51494	A:lem:i7-ao	ADI 7.6.11	Identification of the value at the cyclotomic parameter
+A.7.6.14	proposition	596	51556	51564	A:prop:period-products	ADI 7.6.12	Multiplication and Frobenius in the period comparison
+A.7.6.15	theorem	597	51650	51664	A:thm:proper-betti	ADI 7.6.13	Comparison with integral singular cohomology
+B.2.1.1	proposition	603	52066	52071	B:prop:bounded	-	Boundedness along a tower supported at one prime
+B.2.2.1	lemma	604	52123	52126	B:lem:fixed	-	Finiteness of the set of periodic points in the tower
+B.2.2.2	theorem	604	52173	52180	B:thm:q2	-	Question (Q2) fails in positive unit rank
+B.2.2.3	theorem	605	52212	52219	B:thm:q3	-	Question (Q3) fails in positive unit rank
+B.3.1.1	lemma	606	52300	52306	B:lem:tuples	-	Functions depending only on the index
+B.3.2.1	theorem	606	52361	52373	B:thm:q7	-	Question (Q7) fails in positive unit rank
+B.3.3.1	proposition	608	52490	52501	B:prop:exact	-	The conormal module when the ray class groups are trivial
+B.3.3.5	corollary	609	52597	52602	B:cor:simultaneous	-	Simultaneous realization fails
+B.4.1.1	proposition	610	52644	52648	B:prop:abelian	-	The Galois action on \'etale cohomology
+B.4.2.1	theorem	611	52724	52731	B:thm:hodge	-	Diagonal Hodge numbers and cycle classes over the narrow Hilbert class field
+B.5.1.1	proposition	613	52862	52866	B:prop:fano	-	Fano type and simple connectedness
+B.5.2.1	theorem	614	52913	52924	B:thm:toricity	-	Conditional toricity of the geometric generic fibre
+B.6.1.1	lemma	616	53217	53221	B:lem:missing	-	Quadratic extensions outside $L^{\cyc}$
+B.6.2.1	theorem	616	53268	53276	B:prop:torus	-	The field requirements of (Q1) and (Q4) fail for a common invariant torus
+B.6.3.1	proposition	617	53339	53347	B:prop:rigid	-	A rigid boundary gives a common invariant torus

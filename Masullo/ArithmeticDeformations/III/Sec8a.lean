@@ -1,0 +1,911 @@
+module
+
+public import Masullo.ArithmeticDeformations.III.Sec7
+import Masullo.ArithmeticDeformations.III.Sec8a_Imports
+
+/-! ADIII v1, §8.1, pp. 28–29 (TeX lines 2729–2833), first part. The local fields and the
+two parts of the level (Definition 8.1, (8.1.1)) and the local division field and its
+Lubin–Tate reciprocity (Definition 8.2, (8.1.2)–(8.1.3)). The complementary division labels,
+the sign torsor and the unramified factors (Definition 8.3, Lemma 8.4) and §§8.2–8.3 are in
+Sec8b; the integral orders of §8.4 are in Sec8.
+
+The literature input of (8.1.3) is isolated on an abstract local interface
+(`RelativeLubinTateDatum`, `relativeLubinTate_reciprocity`) that mentions none of the global
+objects `Ground`, `CoherentGenerators`, `IntegralModel` or `normParameter`; the statements
+about the division field of an integral model (`localDivisionField_isAbelianGalois`, …) are
+project theorems, to be derived from it through the local formal module of Sec1 and the norm
+parameter of Sec2a.
+
+Encoding.
+* K = F_v and L = H_w are `v.adicCompletion F` and `w.adicCompletion H`; their integers are
+  the adic completion integers, and the inclusion of integers is the continuous map
+  `LocalGround.intMap`. An `Algebra K L` is compatible when it extends that map
+  (`IsCompatibleCompletion`).
+* An algebraic closure L̄ of L is a field Ω with `[Algebra L Ω] [IsAlgClosure L Ω]`. The
+  geometric generic points of G_w[𝔭^m] are the L-algebra maps L ⊗_{𝒪_L} D → Ω out of the
+  division algebra D = 𝒪_L⟦X⟧/([𝔭^m]) of Definition 3.1 (as in Lemma 3.2). The scalar
+  [a]P of a point is recorded by its coordinate, P evaluated at the series [a](X)
+  (`IsScalarDivisionPoint`).
+* Local class field theory is not in Mathlib. The local reciprocity map is the interface
+  `IsLocalArtinMap`: a choice rec(x) ∈ Gal(Ω/K) of lifts, multiplicative on every finite
+  abelian subextension, killing the norms from each such subextension on it, and acting on
+  the residue field as arithmetic Frobenius at each uniformizer. These conditions determine
+  rec on every finite abelian extension (`IsLocalArtinMap.eq_on_abelian`). The residue
+  action is read on the integral closure of 𝒪_K in Ω through its non-units
+  (`IsLocalNonunit`), since that closure is local.
+* Functoriality of local reciprocity under norms (rec_L(x) = rec_K(N_{L/K} x) on abelian
+  extensions of K) is the separate standard result `IsLocalArtinMap.norm_functorial`, since
+  `IsLocalArtinMap` concerns one field at a time. -/
+
+public section
+
+noncomputable section
+
+namespace Masullo.ADIII
+
+open NumberField IsDedekindDomain
+open scoped nonZeroDivisors TensorProduct
+
+universe uF uH
+
+section Sec8aHelpers
+
+open HeightOneSpectrum
+
+variable {K : Type*} [Field K] [NumberField K] (u : HeightOneSpectrum (𝓞 K))
+
+/-- The valuation of a global integer in the completion is its integral valuation. -/
+private theorem sec8a_valued_coe (x : 𝓞 K) :
+    Valued.v (algebraMap K (u.adicCompletion K) (x : K)) = u.intValuation x := by
+  change Valued.v (↑((x : 𝓞 K) : K) : u.adicCompletion K) = _
+  rw [valuedAdicCompletion_eq_valuation', show ((x : K)) = algebraMap (𝓞 K) K x from rfl,
+    valuation_of_algebraMap]
+
+/-- The same for the image in the completed integers. -/
+private theorem sec8a_valued_int (x : 𝓞 K) :
+    Valued.v ((algebraMap (𝓞 K) (u.adicCompletionIntegers K) x : u.adicCompletionIntegers K) :
+      u.adicCompletion K) = u.intValuation x :=
+  sec8a_valued_coe u x
+
+/-- An element of normalized valuation one generates the maximal ideal of the completed
+integers. -/
+private theorem sec8a_maximalIdeal_eq_span {d : u.adicCompletionIntegers K}
+    (hval : Valued.v (d : u.adicCompletion K) = WithZero.exp (-1 : ℤ)) :
+    IsLocalRing.maximalIdeal (u.adicCompletionIntegers K) = Ideal.span {d} := by
+  have hd : (d : u.adicCompletion K) ≠ 0 := by
+    intro h
+    rw [h, map_zero] at hval
+    exact WithZero.exp_ne_zero hval.symm
+  refine le_antisymm ?_ ?_
+  · intro x hx
+    have hx' : ¬ IsUnit x := (IsLocalRing.notMem_maximalIdeal (x := x)).not.mp (not_not_intro hx)
+    have hle : Valued.v (x : u.adicCompletion K) ≤ 1 := x.property
+    have hlt : Valued.v (x : u.adicCompletion K) < 1 :=
+      lt_of_le_of_ne hle (adicCompletionIntegers.isUnit_iff_valued_eq_one.not.mp hx')
+    have hdiv : (x : u.adicCompletion K) / (d : u.adicCompletion K) ∈
+        u.adicCompletionIntegers K := by
+      rw [mem_adicCompletionIntegers, map_div₀, div_le_one₀, hval]
+      · rcases eq_or_ne (Valued.v (x : u.adicCompletion K)) 0 with h | h
+        · rw [h]
+          exact zero_le
+        · rw [← WithZero.exp_log h, WithZero.exp_lt_one_iff] at hlt
+          rw [← WithZero.exp_log h, WithZero.exp_le_exp]
+          omega
+      · rw [hval]
+        exact WithZero.exp_pos
+    exact Ideal.mem_span_singleton'.mpr ⟨⟨_, hdiv⟩, Subtype.ext (div_mul_cancel₀ _ hd)⟩
+  · rw [Ideal.span_singleton_le_iff_mem]
+    apply Classical.not_not.mp
+    apply (IsLocalRing.notMem_maximalIdeal (x := d)).not.mpr
+    rw [adicCompletionIntegers.isUnit_iff_valued_eq_one, hval]
+    exact ((WithZero.exp_lt_one_iff).mpr (by decide : (-1 : ℤ) < 0)).ne
+
+end Sec8aHelpers
+
+section Sec8aLocalHelpers
+
+open HeightOneSpectrum
+
+variable {F H : Type*} [Field F] [NumberField F] [Field H] [NumberField H] [Algebra F H]
+variable {g : Ground F H} {v : HeightOneSpectrum (𝓞 F)} {w : HeightOneSpectrum (𝓞 H)}
+
+/-- A global uniformizer at v stays a uniformizer at w under the inclusion of integers
+(L/K is unramified). -/
+private theorem sec8a_intMap_uniformizer (s : LocalGround g v w) :
+    ∃ ϖ : 𝓞 F,
+      Valued.v ((algebraMap (𝓞 F) (v.adicCompletionIntegers F) ϖ :
+        v.adicCompletionIntegers F) : v.adicCompletion F) = WithZero.exp (-1 : ℤ) ∧
+      Valued.v ((s.intMap (algebraMap (𝓞 F) (v.adicCompletionIntegers F) ϖ) :
+        w.adicCompletionIntegers H) : w.adicCompletion H) = WithZero.exp (-1 : ℤ) := by
+  obtain ⟨ϖ, hϖ⟩ := v.intValuation_exists_uniformizer
+  refine ⟨ϖ, ?_, ?_⟩
+  · rw [sec8a_valued_int v ϖ, hϖ]
+  · have hc := sec8a_valued_int w (algebraMap (𝓞 F) (𝓞 H) ϖ)
+    have h : v.intValuation ϖ = w.intValuation (algebraMap (𝓞 F) (𝓞 H) ϖ) := by
+      let := s.liesOver
+      let := g.unramified w
+      have h := intValuation_liesOver v w ϖ
+      rwa [Ideal.ramificationIdx_eq_one, pow_one] at h
+    rw [s.intMap_extends, hc, ← h, hϖ]
+
+end Sec8aLocalHelpers
+
+section Sec8aCompletionGalois
+
+/-! The Galois group of the completed extension H_w/F_v, read on H: the argument of
+Lemma 2.3 (Sec2a), here used for the degree. -/
+
+open IsDedekindDomain.HeightOneSpectrum
+open scoped Valued Pointwise
+
+variable {F H : Type*} [Field F] [NumberField F] [Field H] [NumberField H] [Algebra F H]
+variable {v : HeightOneSpectrum (𝓞 F)} {w : HeightOneSpectrum (𝓞 H)}
+variable [Algebra (v.adicCompletion F) (w.adicCompletion H)]
+  [IsScalarTower F (v.adicCompletion F) (w.adicCompletion H)]
+  [ContinuousSMul (v.adicCompletion F) (w.adicCompletion H)]
+
+local notation "K" => v.adicCompletion F
+local notation "E" => w.adicCompletion H
+
+/-- The roots of a global splitting polynomial generate a closed subspace containing
+the dense image of `H` in its completion. -/
+private theorem sec8a_local_galois [IsGalois F H] : IsGalois K E := by
+  obtain ⟨p, hp, hsplit⟩ := IsGalois.is_separable_splitting_field F H
+  suffices (p.map (algebraMap F K)).IsSplittingField K E from
+    IsGalois.of_separable_splitting_field (p := p.map (algebraMap F K)) hp.map
+  constructor
+  · rw [Polynomial.map_map, ← IsScalarTower.algebraMap_eq]
+    exact Polynomial.Splits.of_algHom hsplit.splits' (IsScalarTower.toAlgHom F H E)
+  · rw [Polynomial.rootSet_map]
+    let A := Algebra.adjoin K (p.rootSet E)
+    have hrange : (IsScalarTower.toAlgHom F H E).range ≤ A.restrictScalars F := by
+      rw [← Polynomial.IsSplittingField.adjoin_rootSet_eq_range H p]
+      exact Algebra.adjoin_le Algebra.subset_adjoin
+    apply top_unique
+    intro x _
+    have hc : IsClosed (A : Set E) := A.toSubmodule.isClosed_of_finiteDimensional
+    exact closure_minimal (show Set.range (algebraMap H E) ⊆ A from hrange) hc
+      (w.denseRange_algebraMap H x)
+
+private def sec8a_completionRestriction [Normal F H] : Gal(E/K) →* Gal(H/F) :=
+  (AlgEquiv.restrictNormalHom H).comp (AlgEquiv.restrictScalarsHom F)
+
+private theorem sec8a_completionRestriction_apply [Normal F H] (φ : Gal(E/K)) (x : H) :
+    algebraMap H E (sec8a_completionRestriction (v := v) φ x) = φ (algebraMap H E x) :=
+  (φ.restrictScalars F).restrictNormal_commutes H x
+
+private theorem sec8a_completionRestriction_injective [Normal F H] :
+    Function.Injective (sec8a_completionRestriction (v := v) (w := w)) := by
+  intro φ ψ h
+  apply AlgEquiv.ext
+  apply congrFun
+  apply (w.denseRange_algebraMap H).equalizer
+    φ.toLinearEquiv.toLinearMap.continuous_of_finiteDimensional
+    ψ.toLinearEquiv.toLinearMap.continuous_of_finiteDimensional
+  funext x
+  exact (sec8a_completionRestriction_apply φ x).symm.trans
+    ((congrArg (fun σ : Gal(H/F) ↦ algebraMap H E (σ x)) h).trans
+      (sec8a_completionRestriction_apply ψ x))
+
+/-- An integral element lies in `w` precisely when its powers tend to zero in the completion. -/
+private theorem sec8a_completionRestriction_mem [Normal F H] (φ : Gal(E/K)) :
+    sec8a_completionRestriction (v := v) φ ∈ MulAction.stabilizer (Gal(H/F)) w.asIdeal := by
+  let r := sec8a_completionRestriction (v := v) (w := w)
+  have maps (ψ : Gal(E/K)) (x : 𝓞 H) (hx : x ∈ w.asIdeal) : r ψ • x ∈ w.asIdeal := by
+    rw [← FinitePlace.norm_lt_one_iff_mem H] at hx ⊢
+    rw [← tendsto_pow_atTop_nhds_zero_iff_norm_lt_one] at hx ⊢
+    have hc : Continuous ψ := ψ.toLinearEquiv.toLinearMap.continuous_of_finiteDimensional
+    have ht := (hc.tendsto 0).comp hx
+    change Filter.Tendsto (fun n : ℕ ↦ (algebraMap H E (r ψ x)) ^ n) _ _
+    rw [sec8a_completionRestriction_apply]
+    simpa only [Function.comp_def, map_zero, map_pow, FinitePlace.embedding_apply,
+      algebraMap_adicCompletion, Algebra.algebraMap_self, RingHom.id_apply,
+      RingOfIntegers.coe_eq_algebraMap, Function.comp_apply] using ht
+  change r φ • w.asIdeal = w.asIdeal
+  ext x
+  rw [Ideal.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv]
+  exact ⟨fun hx ↦ by simpa only [map_inv, smul_inv_smul] using maps φ _ hx,
+    maps φ⁻¹ x⟩
+
+/-- Every restriction stabilizes `w`, and the continuous lift of Frobenius supplies a
+generator. -/
+private theorem sec8a_completionRestriction_range {g : Ground F H} [Normal F H]
+    (hw : w.asIdeal.LiesOver v.asIdeal) :
+    (sec8a_completionRestriction (v := v) (w := w)).range =
+      Subgroup.zpowers (g.sigma (primeIdeal v)) := by
+  let := g.abelian
+  let := g.unramified w
+  have hf : IsArithFrobAt (𝓞 F) (g.sigma (primeIdeal v)) w.asIdeal := g.arithmetic v w hw
+  refine le_antisymm ?_ (Subgroup.zpowers_le.mpr ?_)
+  · rw [Ideal.zpowers_eq_stabilizer_of_isArithFrobAt w.asIdeal hf]
+    rintro _ ⟨φ, rfl⟩
+    exact sec8a_completionRestriction_mem φ
+  · obtain ⟨s⟩ := localGround_nonempty g hw
+    have hfix (a : K) : s.tau (algebraMap K E a) = algebraMap K E a := by
+      have hc := continuous_algebraMap K E
+      apply congrFun ((v.denseRange_algebraMap F).equalizer (s.tau_continuous.comp hc) hc ?_) a
+      funext x
+      simp only [Function.comp_apply, ← IsScalarTower.algebraMap_apply F K E,
+        IsScalarTower.algebraMap_apply F H E, s.tau_extends, AlgEquiv.commutes]
+    let φ : Gal(E/K) := { s.tau with
+      map_smul' a b := by
+        change s.tau (a • b) = a • s.tau b
+        rw [Algebra.smul_def, Algebra.smul_def, map_mul, hfix] }
+    refine ⟨φ, AlgEquiv.ext fun x ↦ (algebraMap H E).injective ?_⟩
+    exact (sec8a_completionRestriction_apply φ x).trans (s.tau_extends x)
+
+/-- [H_w : F_v] is the order of the Frobenius at v. -/
+private theorem sec8a_completion_finrank {g : Ground F H} (hw : w.asIdeal.LiesOver v.asIdeal) :
+    Module.finrank K E = orderOf (g.sigma (primeIdeal v)) := by
+  let := g.abelian
+  let : IsGalois K E := sec8a_local_galois
+  have hinj : Function.Injective (sec8a_completionRestriction (v := v) (w := w)) :=
+    sec8a_completionRestriction_injective
+  rw [← IsGalois.card_aut_eq_finrank, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv,
+    sec8a_completionRestriction_range (g := g) hw, Nat.card_zpowers]
+
+end Sec8aCompletionGalois
+
+section LocalFields
+
+variable {F : Type uF} {H : Type uH} [Field F] [NumberField F] [Field H] [NumberField H]
+  [Algebra F H]
+
+/-- Paper: Definition 8.1, (8.1.1), p. 28. The local degree f = ord_{Cl(F)}[𝔭] of the class
+of the prime 𝔭 = 𝔭_v in the ideal class group of F. -/
+@[expose] def localDegree (v : HeightOneSpectrum (𝓞 F)) : ℕ :=
+  orderOf (ClassGroup.mk0 (primeIdeal v))
+
+/-- Paper: Definition 8.1, p. 28. Through the Artin isomorphism of the ordinary Hilbert class
+field, f is also the order of the arithmetic Frobenius σ_v ∈ Gal(H/F). -/
+theorem localDegree_eq_orderOf_sigma (g : Ground F H) (v : HeightOneSpectrum (𝓞 F)) :
+    localDegree v = orderOf (g.sigma (primeIdeal v)) :=
+  (orderOf_injective g.artin.toMonoidHom g.artin.injective _).symm
+
+/-- Paper: Definition 8.1, (8.1.1), p. 28. A prime dividing the finite level splits it as
+I = 𝔭^m J with m ≥ 1 and (𝔭, J) = 1. -/
+theorem exists_levelSplit (I : (Ideal (𝓞 F))⁰) (v : HeightOneSpectrum (𝓞 F))
+    (hv : v.asIdeal ∣ I.val) :
+    ∃ (m : ℕ+) (J : (Ideal (𝓞 F))⁰), I = primeIdeal v ^ (m : ℕ) * J ∧ ¬ v.asIdeal ∣ J.val := by
+  have hI : I.val ≠ 0 := nonZeroDivisors.ne_zero I.property
+  have hfin : FiniteMultiplicity v.asIdeal I.val := FiniteMultiplicity.of_prime_left v.prime hI
+  obtain ⟨J, hJ, hnd⟩ := hfin.exists_eq_pow_mul_and_not_dvd
+  have hm : 0 < multiplicity v.asIdeal I.val := by
+    rcases Nat.eq_zero_or_pos (multiplicity v.asIdeal I.val) with h0 | h0
+    · rw [h0, pow_zero, one_mul] at hJ
+      exact absurd (hJ ▸ hv) hnd
+    · exact h0
+  have hJ0 : J ≠ 0 := by
+    rintro rfl
+    exact hI (by rw [hJ, mul_zero])
+  exact ⟨⟨_, hm⟩, ⟨J, mem_nonZeroDivisors_iff_ne_zero.mpr hJ0⟩, Subtype.ext hJ, hnd⟩
+
+variable {g : Ground F H} {v : HeightOneSpectrum (𝓞 F)} {w : HeightOneSpectrum (𝓞 H)}
+
+local notation "Kv" => v.adicCompletion F
+local notation "Lw" => w.adicCompletion H
+local notation "Ov" => v.adicCompletionIntegers F
+local notation "Rw" => w.adicCompletionIntegers H
+
+/-- Paper: Definition 8.1, (8.1.1), p. 28. f = [L : K]: for every continuous inclusion
+K = F_v → L = H_w extending F → H, the degree of L over K is the local degree f. -/
+theorem localDegree_eq_finrank (s : LocalGround g v w) (ι : Kv →+* Lw) (hι : Continuous ι)
+    (hext : ∀ x : F, ι (algebraMap F Kv x) = algebraMap H Lw (algebraMap F H x)) :
+    letI := ι.toAlgebra
+    Module.finrank Kv Lw = localDegree v := by
+  let := ι.toAlgebra
+  have : IsScalarTower F Kv Lw := .of_algebraMap_eq fun x ↦ (hext x).symm
+  have := continuousSMul_of_algebraMap Kv Lw hι
+  rw [localDegree_eq_orderOf_sigma g v]
+  exact sec8a_completion_finrank s.liesOver
+
+/-- Paper: Definition 8.1, p. 28. L/K is unramified: the maximal ideal of 𝒪_K generates the
+maximal ideal of 𝒪_L. -/
+theorem maximalIdeal_map_intMap (s : LocalGround g v w) :
+    (IsLocalRing.maximalIdeal Ov).map s.intMap = IsLocalRing.maximalIdeal Rw := by
+  obtain ⟨ϖ, hv, hw⟩ := sec8a_intMap_uniformizer s
+  rw [sec8a_maximalIdeal_eq_span v hv, Ideal.map_span, Set.image_singleton,
+    ← sec8a_maximalIdeal_eq_span w hw]
+
+/-- Paper: Definition 8.1, p. 28. The normalized valuation of the descended norm parameter
+ξ = ξ_v (whose ideal is 𝔭^f, Lemma 2.3) is v_K(ξ) = f. (That ξ is a unit at every prime
+dividing J is `normParameter_residue_signs`, and N_{L/K} π_v = ξ is
+`normParameter_localNorm`.) -/
+theorem adicOrd_normParameter (c : CoherentGenerators g) (ξ : 𝓞 F)
+    (hξ : algebraMap (𝓞 F) (𝓞 H) ξ = normParameter g v ⟨c.pi v, c.generates v⟩) :
+    adicOrd v (algebraMap F Kv (ξ : F)) = localDegree v := by
+  obtain ⟨ξ', hξ', hspan⟩ := normParameter_descends c v
+  have hξξ : ξ = ξ' := FaithfulSMul.algebraMap_injective (𝓞 F) (𝓞 H) (hξ.trans hξ'.symm)
+  subst hξξ
+  have hξ0 : ξ ≠ 0 := by
+    intro h
+    rw [h, Ideal.span_singleton_zero] at hspan
+    exact pow_ne_zero _ v.ne_bot hspan.symm
+  rw [localDegree_eq_orderOf_sigma g v, adicOrd, sec8a_valued_coe v ξ,
+    HeightOneSpectrum.intValuation_eq_exp_neg_multiplicity v hξ0, hspan,
+    multiplicity_pow_self_of_prime v.prime, WithZero.log_exp, neg_neg]
+
+variable (v w) in
+/-- Paper: Definition 8.1 and §8.2, pp. 28–29. An algebra structure K → L is compatible with
+the local data when it extends the continuous inclusion of integers 𝒪_K → 𝒪_L of
+`LocalGround`. -/
+@[expose] def IsCompatibleCompletion (s : LocalGround g v w) [Algebra Kv Lw] : Prop :=
+  ∀ a : Ov, algebraMap Kv Lw (a : Kv) = (s.intMap a : Lw)
+
+/-- Paper: Definition 8.1, p. 28. Non-vacuity of `IsCompatibleCompletion`: the continuous
+inclusion of integers extends to the completed fields. -/
+theorem exists_isCompatibleCompletion (s : LocalGround g v w) :
+    ∃ ι : Kv →+* Lw, letI := ι.toAlgebra; IsCompatibleCompletion v w s := by
+  obtain ⟨ϖ, hv, hw⟩ := sec8a_intMap_uniformizer s
+  have hirr : Irreducible (algebraMap (𝓞 F) Ov ϖ) :=
+    (IsDiscreteValuationRing.irreducible_iff_uniformizer _).mpr (sec8a_maximalIdeal_eq_span v hv)
+  have hφ : ((w.adicCompletionIntegers H).subtype.comp s.intMap) (algebraMap (𝓞 F) Ov ϖ) ≠ 0 := by
+    intro h0
+    have h1 : Valued.v ((s.intMap (algebraMap (𝓞 F) Ov ϖ) : Rw) : Lw) = 0 := by
+      rw [show ((s.intMap (algebraMap (𝓞 F) Ov ϖ) : Rw) : Lw) = 0 from h0, map_zero]
+    rw [hw] at h1
+    exact WithZero.exp_ne_zero h1
+  have hinj : Function.Injective ((w.adicCompletionIntegers H).subtype.comp s.intMap : Ov →+* Lw) := by
+    rw [injective_iff_map_eq_zero]
+    intro x hx
+    by_contra hx0
+    obtain ⟨n, hn⟩ := IsDiscreteValuationRing.associated_pow_irreducible hx0 hirr
+    obtain ⟨y, hy⟩ := hn.dvd
+    have h := congrArg ((w.adicCompletionIntegers H).subtype.comp s.intMap) hy
+    rw [map_pow, map_mul, hx, zero_mul] at h
+    exact pow_ne_zero n hφ h
+  refine ⟨IsFractionRing.lift hinj, ?_⟩
+  intro a
+  exact IsFractionRing.lift_algebraMap hinj a
+
+end LocalFields
+
+section DivisionField
+
+variable {F : Type uF} {H : Type uH} [Field F] [NumberField F] [Field H] [NumberField H]
+  [Algebra F H]
+variable {g : Ground F H} {c : CoherentGenerators g} (M : IntegralModel c)
+variable {v : HeightOneSpectrum (𝓞 F)} {w : HeightOneSpectrum (𝓞 H)}
+variable (s : LocalGround g v w) (m : ℕ+)
+variable (Ω : Type*) [Field Ω] [Algebra (w.adicCompletion H) Ω]
+
+local notation "Lw" => w.adicCompletion H
+local notation "Rw" => w.adicCompletionIntegers H
+local notation "D" => PowerSeries Rw ⧸ M.divisionIdeal s m
+
+/-- Paper: Definition 8.2, (8.1.2), p. 29. The coordinate P(X) ∈ L̄ of a geometric generic
+point P of the local division group G_w[𝔭^m]. -/
+@[expose] def divisionPointCoord (P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) : Ω :=
+  P (1 ⊗ₜ Ideal.Quotient.mk _ PowerSeries.X)
+
+/-- Paper: Definition 8.2, (8.1.2), p. 29. The local division field
+T_m = L(G_w[𝔭^m](L̄)), generated over L by the coordinates of all geometric points. -/
+@[expose] def localDivisionField : IntermediateField Lw Ω :=
+  IntermediateField.adjoin Lw (Set.range (divisionPointCoord M s m Ω))
+
+/-- Paper: Definition 8.2, (8.1.2), p. 29. T_m is generated by the point coordinates. -/
+theorem localDivisionField_def :
+    localDivisionField M s m Ω = IntermediateField.adjoin Lw (Set.range (divisionPointCoord M s m Ω)) :=
+  rfl
+
+/-- Paper: Definition 8.2, p. 29. The A-module structure of the geometric points: Q = [a]P,
+recorded by the coordinate Q(X) = [a](P(X)), that is P evaluated at the series [a](X) of the
+formal module. -/
+@[expose] def IsScalarDivisionPoint (a : 𝓞 F) (P Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) : Prop :=
+  divisionPointCoord M s m Ω Q =
+    P (1 ⊗ₜ Ideal.Quotient.mk _ ((M.action.act a).toPowerSeries.map (algebraMap (𝓞 H) Rw)))
+
+/-- Paper: Definition 8.2, p. 29. Characterization of Q = [a]P on coordinates. -/
+theorem isScalarDivisionPoint_iff (a : 𝓞 F) (P Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) :
+    IsScalarDivisionPoint M s m Ω a P Q ↔ divisionPointCoord M s m Ω Q =
+      P (1 ⊗ₜ Ideal.Quotient.mk _ ((M.action.act a).toPowerSeries.map (algebraMap (𝓞 H) Rw))) :=
+  Iff.rfl
+
+/-- A geometric point is determined by its coordinate: by Weierstrass preparation the
+division algebra is generated over 𝒪_L by the parameter. -/
+private theorem sec8a_divisionPoint_ext (P Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω)
+    (h : divisionPointCoord M s m Ω P = divisionPointCoord M s m Ω Q) : P = Q := by
+  have hn : (M.divisionSeries s m).map (IsLocalRing.residue Rw) ≠ 0 := by
+    rw [M.divisionSeries_reduction s m]
+    exact pow_ne_zero _ PowerSeries.X_ne_zero
+  obtain ⟨W, U, hW⟩ := PowerSeries.exists_isWeierstrassFactorization hn
+  let e : (Polynomial Rw ⧸ Ideal.span {W}) ≃ₐ[Rw] D := hW.algEquivQuotient
+  have he : e (Ideal.Quotient.mk (Ideal.span {W}) Polynomial.X) =
+      Ideal.Quotient.mk (M.divisionIdeal s m) PowerSeries.X := by
+    change hW.algEquivQuotient (Ideal.Quotient.mk (Ideal.span {W}) Polynomial.X) =
+      Ideal.Quotient.mk (Ideal.span {M.divisionSeries s m}) PowerSeries.X
+    rw [PowerSeries.IsWeierstrassFactorizationAt.algEquivQuotient_apply,
+      Ideal.quotient_map_mkₐ, Ideal.Quotient.mkₐ_eq_mk,
+      Polynomial.coeToPowerSeries.algHom_apply, Polynomial.coe_X, PowerSeries.map_X,
+      Ideal.quotientEquivAlgOfEq_mk]
+  have hC : ∀ a : Rw, P (1 ⊗ₜ[Rw] (algebraMap Rw D a)) = Q (1 ⊗ₜ[Rw] (algebraMap Rw D a)) := by
+    intro a
+    have h1 : (1 : Lw) ⊗ₜ[Rw] (algebraMap Rw D a) = algebraMap Lw (Lw ⊗[Rw] D) (a : Lw) := by
+      rw [Algebra.TensorProduct.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply,
+        Algebra.algebraMap_eq_smul_one, ← TensorProduct.smul_tmul, Algebra.smul_def, mul_one]
+      rfl
+    rw [h1, AlgHom.commutes, AlgHom.commutes]
+  have hmul : ∀ d d' : D, P (1 ⊗ₜ[Rw] d) = Q (1 ⊗ₜ[Rw] d) → P (1 ⊗ₜ[Rw] d') = Q (1 ⊗ₜ[Rw] d') →
+      P (1 ⊗ₜ[Rw] (d * d')) = Q (1 ⊗ₜ[Rw] (d * d')) := by
+    intro d d' hd hd'
+    have h1 : (1 : Lw) ⊗ₜ[Rw] (d * d') = (1 ⊗ₜ[Rw] d) * (1 ⊗ₜ[Rw] d') := by
+      rw [Algebra.TensorProduct.tmul_mul_tmul, mul_one]
+    rw [h1, map_mul, map_mul, hd, hd']
+  have hX : P (1 ⊗ₜ[Rw] e (Ideal.Quotient.mk (Ideal.span {W}) Polynomial.X)) =
+      Q (1 ⊗ₜ[Rw] e (Ideal.Quotient.mk (Ideal.span {W}) Polynomial.X)) := by
+    rw [he]
+    exact h
+  have key : ∀ f : Polynomial Rw, P (1 ⊗ₜ[Rw] e (Ideal.Quotient.mk (Ideal.span {W}) f)) =
+      Q (1 ⊗ₜ[Rw] e (Ideal.Quotient.mk (Ideal.span {W}) f)) := by
+    intro f
+    induction f using Polynomial.induction_on with
+    | C a =>
+      have h1 : e (Ideal.Quotient.mk (Ideal.span {W}) (Polynomial.C a)) = algebraMap Rw D a :=
+        e.commutes a
+      rw [h1]
+      exact hC a
+    | add f f' hf hf' =>
+      rw [map_add, map_add, TensorProduct.tmul_add, map_add, map_add, hf, hf']
+    | monomial n a hna =>
+      rw [pow_succ, ← mul_assoc, map_mul, map_mul]
+      exact hmul _ _ hna hX
+  apply Algebra.TensorProduct.ext'
+  intro l d
+  obtain ⟨x, rfl⟩ := e.surjective d
+  obtain ⟨f, rfl⟩ := Ideal.Quotient.mk_surjective x
+  have h1 : l ⊗ₜ[Rw] e (Ideal.Quotient.mk (Ideal.span {W}) f) =
+      l • ((1 : Lw) ⊗ₜ[Rw] e (Ideal.Quotient.mk (Ideal.span {W}) f)) := by
+    rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one]
+  rw [h1, map_smul, map_smul, key f]
+
+/-- Existence of [a]P: substitution of the series [a] preserves the division ideal, the
+[ϖ^m]-torsion ideal of the completed formal module (Lemma 3.2). -/
+private theorem sec8a_exists_scalarDivisionPoint (a : 𝓞 F) (P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) :
+    ∃ Q, IsScalarDivisionPoint M s m Ω a P Q := by
+  obtain ⟨ϖ, hv, -⟩ := sec8a_intMap_uniformizer s
+  have hπ : Irreducible (algebraMap (𝓞 F) (v.adicCompletionIntegers F) ϖ) :=
+    (IsDiscreteValuationRing.irreducible_iff_uniformizer _).mpr (sec8a_maximalIdeal_eq_span v hv)
+  let := s.intMap.toAlgebra
+  obtain ⟨ρ, hρ, -, hspan⟩ := M.divisionIdeal_eq_torsion s m
+  have hsub : PowerSeries.HasSubst
+      ((M.action.act a).toPowerSeries.map (algebraMap (𝓞 H) Rw)) := by
+    rw [← hρ a]
+    exact (ρ.act _).hasSubst
+  have hle : M.divisionIdeal s m ≤
+      (M.divisionIdeal s m).comap (PowerSeries.substAlgHom hsub) := by
+    rw [hspan _ hπ, Ideal.span_le]
+    intro x hx
+    rw [Set.mem_singleton_iff] at hx
+    rw [hx, SetLike.mem_coe, Ideal.mem_comap, Ideal.mem_span_singleton,
+      PowerSeries.coe_substAlgHom, ← hρ a, ← ρ.act_mul_toPowerSeries]
+    exact ρ.act_dvd_act_of_dvd (Dvd.intro _ rfl)
+  refine ⟨P.comp (Algebra.TensorProduct.map (AlgHom.id Lw Lw)
+    (Ideal.quotientMapₐ (M.divisionIdeal s m) (PowerSeries.substAlgHom hsub) hle)), ?_⟩
+  rw [isScalarDivisionPoint_iff, divisionPointCoord, AlgHom.comp_apply,
+    Algebra.TensorProduct.map_tmul, Ideal.quotient_map_mkₐ, PowerSeries.coe_substAlgHom,
+    PowerSeries.subst_X hsub]
+  rfl
+
+/-- Paper: Definition 8.2, p. 29. The scalar action on geometric points is well defined:
+[a]P is a unique geometric point. -/
+theorem existsUnique_isScalarDivisionPoint (a : 𝓞 F) (P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) :
+    ∃! Q, IsScalarDivisionPoint M s m Ω a P Q := by
+  obtain ⟨Q, hQ⟩ := sec8a_exists_scalarDivisionPoint M s m Ω a P
+  exact ⟨Q, hQ, fun Q' hQ' ↦ sec8a_divisionPoint_ext M s m Ω Q' Q
+    (((isScalarDivisionPoint_iff M s m Ω a P Q').mp hQ').trans
+      ((isScalarDivisionPoint_iff M s m Ω a P Q).mp hQ).symm)⟩
+
+/-- Paper: Definition 8.2, p. 29. [0]P is the origin, the point with coordinate 0. -/
+theorem isScalarDivisionPoint_zero (P Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) :
+    IsScalarDivisionPoint M s m Ω 0 P Q ↔ divisionPointCoord M s m Ω Q = 0 := by
+  rw [isScalarDivisionPoint_iff, M.action.act_zero, map_zero, map_zero, TensorProduct.tmul_zero,
+    map_zero]
+
+/-- Paper: Definition 8.2, p. 29. The geometric generic points of G_w[𝔭^m] form a free
+rank-one A/𝔭^m-module: for some point P₀, every point is [a]P₀, and [a]P₀ = [b]P₀ exactly
+when a ≡ b mod 𝔭^m. (Its order q_v^m is `IntegralModel.divisionGeneric_card`.)
+Deviation: the module structure is recorded through the scalar action on a generator. -/
+theorem divisionPoints_freeRankOne [IsAlgClosure Lw Ω] :
+    ∃ P₀ : (Lw ⊗[Rw] D) →ₐ[Lw] Ω, (∀ Q, ∃ a : 𝓞 F, IsScalarDivisionPoint M s m Ω a P₀ Q) ∧
+      ∀ (a b : 𝓞 F) (Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω), IsScalarDivisionPoint M s m Ω a P₀ Q →
+        (IsScalarDivisionPoint M s m Ω b P₀ Q ↔ a - b ∈ v.asIdeal ^ (m : ℕ)) := by
+  sorry
+
+end DivisionField
+
+section LocalArtin
+
+variable {F : Type uF} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F))
+variable {Ω : Type*} [Field Ω] [Algebra (v.adicCompletion F) Ω]
+
+local notation "Kv" => v.adicCompletion F
+
+/-- Paper: §8.2, p. 29. y ∈ Ω is integral over 𝒪_K. -/
+@[expose] def IsLocalIntegral (y : Ω) : Prop :=
+  ((algebraMap Kv Ω).comp (v.adicCompletionIntegers F).subtype).IsIntegralElem y
+
+/-- Paper: §8.2, p. 29. y lies in the maximal ideal of the integral closure of 𝒪_K in Ω: it
+is integral over 𝒪_K and has no inverse integral over 𝒪_K. -/
+@[expose] def IsLocalNonunit (y : Ω) : Prop :=
+  IsLocalIntegral v y ∧ ∀ t : Ω, t * y = 1 → ¬ IsLocalIntegral v t
+
+/-- Paper: §8.2, p. 29. σ ∈ Gal(Ω/K) acts on the residue field of the integral closure of
+𝒪_K as the n-th power of arithmetic Frobenius x ↦ x^q, q = #(𝒪_K/𝔭): for n ≥ 0,
+σ(y) ≡ y^{q^n}, and for n < 0, y ≡ σ(y)^{q^{-n}}, modulo the maximal ideal. -/
+@[expose] def IsResidueFrobeniusPower (σ : Ω ≃ₐ[Kv] Ω) (n : ℤ) : Prop :=
+  ∀ y : Ω, IsLocalIntegral v y →
+    IsLocalNonunit v (if 0 ≤ n then σ y - y ^ (v.asIdeal.absNorm ^ n.toNat)
+      else y - σ y ^ (v.asIdeal.absNorm ^ (-n).toNat))
+
+/-- Paper: §8.2, p. 29. Sanity check: the identity acts as the zeroth power of Frobenius. -/
+theorem isResidueFrobeniusPower_one_zero : IsResidueFrobeniusPower v (1 : Ω ≃ₐ[Kv] Ω) 0 := by
+  intro y _
+  simp only [le_refl, ↓reduceIte, Int.toNat_zero, pow_zero, pow_one, AlgEquiv.one_apply, sub_self]
+  refine ⟨?_, fun t ht ↦ ?_⟩
+  · exact ⟨Polynomial.X, Polynomial.monic_X, by simp only [Polynomial.eval₂_X]⟩
+  · simp only [mul_zero, zero_ne_one] at ht
+
+/-- Paper: §8.1 (8.1.3) and §8.2, p. 29 (local reciprocity rec_K). A local Artin map for K:
+for every x ∈ K^× a lift rec(x) ∈ Gal(Ω/K) of the reciprocity symbol, such that
+(i) at every uniformizer π, rec(π) acts on the residue field as arithmetic Frobenius;
+(ii) on every finite abelian subextension E/K, x ↦ rec(x)|_E is multiplicative and kills the
+norms N_{E/K}(E^×). These conditions determine every restriction rec(x)|_E. -/
+@[expose] def IsLocalArtinMap (rec : Kvˣ → (Ω ≃ₐ[Kv] Ω)) : Prop :=
+  (∀ π : Kvˣ, adicOrd v (π : Kv) = 1 → IsResidueFrobeniusPower v (rec π) 1) ∧
+  ∀ E : IntermediateField Kv Ω, FiniteDimensional Kv E → IsAbelianGalois Kv E →
+    (∀ (x y : Kvˣ), ∀ z ∈ E, rec (x * y) z = rec x (rec y z)) ∧
+    ∀ (y : E) (hy : Algebra.norm Kv y ≠ 0), ∀ z ∈ E, rec (Units.mk0 _ hy) z = z
+
+/-- Paper: §8.1, p. 29 (cited as [10, Ch. VI] and [12]). Standard result: existence of the
+local reciprocity map of local class field theory with the arithmetic Frobenius normalization
+(Neukirch, Algebraic Number Theory, Ch. V, Theorem 1.3 and Proposition 1.8; Milne, Class
+Field Theory, Ch. I, Theorem 1.1). -/
+theorem exists_isLocalArtinMap [IsAlgClosure Kv Ω] :
+    ∃ rec : Kvˣ → (Ω ≃ₐ[Kv] Ω), IsLocalArtinMap v rec := by
+  sorry
+
+/-- Paper: §8.1, p. 29. Standard result: uniqueness of the local reciprocity map (Milne,
+Class Field Theory, Ch. I, Theorem 1.1): two local Artin maps agree on every finite abelian
+extension. -/
+theorem IsLocalArtinMap.eq_on_abelian [IsAlgClosure Kv Ω] {rec rec' : Kvˣ → (Ω ≃ₐ[Kv] Ω)}
+    (h : IsLocalArtinMap v rec) (h' : IsLocalArtinMap v rec') (E : IntermediateField Kv Ω)
+    [FiniteDimensional Kv E] [IsAbelianGalois Kv E] (x : Kvˣ) (z : Ω) (hz : z ∈ E) :
+    rec x z = rec' x z := by
+  sorry
+
+end LocalArtin
+
+section Sec8aWitnessHelpers
+
+open HeightOneSpectrum Polynomial
+
+variable {F : Type*} [Field F] [NumberField F] (v : HeightOneSpectrum (𝓞 F))
+variable {Ω : Type*} [Field Ω] [Algebra (v.adicCompletion F) Ω]
+
+/-- An element of K is integral over 𝒪_K in Ω exactly when it lies in 𝒪_K. -/
+private theorem sec8a_isLocalIntegral_algebraMap_iff (x : v.adicCompletion F) :
+    IsLocalIntegral v (algebraMap (v.adicCompletion F) Ω x) ↔ Valued.v x ≤ 1 := by
+  constructor
+  · rintro ⟨P, hP, hroot⟩
+    rw [← Polynomial.hom_eval₂, map_eq_zero] at hroot
+    have hint : IsIntegral (v.adicCompletionIntegers F) x := ⟨P, hP, hroot⟩
+    obtain ⟨y, rfl⟩ := IsIntegrallyClosed.isIntegral_iff.mp hint
+    exact y.property
+  · intro hx
+    refine ⟨X - C (⟨x, hx⟩ : v.adicCompletionIntegers F), monic_X_sub_C _, ?_⟩
+    rw [eval₂_sub, eval₂_X, eval₂_C]
+    exact sub_self _
+
+private theorem sec8a_not_isLocalNonunit_one : ¬ IsLocalNonunit v (1 : Ω) := by
+  intro h
+  refine h.2 1 (one_mul 1) ?_
+  have h1 := (sec8a_isLocalIntegral_algebraMap_iff v (Ω := Ω) 1).mpr (by rw [map_one])
+  rwa [map_one] at h1
+
+private theorem sec8a_isLocalNonunit_algebraMap {x : v.adicCompletion F}
+    (hx : Valued.v x < 1) : IsLocalNonunit v (algebraMap (v.adicCompletion F) Ω x) := by
+  refine ⟨(sec8a_isLocalIntegral_algebraMap_iff v x).mpr hx.le, fun t ht hint ↦ ?_⟩
+  have ht' : t = algebraMap (v.adicCompletion F) Ω x⁻¹ := by
+    rw [map_inv₀]
+    exact eq_inv_of_mul_eq_one_left ht
+  rw [ht', sec8a_isLocalIntegral_algebraMap_iff, map_inv₀] at hint
+  have hx0 : Valued.v x ≠ 0 := by
+    intro h0
+    rw [h0, inv_zero] at hint
+    rw [ht', (Valuation.zero_iff _).mp h0, inv_zero, map_zero, zero_mul] at ht
+    exact zero_ne_one ht
+  have h1 : (Valued.v x)⁻¹ * Valued.v x ≤ 1 * Valued.v x := mul_le_mul' hint le_rfl
+  rw [inv_mul_cancel₀ hx0, one_mul] at h1
+  exact absurd hx (not_lt.mpr h1)
+
+/-- Over an algebraically closed Ω the identity is not the first power of residue Frobenius:
+a root y of X^q − X − 1 is integral and y − y^q = −1 is a unit. -/
+private theorem sec8a_not_isResidueFrobeniusPower_one_one [IsAlgClosed Ω] :
+    ¬ IsResidueFrobeniusPower v (1 : Ω ≃ₐ[v.adicCompletion F] Ω) 1 := by
+  intro hF
+  have hq : 1 < v.asIdeal.absNorm := HeightOneSpectrum.one_lt_absNorm v
+  have hdegΩ : degree (X ^ v.asIdeal.absNorm - (X + C (1 : Ω))) ≠ 0 := by
+    rw [degree_sub_eq_left_of_degree_lt (by
+      rw [degree_X_pow, degree_X_add_C]
+      exact_mod_cast hq), degree_X_pow]
+    exact_mod_cast (by omega : v.asIdeal.absNorm ≠ 0)
+  obtain ⟨y, hy⟩ := IsAlgClosed.exists_root _ hdegΩ
+  have hyq : y ^ v.asIdeal.absNorm = y + 1 := by
+    rw [IsRoot.def, eval_sub, eval_pow, eval_X, eval_add, eval_X, eval_C] at hy
+    exact sub_eq_zero.mp hy
+  have hint : IsLocalIntegral v y := by
+    refine ⟨X ^ v.asIdeal.absNorm - (X + C 1), monic_X_pow_sub (by
+      rw [degree_X_add_C]
+      exact_mod_cast hq), ?_⟩
+    rw [eval₂_sub, eval₂_pow, eval₂_X, eval₂_add, eval₂_X, eval₂_C, map_one, hyq, sub_self]
+  have h := hF y hint
+  simp only [zero_le_one, ↓reduceIte, Int.toNat_one, pow_one, AlgEquiv.one_apply] at h
+  rw [hyq, sub_add_cancel_left] at h
+  refine h.2 (-1) (by ring) ?_
+  have h1 := (sec8a_isLocalIntegral_algebraMap_iff v (Ω := Ω) (-1)).mpr (by
+    rw [Valuation.map_neg, map_one])
+  rwa [map_neg, map_one] at h1
+
+/-- The prime `(2)` of `𝓞 ℚ`. -/
+private theorem sec8a_exists_prime_two :
+    ∃ v : HeightOneSpectrum (𝓞 ℚ), v.asIdeal = Ideal.span {((2 : ℕ) : 𝓞 ℚ)} := by
+  let J : Ideal ℤ := Ideal.span {(2 : ℤ)}
+  have : J.IsPrime := (Ideal.span_singleton_prime (by decide : (2 : ℤ) ≠ 0)).mpr Int.prime_two
+  let e := Rat.ringOfIntegersEquiv.symm
+  have hJ : Ideal.map e J = Ideal.span {((2 : ℕ) : 𝓞 ℚ)} := by
+    change Ideal.map e (Ideal.span {(2 : ℤ)}) = _
+    rw [Ideal.map_span, Set.image_singleton, map_ofNat, Nat.cast_ofNat]
+  have h2 : (2 : 𝓞 ℚ) ≠ 0 := fun h ↦ by
+    have h' := congrArg Rat.ringOfIntegersEquiv h
+    rw [map_ofNat, map_zero] at h'
+    exact absurd h' (by decide)
+  exact ⟨⟨Ideal.map e J, Ideal.map_isPrime_of_equiv (I := J) e, by
+    rw [hJ, Nat.cast_ofNat]
+    exact fun h ↦ h2 (Ideal.span_singleton_eq_bot.mp h)⟩, hJ⟩
+
+end Sec8aWitnessHelpers
+
+section LocalArtinNorm
+
+variable {F : Type uF} {H : Type uH} [Field F] [NumberField F] [Field H] [NumberField H]
+variable {v : HeightOneSpectrum (𝓞 F)} {w : HeightOneSpectrum (𝓞 H)}
+variable {Ω : Type*} [Field Ω] [Algebra (v.adicCompletion F) Ω] [Algebra (w.adicCompletion H) Ω]
+
+local notation "Kv" => v.adicCompletion F
+local notation "Lw" => w.adicCompletion H
+
+/-- Paper: §8.2, proof of Proposition 8.5, p. 30 (rec_L read through rec_K, cited as
+[10, Ch. VI]). Functoriality of local reciprocity under the norm: for a finite extension L/K
+of local fields inside Ω and x ∈ L^×, the local Artin symbols rec_L(x) and rec_K(N_{L/K} x)
+agree on every finite abelian extension E of K in Ω.
+Standard result: Neukirch, Algebraic Number Theory, Ch. IV, Proposition 5.8 (functoriality
+of the reciprocity map), applied to local fields by Ch. V, Theorem 1.3. The embedding K → L
+is required to carry 𝒪_K into 𝒪_L (`hO`), so that L/K is an extension of valued fields as in
+the cited statement. -/
+theorem IsLocalArtinMap.norm_functorial [Algebra Kv Lw] [FiniteDimensional Kv Lw]
+    (hO : ∀ a : v.adicCompletionIntegers F, algebraMap Kv Lw (a : Kv) ∈ w.adicCompletionIntegers H)
+    [IsScalarTower Kv Lw Ω] [IsAlgClosure Lw Ω] {recK : Kvˣ → (Ω ≃ₐ[Kv] Ω)}
+    {recL : Lwˣ → (Ω ≃ₐ[Lw] Ω)} (hK : IsLocalArtinMap v recK) (hL : IsLocalArtinMap w recL)
+    (E : IntermediateField Kv Ω) [FiniteDimensional Kv E] [IsAbelianGalois Kv E] (x : Lwˣ)
+    (z : Ω) (hz : z ∈ E) :
+    recL x z = recK (Units.map (Algebra.norm Kv : Lw →* Kv) x) z := by
+  sorry
+
+end LocalArtinNorm
+
+section RelativeLubinTate
+
+variable {F : Type uF} {H : Type uH} [Field F] [NumberField F] [Field H] [NumberField H]
+
+local notation "Kv" => HeightOneSpectrum.adicCompletion F
+local notation "Lw" => HeightOneSpectrum.adicCompletion H
+local notation "Ov" => HeightOneSpectrum.adicCompletionIntegers F
+local notation "Rw" => HeightOneSpectrum.adicCompletionIntegers H
+
+/-- Paper: §8.1, (8.1.3), p. 29 (the relative Lubin–Tate input, cited there as
+[12, Proposition IX.3]; de Shalit [9] is cited for the construction in §1).
+An abstract relative Lubin–Tate datum over a finite unramified extension L = H_w of K = F_v
+(de Shalit, Relative Lubin–Tate groups, Proc. Amer. Math. Soc. 95 (1985), 1–4): an algebra
+structure K → L extending an unramified inclusion 𝒪_K → 𝒪_L, a lift τ ∈ Aut(𝒪_L/𝒪_K) of
+arithmetic residue Frobenius, a formal 𝒪_K-module G over 𝒪_L, and a relative Frobenius
+homomorphism φ : G → G^τ with φ ≡ X^q mod 𝔪_L (q = #(𝒪_K/𝔭)), intertwining the 𝒪_K-action,
+whose linear coefficient π = φ'(0) is a uniformizer of L with N_{L/K}(π) = ξ.
+It mentions none of the global objects of the paper. -/
+structure RelativeLubinTateDatum (v : HeightOneSpectrum (𝓞 F)) (w : HeightOneSpectrum (𝓞 H))
+    [Algebra (Kv v) (Lw w)] [Algebra (Ov v) (Rw w)] where
+  finite : FiniteDimensional (Kv v) (Lw w)
+  compat : ∀ a : Ov v, algebraMap (Kv v) (Lw w) (a : Kv v) = (algebraMap (Ov v) (Rw w) a : Lw w)
+  unramified : (IsLocalRing.maximalIdeal (Ov v)).map (algebraMap (Ov v) (Rw w)) =
+    IsLocalRing.maximalIdeal (Rw w)
+  tau : Rw w ≃+* Rw w
+  tau_fix : ∀ a : Ov v, tau (algebraMap (Ov v) (Rw w) a) = algebraMap (Ov v) (Rw w) a
+  tau_frob : ∀ x : Rw w,
+    IsLocalRing.residue (Rw w) (tau x) = IsLocalRing.residue (Rw w) x ^ v.asIdeal.absNorm
+  law : FormalGroup (Rw w)
+  action : TauCeti.FormalModule (Ov v) law
+  frobHom : TauCeti.FormalGroupHom law (law.map tau.toRingHom)
+  frob_ord : adicOrd w ((PowerSeries.coeff 1 frobHom.toPowerSeries : Rw w) : Lw w) = 1
+  frob_reduction : frobHom.toPowerSeries.map (IsLocalRing.residue (Rw w)) =
+    PowerSeries.X ^ v.asIdeal.absNorm
+  frob_intertwine : ∀ a : Ov v,
+    frobHom.toPowerSeries.subst (action.act a).toPowerSeries =
+      ((action.act a).toPowerSeries.map tau.toRingHom).subst frobHom.toPowerSeries
+  xi : (Kv v)ˣ
+  xi_norm : (xi : Kv v) =
+    Algebra.norm (Kv v) ((PowerSeries.coeff 1 frobHom.toPowerSeries : Rw w) : Lw w)
+
+variable {v : HeightOneSpectrum (𝓞 F)} {w : HeightOneSpectrum (𝓞 H)}
+variable [Algebra (v.adicCompletion F) (w.adicCompletion H)]
+  [Algebra (v.adicCompletionIntegers F) (w.adicCompletionIntegers H)]
+
+/-- Paper: §8.1, (8.1.2), p. 29 (abstract form). The n-fold relative Frobenius
+φ^{(n)} = φ^{τ^{n-1}} ∘ ⋯ ∘ φ^τ ∘ φ : G → G^{τ^n}, whose kernel is the 𝔭^n-division group;
+for n = f it is the endomorphism [ξ]. -/
+@[expose] def RelativeLubinTateDatum.iterate (D : RelativeLubinTateDatum v w) :
+    ℕ → PowerSeries (Rw w)
+  | 0 => PowerSeries.X
+  | n + 1 => ((D.iterate n).map D.tau.toRingHom).subst D.frobHom.toPowerSeries
+
+/-- Paper: §8.1, p. 29. φ^{(0)} = X. -/
+theorem RelativeLubinTateDatum.iterate_zero (D : RelativeLubinTateDatum v w) :
+    D.iterate 0 = PowerSeries.X :=
+  rfl
+
+/-- Paper: §8.1, p. 29. φ^{(n+1)} = (φ^{(n)})^τ ∘ φ. -/
+theorem RelativeLubinTateDatum.iterate_succ (D : RelativeLubinTateDatum v w) (n : ℕ) :
+    D.iterate (n + 1) = ((D.iterate n).map D.tau.toRingHom).subst D.frobHom.toPowerSeries :=
+  rfl
+
+/-- Paper: §8.1, (8.1.3), p. 29, abstract form. Relative Lubin–Tate reciprocity for a datum
+D at level 𝔭^m, with D_m = 𝒪_L⟦X⟧/(φ^{(m)}) and T_m = L(G[𝔭^m](L̄)) generated by the
+coordinates of the geometric points: T_m/K is finite abelian; T_m/L is totally ramified;
+ker(K^× → Gal(T_m/K)) = ξ^ℤ (1 + 𝔭^m 𝒪_K); and a unit b ∈ 𝒪_K^× acts on the points by
+[a] for any a ∈ 𝒪_K with a b ≡ 1 mod 𝔭^m (arithmetic Frobenius normalization).
+Standard result: de Shalit, Relative Lubin–Tate groups, Proc. Amer. Math. Soc. 95 (1985),
+1–4; Shnidman, Heights of generalized Heegner cycles, Ph.D. thesis, Michigan, 2015,
+Ch. IX, Proposition IX.3 (cited as [12, Proposition IX.3] in §8.1 and as [9] in §1 of the
+paper). -/
+theorem relativeLubinTate_reciprocity (D : RelativeLubinTateDatum v w) (m : ℕ+)
+    (Ω : Type*) [Field Ω] [Algebra (Lw w) Ω] [Algebra (Kv v) Ω] [IsScalarTower (Kv v) (Lw w) Ω]
+    [IsAlgClosure (Lw w) Ω] (rec : (Kv v)ˣ → (Ω ≃ₐ[Kv v] Ω)) (hrec : IsLocalArtinMap v rec) :
+    let Dm := PowerSeries (Rw w) ⧸ Ideal.span {D.iterate m}
+    let coord : ((Lw w ⊗[Rw w] Dm) →ₐ[Lw w] Ω) → Ω :=
+      fun P ↦ P (1 ⊗ₜ Ideal.Quotient.mk _ PowerSeries.X)
+    let Tm : IntermediateField (Lw w) Ω := IntermediateField.adjoin (Lw w) (Set.range coord)
+    FiniteDimensional (Kv v) (Tm.restrictScalars (Kv v)) ∧
+    IsAbelianGalois (Kv v) (Tm.restrictScalars (Kv v)) ∧
+    (∀ y ∈ Tm, IsLocalIntegral w y →
+      ∃ a : Rw w, IsLocalNonunit w (y - algebraMap (Lw w) Ω (a : Lw w))) ∧
+    (∀ x : (Kv v)ˣ, (∀ z ∈ Tm, rec x z = z) ↔
+      ∃ (k : ℤ) (h : Ov v), (x : Kv v) = (D.xi : Kv v) ^ k * (h : Kv v) ∧
+        h - 1 ∈ IsLocalRing.maximalIdeal (Ov v) ^ (m : ℕ)) ∧
+    (∀ (b : (Ov v)ˣ) (a : Ov v), a * b - 1 ∈ IsLocalRing.maximalIdeal (Ov v) ^ (m : ℕ) →
+      ∀ P Q : (Lw w ⊗[Rw w] Dm) →ₐ[Lw w] Ω,
+        (∀ t, Q t = rec (Units.map (algebraMap (Ov v) (Kv v)).toMonoidHom b) (P t)) →
+        coord Q = P (1 ⊗ₜ Ideal.Quotient.mk _ (D.action.act a).toPowerSeries)) := by
+  sorry
+
+end RelativeLubinTate
+
+section RelativeLubinTateWitness
+
+local notation "Kp" v => HeightOneSpectrum.adicCompletion ℚ v
+
+/-- Paper: §8.1, p. 29. Non-vacuity of `RelativeLubinTateDatum` (the classical case
+K = L = ℚ_p, τ = id): the multiplicative formal group 𝔾_m with φ(X) = (1 + X)^p − 1 and
+ξ = p. -/
+theorem relativeLubinTateDatum_rational_witness :
+    ∃ (v : HeightOneSpectrum (𝓞 ℚ)) (p : ℕ), p.Prime ∧ v.asIdeal = Ideal.span {(p : 𝓞 ℚ)} ∧
+      ∃ D : RelativeLubinTateDatum v v, D.law = FormalGroup.𝔾ₘ ∧
+        D.frobHom.toPowerSeries =
+          ((1 + PowerSeries.X) ^ p - 1 : PowerSeries (HeightOneSpectrum.adicCompletionIntegers ℚ v)) ∧
+        (D.xi : Kp v) = p := by
+  sorry
+
+/-- Paper: §8.2, p. 29. Non-vacuity and non-triviality of `IsLocalNonunit`,
+`IsResidueFrobeniusPower` and `IsLocalArtinMap` over K = ℚ_p: a uniformizer π is a nonzero
+local nonunit, 1 is not a local nonunit, the identity is not the first power of residue
+Frobenius, and there is a local Artin map with rec(π) ≠ 1. -/
+theorem localArtin_nontrivial_witness :
+    ∃ (v : HeightOneSpectrum (𝓞 ℚ)) (p : ℕ) (π : (Kp v)ˣ)
+      (rec : (Kp v)ˣ → (AlgebraicClosure (Kp v) ≃ₐ[Kp v] AlgebraicClosure (Kp v))),
+      p.Prime ∧ v.asIdeal = Ideal.span {(p : 𝓞 ℚ)} ∧
+      adicOrd v (π : Kp v) = 1 ∧
+      IsLocalNonunit v (algebraMap (Kp v) (AlgebraicClosure (Kp v)) (π : Kp v)) ∧
+      algebraMap (Kp v) (AlgebraicClosure (Kp v)) (π : Kp v) ≠ 0 ∧
+      ¬ IsLocalNonunit v (1 : AlgebraicClosure (Kp v)) ∧
+      ¬ IsResidueFrobeniusPower v (1 : AlgebraicClosure (Kp v) ≃ₐ[Kp v] AlgebraicClosure (Kp v)) 1 ∧
+      IsLocalArtinMap v rec ∧ rec π ≠ 1 := by
+  obtain ⟨v, hv⟩ := sec8a_exists_prime_two
+  have hv' : v.asIdeal = Ideal.span {(2 : 𝓞 ℚ)} := by rw [hv, Nat.cast_ofNat]
+  have h2 : (2 : 𝓞 ℚ) ≠ 0 := fun h ↦ v.ne_bot (by rw [hv', h, Ideal.span_singleton_zero])
+  have hval : Valued.v ((algebraMap (𝓞 ℚ) (v.adicCompletionIntegers ℚ) 2 :
+      v.adicCompletionIntegers ℚ) : Kp v) = WithZero.exp (-1 : ℤ) := by
+    rw [sec8a_valued_int v 2, HeightOneSpectrum.intValuation_eq_exp_neg_multiplicity v h2, ← hv',
+      multiplicity_self (FiniteMultiplicity.of_prime_left v.prime v.ne_bot), Nat.cast_one]
+  have hne : ((algebraMap (𝓞 ℚ) (v.adicCompletionIntegers ℚ) 2 :
+      v.adicCompletionIntegers ℚ) : Kp v) ≠ 0 := by
+    intro h
+    rw [h, map_zero] at hval
+    exact WithZero.exp_ne_zero hval.symm
+  obtain ⟨rec, hrec⟩ := exists_isLocalArtinMap v (Ω := AlgebraicClosure (Kp v))
+  have hord : adicOrd v ((Units.mk0 _ hne : (Kp v)ˣ) : Kp v) = 1 := by
+    rw [Units.val_mk0, adicOrd, hval, WithZero.log_exp, neg_neg]
+  have hF := sec8a_not_isResidueFrobeniusPower_one_one v (Ω := AlgebraicClosure (Kp v))
+  refine ⟨v, 2, Units.mk0 _ hne, rec, Nat.prime_two, hv, hord, ?_, ?_,
+    sec8a_not_isLocalNonunit_one v, hF, hrec, ?_⟩
+  · refine sec8a_isLocalNonunit_algebraMap v ?_
+    rw [Units.val_mk0, hval]
+    exact WithZero.exp_lt_one_iff.mpr (by decide)
+  · rw [Units.val_mk0]
+    exact (map_ne_zero _).mpr hne
+  · intro h
+    exact hF (h ▸ hrec.1 _ hord)
+
+end RelativeLubinTateWitness
+
+section LubinTate
+
+variable {F : Type uF} {H : Type uH} [Field F] [NumberField F] [Field H] [NumberField H]
+  [Algebra F H]
+variable {g : Ground F H} {c : CoherentGenerators g} (M : IntegralModel c)
+variable {v : HeightOneSpectrum (𝓞 F)} {w : HeightOneSpectrum (𝓞 H)}
+variable (s : LocalGround g v w) (m : ℕ+)
+variable (Ω : Type*) [Field Ω] [Algebra (w.adicCompletion H) Ω]
+variable [Algebra (v.adicCompletion F) (w.adicCompletion H)] [Algebra (v.adicCompletion F) Ω]
+  [IsScalarTower (v.adicCompletion F) (w.adicCompletion H) Ω]
+
+local notation "Kv" => v.adicCompletion F
+local notation "Lw" => w.adicCompletion H
+local notation "Ov" => v.adicCompletionIntegers F
+local notation "Rw" => w.adicCompletionIntegers H
+local notation "D" => PowerSeries Rw ⧸ M.divisionIdeal s m
+
+/-- Paper: §8.1, p. 29. Relative Lubin–Tate reciprocity: T_m/K is finite abelian.
+Project theorem: to be derived from `relativeLubinTate_reciprocity` applied to the relative
+Lubin–Tate datum of the integral model at w (the local formal module
+`IntegralModel.localFormalModule` and `IntegralModel.primeHom_reduction` of Sec1, with
+ξ = ξ_v by `normParameter_localNorm` of Sec2a). -/
+theorem localDivisionField_isAbelianGalois [IsAlgClosure Lw Ω]
+    (hKL : IsCompatibleCompletion v w s) :
+    FiniteDimensional Kv ((localDivisionField M s m Ω).restrictScalars Kv) ∧
+      IsAbelianGalois Kv ((localDivisionField M s m Ω).restrictScalars Kv) := by
+  sorry
+
+/-- Paper: §8.1, p. 29. T_m/L is totally ramified: every element of T_m integral over 𝒪_L
+is congruent modulo the maximal ideal to an element of 𝒪_L (the residue extension is
+trivial). Project theorem: derived from `relativeLubinTate_reciprocity` as in
+`localDivisionField_isAbelianGalois`. -/
+theorem localDivisionField_totallyRamified [IsAlgClosure Lw Ω]
+    (hKL : IsCompatibleCompletion v w s) (y : Ω) (hy : y ∈ localDivisionField M s m Ω)
+    (hint : IsLocalIntegral w y) :
+    ∃ a : Rw, IsLocalNonunit w (y - algebraMap Lw Ω (a : Lw)) := by
+  sorry
+
+/-- Paper: §8.1, (8.1.3), p. 29. ker(K^× → Gal(T_m/K)) = ξ^ℤ (1 + 𝔭^m 𝒪_K): x ∈ K^× fixes
+T_m under local reciprocity exactly when x = ξ^k h with k ∈ ℤ and h ∈ 1 + 𝔭^m 𝒪_K. Project
+theorem: derived from `relativeLubinTate_reciprocity` as in
+`localDivisionField_isAbelianGalois`. -/
+theorem localDivisionField_artin_ker [IsAlgClosure Lw Ω] (hKL : IsCompatibleCompletion v w s)
+    (ξ : 𝓞 F) (hξ : algebraMap (𝓞 F) (𝓞 H) ξ = normParameter g v ⟨c.pi v, c.generates v⟩)
+    (rec : Kvˣ → (Ω ≃ₐ[Kv] Ω)) (hrec : IsLocalArtinMap v rec) (x : Kvˣ) :
+    (∀ z ∈ localDivisionField M s m Ω, rec x z = z) ↔
+      ∃ (k : ℤ) (h : Ov), (x : Kv) = algebraMap F Kv (ξ : F) ^ k * (h : Kv) ∧
+        h - 1 ∈ IsLocalRing.maximalIdeal Ov ^ (m : ℕ) := by
+  sorry
+
+/-- Paper: §8.1, p. 29. With the arithmetic Frobenius convention a unit b ∈ 𝒪_K^× acts on the
+division points by the scalar b⁻¹ mod 𝔭^m: if a ∈ A has a b ≡ 1 mod 𝔭^m and Q = rec_K(b) ∘ P,
+then Q = [a]P (cited as [12, Proposition IX.3]). Project theorem: derived from
+`relativeLubinTate_reciprocity` as in `localDivisionField_isAbelianGalois`. -/
+theorem localArtin_unit_divisionPoint [IsAlgClosure Lw Ω] (hKL : IsCompatibleCompletion v w s)
+    (rec : Kvˣ → (Ω ≃ₐ[Kv] Ω)) (hrec : IsLocalArtinMap v rec) (b : Ovˣ) (a : 𝓞 F)
+    (hab : algebraMap (𝓞 F) Ov a * b - 1 ∈ IsLocalRing.maximalIdeal Ov ^ (m : ℕ))
+    (P Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω)
+    (hQ : ∀ t, Q t = rec (Units.map (algebraMap Ov Kv).toMonoidHom b) (P t)) :
+    IsScalarDivisionPoint M s m Ω a P Q := by
+  sorry
+
+end LubinTate
+
+end Masullo.ADIII

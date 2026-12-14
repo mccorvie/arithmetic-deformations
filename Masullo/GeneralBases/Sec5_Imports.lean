@@ -1,0 +1,39 @@
+module
+
+public import Mathlib.Algebra.Homology.Embedding.ExtendHomology
+public import Mathlib.AlgebraicGeometry.Morphisms.FiniteType
+public import Mathlib.CategoryTheory.Functor.OfSequence
+public import Mathlib.Algebra.Category.ModuleCat.AB
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+public import Mathlib.CategoryTheory.Generator.Sheaf
+public import Mathlib.AlgebraicGeometry.Sites.BigZariski
+public import Mathlib.CategoryTheory.Abelian.Exact
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
+public import Mathlib.CategoryTheory.Preadditive.Injective.Preserves
+public import Mathlib.CategoryTheory.Sites.CoverLifting
+public import Mathlib.CategoryTheory.Sites.Pullback
+public import Mathlib.RingTheory.Localization.Algebra
+public import TauCeti.RingTheory.DividedPowers.Extension
+public import Mathlib.Algebra.Category.ModuleCat.Products
+public import Mathlib.Algebra.Homology.Functor
+public import Mathlib.CategoryTheory.Adjunction.Evaluation
+public import Mathlib.CategoryTheory.Limits.MonoCoprod
+public import TauCeti.CategoryTheory.Preadditive.Tower.Lim
+public import Mathlib.Algebra.Category.ModuleCat.FilteredColimits
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Square
+public import Mathlib.CategoryTheory.Sites.LeftExact
+public import Mathlib.RingTheory.Etale.Kaehler
+public import Mathlib.RingTheory.Localization.Ideal
+public import StacksFrontier.AlgebraicGeometry.Crystalline.Differentials.PolynomialFormsDecomposition
+public import StacksFrontier.AlgebraicGeometry.Crystalline.DividedPowerRelations
+public import StacksFrontier.AlgebraicGeometry.Crystalline.ModuleDifferentials.Functoriality
+public import StacksFrontier.AlgebraicGeometry.Crystalline.ModuleDifferentials.Universal
+public import StacksFrontier.LinearAlgebra.ExteriorPower.Localization
+public import StacksFrontier.RingTheory.Localization.TensorComparison
+public import TauCeti.RingTheory.Patching.ExactSquare
+public import Mathlib.LinearAlgebra.PiTensorProduct.Generators
+public import Mathlib.Algebra.Homology.TotalComplexSymmetry
+public import StacksFrontier.Algebra.Homology.TotalComplexQuasiIso
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
+/-! # Proof-only imports for the affine crystalline site -/

@@ -1,0 +1,16 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Main",
+  "theorem_names": [
+    "Masullo.main_target",
+    "Masullo.adiv_3_2_2",
+    "Masullo.adiv_3_2_4",
+    "Masullo.adiv_5_1_2"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": false
+}

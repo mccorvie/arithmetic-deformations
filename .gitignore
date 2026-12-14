@@ -43,3 +43,7 @@ __pycache__/
 *.swp
 *.swo
 *~
+
+# Locally reconstructed Tau Ceti checkout
+/vendor/TauCeti/
+/vendor/.tauceti.*/
