@@ -1,9 +1,9 @@
 module
 
 public import Masullo.PartI.Chapter3.Absolute.Frobenius.Universal
-public import Masullo.ArithmeticDeformations.II.Sec7b
+public import Masullo.PartI.Chapter1.TaylorModel.Presentations.Common
 import Masullo.PartI.Chapter3.Absolute.Frobenius.Adic
-import Masullo.ArithmeticDeformations.II.Sec7b_Reduction
+import Masullo.PartI.Chapter1.TaylorModel.Presentations.Reduction
 import Mathlib.AlgebraicTopology.DoldKan.Degeneracies
 
 /-! The comparison modulo (h,p) is unchanged by taking the natural retract

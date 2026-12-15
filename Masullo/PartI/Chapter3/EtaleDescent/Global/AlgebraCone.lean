@@ -1,7 +1,7 @@
 module
 
 public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Hyperdescent
-public import Masullo.ArithmeticDeformations.II.Sec7e
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.Functoriality
 import Masullo.PartI.Chapter3.EtaleDescent.Global.Fubini
 import Masullo.PartI.Chapter3.EtaleDescent.Global.Restriction
 import Mathlib.CategoryTheory.ComposableArrows.Basic

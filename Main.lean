@@ -1,7 +1,7 @@
 module
 
 public import Statements
-import Masullo.ArithmeticDeformations.II.Reduction
+import Masullo.PartI.Chapter3.PrimeComparison.FactorialReduction
 
 /-!
 Solution module proving every target theorem declared in `Challenge.lean`

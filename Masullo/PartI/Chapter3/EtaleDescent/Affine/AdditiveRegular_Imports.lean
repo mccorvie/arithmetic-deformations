@@ -1,7 +1,7 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_Reduction
-public import Masullo.ArithmeticDeformations.II.Sec7h_Base
+public import Masullo.PartI.Chapter1.TaylorModel.Reduction
+public import Masullo.PartI.Chapter1.TaylorModel.BaseResolution
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Mathlib.Algebra.Category.ModuleCat.Products
 public import Mathlib.Algebra.Homology.HomologySequenceLemmas

@@ -8,7 +8,7 @@ import Masullo.PartII.Chapter3.PrimewiseComparison.CofaceTransport
 import Masullo.PartII.Chapter3.PrimewiseComparison.QuotientDiagram
 import Masullo.PartII.Chapter3.PrimewiseComparison.DoubleBasis_FreeEnvelope
 
-public import Masullo.ArithmeticDeformations.IV.Sec2
+public import Masullo.PartII.Chapter1.Factorial.ToricFiltration
 public import Masullo.PartII.Chapter3.PrimewiseComparison.Base
 public import Mathlib.AlgebraicTopology.AlternatingFaceMapComplex
 public import Mathlib.RingTheory.Smooth.Basic

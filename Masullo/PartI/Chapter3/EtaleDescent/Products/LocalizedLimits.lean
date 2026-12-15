@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7d
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.ChainAlgebras
 
 /-! Theorem I.3.2.1.4, p. 84.
 

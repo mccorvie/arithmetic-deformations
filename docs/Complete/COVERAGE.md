@@ -1,6 +1,6 @@
 # What has been formalized
 
-This is a **partial formalization** of the 13 December 2026 manuscript. Start with the [chapter index](README.md) to find a printed result. The [statement comparison](../Concordance/scope.md) describes the mathematical differences for [28 priority results](PRIORITIES.md). The [chapter import guide](MODULES.md) connects the first reorganized modules to their proof files. The namespace and some file names still reflect the earlier papers. In particular, ADIV concerns prismatic cohomology in **Part II**. Part IV of the book concerns arithmetic crystals.
+This is a **partial formalization** of the 13 December 2026 manuscript. Start with the [chapter index](README.md) to find a printed result. The [statement comparison](../Concordance/scope.md) describes the mathematical differences for [28 priority results](PRIORITIES.md). The [chapter import guide](MODULES.md) links each module to its implementation. Lean namespaces can still reflect the earlier papers. In particular, ADIV concerns prismatic cohomology in **Part II**. Part IV of the book concerns arithmetic crystals.
 
 ## Four machine-checked statements
 

@@ -5,7 +5,7 @@ public import Masullo.PartII.Chapter3.PrimewiseComparison.ToricFibre_Completion
 public import Masullo.PartII.Chapter3.PrimewiseComparison.ToricFibre_Chart
 import Mathlib.RingTheory.DividedPowers.Padic
 import Mathlib.Algebra.Ring.GeomSum
-import Masullo.ArithmeticDeformations.IV.FrobeniusPD
+import Masullo.PartII.Chapter3.Prismatic.FrobeniusDivisibility
 import TauCeti.Algebra.Regular.NatCast
 import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 import TauCeti.RingTheory.AdicCompletion.Algebra

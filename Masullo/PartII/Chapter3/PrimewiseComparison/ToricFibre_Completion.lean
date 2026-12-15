@@ -1,7 +1,7 @@
 module
 
 public import Masullo.PartII.Chapter3.PrimewiseComparison.Base
-public import Masullo.ArithmeticDeformations.IV.Sec2a
+public import Masullo.PartII.Chapter1.Adams.Fractions
 import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 import TauCeti.RingTheory.AdicCompletion.AlgHom
 import TauCeti.RingTheory.AdicCompletion.Algebra

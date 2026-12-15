@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7e
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.Functoriality
 
 /-! Theorem I.3.2.1.4, p. 84.
 Products on disjoint unions and the homology of their algebra totalizations. -/

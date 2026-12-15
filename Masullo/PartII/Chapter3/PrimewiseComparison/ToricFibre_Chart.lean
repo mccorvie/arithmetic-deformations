@@ -1,9 +1,9 @@
 module
 
-public import Masullo.ArithmeticDeformations.IV.Sec2a
+public import Masullo.PartII.Chapter1.Adams.Fractions
 public import Masullo.Bridges.Stacks.Envelope
 public import Mathlib.RingTheory.Smooth.Basic
-import Masullo.ArithmeticDeformations.IV.Sec3a
+import Masullo.PartII.Chapter1.Adams.DiagonalFibre
 import TauCeti.RingTheory.AdicCompletion.AlgHom
 import Mathlib.RingTheory.Regular.Flat
 import StacksFrontier.RingTheory.Flat.QuotientMap

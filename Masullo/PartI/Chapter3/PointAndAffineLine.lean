@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7i
+public import Masullo.PartI.Chapter3.EtaleDescent.Global.Sections
 public import Mathlib.Algebra.Homology.Double
 import Masullo.PartI.Chapter3.PointAndAffineLine.Imports
 

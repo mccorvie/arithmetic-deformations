@@ -2,7 +2,7 @@
 
 [All chapters](README.md) · [Priorities](PRIORITIES.md)
 
-Source revision `6d15a24a9cb2`. The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
+Source revision `b95c4a5355b3`. The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
 
 <a id="r-gb-2-1-1"></a>
 
@@ -90,13 +90,13 @@ This result belongs to the separate paper on general bases.
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADII.Site.FirstComparison.gb_lift`](../../Masullo/ArithmeticDeformations/II/Sec8d_FirstComparison_Envelopes.lean#L223) | No gap found |
 | [`AffineCris.exists_coefficientEdge`](../../Masullo/GeneralBases/Sec5.lean#L224) | No gap found |
 | [`AffineCris.exists_restriction`](../../Masullo/GeneralBases/Sec5.lean#L586) | No gap found |
 | [`AffineCris.ordinary_quasiIso`](../../Masullo/GeneralBases/Sec5.lean#L1944) | No gap found |
 | [`AffineCris.chaoticH`](../../Masullo/GeneralBases/Sec5.lean#L1973) | No gap found |
 | [`AffineCris.structure_completion`](../../Masullo/GeneralBases/Sec5.lean#L3516) | No gap found |
 | [`AffineCris.exists_nerve_lift`](../../Masullo/GeneralBases/Sec5a.lean#L1474) | No gap found |
+| [`ADII.Site.FirstComparison.gb_lift`](../../Masullo/PartI/Chapter3/QDeRham/CompletedSiteSections/FirstComparison/Envelopes.lean#L223) | No gap found |
 
 <a id="r-gb-5-2-2"></a>
 
@@ -117,10 +117,10 @@ This result belongs to the separate paper on general bases.
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIV.horizontalHomEquiv_eq_iff`](../../Masullo/ArithmeticDeformations/IV/Sec4Lifts_Horizontal.lean#L804) | No gap found |
 | [`GlobalCris.globalmic`](../../Masullo/GeneralBases/Sec6a.lean#L3989) | No gap found |
 | [`GlobalCris.associatedCrystal_exists`](../../Masullo/GeneralBases/Sec6b.lean#L3336) | No gap found |
 | [`GlobalCris.associatedCrystal_unique`](../../Masullo/GeneralBases/Sec6b.lean#L4017) | No gap found |
+| [`ADIV.horizontalHomEquiv_eq_iff`](../../Masullo/PartII/Chapter3/Crystals/TaylorLifts/Horizontal.lean#L806) | No gap found |
 
 <a id="r-gb-6-2-1"></a>
 
@@ -140,7 +140,6 @@ This result belongs to the separate paper on general bases.
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIV.CoefficientReduction.crystallineComparison`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_Reduction_Crystalline.lean#L37) | No gap found |
 | [`GlobalCris.proper_forms_finite`](../../Masullo/GeneralBases/Sec6.lean#L835) | No gap found |
 | [`GlobalCris.proper_form_bounds`](../../Masullo/GeneralBases/Sec6.lean#L860) | No gap found |
 | [`GlobalCris.proper_forms_vanishing`](../../Masullo/GeneralBases/Sec6.lean#L878) | No gap found |
@@ -154,6 +153,7 @@ This result belongs to the separate paper on general bases.
 | [`GlobalCris.Association.localIso`](../../Masullo/GeneralBases/Sec6b.lean#L7746) | No gap found |
 | [`GlobalCris.TensorTower.self_reduction`](../../Masullo/GeneralBases/Sec6b.lean#L7807) | No gap found |
 | [`GlobalCris.linearDeRham_exists`](../../Masullo/GeneralBases/Sec6c.lean#L2712) | No gap found |
+| [`ADIV.CoefficientReduction.crystallineComparison`](../../Masullo/PartII/Chapter3/Crystals/CoefficientComparison/Reduction/Crystalline.lean#L39) | No gap found |
 
 <a id="r-gb-6-2-6"></a>
 
@@ -188,10 +188,6 @@ This result belongs to the separate paper on general bases.
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`GlobalCris.ADIVComparison.resolution_on_tower`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L549) | No gap found |
-| [`GlobalCris.ADIVComparison.row_edge_modules`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L924) | No gap found |
-| [`GlobalCris.ADIVComparison.affine_slice_restriction`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L1233) | No gap found |
-| [`GlobalCris.ADIVComparison.affine_restriction_edge`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L1264) | No gap found |
 | [`GlobalCris.resolution_on_tower`](../../Masullo/GeneralBases/Sec6.lean#L2619) | No gap found |
 | [`GlobalCris.row_edge_modules`](../../Masullo/GeneralBases/Sec6.lean#L2994) | No gap found |
 | [`GlobalCris.affine_slice_restriction`](../../Masullo/GeneralBases/Sec6.lean#L3303) | No gap found |
@@ -204,6 +200,10 @@ This result belongs to the separate paper on general bases.
 | [`GlobalCris.fixed_cech_injective`](../../Masullo/GeneralBases/Sec6c.lean#L3713) | No gap found |
 | [`GlobalCris.diagonal_cech_injective`](../../Masullo/GeneralBases/Sec6c.lean#L3732) | No gap found |
 | [`GlobalCris.precision_resolution`](../../Masullo/GeneralBases/Sec6c.lean#L3771) | No gap found |
+| [`GlobalCris.ADIVComparison.resolution_on_tower`](../../Masullo/PartII/Chapter3/Crystals/CoefficientComparison/GBComparison/Evaluation.lean#L549) | No gap found |
+| [`GlobalCris.ADIVComparison.row_edge_modules`](../../Masullo/PartII/Chapter3/Crystals/CoefficientComparison/GBComparison/Evaluation.lean#L924) | No gap found |
+| [`GlobalCris.ADIVComparison.affine_slice_restriction`](../../Masullo/PartII/Chapter3/Crystals/CoefficientComparison/GBComparison/Evaluation.lean#L1233) | No gap found |
+| [`GlobalCris.ADIVComparison.affine_restriction_edge`](../../Masullo/PartII/Chapter3/Crystals/CoefficientComparison/GBComparison/Evaluation.lean#L1264) | No gap found |
 
 <a id="r-gb-6-3-3"></a>
 
@@ -213,13 +213,13 @@ This result belongs to the separate paper on general bases.
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`GlobalCris.ADIVComparison.evaluateSelf`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L1402) | No gap found |
-| [`GlobalCris.ADIVComparison.selfDirect`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Evaluation.lean#L1456) | No gap found |
-| [`GlobalCris.ADIVComparison.linear_positive_forms`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Projection.lean#L273) | No gap found |
-| [`GlobalCris.ADIVComparison.projected`](../../Masullo/ArithmeticDeformations/IV/Sec4Coefficients_GBComparison_Projection.lean#L288) | No gap found |
 | [`GlobalCris.linear_positive_forms`](../../Masullo/GeneralBases/Sec6.lean#L2265) | No gap found |
 | [`GlobalCris.linear_forms_projection`](../../Masullo/GeneralBases/Sec6.lean#L2280) | No gap found |
 | [`GlobalCris.linear_forms_restriction`](../../Masullo/GeneralBases/Sec6.lean#L3470) | No gap found |
 | [`GlobalCris.localmain`](../../Masullo/GeneralBases/Sec6.lean#L3529) | No gap found |
 | [`GlobalCris.localmain_indep`](../../Masullo/GeneralBases/Sec6.lean#L3591) | No gap found |
 | [`GlobalCris.globalaffbase_directImage`](../../Masullo/GeneralBases/Sec6.lean#L3789) | No gap found |
+| [`GlobalCris.ADIVComparison.evaluateSelf`](../../Masullo/PartII/Chapter3/Crystals/CoefficientComparison/GBComparison/Evaluation.lean#L1402) | No gap found |
+| [`GlobalCris.ADIVComparison.selfDirect`](../../Masullo/PartII/Chapter3/Crystals/CoefficientComparison/GBComparison/Evaluation.lean#L1456) | No gap found |
+| [`GlobalCris.ADIVComparison.linear_positive_forms`](../../Masullo/PartII/Chapter3/Crystals/CoefficientComparison/GBComparison/Projection.lean#L273) | No gap found |
+| [`GlobalCris.ADIVComparison.projected`](../../Masullo/PartII/Chapter3/Crystals/CoefficientComparison/GBComparison/Projection.lean#L288) | No gap found |

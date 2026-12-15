@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f_Core
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Multiplication
 import Masullo.PartI.Chapter1.TaylorModel.DeRham.StageComparison
 import Masullo.PartI.Chapter1.TaylorModel.DeRham.FlatSlots
 import Masullo.PartI.Chapter1.TaylorModel.DeRham.ColumnComparison

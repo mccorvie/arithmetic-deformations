@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec4
+public import Masullo.PartI.Chapter3.PrimeComparison.PrimeEnvelope
 import Mathlib.RingTheory.AdicCompletion.AsTensorProduct
 import Mathlib.CategoryTheory.Limits.Shapes.ConcreteCategory
 import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact

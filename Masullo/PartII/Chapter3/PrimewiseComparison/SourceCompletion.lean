@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.IV.Sec2a
+public import Masullo.PartII.Chapter1.Adams.Fractions
 public import Masullo.PartII.Chapter3.PrimewiseComparison.Base
 public import Masullo.PartII.Chapter3.PrimewiseComparison.Division
 public import Mathlib.RingTheory.RingHom.Flat

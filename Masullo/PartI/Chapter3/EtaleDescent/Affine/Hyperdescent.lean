@@ -6,7 +6,7 @@ public import Mathlib.AlgebraicGeometry.Sites.Etale
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
 public import Mathlib.CategoryTheory.Limits.FormalCoproducts.Basic
 import Masullo.PartI.Chapter3.EtaleDescent.Affine.Imports
-import Masullo.ArithmeticDeformations.II.Sec7g_Reduction
+import Masullo.PartI.Chapter1.TaylorModel.Reduction
 
 /-! §I.3.2.1. Étale affine hypercovers, products, and their diagonal cochains.
 

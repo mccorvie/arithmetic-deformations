@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.IV.Sec1
+public import Masullo.PartII.Chapter3.PrimeBase.PrimePrism
 
 /-! The completed coefficient ring of §II.3.7.1. -/
 

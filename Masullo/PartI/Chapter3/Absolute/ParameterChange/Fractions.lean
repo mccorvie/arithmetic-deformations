@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec6a
+public import Masullo.PartI.Chapter1.DoubleComplex.PolynomialBlocks
 
 /-! Proposition I.3.5.2.2. Substituting on the actual fractional algebras.
 

@@ -1,9 +1,9 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7b_Classical
-public import Masullo.ArithmeticDeformations.II.Sec7g_Reduction
-public import Masullo.ArithmeticDeformations.II.Sec7h_Base
-public import Masullo.ArithmeticDeformations.II.Sec7i_Complete
+public import Masullo.PartI.Chapter1.TaylorModel.Presentations.Classical
+public import Masullo.PartI.Chapter1.TaylorModel.Reduction
+public import Masullo.PartI.Chapter1.TaylorModel.BaseResolution
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.Completeness
 public import Masullo.ForMathlib.RingTheory.DividedPowers.PrimePowerEnvelope
 public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 public import Mathlib.Algebra.Homology.HomologySequenceLemmas

@@ -387,14 +387,12 @@ def area_of(rel: str) -> str:
     p = rel.split("/")
     if p[0] != "Masullo":
         return "Comparator targets"
-    if len(p) > 2 and p[1] == "ArithmeticDeformations":
-        return {"I": "ADI (q-de Rham, earlier paper → Appendix A)",
-                "II": "ADII (q-crystalline, earlier paper → Part I)",
-                "III": "ADIII (Lubin–Tate, earlier paper → Part III)",
-                "IV": "ADIV (prismatic, earlier paper → Part II)"}.get(p[2], "Other")
-    return {"GeneralBases": "GB (general bases paper)",
-            "PartI": "Part I chapter modules (reorganized)",
-            "PartII": "Part II chapter modules (reorganized)",
+    return {"GeneralBases": "General bases",
+            "PartI": "Part I · Global q-crystalline cohomology",
+            "PartII": "Part II · Global prismatic cohomology",
+            "PartIII": "Part III · Global Lubin–Tate structures",
+            "AppendixA": "Appendix A · Global q-de Rham cohomology",
+            "Supplement": "Supplement",
             "Foundations": "Foundations",
             "ForMathlib": "ForMathlib (upstreamable)",
             "Bridges": "Bridges (Stacks project)",
@@ -463,10 +461,14 @@ def git_info():
             ok += 1
         else:
             bad += 1
-    return {"head": g("rev-parse", "--short", "HEAD"), "date": g("log", "-1", "--format=%cI"),
+    # A release can include the tracker and Lean sources in the same commit.
+    # In that case HEAD still points to the preceding release.
+    current = g("show", "HEAD:SOURCE_REVISION") == (ROOT / "SOURCE_REVISION").read_text().strip()
+    return {"head": g("rev-parse", "--short", "HEAD") if current else None,
+            "date": g("log", "-1", "--format=%cI") if current else None,
             "branch": g("rev-parse", "--abbrev-ref", "HEAD") or "main",
             "hash_ok": ok, "hash_bad": bad,
-            "commits": g("rev-list", "--count", "HEAD"),
+            "commits": g("rev-list", "--count", "HEAD") if current else None,
             "source_revision": (ROOT / "SOURCE_REVISION").read_text().strip()[:12]}
 
 

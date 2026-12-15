@@ -4,6 +4,8 @@
 
 Page numbers refer to the complete manuscript. Earlier references lead to Lean citations. A dash leaves the relation to the earlier papers open.
 
+[Chapter imports and proof files](MODULES.md#modules-r-i-2)
+
 ## The q-crystalline site
 
 | Number | Page | Item | Earlier result |
@@ -42,7 +44,7 @@ The declaration index groups theorems by the paper, kind and number in their cit
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADII.Site.ChartLabels.filtered`](../../Masullo/ArithmeticDeformations/II/Sec8d_ChartLabels.lean#L78) | No gap found |
-| [`ADII.Site.ChartLabels.limit_iff`](../../Masullo/ArithmeticDeformations/II/Sec8d_ChartLabels.lean#L97) | No gap found |
-| [`ADII.Site.ChartLabels.etale_initial`](../../Masullo/ArithmeticDeformations/II/Sec8d_ChartLabels.lean#L116) | No gap found |
-| [`ADII.Site.ChartLabels.etale_limit_iff`](../../Masullo/ArithmeticDeformations/II/Sec8d_ChartLabels.lean#L124) | No gap found |
+| [`ADII.Site.ChartLabels.filtered`](../../Masullo/PartI/Chapter2/LabelledSite/ChartLabels.lean#L78) | No gap found |
+| [`ADII.Site.ChartLabels.limit_iff`](../../Masullo/PartI/Chapter2/LabelledSite/ChartLabels.lean#L97) | No gap found |
+| [`ADII.Site.ChartLabels.etale_initial`](../../Masullo/PartI/Chapter2/LabelledSite/ChartLabels.lean#L116) | No gap found |
+| [`ADII.Site.ChartLabels.etale_limit_iff`](../../Masullo/PartI/Chapter2/LabelledSite/ChartLabels.lean#L124) | No gap found |

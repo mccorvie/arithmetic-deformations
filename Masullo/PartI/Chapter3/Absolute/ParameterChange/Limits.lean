@@ -1,7 +1,7 @@
 module
 
 public import Masullo.PartI.Chapter3.Absolute.ParameterChange.Orders
-public import Masullo.ArithmeticDeformations.II.Sec8a
+public import Masullo.PartI.Chapter3.QDeRham.LabelledThickenings
 import Mathlib.RingTheory.AdicCompletion.Completeness
 import Mathlib.RingTheory.AdicCompletion.Topology
 import TauCeti.RingTheory.AdicCompletion.Algebra

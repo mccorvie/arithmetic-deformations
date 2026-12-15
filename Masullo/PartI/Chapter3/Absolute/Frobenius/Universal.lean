@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec4
+public import Masullo.PartI.Chapter3.PrimeComparison.PrimeEnvelope
 import Mathlib.CategoryTheory.Limits.Shapes.ConcreteCategory
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 import StacksFrontier.Algebra.Homology.Embedding.ExtendMap

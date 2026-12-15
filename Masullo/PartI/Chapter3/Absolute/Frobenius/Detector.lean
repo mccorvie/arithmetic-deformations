@@ -1,9 +1,9 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec4
+public import Masullo.PartI.Chapter3.PrimeComparison.PrimeEnvelope
 import Masullo.PartI.Chapter3.Absolute.Frobenius.Comparison
 import Masullo.PartI.Chapter3.Absolute.Frobenius.Adic
-import Masullo.ArithmeticDeformations.II.Sec7g_Reduction
+import Masullo.PartI.Chapter1.TaylorModel.Reduction
 import Mathlib.Algebra.TrivSqZeroExt.Ideal
 import TauCeti.RingTheory.AdicCompletion.DerivedComplete.Module
 import Mathlib.RingTheory.AdicCompletion.AsTensorProduct

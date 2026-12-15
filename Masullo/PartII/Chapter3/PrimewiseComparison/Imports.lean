@@ -12,7 +12,7 @@ public import Masullo.Foundations.Completion.Colon
 public import TauCeti.RingTheory.AdicCompletion.Iterated
 public import TauCeti.RingTheory.AdicCompletion.Regular.Basic
 public import TauCeti.RingTheory.Regular.Pair
-public import Masullo.ArithmeticDeformations.IV.Sec3a
+public import Masullo.PartII.Chapter1.Adams.DiagonalFibre
 public import TauCeti.RingTheory.AdicCompletion.Algebra
 public import TauCeti.RingTheory.AdicCompletion.DerivedComplete.Endomorphism
 public import StacksFrontier.RingTheory.AdicCompletion.LiftToComplete

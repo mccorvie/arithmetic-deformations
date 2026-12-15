@@ -4,7 +4,7 @@ public import Masullo.PartII.Chapter3.PrimewiseComparison.Frob
 public import Masullo.Bridges.Stacks.Envelope
 import StacksFrontier.AlgebraicGeometry.Crystalline.EnvelopeFunctoriality
 import TauCeti.RingTheory.AdicCompletion.AlgHom
-import Masullo.ArithmeticDeformations.IV.FrobeniusPD
+import Masullo.PartII.Chapter3.Prismatic.FrobeniusDivisibility
 import TauCeti.Algebra.Regular.NatCast
 import TauCeti.RingTheory.AdicCompletion.Algebra
 

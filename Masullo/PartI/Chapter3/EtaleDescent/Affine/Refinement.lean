@@ -6,7 +6,7 @@ import Masullo.PartI.Chapter3.EtaleDescent.Affine.AdditiveRegular
 import Masullo.PartI.Chapter3.EtaleDescent.Affine.AdditiveTransport
 import Masullo.PartI.Chapter3.EtaleDescent.Affine.AdditiveNormalization
 import Masullo.PartI.Chapter3.EtaleDescent.Affine.EilenbergZilber
-import Masullo.ArithmeticDeformations.II.Sec7i_Complete
+import Masullo.PartI.Chapter1.TaylorModel.Totalization.Completeness
 
 /-! Theorem I.3.2.1.4, p. 84. Detect refinement quasi-isomorphisms
 on the ordinary de Rham simple complexes. The comparison works over

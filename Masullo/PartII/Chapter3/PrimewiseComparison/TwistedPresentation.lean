@@ -1,7 +1,7 @@
 module
 
 public import Masullo.PartII.Chapter3.PrimewiseComparison.Base
-public import Masullo.ArithmeticDeformations.IV.Sec2a
+public import Masullo.PartII.Chapter1.Adams.Fractions
 public import Mathlib.RingTheory.Smooth.Basic
 import Mathlib.RingTheory.Polynomial.Basic
 

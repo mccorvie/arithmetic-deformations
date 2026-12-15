@@ -1,8 +1,8 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7f
-public import Masullo.ArithmeticDeformations.II.Sec7e
-import Masullo.ArithmeticDeformations.II.Sec7h_Base
+public import Masullo.PartI.Chapter1.TaylorModel.DeRham.Naturality
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.Functoriality
+import Masullo.PartI.Chapter1.TaylorModel.BaseResolution
 import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Unit
 import StacksFrontier.Algebra.Category.CommAlgCat.CoconeOfRingCocone
 import Mathlib.Algebra.Homology.ShortComplex.ModuleCat

@@ -4,6 +4,8 @@
 
 Page numbers refer to the complete manuscript. Earlier references lead to Lean citations. A dash leaves the relation to the earlier papers open.
 
+[Chapter imports and proof files](MODULES.md#modules-r-ii-2)
+
 ## The global prismatic site
 
 | Number | Page | Item | Earlier result |

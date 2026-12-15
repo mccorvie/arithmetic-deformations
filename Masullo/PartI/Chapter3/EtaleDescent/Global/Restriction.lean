@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7e
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.Functoriality
 public import Mathlib.CategoryTheory.Functor.Currying
 import Masullo.PartI.Chapter3.EtaleDescent.Global.Fubini
 import Mathlib.Order.Fin.Basic

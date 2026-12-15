@@ -1,11 +1,11 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7g_Core
+public import Masullo.PartI.Chapter3.EtaleDescent.Affine.Core
 public import Mathlib.AlgebraicGeometry.Sites.AffineEtale
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
-import Masullo.ArithmeticDeformations.II.Sec7h_Imports
-import Masullo.ArithmeticDeformations.II.Sec7h_Classes
-import Masullo.ArithmeticDeformations.II.Sec7h_Derived
+import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Imports
+import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Classes
+import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Derived
 import Mathlib.CategoryTheory.Sites.Adjunction
 import Mathlib.Algebra.Homology.Functor
 import StacksFrontier.Homology.ExtendScalars.Flat

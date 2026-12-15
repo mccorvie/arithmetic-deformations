@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7h_Base
+public import Masullo.PartI.Chapter1.TaylorModel.BaseResolution
 public import StacksFrontier.Homology.Tor.DerivedExtensionScalars
 import StacksFrontier.Algebra.Homology.DerivedCategory.KInjective.Locality
 import StacksFrontier.Algebra.Homology.Embedding.ExtendMap

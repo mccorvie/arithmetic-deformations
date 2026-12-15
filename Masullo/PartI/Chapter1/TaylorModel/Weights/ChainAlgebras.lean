@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7c
+public import Masullo.PartI.Chapter3.EtaleFrames.Comparison
 public import Mathlib.CategoryTheory.Localization.Predicate
 import Masullo.PartI.Chapter1.TaylorModel.Weights.Imports
 

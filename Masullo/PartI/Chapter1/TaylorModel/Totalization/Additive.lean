@@ -5,7 +5,7 @@ import Masullo.PartI.Chapter1.TaylorModel.Weights.SingletonDiscrete
 import Masullo.PartI.Chapter1.TaylorModel.Weights.SingletonHomotopy
 import Masullo.PartI.Chapter1.TaylorModel.Weights.TotalSwap
 import Masullo.PartI.Chapter1.TaylorModel.Totalization.OrdinalContractions
-import Masullo.ArithmeticDeformations.II.Sec7i_Complete
+import Masullo.PartI.Chapter1.TaylorModel.Totalization.Completeness
 
 /-! Theorem I.1.6.4.3, p. 46. The additive tests for weighted totalization. -/
 

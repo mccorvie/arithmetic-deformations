@@ -1,9 +1,9 @@
 module
 
 public import Masullo.Foundations.DividedPowers.Factorial
-public import Masullo.ArithmeticDeformations.IV.Sec3e
-public import Masullo.ArithmeticDeformations.IV.Sec3
-public import Masullo.ArithmeticDeformations.IV.Sec5
+public import Masullo.PartII.Chapter1.Factorial.DiagonalCompletion
+public import Masullo.PartII.Chapter3.Completed.DeRhamComparison
+public import Masullo.PartII.Chapter3.PrimewiseComparison
 
 namespace Masullo
 

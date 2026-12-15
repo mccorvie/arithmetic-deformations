@@ -2,7 +2,7 @@
 
 ## Reader’s guide to the 13 December 2026 manuscript
 
-Start with a printed number or page. Each chapter lists the results, definitions, examples, remarks and terminology in reading order. Follow an earlier paper reference to see the Lean declarations that cite it. A dash means this index has no result link. Differences in hypotheses, coefficient rings or conclusions can prevent reuse.
+Start with a printed number or page. Each chapter lists the results, definitions, examples, remarks and terminology in reading order. Follow **Lean** for declarations citing the book number. The last column links to declarations filed under an earlier number. A dash means there is no earlier reference in the index. Differences in hypotheses, coefficient rings or conclusions can prevent reuse.
 
 [Proof coverage](COVERAGE.md) · **[28 priority results](PRIORITIES.md)** · [Lean modules](MODULES.md) · [Audited statements](../../Statements.lean) · [Proofs of those statements](../../Main.lean)
 

@@ -2,9 +2,9 @@ module
 
 public import Masullo.PartII.Chapter3.PrimewiseComparison.Lift
 public import Masullo.PartII.Chapter3.PrimewiseComparison.Base
-public import Masullo.ArithmeticDeformations.IV.Sec2a
+public import Masullo.PartII.Chapter1.Adams.Fractions
 public import Mathlib.Data.Finsupp.Basic
-import Masullo.ArithmeticDeformations.IV.CofaceBasis
+import Masullo.PartII.Chapter3.Prismatic.CofaceBasis
 import Masullo.PartII.Chapter3.PrimewiseComparison.Bounded
 import TauCeti.RingTheory.AdicCompletion.Pow
 import Mathlib.RingTheory.Regular.Flat

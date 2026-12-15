@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7b
+public import Masullo.PartI.Chapter1.TaylorModel.Presentations.Common
 import TauCeti.RingTheory.AdicCompletion.DerivedComplete.Module
 
 /-! Proposition I.3.5.2.2. Derived completeness of the normalized

@@ -4,7 +4,7 @@ public import Masullo.PartI.Chapter3.EtaleDescent.Affine.RowRefinement
 public import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.FormsSheaf
 public import Masullo.PartI.Chapter3.EtaleDescent.Affine.ModuleAcyclic
 import Masullo.PartI.Chapter3.EtaleDescent.Affine.InjectiveTotal
-import Masullo.ArithmeticDeformations.II.Sec7f_Total
+import Masullo.PartI.Chapter1.TaylorModel.DeRham.Total
 import Masullo.PartI.Chapter3.EtaleDescent.Affine.RowRefinement_Imports
 import Mathlib.Algebra.Homology.HomologicalComplexLimits
 

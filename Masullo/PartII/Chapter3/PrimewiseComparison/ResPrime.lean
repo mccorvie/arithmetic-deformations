@@ -1,8 +1,8 @@
 module
 
-public import Masullo.ArithmeticDeformations.IV.Sec2a
+public import Masullo.PartII.Chapter1.Adams.Fractions
 public import Mathlib.RingTheory.RingHom.Flat
-import Masullo.ArithmeticDeformations.IV.Sec2b_Imports
+import Masullo.PartII.Chapter1.Adams.Divisions_Imports
 import TauCeti.RingTheory.DeltaRing.Subring
 
 /-!

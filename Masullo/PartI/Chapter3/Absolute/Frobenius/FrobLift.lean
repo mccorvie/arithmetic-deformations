@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec6d
+public import Masullo.PartI.Chapter3.QDeRham.EtaleCoordinates
 import Mathlib.RingTheory.AdicCompletion.LocalRing
 import Mathlib.RingTheory.Smooth.AdicCompletion
 import StacksFrontier.RingTheory.AdicCompletion.EvalFactorPow

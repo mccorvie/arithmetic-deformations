@@ -2,14 +2,14 @@ module
 
 public import Masullo.PartI.Chapter3.EtaleDescent.Global.Global
 public import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Pullbacks
-public import Masullo.ArithmeticDeformations.II.Sec7e
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.Functoriality
 public import Mathlib.CategoryTheory.MorphismProperty.OverAdjunction
 import Masullo.PartI.Chapter3.EtaleDescent.Global.AlgebraCone
 import Masullo.PartI.Chapter3.EtaleDescent.Global.Imports
-import Masullo.ArithmeticDeformations.II.Sec7d_Products
+import Masullo.PartI.Chapter1.TaylorModel.Totalization.Products
 import Masullo.PartI.Chapter3.EtaleDescent.Products.LocalizedLimits
 import Masullo.PartI.Chapter3.EtaleDescent.Products.NormalizedProducts
-import Masullo.ArithmeticDeformations.II.Sec7i_Complete
+import Masullo.PartI.Chapter1.TaylorModel.Totalization.Completeness
 import Masullo.PartI.Chapter3.EtaleDescent.Global.Restriction
 
 /-! Theorem I.3.2.1.4, p. 84. Multiplicative hyperdescent on the smooth site,

@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7e
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.Functoriality
 public import Masullo.PartI.Chapter3.EtaleDescent.Affine.AffineBar
 public import Masullo.PartI.Chapter3.EtaleDescent.Affine.SmallCharts
 public import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.Core

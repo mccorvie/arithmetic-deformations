@@ -1,6 +1,6 @@
 module
 
-public import Masullo.ArithmeticDeformations.II.Sec7h_Charts
+public import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.AffineCharts
 import Masullo.PartI.Chapter3.EtaleDescent.Sheaves.CoverBase_Imports
 
 /-! Theorem I.3.2.1.4, p. 84.

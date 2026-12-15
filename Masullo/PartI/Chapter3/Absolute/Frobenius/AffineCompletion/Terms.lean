@@ -3,7 +3,7 @@ module
 public import Masullo.PartI.Chapter3.Absolute.TaylorComplex
 public import Masullo.PartI.Chapter3.Absolute.Frobenius.Universal
 public import Mathlib.RingTheory.Regular.RegularSequence
-import Masullo.ArithmeticDeformations.II.Sec7b_Classical
+import Masullo.PartI.Chapter1.TaylorModel.Presentations.Classical
 import Masullo.PartI.Chapter3.Absolute.Frobenius.Comparison
 import Masullo.PartI.Chapter3.Absolute.Frobenius.Finite
 import Mathlib.Algebra.Category.ModuleCat.Biproducts
