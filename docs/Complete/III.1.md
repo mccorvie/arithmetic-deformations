@@ -107,50 +107,50 @@ The declaration index groups theorems by the paper, kind and number in their cit
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIII.normParameter_descends`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L137) | No gap found |
-| [`ADIII.simultaneousFractionalIdeals`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2160) | Depends on a gap |
-| [`ADIII.simultaneousGeneratorPairs`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2328) | Depends on a gap |
-| [`ADIII.exists_primeFactorizations`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2388) | No gap found |
-| [`ADIII.primePairs_of_factorizations`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2517) | No gap found |
-| [`ADIII.coherentGenerators_nonempty`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2572) | Depends on a gap |
-| [`ADIII.exists_ground_coherent`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2851) | Depends on a gap |
+| [`ADIII.normParameter_descends`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L202) | No gap found |
+| [`ADIII.simultaneousFractionalIdeals`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2356) | No gap found |
+| [`ADIII.simultaneousGeneratorPairs`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2524) | No gap found |
+| [`ADIII.exists_primeFactorizations`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2584) | No gap found |
+| [`ADIII.primePairs_of_factorizations`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2713) | No gap found |
+| [`ADIII.coherentGenerators_nonempty`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2768) | No gap found |
+| [`ADIII.exists_ground_coherent`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L3284) | No gap found |
 
 <a id="lean-r-iii-1-3-1-3"></a>
 ### [III.1.3.1.3](III.1.md#r-iii-1-3-1-3)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIII.normParameter_descends`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L137) | No gap found |
-| [`ADIII.normParameter_localNorm`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L310) | No gap found |
+| [`ADIII.normParameter_descends`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L202) | No gap found |
+| [`ADIII.normParameter_localNorm`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L375) | No gap found |
 
 <a id="lean-r-iii-1-3-1-5"></a>
 ### [III.1.3.1.5](III.1.md#r-iii-1-3-1-5)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIII.secondHilbert_isGalois`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L666) | No gap found |
-| [`ADIII.secondHilbert_commutator`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L682) | Open here |
-| [`ADIII.classGroup_transferDiagram`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L695) | Open here |
-| [`ADIII.coordinateArtin_transfer`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2131) | Open here |
+| [`ADIII.secondHilbert_isGalois`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L731) | No gap found |
+| [`ADIII.secondHilbert_commutator`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L800) | No gap found |
+| [`ADIII.classGroup_transferDiagram`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L1072) | No gap found |
+| [`ADIII.coordinateArtin_transfer`](../../Masullo/PartIII/Chapter1/Principalizers/SimultaneousTransfer.lean#L2287) | No gap found |
 
 <a id="lean-r-iii-1-3-1-6"></a>
 ### [III.1.3.1.6](III.1.md#r-iii-1-3-1-6)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIII.NormFactorSet.translate_mem`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L768) | No gap found |
-| [`ADIII.NormFactorSet.continuousTransfer`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L844) | No gap found |
-| [`ADIII.NormFactorSet.normQuotient`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L897) | No gap found |
-| [`ADIII.NormFactorSet.changeByCoboundary`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L944) | No gap found |
-| [`ADIII.factorSetCarryWitness`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L954) | No gap found |
+| [`ADIII.NormFactorSet.translate_mem`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L1173) | No gap found |
+| [`ADIII.NormFactorSet.continuousTransfer`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L1249) | No gap found |
+| [`ADIII.NormFactorSet.normQuotient`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L1302) | No gap found |
+| [`ADIII.NormFactorSet.changeByCoboundary`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L1349) | No gap found |
+| [`ADIII.factorSetCarryWitness`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L1359) | No gap found |
 
 <a id="lean-r-iii-1-3-1-7"></a>
 ### [III.1.3.1.7](III.1.md#r-iii-1-3-1-7)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIII.gaussianSquareZeroNorm`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L1029) | No gap found |
-| [`ADIII.gaussianUnitsCocycles`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L1092) | No gap found |
+| [`ADIII.gaussianSquareZeroNorm`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L1434) | No gap found |
+| [`ADIII.gaussianUnitsCocycles`](../../Masullo/PartIII/Chapter1/Principalizers/Coherence.lean#L1497) | No gap found |
 
 <a id="lean-r-iii-1-3-1-8"></a>
 ### [III.1.3.1.8](III.1.md#r-iii-1-3-1-8)

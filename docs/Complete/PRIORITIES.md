@@ -4,9 +4,9 @@
 
 **Each count is a count of Lean declarations.** A single printed result can have dozens of supporting lemmas while its main comparison remains open. For example, the [period calculations for I.3.5.3.1](ADII.md#r-adii-9-2-1) leave the functorial comparison with AΩ open. [See what the proofs cover](COVERAGE.md).
 
-Follow an earlier number for the Lean names and a complete manuscript number for the chapter. The three counts refer to individual theorem citations in source revision `b95c4a5355b3`. The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
+Follow an earlier number for the Lean names and a complete manuscript number for the chapter. The three counts refer to individual theorem citations in source revision `dd216358e65f`. The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
 
-**Open** counts direct gaps, including any literature assumptions. **Dependent** counts declarations with a gap elsewhere in their proof. **Clear** counts declarations with no gap found. [Compare the 28 statements with the final manuscript](../Concordance/scope.md) before using these counts. See also the [individual statements](#individual-statements-in-parts-i-and-ii) below.
+**Open** counts direct gaps, including any literature assumptions. **Dependent** counts declarations with a gap or literature assumption elsewhere in their proof. **Clear** counts declarations with no gap or literature assumption found. [Compare the 28 statements with the final manuscript](../Concordance/scope.md) before using these counts. See also the [individual statements](#individual-statements-in-parts-i-and-ii) below.
 
 ## ADII
 
@@ -14,14 +14,14 @@ Follow an earlier number for the Lean names and a complete manuscript number for
 |---|---|---:|---:|---:|
 | [ADII 7.1.3](ADII.md#r-adii-7-1-3) | [I.3.2.4.1](I.3.md#r-i-3-2-4-1) | 0 | 0 | 11 |
 | [ADII 7.2.1](ADII.md#r-adii-7-2-1) | [I.1.6.4.3](I.1.md#r-i-1-6-4-3) | 0 | 0 | 37 |
-| [ADII 7.2.2](ADII.md#r-adii-7-2-2) | [I.1.7.2.1](I.1.md#r-i-1-7-2-1) | 0 | 0 | 115 |
+| [ADII 7.2.2](ADII.md#r-adii-7-2-2) | [I.1.7.2.1](I.1.md#r-i-1-7-2-1) | 0 | 0 | 126 |
 | [ADII 7.3.1](ADII.md#r-adii-7-3-1) | [I.3.2.1.4](I.3.md#r-i-3-2-1-4) | 0 | 0 | 219 |
 | [ADII 9.1.1](ADII.md#r-adii-9-1-1) | [I.3.5.1.1](I.3.md#r-i-3-5-1-1) | 0 | 0 | 8 |
 | [ADII 9.1.2](ADII.md#r-adii-9-1-2) | [I.3.5.2.2](I.3.md#r-i-3-5-2-2) | 0 | 0 | 127 |
 | [ADII 9.2.1](ADII.md#r-adii-9-2-1) | [I.3.5.3.1](I.3.md#r-i-3-5-3-1) | 0 | 0 | 15 |
-| [ADII 9.3.1](ADII.md#r-adii-9-3-1) | [I.3.5.5.1](I.3.md#r-i-3-5-5-1) | 4 | 0 | 84 |
-| [ADII 9.3.2](ADII.md#r-adii-9-3-2) | [I.3.5.5.2](I.3.md#r-i-3-5-5-2) | 2 | 0 | 14 |
-| [ADII 9.4.1](ADII.md#r-adii-9-4-1) | [I.3.5.6.1](I.3.md#r-i-3-5-6-1) | 3 | 2 | 66 |
+| [ADII 9.3.1](ADII.md#r-adii-9-3-1) | [I.3.5.5.1](I.3.md#r-i-3-5-5-1) | 0 | 0 | 88 |
+| [ADII 9.3.2](ADII.md#r-adii-9-3-2) | [I.3.5.5.2](I.3.md#r-i-3-5-5-2) | 0 | 0 | 16 |
+| [ADII 9.4.1](ADII.md#r-adii-9-4-1) | [I.3.5.6.1](I.3.md#r-i-3-5-6-1) | 0 | 0 | 74 |
 | [ADII 10.1.1](ADII.md#r-adii-10-1-1) | [I.3.2.1.3](I.3.md#r-i-3-2-1-3) | 0 | 0 | 29 |
 | [ADII 10.3.1](ADII.md#r-adii-10-3-1) | — | 0 | 0 | 8 |
 | [ADII 10.5.1](ADII.md#r-adii-10-5-1) | [I.3.1.3.1](I.3.md#r-i-3-1-3-1) | 0 | 0 | 94 |
@@ -39,7 +39,7 @@ Follow an earlier number for the Lean names and a complete manuscript number for
 - **9.3.2** · The item is a corollary. Read the hypothesis at line 8508 and require the additional identification with the ordinary Gauss–Manin connection after reduction.
 - **9.4.1** · Check the symmetric monoidal equivalence, three-frame composition, four-frame coherence and integrality at 2. The logarithm lemma moved to line 6956.
 - **10.1.1** · Compare the definition at line 6306. The final statement identifies the completed site sections, Taylor complex and normalized diagonal.
-- **10.3.1** · No active replacement identified for the U-filtration statement. The linked proof concerns the earlier formulation. The related sixth-root remark at line 5808 concerns a different claim.
+- **10.3.1** · No active replacement identified for the U-filtration statement. Keep the original proof task identifiable under v1. The related sixth-root remark at line 5808 concerns a different claim.
 - **10.5.1** · Separate prime-power orders for the original algebra from all orders for the enlargements. Check Bockstein normalization, the décalage parameter and descent.
 
 ## ADIV
@@ -58,9 +58,9 @@ Follow an earlier number for the Lean names and a complete manuscript number for
 | [ADIV 4.1.6](ADIV.md#r-adiv-4-1-6) | [II.3.4.2.1](II.3.md#r-ii-3-4-2-1) | 0 | 0 | 17 |
 | [ADIV 4.2.2](ADIV.md#r-adiv-4-2-2) | [II.3.5.1.2](II.3.md#r-ii-3-5-1-2) | 0 | 0 | 47 |
 | [ADIV 5.1.2](ADIV.md#r-adiv-5-1-2) | [II.3.7.1.2](II.3.md#r-ii-3-7-1-2) | 0 | 0 | 39 |
-| [ADIV 5.3.1](ADIV.md#r-adiv-5-3-1) | [II.3.8.2.1](II.3.md#r-ii-3-8-2-1) | 1 | 0 | 29 |
+| [ADIV 5.3.1](ADIV.md#r-adiv-5-3-1) | [II.3.8.2.1](II.3.md#r-ii-3-8-2-1) | 0 | 0 | 30 |
 | [ADIV 5.4.1](ADIV.md#r-adiv-5-4-1) | [II.3.8.3.1](II.3.md#r-ii-3-8-3-1) · [II.3.8.3.2](II.3.md#r-ii-3-8-3-2) | 0 | 0 | 53 |
-| [ADIV 5.5.1](ADIV.md#r-adiv-5-5-1) | [II.3.8.4.1](II.3.md#r-ii-3-8-4-1) | 2 | 0 | 32 |
+| [ADIV 5.5.1](ADIV.md#r-adiv-5-5-1) | [II.3.8.4.1](II.3.md#r-ii-3-8-4-1) | 0 | 2 | 38 |
 
 ### Scope of the ADIV comparisons
 
@@ -89,26 +89,26 @@ Some equations and examples have their own Lean statements. Their proofs can rem
 | [I.3.1.2.1](I.3.md#r-i-3-1-2-1) | Taylor comparison for the two enlarged envelopes, for each smooth algebra | [`ADII.Hab.enlarged_taylor_comparison`](../../Masullo/PartI/Chapter3/HodgeTate/EnlargedCompletions.lean#L1146) | No gap found |
 | [I.3.1.3.1](I.3.md#r-i-3-1-3-1) | Naturality of the rational comparison for the enlarged envelopes | [`ADII.Hab.rational_natural`](../../Masullo/PartI/Chapter3/HodgeTate/RationalComparison.lean#L36) | No gap found |
 | [I.3.1.3.1](I.3.md#r-i-3-1-3-1) | The original envelope at prime-power orders | [`ADII.Hab.Original.prime_deRham`](../../Masullo/PartI/Chapter3/HodgeTate/RationalComparison/PrimeComparison.lean#L99) | No gap found |
-| [I.3.1.3.3](I.3.md#r-i-3-1-3-3) | Earlier sixth-root calculation related to the remark | [`ADII.Hab.torus_fibre`](../../Masullo/PartI/Chapter3/HodgeTate/TorusSixthRoot.lean#L285) | Open here |
+| [I.3.1.3.3](I.3.md#r-i-3-1-3-3) | Earlier sixth-root calculation related to the remark | [`ADII.Hab.torus_fibre`](../../Masullo/PartI/Chapter3/HodgeTate/TorusSixthRoot.lean#L24) | No gap found |
 | [I.3.2.1.3](I.3.md#r-i-3-2-1-3) | Unique natural equivalence from affine Taylor completion | [`ADII.Hab.TaylorNatural.existsUnique_completedComparison`](../../Masullo/PartI/Chapter3/QDeRham/TaylorComparison/CompletedComparison.lean#L55) | No gap found |
-| [I.3.5.3.1](I.3.md#r-i-3-5-3-1) | Finite reductions of the additive period map | [`ADII.Hab.PeriodNormalization.isIso_periodMap_reduction`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodNormalization.lean#L185) | No gap found |
+| [I.3.5.3.1](I.3.md#r-i-3-5-3-1) | Finite reductions of the additive period map | [`ADII.Hab.PeriodNormalization.isIso_periodMap_reduction`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodNormalization.lean#L193) | No gap found |
 | [I.3.5.5.1](I.3.md#r-i-3-5-5-1) | Model construction assuming rational diagrams, special fibre and framed comparison | [`ADII.Scholze.RelativeTotal.chainModel_of_comparisons`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/ChainModel.lean#L46) | No gap found |
-| [I.3.5.5.1](I.3.md#r-i-3-5-5-1) | Existence of the full relative complex | [`ADII.Scholze.exists_relativeComplex`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L817) | Open here |
+| [I.3.5.5.1](I.3.md#r-i-3-5-5-1) | Existence of the full relative complex | [`ADII.Scholze.exists_relativeComplex`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Results.lean#L26) | No gap found |
 | [I.3.5.5.2](I.3.md#r-i-3-5-5-2) | Connection on the specific relative complex in every degree | [`ADII.Scholze.RelativeTotal.relCoh_connection`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/ConnectionModel.lean#L180) | No gap found |
-| [I.3.5.5.2](I.3.md#r-i-3-5-5-2) | A model and connection together | [`ADII.Scholze.exists_relativeComplex_connection`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology.lean#L372) | Open here |
+| [I.3.5.5.2](I.3.md#r-i-3-5-5-2) | A model and connection together | [`ADII.Scholze.exists_relativeComplex_connection`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Results.lean#L51) | No gap found |
 | [I.3.5.6.1](I.3.md#r-i-3-5-6-1) | Integral composition for three lifts of a single frame | [`ADII.Scholze.pdTaylorTransport_cocycle`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/TripleTransport.lean#L217) | No gap found |
-| [I.3.5.6.1](I.3.md#r-i-3-5-6-1) | Equivalence between different frames | [`ADII.Scholze.exists_frameChange`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L1259) | Open here |
-| [I.3.5.6.1](I.3.md#r-i-3-5-6-1) | Compatible equivalences for a family of frames | [`ADII.Scholze.exists_frameChange_cocycle`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L1267) | Open here |
+| [I.3.5.6.1](I.3.md#r-i-3-5-6-1) | Equivalence between different frames | [`ADII.Scholze.exists_frameChange`](../../Masullo/PartI/Chapter3/FrameChange/Coherence.lean#L30) | No gap found |
+| [I.3.5.6.1](I.3.md#r-i-3-5-6-1) | Compatible equivalences for a family of frames | [`ADII.Scholze.exists_frameChange_cocycle`](../../Masullo/PartI/Chapter3/FrameChange/Coherence.lean#L52) | No gap found |
 | [II.3.7.1.2](II.3.md#r-ii-3-7-1-2) | Existence of the two affine diagrams | [`ADIV.PrimeComparison.resolutions_exist`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L4032) | No gap found |
 | [II.3.7.1.2](II.3.md#r-ii-3-7-1-2) | Existence and uniqueness of evaluation | [`ADIV.PrimeComparison.evaluation_existsUnique`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L1880) | No gap found |
 | [II.3.7.1.2](II.3.md#r-ii-3-7-1-2) | Quasi-isomorphism on the marked affine diagrams | [`ADIV.PrimeComparison.p_comparison`](../../Masullo/PartII/Chapter3/PrimewiseComparison.lean#L3254) | No gap found |
-| [II.3.8.2.1](II.3.md#r-ii-3-8-2-1) | Global comparison with crystalline cohomology | [`ADIV.PrimeComparison.crystalline_comparison`](../../Masullo/PartII/Chapter3/Comparisons/Classical.lean#L571) | Open here |
-| [II.3.8.2.1](II.3.md#r-ii-3-8-2-1) | Affine Frobenius formula in equation (II.3.8.2.4) | [`ADIV.Interpolation.crystalline_frobenius_pullback`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L286) | Open here |
-| [II.3.8.2.1](II.3.md#r-ii-3-8-2-1) | Further specialization along a divided power base in equation (II.3.8.2.5) | [`ADIV.PrimeComparison.affine_dividedPower_specialization`](../../Masullo/PartII/Chapter3/Comparisons/Classical.lean#L643) | Open here |
+| [II.3.8.2.1](II.3.md#r-ii-3-8-2-1) | Global comparison with crystalline cohomology | [`ADIV.PrimeComparison.crystalline_comparison`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineComparison.lean#L27) | No gap found |
+| [II.3.8.2.1](II.3.md#r-ii-3-8-2-1) | Affine Frobenius formula in equation (II.3.8.2.4) | [`ADIV.Interpolation.crystalline_frobenius_pullback`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L290) | No gap found |
+| [II.3.8.2.1](II.3.md#r-ii-3-8-2-1) | Further specialization along a divided power base in equation (II.3.8.2.5) | [`ADIV.PrimeComparison.affine_dividedPower_specialization`](../../Masullo/PartII/Chapter3/Comparisons/Classical.lean#L625) | Open here |
 | [II.3.8.3.1](II.3.md#r-ii-3-8-3-1) | Affine Hodge–Tate calculation | [`ADIV.PrimeComparison.affine_hodgeTate`](../../Masullo/PartII/Chapter3/Comparisons/Classical/HodgeTateComparison.lean#L61) | No gap found |
-| [II.3.8.3.1](II.3.md#r-ii-3-8-3-1) | Multiplicative symbols on the affine chart | [`ADIV.Interpolation.hodgeTate_symbols`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L506) | No gap found |
-| [II.3.8.3.2](II.3.md#r-ii-3-8-3-2) | Spectral sequence including the twist and abutment filtration | [`ADIV.Interpolation.hodgeTate_spectralSequence`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L540) | Open here |
-| [II.3.8.3.3](II.3.md#r-ii-3-8-3-3) | The dlog class on the multiplicative group | [`ADIV.Interpolation.torus_hodgeTate`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L566) | Open here |
-| [II.3.8.4.1](II.3.md#r-ii-3-8-4-1) | Affine comparison over the generic fibre | [`ADIV.PrimeComparison.affine_etale`](../../Masullo/PartII/Chapter3/Comparisons/Classical.lean#L750) | Open here |
-| [II.3.8.4.1](II.3.md#r-ii-3-8-4-1) | Compatibility along the tower of coefficients on the affine basis | [`ADIV.Interpolation.nearbyCycles_affineBasis`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L615) | Open here |
-| [II.3.8.4.2](II.3.md#r-ii-3-8-4-2) | The cyclotomic perfect point | [`ADIV.Interpolation.cyclotomic_perfect_point`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L843) | Open here |
+| [II.3.8.3.1](II.3.md#r-ii-3-8-3-1) | Multiplicative symbols on the affine chart | [`ADIV.Interpolation.hodgeTate_symbols`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L454) | No gap found |
+| [II.3.8.3.2](II.3.md#r-ii-3-8-3-2) | Spectral sequence including the twist and abutment filtration | [`ADIV.Interpolation.hodgeTate_spectralSequence`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L532) | No gap found |
+| [II.3.8.3.3](II.3.md#r-ii-3-8-3-3) | The dlog class on the multiplicative group | [`ADIV.Interpolation.torus_hodgeTate`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L572) | Open here |
+| [II.3.8.4.1](II.3.md#r-ii-3-8-4-1) | Affine comparison over the generic fibre | [`ADIV.PrimeComparison.affine_etale`](../../Masullo/PartII/Chapter3/Comparisons/EtaleComparison.lean#L30) | Uses literature assumption |
+| [II.3.8.4.1](II.3.md#r-ii-3-8-4-1) | Compatibility along the tower of coefficients on the affine basis | [`ADIV.Interpolation.nearbyCycles_affineBasis`](../../Masullo/PartII/Chapter3/Comparisons/EtaleComparison.lean#L73) | Uses literature assumption |
+| [II.3.8.4.2](II.3.md#r-ii-3-8-4-2) | The cyclotomic perfect point | [`ADIV.Interpolation.cyclotomic_perfect_point`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L810) | Open here |

@@ -712,8 +712,6 @@ variable {I : (Ideal (𝓞 F))⁰} {S : Set {τ : InfinitePlace F // τ.IsReal}}
 
 section FormalAction
 
--- TODO(later): needs §6 for the ideal permutations and the ray-principal stabilizer.
-
 variable (places : DivisionPlaces H I S)
 
 /-- Paper: Complete Theorem III.2.2.2.1(1), p. 258. The choices of finite and real places
@@ -812,18 +810,94 @@ theorem formalRayAction_nonempty : Nonempty (FormalRayAction M places) := by
 
 variable {M places} (T : FormalRayAction M places)
 
+section OrbitComparison
+
+-- Compare the two actions on tuple representatives, then clear a common denominator.
+private theorem integral_action_iff (a : integralPrimeTo I)
+    (P Q : PrimitiveDivisionTuple M places) :
+    T.action (fractionalOfIntegral I a) (T.classOf P) = T.classOf Q ↔
+      formalIdealAction M places (fractionalOfIntegral I a) (DivisionOrbit.mk M places P) =
+        DivisionOrbit.mk M places Q := by
+  have ha : IsCoprime a.val.val I.val := a.property
+  have htr : P.idealTransport M places a.val ha = transportIdeal M places a.val ha P :=
+    primitiveTuple_ext M places rfl (mul_comm _ _) (fun _ ↦ rfl)
+  refine (T.acts a.val ha P Q).trans ?_
+  have hact : ⇑(formalIdealAction M places (fractionalOfIntegral I a)) =
+      orbitIdealMap M places a.val ha := formalIdealAction_integral M places a.val ha
+  rw [hact, orbitIdealMap_mk, htr, DivisionOrbit.mk_eq_mk_iff]
+  constructor
+  · rintro ⟨_, hc, e, hf, hs⟩
+    refine ⟨e, ?_⟩
+    suffices transportUnit M places e (transportIdeal M places a.val ha P) = Q from this
+    apply primitiveTuple_ext M places hc.symm
+    · funext τ
+      apply Units.ext
+      simpa only [transportIdeal, transportUnit, Pi.mul_apply, Units.val_mul, idealSign,
+        Units.val_mk0, mul_left_comm, mul_assoc] using (hs τ).symm
+    · intro v
+      rw [transportUnit_point, transportIdeal_point, PowerSeries.subst_X
+        (.of_constantCoeff_zero' (localScalar_zero M _ _))]
+      simpa only [transportIdeal, ← hc, localIdeal, localScalar, localTwist] using (hf v).symm
+  · rintro ⟨e, he⟩
+    have he' : transportUnit M places e (transportIdeal M places a.val ha P) = Q := he
+    rw [← he']
+    refine ⟨ha, rfl, e, ?_, ?_⟩
+    · intro v
+      rw [transportUnit_point, transportIdeal_point, PowerSeries.subst_X
+        (.of_constantCoeff_zero' (localScalar_zero M _ _))]
+      rfl
+    · intro τ
+      simp only [transportIdeal, transportUnit, Pi.mul_apply, Units.val_mul, idealSign,
+        Units.val_mk0]
+      ac_rfl
+
+private theorem fractional_action_iff (x : idealsPrimeToLevel I)
+    (P Q : PrimitiveDivisionTuple M places) :
+    T.action x (T.classOf P) = T.classOf Q ↔
+      formalIdealAction M places x (DivisionOrbit.mk M places P) = DivisionOrbit.mk M places Q := by
+  obtain ⟨a, b, hab⟩ := fractionalOfIntegral_fraction x
+  have hb : IsCoprime b.val.val I.val := b.property
+  let R := Q.idealTransport M places b.val hb
+  have hr : formalIdealAction M places (fractionalOfIntegral I b) (DivisionOrbit.mk M places Q) =
+      DivisionOrbit.mk M places R :=
+    (congrFun (formalIdealAction_integral M places b.val hb) _).trans
+      (orbitIdealMap_mk M places b.val hb Q)
+  have hr' := (integral_action_iff T b Q R).mpr hr
+  rw [← (T.action (fractionalOfIntegral I b)).injective.eq_iff, hr',
+    ← Equiv.Perm.mul_apply, ← map_mul, mul_comm _ x, hab, integral_action_iff,
+    ← (formalIdealAction M places (fractionalOfIntegral I b)).injective.eq_iff
+      (a := formalIdealAction M places x (DivisionOrbit.mk M places P)), hr,
+    ← Equiv.Perm.mul_apply, ← map_mul, mul_comm _ x, hab]
+
+end OrbitComparison
+
 /-- Paper: Complete Theorem III.2.2.2.1(1), p. 258. Fractional ideals act transitively on
 primitive signed division orbits.
 Forward proof: Masullo.ArithmeticDeformations.III.Sec6. -/
 theorem FormalRayAction.transitive (P Q : T.Orbit) :
-    ∃ a : idealsPrimeToLevel I, T.action a P = Q := by sorry
+    ∃ a : idealsPrimeToLevel I, T.action a P = Q := by
+  obtain ⟨p, rfl⟩ := T.surjective P
+  obtain ⟨q, rfl⟩ := T.surjective Q
+  obtain ⟨κ, hκ, _⟩ := rayClassOrbitAction_simplyTransitive M places
+    (DivisionOrbit.mk M places p) (DivisionOrbit.mk M places q)
+  obtain ⟨a, rfl⟩ := RayClassGroup.mk_surjective I S κ
+  exact ⟨a, (fractional_action_iff T a p q).mpr hκ⟩
 
 /-- Paper: Complete Theorem III.2.2.2.1(1), p. 258. The stabilizer of every orbit consists of
 precisely the principal ideals with a ray generator. Thus it equals the
 kernel, and the induced ray class action is free.
 Forward proof: Masullo.ArithmeticDeformations.III.Sec6. -/
 theorem FormalRayAction.fixes_iff (a : idealsPrimeToLevel I) (P : T.Orbit) :
-    T.action a P = P ↔ IsRayPrincipal I S a.val := by sorry
+    T.action a P = P ↔ IsRayPrincipal I S a.val := by
+  obtain ⟨p, rfl⟩ := T.surjective P
+  let q := DivisionOrbit.mk M places p
+  rw [fractional_action_iff, ← RayClassGroup.mk_eq_one_iff I S, ← rayClassOrbitAction_mk M places]
+  constructor
+  · intro h
+    exact (rayClassOrbitAction_simplyTransitive M places q q).unique h
+      (by rw [map_one, Equiv.Perm.one_apply])
+  · intro h
+    rw [h, map_one, Equiv.Perm.one_apply]
 
 /-- Paper: Complete Theorem III.2.2.2.1(1), p. 258. Starting at any primitive orbit, the orbit
 map gives a bijection from the quotient of prime-to-level fractional ideals
@@ -866,9 +940,636 @@ theorem FormalRayAction.orbitEquiv (P : T.Orbit) :
 
 end FormalAction
 
-section GlobalModel
+section FrobeniusComparison
 
--- TODO(later): needs §7 for Galois realization and §8 for the integral order.
+open scoped Pointwise
+open NumberField.Chebotarev
+
+variable {H Ω : Type*} [Field H] [NumberField H] [Field Ω] [Algebra H Ω] [IsAlgClosure H Ω]
+
+private theorem frobeniusAbove_class (E : IntermediateField H Ω) [NumberField E] [IsGalois H E]
+    (σ : Gal(Ω/H)) (w : HeightOneSpectrum (𝓞 H)) (hσ : IsFrobeniusAbove σ w)
+    (hw : w ∉ ramifiedPrimes H E) :
+    w ∈ frobeniusPrimeSet H E (ConjClasses.mk (AlgEquiv.restrictNormalHom E σ)) := by
+  rw [mem_ramifiedPrimes_iff, not_not] at hw
+  obtain ⟨Q, hQ, hwQ, hσQ⟩ := hσ
+  let j : 𝓞 E →ₐ[𝓞 H] integralClosure (𝓞 H) Ω :=
+    ((E.val.restrictScalars (𝓞 H)).comp (IsScalarTower.toAlgHom (𝓞 H) (𝓞 E) E)).codRestrict
+      _ fun y ↦ ((y.isIntegral_coe.map (E.val.restrictScalars ℤ)).tower_top : IsIntegral (𝓞 H) _)
+  have hj (y : 𝓞 E) : j (AlgEquiv.restrictNormalHom E σ • y) = σ • j y :=
+    Subtype.ext (AlgEquiv.restrictNormalHom_apply E σ y)
+  have := Ideal.comap_liesOver Q w.asIdeal j
+  apply mem_frobeniusPrimeSet_mk_of_isArithFrobAt hw (Q.comap j)
+  intro y
+  rw [← Ideal.over_def (Q.comap j) w.asIdeal, Ideal.mem_comap,
+    MulSemiringAction.toAlgHom_apply, map_sub, map_pow, hj, Ideal.over_def Q w.asIdeal]
+  exact hσQ _
+
+-- On each finite Galois quotient Chebotarev gives the desired conjugacy class.
+-- Conjugating the prime upstairs realizes the prescribed element of that class.
+private theorem dense_frobeniusAbove (T : Set (HeightOneSpectrum (𝓞 H))) (hT : T.Finite) :
+    Dense {σ : Gal(Ω/H) | ∃ w ∉ T, IsFrobeniusAbove σ w} := by
+  refine dense_iff_inter_open.mpr fun U hU ⟨σ, hσ⟩ ↦ ?_
+  have h1 : (1 : Gal(Ω/H)) ∈ (fun x ↦ σ * x) ⁻¹' U := by rwa [Set.mem_preimage, mul_one]
+  obtain ⟨E, _, _, hE⟩ := (krullTopology_mem_nhds_one_iff_of_normal H Ω _).mp
+    ((hU.preimage (continuous_const_mul σ)).mem_nhds h1)
+  have : NumberField E := NumberField.of_module_finite H E
+  have : IsGalois H E := .mk
+  obtain ⟨w, hw, hwT⟩ := (infinite_frobeniusPrimeSet H E
+    (ConjClasses.mk (AlgEquiv.restrictNormalHom E σ))).exists_notMem_finite hT
+  obtain ⟨δ, hδ⟩ := exists_isFrobeniusAbove (Ω := Ω) w
+  have he : ConjClasses.mk (AlgEquiv.restrictNormalHom E δ) =
+      ConjClasses.mk (AlgEquiv.restrictNormalHom E σ) := by
+    by_contra hne
+    exact Set.disjoint_left.mp (disjoint_frobeniusPrimeSet hne)
+      (frobeniusAbove_class E δ w hδ fun h ↦
+        frobeniusPrimeSet_subset_compl_ramifiedPrimes _ hw h) hw
+  obtain ⟨γ, hγ⟩ := isConj_iff.mp (ConjClasses.mk_eq_mk_iff_isConj.mp he)
+  obtain ⟨τ, rfl⟩ := AlgEquiv.restrictNormalHom_surjective Ω γ
+  obtain ⟨Q, hQ, hwQ, hδQ⟩ := hδ
+  refine ⟨τ * δ * τ⁻¹, ?_, w, hwT, τ • Q, ?_, ?_, hδQ.conj τ⟩
+  · have hmem : σ⁻¹ * (τ * δ * τ⁻¹) ∈ E.fixingSubgroup := by
+      rw [← E.restrictNormalHom_ker, MonoidHom.mem_ker, map_mul, map_inv,
+        inv_mul_eq_one, map_mul, map_mul, map_inv]
+      exact hγ.symm
+    have h := Set.mem_preimage.mp (hE hmem)
+    rwa [mul_inv_cancel_left] at h
+  · rw [Ideal.pointwise_smul_eq_comap]
+    exact Ideal.comap_isPrime _ _
+  · rw [Ideal.liesOver_iff, Ideal.under_smul]
+    exact hwQ.over
+
+end FrobeniusComparison
+
+section LabelComparison
+
+variable {F H : Type*} [Field F] [NumberField F] [Field H] [NumberField H] [Algebra F H]
+variable {g : Ground F H} {c : CoherentGenerators g}
+variable {I : (Ideal (𝓞 F))⁰} {S : Set {τ : InfinitePlace F // τ.IsReal}}
+variable {A : Type*} [CommRing A] [Algebra H A]
+variable {Ω : Type*} [Field Ω] [Algebra H Ω] [IsAlgClosure H Ω]
+variable {ρ : Gal(Ω/H) →* SignedResidueClass I S}
+
+private theorem frobeniusAbove_integers (w : HeightOneSpectrum (𝓞 H)) (σ : Gal(Ω/H))
+    (hσ : IsFrobeniusAbove σ w) :
+    ∃ W : Ideal (𝓞 Ω), W.IsPrime ∧ W.LiesOver w.asIdeal ∧
+      (RingOfIntegers.mapAlgEquiv σ).toAlgHom.IsArithFrobAt W := by
+  obtain ⟨Q, hQ, hwQ, hσQ⟩ := hσ
+  let j : 𝓞 Ω →ₐ[𝓞 H] integralClosure (𝓞 H) Ω :=
+    (IsScalarTower.toAlgHom (𝓞 H) (𝓞 Ω) Ω).codRestrict _ fun x ↦ x.isIntegral_coe.tower_top
+  have hj : (Q.comap j).LiesOver w.asIdeal := Ideal.comap_liesOver Q _ j
+  refine ⟨Q.comap j, Ideal.comap_isPrime _ _, hj, fun y ↦ ?_⟩
+  rw [← Ideal.over_def (Q.comap j) w.asIdeal, Ideal.mem_comap, map_sub, map_pow,
+    Ideal.over_def Q w.asIdeal]
+  exact hσQ (j y)
+
+private theorem normParameter_unit (v : HeightOneSpectrum (𝓞 F)) (hv : ¬ v.asIdeal ∣ I.val)
+    {ξ : 𝓞 F} {n : ℕ} (hspan : Ideal.span {ξ} = v.asIdeal ^ n) :
+    (ξ : F) ≠ 0 ∧ IsUnit (Ideal.Quotient.mk I.val ξ) := by
+  constructor
+  · intro h
+    have hz := RingOfIntegers.coe_injective (K := F) (h.trans (map_zero _).symm)
+    exact pow_ne_zero n (show v.asIdeal ≠ 0 from v.ne_bot)
+      (hspan.symm.trans (Ideal.span_singleton_eq_bot.mpr hz))
+  have hc : IsCoprime (Ideal.span {ξ}) I.val := by
+    rw [hspan]
+    exact (primeIdeal_isCoprime_of_not_dvd v hv).pow_left
+  obtain ⟨y, hy, z, hz, hyz⟩ := Ideal.isCoprime_iff_exists.mp hc
+  obtain ⟨t, rfl⟩ := Ideal.mem_span_singleton'.mp hy
+  refine IsUnit.of_mul_eq_one (Ideal.Quotient.mk I.val t) ?_
+  rw [← map_mul, mul_comm, ← map_one (Ideal.Quotient.mk I.val), Ideal.Quotient.eq,
+      eq_neg_of_add_eq_zero_left (show t * ξ - 1 + z = 0 by linear_combination hyz)]
+  exact I.val.neg_mem hz
+
+private theorem label_at_frobenius (X : SignedGenericFiber c I S A Ω)
+    (w : HeightOneSpectrum (𝓞 H)) (hw : ¬ w.asIdeal ∣ (extendedLevel H I).val)
+    (σ : Gal(Ω/H)) (hσ : IsFrobeniusAbove σ w)
+    (hwρ : ∀ h, ρ σ = normCharacter I S g ⟨FractionalIdeal.mk0 H (primeIdeal w), h⟩)
+    (P : A →ₐ[H] Ω) :
+    X.label (σ.toAlgHom.comp P) = orbitGaloisAction I S ρ σ (X.label P) := by
+  let v := w.under (𝓞 F)
+  have hv : ¬ v.asIdeal ∣ I.val := fun h ↦
+    hw (Ideal.dvd_iff_le.mpr (Ideal.map_le_iff_le_comap.mpr (Ideal.dvd_iff_le.mp h)))
+  obtain ⟨ξ, hξ, hspan⟩ := normParameter_descends c v
+  obtain ⟨h0, hu⟩ := normParameter_unit v hv hspan
+  obtain ⟨W, hW, hWw, hσW⟩ := frobeniusAbove_integers w σ hσ
+  obtain ⟨⟨x, s⟩, hx⟩ := Quotient.mk_surjective (X.label P)
+  have hQ : FractionalIdeal.mk0 H (primeIdeal w) ∈ idealsPrimeToLevel (extendedLevel H I) :=
+    (primeToLevel _ w hw).property
+  rw [X.frobenius v hv w ⟨rfl⟩ W hW hWw σ hσW ξ hξ (Units.mk0 _ h0) rfl P x s hx.symm,
+    ← hx, orbitGaloisAction_apply, hwρ hQ, normCharacter_prime I S c v hv w ⟨rfl⟩ hQ ξ hξ
+      (Units.mk0 _ h0) rfl hu.unit hu.unit_spec]
+  rfl
+
+-- With Ω discrete, the action on each algebraic value is continuous. Agreement
+-- on Frobenius elements away from the two exceptional sets therefore suffices.
+private theorem label_galois (X : SignedGenericFiber c I S A Ω)
+    (hρ : IsSignedRealization I S g ρ) (σ : Gal(Ω/H)) (P : A →ₐ[H] Ω) :
+    X.label (pointPermutation A σ P) = orbitGaloisAction I S ρ σ (X.label P) := by
+  obtain ⟨T, hT⟩ := hρ.2
+  let B := {w : HeightOneSpectrum (𝓞 H) | w.asIdeal ∣ (extendedLevel H I).val}
+  have hB : B.Finite := Ideal.finite_factors
+    (mem_nonZeroDivisors_iff_ne_zero.mp (extendedLevel H I).property)
+  let _ : TopologicalSpace Ω := ⊥
+  have : DiscreteTopology Ω := ⟨rfl⟩
+  have : ContinuousSMul Gal(Ω/H) Ω :=
+    continuousSMul_iff_stabilizer_isOpen.mpr fun x ↦ stabilizer_isOpen_of_isIntegral x
+  let _ : TopologicalSpace (SignedResidueClass I S) := ⊥
+  have : DiscreteTopology (SignedResidueClass I S) := ⟨rfl⟩
+  refine X.label.eq_symm_apply.mp ?_
+  ext a
+  let f := fun r ↦ X.label.symm (signedOrbitAction I S r (X.label P)) a
+  have hf : Continuous (f ∘ ρ) := continuous_of_discreteTopology.comp hρ.1
+  have he : (fun τ : Gal(Ω/H) ↦ τ • P a) = f ∘ ρ := by
+    apply Continuous.ext_on (dense_frobeniusAbove _ (T.finite_toSet.union hB))
+      (continuous_id.smul continuous_const) hf
+    rintro τ ⟨w, hw, hτ⟩
+    exact DFunLike.congr_fun (X.label.eq_symm_apply.mpr (label_at_frobenius X w
+      (fun h ↦ hw (Or.inr h)) τ hτ (ρ := ρ) (fun h ↦ hT w (fun m ↦ hw (Or.inl m)) h τ hτ) P)) a
+  exact congrFun he σ
+
+end LabelComparison
+
+section OrbitDimension
+
+variable {F H : Type*} [Field F] [NumberField F] [Field H] [NumberField H] [Algebra F H]
+variable {g : Ground F H}
+variable {I : (Ideal (𝓞 F))⁰} {S : Set {τ : InfinitePlace F // τ.IsReal}}
+variable {Ω : Type*} [Field Ω] [Algebra H Ω] [IsAlgClosure H Ω]
+variable {ρ : Gal(Ω/H) →* SignedResidueClass I S}
+
+local notation "Levels" => {J : (Ideal (𝓞 F))⁰ // I.val ≤ J.val}
+
+private theorem signedOrbit_card (I : (Ideal (𝓞 F))⁰) (S : Set {τ : InfinitePlace F // τ.IsReal}) :
+    Nat.card (SignedOrbits I S) =
+      Nat.card ((J : {J : (Ideal (𝓞 F))⁰ // I.val ≤ J.val}) × SignedResidueClass J.val S) := by
+  let idx (q : SignedOrbits I S) : {J : (Ideal (𝓞 F))⁰ // I.val ≤ J.val} :=
+    ⟨⟨orbitAnnihilator I S q, mem_nonZeroDivisors_of_ne_zero fun h ↦ nonZeroDivisors.ne_zero I.2
+      (by have := le_orbitAnnihilator I S q
+          rwa [h, Submodule.zero_eq_bot, le_bot_iff] at this)⟩, le_orbitAnnihilator I S q⟩
+  apply Nat.card_congr
+  refine (Equiv.sigmaFiberEquiv idx).symm.trans (Equiv.sigmaCongrRight fun J ↦ ?_)
+  exact (Equiv.subtypeEquivRight fun q ↦
+    (show idx q = J ↔ orbitAnnihilator I S q = J.val.val from
+      Subtype.ext_iff.trans Subtype.ext_iff)).trans
+    (orbitStratum_torsor I S J.val J.property).choose.symm
+
+private theorem signedLevel_finite (I : (Ideal (𝓞 F))⁰) :
+    Finite {J : (Ideal (𝓞 F))⁰ // I.val ≤ J.val} := by
+  have : Fintype {x : Ideal (𝓞 F) // x ∣ I.val} :=
+    UniqueFactorizationMonoid.fintypeSubtypeDvd I.val (nonZeroDivisors.ne_zero I.property)
+  exact Finite.of_injective (fun J : {J : (Ideal (𝓞 F))⁰ // I.val ≤ J.val} ↦
+    (⟨J.val.val, Ideal.dvd_iff_le.mpr J.property⟩ : {x : Ideal (𝓞 F) // x ∣ I.val}))
+    (fun _ _ h ↦ Subtype.ext (Subtype.ext
+      (congrArg (fun x : {x : Ideal (𝓞 F) // x ∣ I.val} ↦ x.val) h)))
+
+private theorem signedLevel_residues_finite (J : Levels) : Finite (SignedResidueClass J.val S) := by
+  have := signedOrbits_finite I S
+  exact Finite.of_injective _ (orbitStratum_torsor I S J.val J.property).choose.injective
+
+private theorem orbitFunction_rank (hρ : IsSignedRealization I S g ρ) :
+    Module.finrank H (orbitFunctionAlgebra I S ρ) = Nat.card (SignedOrbits I S) := by
+  classical
+  have := signedLevel_finite I
+  let _ := Fintype.ofFinite (Levels)
+  have hf (J : Levels) : Finite (SignedResidueClass J.val S) :=
+    signedLevel_residues_finite J
+  have hd (J : Levels) : Module.Finite H
+      (realizationField ((signedResidueReduction S I J.val J.property).comp ρ)) :=
+    Module.finite_of_finrank_pos (by rw [(hρ.reduction J.property).finrank_eq]; exact Nat.card_pos)
+  obtain ⟨e⟩ := hρ.orbitFunctionAlgebra_equiv
+  rw [e.toLinearEquiv.finrank_eq, Module.finrank_pi_fintype, signedOrbit_card, Nat.card_sigma]
+  exact Finset.sum_congr rfl fun J _ ↦ (hρ.reduction J.property).finrank_eq
+
+end OrbitDimension
+
+section OrbitEvaluation
+
+variable {F H : Type*} [Field F] [NumberField F] [Field H] [NumberField H] [Algebra F H]
+variable {g : Ground F H} {c : CoherentGenerators g}
+variable {I : (Ideal (𝓞 F))⁰} {S : Set {τ : InfinitePlace F // τ.IsReal}}
+variable {A : Type*} [CommRing A] [Algebra H A]
+variable {Ω : Type*} [Field Ω] [Algebra H Ω] [IsAlgClosure H Ω]
+variable {ρ : Gal(Ω/H) →* SignedResidueClass I S}
+
+private theorem etale_point_ext (hA : Algebra.Etale H A) {x y : A}
+    (h : ∀ P : A →ₐ[H] Ω, P x = P y) : x = y := by
+  have : IsAlgClosed Ω := IsAlgClosure.isAlgClosed H
+  obtain ⟨ι, _, L, _, _, e, hL⟩ := (Algebra.Etale.iff_exists_algEquiv_prod H A).mp hA
+  apply e.injective
+  funext i
+  have := (hL i).1
+  let j := IsAlgClosed.lift (R := H) (S := L i) (M := Ω)
+  exact j.injective (h (j.comp ((Pi.evalAlgHom H L i).comp e.toAlgHom)))
+
+-- Evaluation is injective because geometric points separate elements. Each
+-- annihilator stratum contributes its cardinality to the rank of the target.
+private theorem generic_orbit_equiv (X : SignedGenericFiber c I S A Ω)
+    (hρ : IsSignedRealization I S g ρ) :
+    Nonempty (A ≃ₐ[H] orbitFunctionAlgebra I S ρ) := by
+  have := X.finite
+  have := signedOrbits_finite I S
+  have : Nonempty (SignedOrbits I S) := ⟨SignedOrbits.mk I S (1, 1)⟩
+  have : Module.Finite H (orbitFunctionAlgebra I S ρ) :=
+    Module.finite_of_finrank_pos (by rw [orbitFunction_rank hρ]; exact Nat.card_pos)
+  let eval : A →ₐ[H] (SignedOrbits I S → Ω) := AlgHom.pi fun q ↦ X.label.symm q
+  have heval (x : A) (P : A →ₐ[H] Ω) : eval x (X.label P) = P x :=
+    DFunLike.congr_fun (X.label.symm_apply_apply P) x
+  have he (x : A) : eval x ∈ orbitFunctionAlgebra I S ρ := by
+    refine (mem_orbitFunctionAlgebra_iff I S ρ _).mpr fun σ q ↦ ?_
+    obtain ⟨P, rfl⟩ := X.label.surjective q
+    rw [← label_galois X hρ σ P, heval, heval]
+    rfl
+  let E := eval.codRestrict _ he
+  have hinj : Function.Injective E.toLinearMap := by
+    intro x y h
+    apply etale_point_ext (Ω := Ω) X.etale
+    intro P
+    have ht : eval x = eval y := congrArg Subtype.val h
+    exact (heval x P).symm.trans ((congrFun ht (X.label P)).trans (heval y P))
+  have hrank : Module.finrank H A = Module.finrank H (orbitFunctionAlgebra I S ρ) := by
+    refine le_antisymm (LinearMap.finrank_le_finrank_of_injective hinj) ?_
+    rw [orbitFunction_rank hρ]
+    exact (Nat.card_congr X.label).symm.le.trans (card_algHom_le_finrank H A Ω)
+  exact ⟨AlgEquiv.ofBijective E ⟨hinj,
+    (LinearMap.injective_iff_surjective_of_finrank_eq_finrank hrank).mp hinj⟩⟩
+
+end OrbitEvaluation
+
+section ConductorComparison
+
+open TauCeti.ClassFieldTheory TauCeti.GlobalNumberFields
+
+variable {F : Type*} [Field F] [NumberField F] {K : Type} [Field K] [NumberField K]
+variable (f : K ≃+* F)
+
+-- Changing the base by an isomorphism does not change the split-prime test.
+private theorem pullRay_split {L : Type*} [Field L] [NumberField L] [Algebra K L]
+    [Algebra F L] [IsAbelianGalois K L] [IsAbelianGalois F L]
+    (hc : ∀ x, algebraMap K L x = algebraMap F L (f x)) (v : Ideal (𝓞 F)) :
+    (v.primesOver (𝓞 L)).ncard = Module.finrank F L ↔
+    ((v.comap (RingOfIntegers.mapRingEquiv f)).primesOver (𝓞 L)).ncard = Module.finrank K L := by
+  let e := RingOfIntegers.mapRingEquiv f
+  have hr : Module.finrank K L = Module.finrank F L := by
+    rw [← IsGalois.card_aut_eq_finrank, ← IsGalois.card_aut_eq_finrank]
+    exact Nat.card_congr (RingEquiv.algAutCongr f (RingEquiv.refl L) hc).toEquiv
+  have he : (algebraMap (𝓞 F) (𝓞 L)).comp e.toRingHom = algebraMap (𝓞 K) (𝓞 L) :=
+    RingHom.ext fun x ↦ RingOfIntegers.coe_injective (K := L) (hc x).symm
+  have hp : v.primesOver (𝓞 L) = (v.comap e).primesOver (𝓞 L) := by
+    ext q
+    refine and_congr_right fun _ ↦ ?_
+    rw [Ideal.liesOver_iff, Ideal.liesOver_iff, Ideal.under, Ideal.under,
+      ← (Ideal.comap_injective_of_surjective e.toRingHom e.surjective).eq_iff (a := v),
+      Ideal.comap_comap, he]
+    rfl
+  rw [hp, hr]
+
+private theorem conductor_split {L : Type} [Field L] [NumberField L] [Algebra K L]
+    [IsAbelianGalois K L] (m : Modulus K) (hm : IsAdmissibleModulus K L m)
+    (v : HeightOneSpectrum (𝓞 F)) (hv : ¬ v.asIdeal ∣ m.finitePart.map (RingOfIntegers.mapRingEquiv f))
+    (a : 𝓞 F) (ha : Ideal.span {a} = v.asIdeal)
+    (h1 : a - 1 ∈ m.finitePart.map (RingOfIntegers.mapRingEquiv f))
+    (hpos : ∀ τ : {τ : InfinitePlace F // τ.IsReal}, 0 < InfinitePlace.embedding_of_isReal τ.property a) :
+    ((v.asIdeal.comap (RingOfIntegers.mapRingEquiv f)).primesOver (𝓞 L)).ncard =
+      Module.finrank K L := by
+  let e := RingOfIntegers.mapRingEquiv f
+  let w := (HeightOneSpectrum.equivOfRingEquiv e).symm v
+  have hw : ¬ w.asIdeal ∣ m.finitePart := by
+    rw [Ideal.dvd_iff_le] at hv ⊢
+    exact fun h ↦ hv (Ideal.map_le_iff_le_comap.mpr h)
+  let J : integralIdealsPrimeTo m := ⟨w.asIdeal, by
+    rw [Modulus.mem_integralIdealsPrimeTo, Modulus.isCoprimeTo_iff_sup_eq_top]
+    exact ⟨w.ne_bot, Ideal.isCoprime_iff_sup_eq.mp (primeIdeal_isCoprime_of_not_dvd
+      (I := ⟨m.finitePart, mem_nonZeroDivisors_iff_ne_zero.mpr m.finitePart_ne_bot⟩) w hw)⟩⟩
+  have : (J : Ideal (𝓞 K)).IsMaximal := w.isMaximal
+  apply (ncard_primesOver_eq_finrank_iff_rayClassArtinMap_idealClass_eq_one hm J).mpr
+  suffices idealClass m J = 1 by rw [this, map_one]
+  apply (idealClass_eq_one_iff_exists_generator J).mpr
+  obtain ⟨b, rfl⟩ := e.surjective a
+  refine ⟨b, ?_, ?_, ?_⟩
+  · have hx : e (b - 1) ∈ m.finitePart.map e := by rw [map_sub, map_one]; exact h1
+    exact (Ideal.comap_map_of_bijective e e.bijective (I := m.finitePart)) ▸
+      (show b - 1 ∈ (m.finitePart.map e).comap e from hx)
+  · intro τ _
+    have ht := hpos ⟨τ.val.comap f.symm.toRingHom, τ.property.comap _⟩
+    refine lt_of_lt_of_eq ht ?_
+    exact (DFunLike.congr_fun (InfinitePlace.embedding_of_isReal_comap f.symm.toRingHom τ.property)
+      (f b)).trans (congrArg (InfinitePlace.embedding_of_isReal τ.property) (f.symm_apply_apply _))
+  · have h : (Ideal.span {b}).map e = v.asIdeal := by
+      rw [Ideal.map_span, Set.image_singleton, ha]
+    exact (congrArg (Ideal.comap e) h.symm).trans (Ideal.comap_map_of_bijective e e.bijective)
+
+-- Transport the finite conductor from a small copy of E/F. Taking all real
+-- places ensures the required positivity at every place of the conductor.
+private theorem conductor_level {Ω : Type*} [Field Ω] [Algebra F Ω] [IsAlgClosure F Ω]
+    (E : IntermediateField F Ω) [NumberField E] [IsAbelianGalois F E]
+    {L : Type} [Field L] [NumberField L] (e : L ≃+* E) (f : K ≃+* F) :
+    ∃ I : (Ideal (𝓞 F))⁰, ∀ D : IntermediateField F Ω, IsSignedRayField I Set.univ D → E ≤ D := by
+  let : Algebra F L := (e.symm.toRingHom.comp (algebraMap F E)).toAlgebra
+  let : Algebra K L := ((algebraMap F L).comp f.toRingHom).toAlgebra
+  have hc (x : K) : algebraMap K L x = algebraMap F L (f x) := rfl
+  let d : E ≃ₐ[F] L := AlgEquiv.ofCommutes e.symm fun _ ↦ rfl
+  have : IsAbelianGalois F L := IsAbelianGalois.of_equiv_equiv (RingEquiv.refl F) e.symm rfl
+  have : IsAbelianGalois K L := IsAbelianGalois.of_equiv_equiv f.symm (RingEquiv.refl L)
+    (RingHom.ext fun x ↦ congrArg (algebraMap F L) (f.apply_symm_apply x))
+  let m := abelianConductor K L
+  let u := RingOfIntegers.mapRingEquiv f
+  let I : (Ideal (𝓞 F))⁰ := ⟨m.finitePart.map u, mem_nonZeroDivisors_of_ne_zero
+    ((Ideal.map_eq_bot_iff_of_injective u.injective).not.mpr m.finitePart_ne_bot)⟩
+  refine ⟨I, fun D hD ↦ ?_⟩
+  have := hD.1
+  have := hD.2.1
+  have := NumberField.of_module_finite F D
+  apply (IntermediateField.le_iff_eventually_splitCompletely_imp_splitCompletely E D).mpr
+  have hf : {v : HeightOneSpectrum (𝓞 F) | v.asIdeal ∣ I.val}.Finite :=
+    Ideal.finite_factors (nonZeroDivisors.ne_zero I.property)
+  refine hf.eventually_cofinite_notMem.mono fun v hv hsplit ↦ ?_
+  obtain ⟨a, ha, h1, hpos⟩ := (hD.2.2 v hv).mp hsplit
+  rw [Ideal.ncard_primesOver_congr (RingOfIntegers.mapAlgEquiv d.symm),
+    ← d.symm.toLinearEquiv.finrank_eq, pullRay_split f hc]
+  exact conductor_split f m (isAdmissibleModulus_abelianConductor K L) v hv a ha h1
+    (fun τ ↦ hpos τ trivial)
+
+private theorem exists_conductor_level {Ω : Type*} [Field Ω] [Algebra F Ω] [IsAlgClosure F Ω]
+    (E : IntermediateField F Ω) [FiniteDimensional F E] [IsAbelianGalois F E] :
+    ∃ I : (Ideal (𝓞 F))⁰, ∀ D : IntermediateField F Ω, IsSignedRayField I Set.univ D → E ≤ D := by
+  have := NumberField.of_module_finite F E
+  have : Small.{0} F := Module.Finite.small ℚ F
+  have : Small.{0} E := Module.Finite.small ℚ E
+  let e : Shrink.{0} E ≃+* E := Shrink.ringEquiv E
+  let f : Shrink.{0} F ≃+* F := Shrink.ringEquiv F
+  have := NumberField.of_ringEquiv E _ e.symm
+  have := NumberField.of_ringEquiv F _ f.symm
+  exact conductor_level E e f
+
+end ConductorComparison
+
+section UnramifiedRay
+
+open TauCeti.ClassFieldTheory TauCeti.GlobalNumberFields
+
+variable {B Ω : Type*} [Field B] [NumberField B] [Field Ω] [Algebra B Ω] [IsAlgClosure B Ω]
+variable {k : Type} [Field k] [NumberField k] (f : k ≃+* B)
+variable (J : (Ideal (𝓞 B))⁰) (T : Set {τ : InfinitePlace B // τ.IsReal})
+
+private def rayModulusAcross : Modulus k :=
+  ⟨J.val.comap (RingOfIntegers.mapRingEquiv f), by
+    intro h
+    apply nonZeroDivisors.ne_zero J.property
+    let e := RingOfIntegers.mapRingEquiv f
+    exact (Ideal.map_comap_of_surjective e e.surjective J.val).symm.trans
+      ((congrArg (Ideal.map e) h).trans Ideal.map_bot),
+    ((fun τ : {τ : InfinitePlace B // τ.IsReal} ↦
+      (⟨τ.val.comap f.toRingHom, τ.property.comap _⟩ : {τ : InfinitePlace k // τ.IsReal})) ''
+        T).toFinite.toFinset⟩
+
+-- Pull the splitting test and unramifiedness back together. The splitting test
+-- alone would only determine Frobenius outside an unspecified finite set.
+private theorem rayPrimeAcross (v : HeightOneSpectrum (𝓞 B)) (hv : ¬ v.asIdeal ∣ J.val) :
+    let m := rayModulusAcross f J T
+    let p := v.asIdeal.comap (RingOfIntegers.mapRingEquiv f)
+    ((p.primesOver (𝓞 (rayClassField m))).ncard = Module.finrank k (rayClassField m) ↔
+      ∃ a : 𝓞 B, Ideal.span {a} = v.asIdeal ∧ a - 1 ∈ J.val ∧
+        ∀ τ ∈ T, 0 < InfinitePlace.embedding_of_isReal τ.property a) ∧
+    ∀ (P : Ideal (𝓞 (rayClassField m))) (_hp : P.IsPrime), P.LiesOver p → Algebra.IsUnramifiedAt (𝓞 k) P := by
+  let m := rayModulusAcross f J T
+  let e := RingOfIntegers.mapRingEquiv f
+  let w := (HeightOneSpectrum.equivOfRingEquiv e).symm v
+  let p : integralIdealsPrimeTo m := ⟨w.asIdeal, Modulus.mem_integralIdealsPrimeTo.mpr
+    (Modulus.isCoprimeTo_iff_sup_eq_top.mpr ⟨w.ne_bot, (map_sup e.idealComapOrderIso
+      v.asIdeal J.val).symm.trans ((congrArg e.idealComapOrderIso
+        (primeIdeal_isCoprime_of_not_dvd v hv).sup_eq).trans (map_top e.idealComapOrderIso))⟩)⟩
+  have : p.val.IsMaximal := w.isMaximal
+  refine ⟨(ncard_primesOver_rayClassField_eq_finrank_iff m p).trans ?_, fun P hP ho ↦ ?_⟩
+  rotate_left
+  · have : P.LiesOver p.val := ho
+    exact (isAdmissibleModulus_rayClassField m).isUnramifiedAt_of_integralIdealsPrimeTo p P
+  have span (b : 𝓞 k) : p.val = Ideal.span {b} ↔ Ideal.span {e b} = v.asIdeal := by
+    rw [← Set.image_singleton, ← Ideal.map_span]
+    exact ⟨fun h ↦ (congrArg (Ideal.map e) h.symm).trans
+      (Ideal.map_comap_of_surjective e e.surjective _), fun h ↦
+      (congrArg (Ideal.comap e) h.symm).trans (Ideal.comap_map_of_bijective e e.bijective)⟩
+  have mem (b : 𝓞 k) : b - 1 ∈ m.finitePart ↔ e b - 1 ∈ J.val := by
+    dsimp only [m, rayModulusAcross]
+    rw [Ideal.mem_comap, map_sub, map_one]
+  have sign (b : 𝓞 k) (τ : {τ : InfinitePlace B // τ.IsReal}) :
+      InfinitePlace.embedding_of_isReal (τ.property.comap f.toRingHom) b =
+        InfinitePlace.embedding_of_isReal τ.property (e b) :=
+    DFunLike.congr_fun (InfinitePlace.embedding_of_isReal_comap f.toRingHom τ.property) (b : k)
+  constructor
+  · rintro ⟨b, h, hs, he⟩
+    exact ⟨e b, (span b).mp he, (mem b).mp h, fun τ hτ ↦
+      lt_of_lt_of_eq (hs _ ((Set.Finite.mem_toFinset _).mpr ⟨τ, hτ, rfl⟩)) (sign b τ)⟩
+  · rintro ⟨a, he, h, hs⟩
+    obtain ⟨b, rfl⟩ := e.surjective a
+    refine ⟨b, (mem b).mpr h, fun t ht ↦ ?_, (span b).mpr he⟩
+    obtain ⟨τ, hτ, rfl⟩ := (Set.Finite.mem_toFinset _).mp ht
+    exact lt_of_lt_of_eq (hs τ hτ) (sign b τ).symm
+
+-- Work over an abstract extension so the two scalar structures on the
+-- transported field are distinguished even when the small copy reduces to B.
+private theorem transportRayField (L : Type) [Field L] [NumberField L] [Algebra k L]
+    [IsAbelianGalois k L] (hl : ∀ v : HeightOneSpectrum (𝓞 B), ¬ v.asIdeal ∣ J.val →
+      let p := v.asIdeal.comap (RingOfIntegers.mapRingEquiv f)
+      ((p.primesOver (𝓞 L)).ncard = Module.finrank k L ↔
+        ∃ a : 𝓞 B, Ideal.span {a} = v.asIdeal ∧ a - 1 ∈ J.val ∧
+          ∀ τ ∈ T, 0 < InfinitePlace.embedding_of_isReal τ.property a) ∧
+      ∀ (P : Ideal (𝓞 L)) (_hp : P.IsPrime), P.LiesOver p → Algebra.IsUnramifiedAt (𝓞 k) P) :
+    ∃ K : IntermediateField B Ω, IsSignedRayField J T K ∧
+      ∀ v : HeightOneSpectrum (𝓞 B), ¬ v.asIdeal ∣ J.val →
+        ∀ (P : Ideal (𝓞 K)) (_hp : P.IsPrime), P.LiesOver v.asIdeal → Algebra.IsUnramifiedAt (𝓞 B) P := by
+  let : Algebra B L := ((algebraMap k L).comp f.symm.toRingHom).toAlgebra
+  have hc (x : k) : algebraMap k L x = algebraMap B L (f x) :=
+    congrArg (algebraMap k L) (f.symm_apply_apply x).symm
+  have : IsAlgClosed Ω := IsAlgClosure.isAlgClosed B
+  let i := IsAlgClosed.lift (R := B) (S := L) (M := Ω)
+  let d := i.equivFieldRange
+  have : NumberField i.fieldRange := NumberField.of_ringEquiv L _ d.toRingEquiv
+  have he (x : k) : d (algebraMap k L x) = algebraMap B i.fieldRange (f x) :=
+    (congrArg d (hc x)).trans (d.commutes _)
+  have : IsAbelianGalois B L := IsAbelianGalois.of_equiv_equiv f (RingEquiv.refl L)
+    (RingHom.ext fun x ↦ (hc x).symm)
+  refine ⟨i.fieldRange, ⟨inferInstance, IsAbelianGalois.of_equiv_equiv f d.toRingEquiv
+    (RingHom.ext fun x ↦ (he x).symm), fun v hv ↦ ?_⟩, fun v hv P hP hPv ↦ ?_⟩
+  · have hr : Module.finrank B L = Module.finrank B i.fieldRange :=
+      Algebra.finrank_eq_of_equiv_equiv (RingEquiv.refl B) d.toRingEquiv
+        (RingHom.ext fun x ↦ (d.commutes x).symm)
+    rw [Ideal.ncard_primesOver_congr (RingOfIntegers.mapAlgEquiv d),
+      ← hr, pullRay_split f hc]
+    exact (hl v hv).1
+  · let u := RingOfIntegers.mapRingEquiv f
+    let r := RingOfIntegers.mapRingEquiv d.toRingEquiv
+    have comm := RingEquiv.algebraMap_comp_mapRingEquiv f d.toRingEquiv he
+    have ho : (P.comap r).LiesOver (v.asIdeal.comap u) := by
+      rw [Ideal.liesOver_iff, hPv.over]
+      ext a
+      exact Iff.of_eq (congrArg (fun x ↦ x ∈ P) (RingHom.congr_fun comm a))
+    exact (RingEquiv.isUnramifiedAt_iff_of_eq_comap (q := P) u r comm rfl).mp
+      ((hl v hv).2 _ (hP.comap r) ho)
+
+private theorem unramifiedRayAcross :
+    ∃ K : IntermediateField B Ω, IsSignedRayField J T K ∧
+      ∀ v : HeightOneSpectrum (𝓞 B), ¬ v.asIdeal ∣ J.val →
+        ∀ (P : Ideal (𝓞 K)) (_hp : P.IsPrime), P.LiesOver v.asIdeal → Algebra.IsUnramifiedAt (𝓞 B) P := by
+  have : Small.{0} B := Module.Finite.small ℚ B
+  let k := Shrink.{0} B
+  let f : k ≃+* B := Shrink.ringEquiv B
+  have : NumberField k := NumberField.of_ringEquiv B _ f.symm
+  exact transportRayField f J T (rayClassField (rayModulusAcross f J T)) (rayPrimeAcross f J T)
+
+end UnramifiedRay
+
+section FullFrobenius
+
+variable {Ω : Type*} [Field Ω] [Algebra H Ω] [IsAlgClosure H Ω]
+
+-- Factor the norm character through the Artin map over H. Its unramified
+-- source gives the prescribed value for every Frobenius lift away from IB.
+private theorem fullFrobeniusRealization (g : Ground F H) (I : (Ideal (𝓞 F))⁰)
+    (S : Set {τ : InfinitePlace F // τ.IsReal}) :
+    ∃ ρ : Gal(Ω/H) →* SignedResidueClass I S, IsSignedRealization I S g ρ ∧
+      ∀ (w : HeightOneSpectrum (𝓞 H)) (hw : ¬ w.asIdeal ∣ (extendedLevel H I).val)
+        (W : Ideal (𝓞 Ω)), W.IsPrime → W.LiesOver w.asIdeal →
+        ∀ σ : Gal(Ω/H), (RingOfIntegers.mapAlgEquiv σ).toAlgHom.IsArithFrobAt W →
+          ρ σ = normCharacter I S g (primeToLevel _ w hw) := by
+  classical
+  let J := extendedLevel H I
+  obtain ⟨K, hK, hu⟩ := unramifiedRayAcross (Ω := Ω) J (realPlacesAbove H S)
+  have := hK.1
+  have := hK.2.1
+  have := NumberField.of_module_finite H K
+  obtain ⟨a, ha, hs, hk⟩ := exists_isRayArtinMap K hK
+  have hk' : a.ker ≤ (normCharacter I S g).ker := hk ▸ rayPrincipal_le_ker_normCharacter I S g
+  let ψ := a.liftOfSurjective hs ⟨normCharacter I S g, hk'⟩
+  let ρ := ψ.comp (AlgEquiv.restrictNormalHom K : Gal(Ω/H) →* Gal(K/H))
+  have h (w : HeightOneSpectrum (𝓞 H)) (hw : ¬ w.asIdeal ∣ J.val)
+      (W : Ideal (𝓞 Ω)) (hW : W.IsPrime) (ho : W.LiesOver w.asIdeal)
+      (σ : Gal(Ω/H)) (hσ : (RingOfIntegers.mapAlgEquiv σ).toAlgHom.IsArithFrobAt W) :
+      ρ σ = normCharacter I S g (primeToLevel J w hw) := by
+    have hp : (W.under (𝓞 K)).LiesOver w.asIdeal :=
+      ⟨ho.over.trans (Ideal.under_under (A := 𝓞 H) (B := 𝓞 K) W).symm⟩
+    have := hu w hw _ inferInstance hp
+    have hf : IsArithFrobAt (𝓞 H) σ W := hσ
+    have he : AlgEquiv.restrictNormalHom K σ = a (primeToLevel J w hw) :=
+      isArithFrobAt_eq_of_isUnramifiedAt (hf.restrictNormal (M := K))
+        (ha w hw _ inferInstance hp)
+    rw [MonoidHom.comp_apply, he]
+    exact a.liftOfRightInverse_comp_apply _ (Function.rightInverse_surjInv hs)
+      ⟨normCharacter I S g, hk'⟩ _
+  have ht : {w : HeightOneSpectrum (𝓞 H) | w.asIdeal ∣ J.val}.Finite :=
+    Ideal.finite_factors (nonZeroDivisors.ne_zero J.property)
+  refine ⟨ρ, ⟨?_, ht.toFinset, fun w hw _ σ hσ ↦ ?_⟩, h⟩
+  · let _ : TopologicalSpace (SignedResidueClass I S) := ⊥
+    have : DiscreteTopology Gal(K/H) := krullTopology_discreteTopology_of_finiteDimensional H K
+    exact (continuous_of_discreteTopology (f := ψ)).comp
+      (InfiniteGalois.restrictNormalHom_continuous K)
+  · obtain ⟨W, hW, ho, hf⟩ := frobeniusAbove_integers w σ hσ
+    exact h w (fun hd ↦ hw (ht.mem_toFinset.mpr hd)) W hW ho σ hf
+
+end FullFrobenius
+
+section ProductPoints
+
+variable {Ω : Type*} [Field Ω] [Algebra H Ω] [IsAlgClosure H Ω]
+variable {A : Type*} [CommRing A] [Algebra H A]
+
+-- Distinct factors are separated by their idempotents, and within one
+-- factor the automorphisms give distinct embeddings.
+private theorem productPointEquiv {ι : Type*} [Finite ι] (L : ι → IntermediateField H Ω)
+    [∀ i, Module.Finite H (L i)] (e : A ≃ₐ[H] ((i : ι) → L i))
+    (D : ι → Type*) [∀ i, Finite (D i)] (u : ∀ i, D i ≃ Gal(L i/H))
+    (hr : ∀ i, Module.finrank H (L i) = Nat.card (D i)) :
+    ∃ p : ((i : ι) × D i) ≃ (A →ₐ[H] Ω),
+      ∀ i d x, p ⟨i, d⟩ x = (u i d (e x i) : Ω) := by
+  classical
+  let _ := Fintype.ofFinite ι
+  have : Module.Finite H A := Module.Finite.of_surjective e.symm.toLinearMap e.symm.surjective
+  let p (t : (i : ι) × D i) : A →ₐ[H] Ω := (L t.1).val.comp
+    ((u t.1 t.2).toAlgHom.comp ((Pi.evalAlgHom H (fun i ↦ ↥(L i)) t.1).comp e.toAlgHom))
+  have hi : Function.Injective p := by
+    rintro ⟨i, a⟩ ⟨j, b⟩ h
+    have he (x : (i : ι) → L i) : (u i a (x i) : Ω) = (u j b (x j) : Ω) := by
+      obtain ⟨y, rfl⟩ := e.surjective x
+      exact DFunLike.congr_fun h y
+    have hij : i = j := by
+      by_contra hn
+      have h' := he (Pi.single i 1)
+      rw [Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hn), map_one, map_zero] at h'
+      exact one_ne_zero (α := Ω) h'
+    subst j
+    have hab : a = b := by
+      apply (u i).injective
+      apply DFunLike.ext
+      intro x
+      obtain ⟨y, hy⟩ := (Function.surjective_eval (β := fun i ↦ ↥(L i)) i) x
+      subst x
+      exact Subtype.ext (he y)
+    rw [hab]
+  refine ⟨Equiv.ofBijective p (hi.bijective_of_nat_card_le ?_), fun _ _ _ ↦ rfl⟩
+  refine (card_algHom_le_finrank H A Ω).trans (le_of_eq ?_)
+  rw [e.toLinearEquiv.finrank_eq, Module.finrank_pi_fintype, Nat.card_sigma]
+  exact Finset.sum_congr rfl fun i _ ↦ hr i
+
+private theorem productEtale {ι : Type*} [Finite ι] (L : ι → IntermediateField H Ω)
+    [∀ i, Module.Finite H (L i)] (e : A ≃ₐ[H] ((i : ι) → L i)) :
+    Module.Finite H A ∧ Algebra.Etale H A := by
+  have hf : Module.Finite H A := Module.Finite.of_surjective e.symm.toLinearMap e.symm.surjective
+  refine ⟨hf, ⟨?_, Algebra.FinitePresentation.of_finiteType.mp inferInstance⟩⟩
+  rw [Algebra.FormallyEtale.iff_of_equiv e, Algebra.FormallyEtale.pi_iff]
+  exact fun i ↦ (Algebra.FormallyEtale.iff_isSeparable H (L i)).mpr inferInstance
+
+variable [Algebra F Ω] [IsScalarTower F H Ω] [IsAlgClosure F Ω]
+variable {ρ : Gal(Ω/H) →* SignedResidueClass I S}
+
+local notation "Levels" => {J : (Ideal (𝓞 F))⁰ // I.val ≤ J.val}
+
+-- A point of the J-factor and an orbit of annihilator J are both
+-- parametrized by C_{J,S}. Artin reciprocity identifies the two actions.
+private theorem productLabels (hρ : IsSignedRealization I S g ρ)
+    (e : A ≃ₐ[H] SignedGenericAlgebra ρ) :
+    Module.Finite H A ∧ Algebra.Etale H A ∧
+      ∃ l : (A →ₐ[H] Ω) ≃ SignedOrbits I S, ∀ (σ : Gal(Ω/H)) (P : A →ₐ[H] Ω),
+        l (σ.toAlgHom.comp P) = signedOrbitAction I S (ρ σ) (l P) := by
+  classical
+  have := signedLevel_finite I
+  let D (J : Levels) := SignedResidueClass J.val S
+  let r (J : Levels) := (signedResidueReduction S I J.val J.property).comp ρ
+  let L (J : Levels) := realizationField (r J)
+  have hD (J : Levels) : Finite (D J) := signedLevel_residues_finite J
+  have hr (J : Levels) : IsSignedRealization J.val S g (r J) := hρ.reduction J.property
+  have hL (J : Levels) : Module.Finite H (realizationField (r J)) :=
+    Module.finite_of_finrank_pos (by rw [(hr J).finrank_eq]; exact Nat.card_pos)
+  obtain ⟨hf, het⟩ := productEtale L e
+  choose u hu _hart using fun J : Levels ↦ (hr J).exists_artinEquiv
+  obtain ⟨p, hp⟩ := productPointEquiv L e D (fun J ↦ (u J).toEquiv) (fun J ↦ (hr J).finrank_eq)
+  choose t ht using fun J : Levels ↦ orbitStratum_torsor I S J.val J.property
+  let q (z : (J : Levels) × D J) := (t z.1 z.2).val
+  have hi : Function.Injective q := by
+    rintro ⟨i, a⟩ ⟨j, b⟩ h
+    have hij : i = j := Subtype.ext (Subtype.ext ((t i a).property.symm.trans
+      ((congrArg (orbitAnnihilator I S) h).trans (t j b).property)))
+    subst j
+    exact congrArg (Sigma.mk i) ((t i).injective (Subtype.ext h))
+  have := signedOrbits_finite I S
+  let l := p.symm.trans (Equiv.ofBijective q
+    (hi.bijective_of_nat_card_le (signedOrbit_card I S).le))
+  have hl (J : Levels) (a : D J) : l (p ⟨J, a⟩) = (t J a).val := by
+    exact congrArg q (p.symm_apply_apply ⟨J, a⟩)
+  refine ⟨hf, het, l, fun σ P ↦ ?_⟩
+  obtain ⟨⟨J, a⟩, rfl⟩ := p.surjective P
+  have h : σ.toAlgHom.comp (p ⟨J, a⟩) = p ⟨J, r J σ * a⟩ := by
+    apply DFunLike.ext
+    intro x
+    rw [AlgHom.comp_apply, hp, hp]
+    exact (hu J σ (u J a (e x J))).symm.trans
+      (congrArg (fun δ : Gal(realizationField (r J)/H) ↦ (δ (e x J) : Ω))
+        (map_mul (u J) (r J σ) a).symm)
+  rw [h, hl, hl]
+  exact ht J (ρ σ) a
+
+end ProductPoints
+
+section GlobalModel
 
 /-- Paper: Complete Theorem III.2.2.2.1(2), p. 258. There is one finite flat affine B-scheme
 whose generic labels and arithmetic Frobenius are as in (4.1.1). It is étale
@@ -886,13 +1587,34 @@ theorem signedOrbitModel_exists (I : (Ideal (𝓞 F))⁰) (S : Set {τ : Infinit
       ∀ (v : HeightOneSpectrum (𝓞 F)) (w : HeightOneSpectrum (𝓞 H))
         (s : LocalGround g v w) (m : ℕ+) (J : (Ideal (𝓞 F))⁰),
         I = primeIdeal v ^ (m : ℕ) * J → ¬ v.asIdeal ∣ J.val →
-        IsCompletedOrbitOrder I S M s m J X := by sorry
+        IsCompletedOrbitOrder I S M s m J X := by
+  have : IsAlgClosure F (AlgebraicClosure H) :=
+    IsAlgClosure.ofAlgebraic F H (AlgebraicClosure H)
+  obtain ⟨ρ, hρ, hFrob⟩ := fullFrobeniusRealization (Ω := AlgebraicClosure H) g I S
+  obtain ⟨X, _, _, hf, hflat, ⟨e⟩, het, hlocal⟩ := signedIntegralModel_exists M I S hρ
+  obtain ⟨hfin, hgen, l, hl⟩ := productLabels hρ e
+  refine ⟨X, inferInstance, inferInstance, hf, hflat, ⟨⟨hfin, hgen, l, ?_⟩⟩, het, hlocal⟩
+  intro v hv w hw W hW hover σ hσ ξ hξ z hz P x s hx
+  have hw' : ¬ w.asIdeal ∣ (extendedLevel H I).val := by
+    intro hd
+    apply hv
+    rw [Ideal.dvd_iff_le, hw.over]
+    exact Ideal.map_le_iff_le_comap.mp (Ideal.le_of_dvd hd)
+  obtain ⟨η, hη, hspan⟩ := normParameter_descends c v
+  have heq := FaithfulSMul.algebraMap_injective (𝓞 F) (𝓞 H) (hη.trans hξ.symm)
+  subst η
+  have hu := (normParameter_unit v hv hspan).2
+  have hval := normCharacter_prime I S c v hv w hw (primeToLevel _ w hw').property
+    ξ hξ z hz hu.unit hu.unit_spec
+  have hx' : l P = SignedOrbits.mk I S (x, s) := hx
+  refine (hl σ P).trans ?_
+  rw [hx', hFrob w hw' W hW hover σ hσ, show normCharacter I S g (primeToLevel _ w hw') = _
+    from hval]
+  exact signedOrbitAction_mk I S hu.unit (modulusSigns S z) x s
 
 end GlobalModel
 
 section Fields
-
--- TODO(later): needs §7 for recognition of the finite fields and §10 for the union.
 
 variable {A : Type*} [CommRing A] [Algebra H A]
 variable {Ω : Type*} [Field Ω] [Algebra F Ω] [Algebra H Ω] [IsScalarTower F H Ω]
@@ -905,7 +1627,13 @@ Forward proof: Masullo.ArithmeticDeformations.III.Sec7. -/
 theorem signedRayField_existsUnique (F Ω : Type*) [Field F] [NumberField F] [Field Ω]
     [Algebra F Ω] [IsAlgClosure F Ω] (I : (Ideal (𝓞 F))⁰)
     (S : Set {τ : InfinitePlace F // τ.IsReal}) :
-    ∃! K : IntermediateField F Ω, IsSignedRayField I S K := by sorry
+    ∃! K : IntermediateField F Ω, IsSignedRayField I S K := by
+  have : IsAlgClosed Ω := IsAlgClosure.isAlgClosed F
+  obtain ⟨H, _, ⟨g⟩⟩ := exists_hilbertLayer F Ω
+  have : IsAlgClosure H Ω := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := F) H⟩
+  obtain ⟨ρ, hρ⟩ := exists_isSignedRealization (Ω := Ω) I S g
+  exact ⟨(realizationField ρ).restrictScalars F, hρ.isSignedRayField,
+    fun K hK ↦ (hρ.restrictScalars_eq K hK).symm⟩
 
 /-- Paper: Complete Theorem III.2.2.2.1(3), p. 258. The generic algebra is the product over
 all integral divisors J of I of their ray fields with the same signs. In
@@ -914,14 +1642,35 @@ Forward proof: Masullo.ArithmeticDeformations.III.Sec7. -/
 theorem SignedGenericFiber.product_decomposition (X : SignedGenericFiber c I S A Ω) :
     ∃ K : {J : (Ideal (𝓞 F))⁰ // J.val ∣ I.val} → IntermediateField H Ω,
       (∀ J, IsSignedRayField J.val S ((K J).restrictScalars F)) ∧
-      Nonempty (A ≃ₐ[H] ((J : {J : (Ideal (𝓞 F))⁰ // J.val ∣ I.val}) → K J)) := by sorry
+      Nonempty (A ≃ₐ[H] ((J : {J : (Ideal (𝓞 F))⁰ // J.val ∣ I.val}) → K J)) := by
+  obtain ⟨ρ, hρ⟩ := exists_isSignedRealization (Ω := Ω) I S g
+  obtain ⟨e⟩ := generic_orbit_equiv X hρ
+  obtain ⟨d⟩ := hρ.orbitFunctionAlgebra_equiv
+  let r : {J : (Ideal (𝓞 F))⁰ // J.val ∣ I.val} ≃ {J : (Ideal (𝓞 F))⁰ // I.val ≤ J.val} :=
+    Equiv.subtypeEquivRight fun _ ↦ Ideal.dvd_iff_le
+  let K (J : {J : (Ideal (𝓞 F))⁰ // I.val ≤ J.val}) :=
+    realizationField ((signedResidueReduction S I J.val J.property).comp ρ)
+  refine ⟨fun J ↦ K (r J), fun J ↦ (hρ.reduction (r J).property).isSignedRayField, ?_⟩
+  exact ⟨(e.trans d).trans (AlgEquiv.piCongrLeft H (fun J ↦ ↥(K J)) r).symm⟩
 
 /-- Paper: Complete Theorem III.2.2.2.1(3), p. 258. The compositum of the fields of all points
 in the same closure is the ray field F_{I,S}.
 Forward proof: Masullo.ArithmeticDeformations.III.Sec7. -/
 theorem SignedGenericFiber.allPointField_eq (X : SignedGenericFiber c I S A Ω)
     (K : IntermediateField F Ω) (hK : IsSignedRayField I S K) :
-    (allPointField H A Ω).restrictScalars F = K := by sorry
+    (allPointField H A Ω).restrictScalars F = K := by
+  obtain ⟨ρ, hρ⟩ := exists_isSignedRealization (Ω := Ω) I S g
+  have := X.finite
+  have hker : (pointPermutation A (H := H) (Ω := Ω)).ker = (orbitGaloisAction I S ρ).ker := by
+    ext σ
+    rw [MonoidHom.mem_ker, MonoidHom.mem_ker, Equiv.ext_iff, Equiv.ext_iff]
+    constructor
+    · intro h q
+      obtain ⟨P, rfl⟩ := X.label.surjective q
+      exact (label_galois X hρ σ P).symm.trans (congrArg X.label (h P))
+    · exact fun h P ↦ X.label.injective ((label_galois X hρ σ P).trans (h _))
+  rw [← pointKernel_fixedField, hker, hρ.orbitKernel_fixedField]
+  exact hρ.restrictScalars_eq K hK
 
 /-- Paper: Complete Theorem III.2.2.2.1(3), p. 258. Each individual point with a primitive
 representative generates the ray field over the ordinary Hilbert class field.
@@ -929,7 +1678,25 @@ Forward proof: Masullo.ArithmeticDeformations.III.Sec7. -/
 theorem SignedGenericFiber.primitivePointField_eq (P : A →ₐ[H] Ω)
     (x : 𝓞 F ⧸ I.val) (s : S → SignTypeˣ) (hx : IsPrimitiveResidue I x)
     (hP : X.label P = Quotient.mk _ (x, s)) (K : IntermediateField F Ω) (hK : IsSignedRayField I S K) :
-    (pointField P).restrictScalars F = K := by sorry
+    (pointField P).restrictScalars F = K := by
+  obtain ⟨ρ, hρ⟩ := exists_isSignedRealization (Ω := Ω) I S g
+  have := X.finite
+  let _ := MulAction.compHom (A →ₐ[H] Ω) (pointPermutation A (H := H) (Ω := Ω))
+  let _ := MulAction.compHom (SignedOrbits I S) (orbitGaloisAction I S ρ)
+  let q := SignedOrbits.mk I S (x, s)
+  have hq : orbitAnnihilator I S q = I.val :=
+    (isPrimitiveResidue_iff_residueAnnihilator_eq I x).mp hx
+  have hstab : MulAction.stabilizer Gal(Ω/H) P = MulAction.stabilizer Gal(Ω/H) q := by
+    ext σ
+    have he : X.label (pointPermutation A σ P) = orbitGaloisAction I S ρ σ q :=
+      (label_galois X hρ σ P).trans (congrArg (orbitGaloisAction I S ρ σ) hP)
+    constructor
+    · intro h
+      exact he.symm.trans ((congrArg X.label (show pointPermutation A σ P = P from h)).trans hP)
+    · intro h
+      exact X.label.injective (he.trans ((show orbitGaloisAction I S ρ σ q = q from h).trans hP.symm))
+  rw [← pointStabilizer_fixedField, hstab, hρ.orbit_fixedField_stabilizer hρ q hq]
+  exact hρ.restrictScalars_eq K hK
 
 /-- Paper: Complete Theorem III.2.2.2.1(3), p. 258. With all real places, the set-theoretic
 union of the point fields as I varies is the maximal abelian extension,
@@ -940,7 +1707,20 @@ theorem signedPointField_union (A : (Ideal (𝓞 F))⁰ → Type*)
     (models : ∀ J, SignedGenericFiber c J Set.univ (A J) Ω) :
     (⋃ J, (allPointField H (A J) Ω : Set Ω)) =
       ⋃ (K : IntermediateField F Ω) (_ : FiniteDimensional F K) (_ : IsAbelianGalois F K),
-        (K : Set Ω) := by sorry
+        (K : Set Ω) := by
+  have hray (J : (Ideal (𝓞 F))⁰) :
+      IsSignedRayField J Set.univ ((allPointField H (A J) Ω).restrictScalars F) := by
+    obtain ⟨ρ, hρ⟩ := exists_isSignedRealization (Ω := Ω) J Set.univ g
+    rw [(models J).allPointField_eq _ hρ.isSignedRayField]
+    exact hρ.isSignedRayField
+  ext x
+  simp only [Set.mem_iUnion]
+  constructor
+  · rintro ⟨J, hx⟩
+    exact ⟨_, (hray J).1, (hray J).2.1, hx⟩
+  · rintro ⟨K, hfin, hab, hx⟩
+    obtain ⟨J, hJ⟩ := exists_conductor_level K
+    exact ⟨J, hJ _ (hray J) hx⟩
 
 end Fields
 

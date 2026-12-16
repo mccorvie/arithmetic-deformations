@@ -185,3 +185,14 @@ theorem totalization_of_pairings (E : WeightDiagram (CommRingCat.of Sh)) (P : E.
   E.totalization_of_constant_laws _ (P.preservesConstants hn hu hc ha hK he) M
 
 end Masullo.ADII.Higher.Weighted.WeightDiagram
+
+namespace Masullo.ADII.Higher.Weighted.WeightDiagram.Products
+
+/-- The operations assembled from a universal pairing use precisely the
+weight unit and paired multiplication, for every coefficient diagram. -/
+theorem operations_values {R : CommRingCat.{0}} {D : WeightDiagram R} (W : D.Products)
+    (hn : W.Compatible) (hu : W.Unital) (hc : W.Symmetric) (ha : W.Associative) :
+    (W.operations hn hu hc ha).unit = D.unit ∧ (W.operations hn hu hc ha).mul = W.mul :=
+  ⟨rfl, rfl⟩
+
+end Masullo.ADII.Higher.Weighted.WeightDiagram.Products

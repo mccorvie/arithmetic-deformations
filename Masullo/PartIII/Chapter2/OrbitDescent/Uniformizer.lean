@@ -462,6 +462,85 @@ theorem orbitPolynomial_coeff_zero (f : PowerSeries Rw) (P : (Lw ⊗[Rw] D) →�
 
 variable [IsAlgClosure (w.adicCompletion H) Ω]
 
+section Sec9Evaluation
+
+open PowerSeries
+
+/-- A series evaluated at an integral coordinate is determined by that coordinate.
+Weierstrass division by its monic equation reduces the assertion to polynomials. -/
+private theorem sec9_eval_ext {R E : Type*} [CommRing R] [IsLocalRing R]
+    [IsAdicComplete (IsLocalRing.maximalIdeal R) R] [Field E] [Algebra R E]
+    (p q : PowerSeries R →ₐ[R] E) (hi : IsIntegral R (p X)) (h : p X = q X)
+    (f : PowerSeries R) : p f = q f := by
+  have hp (φ : PowerSeries R →ₐ[R] E) (t : Polynomial R) :
+      φ (t : PowerSeries R) = Polynomial.aeval (φ X) t := by
+    rw [Polynomial.aeval_algHom_apply, ← subst_coe HasSubst.X', X_subst]
+  obtain ⟨t, ht, he⟩ := hi
+  have hn : (t : PowerSeries R).map (IsLocalRing.residue R) ≠ 0 := by
+    intro hz
+    have h1 := congrArg (coeff t.natDegree) hz
+    rw [coeff_map, Polynomial.coeff_coe, ht.coeff_natDegree, map_one, map_zero] at h1
+    exact one_ne_zero h1
+  obtain ⟨u, r, hr⟩ := exists_isWeierstrassDivision f hn
+  have hz : Polynomial.aeval (p X) t = 0 := he
+  rw [hr.eq_mul_add, map_add, map_add, map_mul, map_mul, hp, hp, hp, hp, ← h, hz,
+    zero_mul, zero_mul]
+
+private def sec9_eval (P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) : PowerSeries Rw →ₐ[Rw] Ω :=
+  (P.restrictScalars Rw).comp
+    (Algebra.TensorProduct.includeRight.comp (Ideal.Quotient.mkₐ Rw (M.divisionIdeal s m)))
+
+private theorem sec9_eval_int (P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) (f : PowerSeries Rw) :
+    IsIntegral Rw (sec9_eval M s m Ω P f) :=
+  sec9_point_isLocalIntegral M s m Ω P _
+
+private theorem sec9_hasSubst (a : 𝓞 F) : HasSubst (M.completedScalar w a) :=
+  .of_constantCoeff_zero' (by rw [IntegralModel.completedScalar, ← coeff_zero_eq_constantCoeff,
+    coeff_map, coeff_zero_eq_constantCoeff,
+    (M.action.act a).zero_constantCoeff, map_zero])
+
+private theorem sec9_eval_subst (P Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) {a : 𝓞 F}
+    (hQ : IsScalarDivisionPoint M s m Ω a P Q) (f : PowerSeries Rw) :
+    sec9_eval M s m Ω Q f = sec9_eval M s m Ω P (f.subst (M.completedScalar w a)) := by
+  have hs := sec9_hasSubst M (w := w) a
+  rw [← coe_substAlgHom hs]
+  exact sec9_eval_ext _ ((sec9_eval M s m Ω P).comp (substAlgHom hs))
+    (sec9_eval_int M s m Ω Q X) (by rw [AlgHom.comp_apply, coe_substAlgHom, subst_X hs]; exact hQ) f
+
+private theorem sec9_scalar_comp {P Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω} {d : 𝓞 F}
+    (hd : IsScalarDivisionPoint M s m Ω d P Q) (x : 𝓞 F) :
+    sec9_eval M s m Ω Q (M.completedScalar w x) =
+      sec9_eval M s m Ω P (M.completedScalar w (x * d)) := by
+  rw [sec9_eval_subst M s m Ω P Q hd, IntegralModel.completedScalar,
+    IntegralModel.completedScalar, IntegralModel.completedScalar, M.action.act_mul_toPowerSeries]
+  exact congrArg (sec9_eval M s m Ω P) (PowerSeries.map_subst (M.action.act d).hasSubst _).symm
+
+private theorem sec9_param_eq (f : PowerSeries Rw) (hf0 : constantCoeff f = 0)
+    (hf1 : IsUnit (coeff 1 f)) (P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) (a b : 𝓞 F) :
+    scalarParameterValue M s m Ω f a P = scalarParameterValue M s m Ω f b P ↔
+      sec9_eval M s m Ω P (M.completedScalar w a) = sec9_eval M s m Ω P (M.completedScalar w b) := by
+  let p := sec9_eval M s m Ω P
+  have step (x y : PowerSeries Rw) (hx : HasSubst x) (hy : HasSubst y) (h : p x = p y)
+      (t : PowerSeries Rw) : p (t.subst x) = p (t.subst y) := by
+    rw [← coe_substAlgHom hx, ← coe_substAlgHom hy]
+    exact sec9_eval_ext (p.comp (substAlgHom hx)) (p.comp (substAlgHom hy))
+      (by rw [AlgHom.comp_apply, coe_substAlgHom, subst_X hx]; exact sec9_eval_int M s m Ω P x)
+      (by rw [AlgHom.comp_apply, AlgHom.comp_apply, coe_substAlgHom, coe_substAlgHom,
+        subst_X hx, subst_X hy]; exact h) t
+  have ha := sec9_hasSubst M (w := w) a
+  have hb := sec9_hasSubst M (w := w) b
+  have hf : HasSubst f := .of_constantCoeff_zero' hf0
+  refine ⟨fun h ↦ ?_, fun h ↦ step _ _ ha hb h f⟩
+  have ha' := hf.comp ha
+  have hb' := hf.comp hb
+  rw [coe_substAlgHom] at ha' hb'
+  have he := step _ _ ha' hb' h (f.substInvOfIsUnit hf1)
+  rw [← subst_comp_subst_apply hf ha, ← subst_comp_subst_apply hf hb,
+    subst_substInvOfIsUnit_left _ hf0 hf1, subst_X ha, subst_X hb] at he
+  exact he
+
+end Sec9Evaluation
+
 /-- Paper: Complete Lemma III.2.7.3.2, proof, p. 279. On a primitive division point the scalar action is free,
 and an integral local parameter separates the points: [a](t_m) = [b](t_m) exactly when
 a ≡ b mod 𝔭^m. In particular the roots of W_{t_m} are distinct. -/
@@ -470,7 +549,24 @@ theorem scalarParameterValue_eq_iff (f : PowerSeries Rw) (hf0 : PowerSeries.cons
     (hP : IsPrimitiveDivisionPoint M s m Ω P) (a b : 𝓞 F) :
     scalarParameterValue M s m Ω f a P = scalarParameterValue M s m Ω f b P ↔
       a - b ∈ v.asIdeal ^ (m : ℕ) := by
-  sorry
+  obtain ⟨P₀, hgen, hfree⟩ := divisionPoints_freeRankOne M s m Ω
+  obtain ⟨d, hd⟩ := hgen P
+  have he (x y : 𝓞 F) :
+      sec9_eval M s m Ω P₀ (M.completedScalar w x) =
+        sec9_eval M s m Ω P₀ (M.completedScalar w y) ↔ x - y ∈ v.asIdeal ^ (m : ℕ) := by
+    obtain ⟨Q, hQ, -⟩ := existsUnique_isScalarDivisionPoint M s m Ω x P₀
+    rw [← hfree x y Q hQ]
+    exact ⟨fun h ↦ Eq.trans hQ h, fun h ↦ Eq.trans (Eq.symm hQ) h⟩
+  have hd' (x : 𝓞 F) :
+      sec9_eval M s m Ω P (M.completedScalar w x) =
+        sec9_eval M s m Ω P₀ (M.completedScalar w (x * d)) :=
+    sec9_scalar_comp M s m Ω hd x
+  rw [sec9_param_eq M s m Ω f hf0 hf1 P a b, hd', hd', he, ← sub_mul]
+  refine ⟨fun h ↦ hP _ ?_, fun h ↦ Ideal.mul_mem_right _ _ h⟩
+  have h' := (he ((a - b) * d) 0).mpr (by rwa [sub_zero])
+  rw [← hd', IntegralModel.completedScalar, IntegralModel.completedScalar, M.action.act_zero,
+    map_zero, map_zero] at h'
+  exact h'
 
 /-- Paper: Complete Lemma III.2.7.3.2, proof, p. 279. The coefficients of W_{t_m} are integral over 𝒪_{H_w}. -/
 theorem orbitPolynomial_coeff_isLocalIntegral (f : PowerSeries Rw)
@@ -482,6 +578,152 @@ theorem orbitPolynomial_coeff_isLocalIntegral (f : PowerSeries Rw)
   exact sec9_prod_coeff_mem (integralClosure Rw Ω).toSubring _
     (fun ε ↦ sec9_point_isLocalIntegral M s m Ω P _) n
 
+section Sec9PrimitiveAction
+
+open PowerSeries
+
+/-- Every primitive point generates, by cancellation on the finite residue ring. -/
+private theorem sec9_generates {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω}
+    (hP : IsPrimitiveDivisionPoint M s m Ω P) (Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) :
+    ∃ a, IsScalarDivisionPoint M s m Ω a P Q := by
+  obtain ⟨P₀, hgen, hfree⟩ := divisionPoints_freeRankOne M s m Ω
+  obtain ⟨d, hd⟩ := hgen P
+  obtain ⟨b, hb⟩ := hgen Q
+  let I := v.asIdeal ^ (m : ℕ)
+  let r := Ideal.Quotient.mk I
+  have : Finite (𝓞 F ⧸ I) := Ring.HasFiniteQuotients.finiteQuotient
+    (nonZeroDivisors.ne_zero Ipm.2)
+  have hinj : Function.Injective (fun x ↦ x * r d) := by
+    intro x y h
+    obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
+    obtain ⟨a', rfl⟩ := Ideal.Quotient.mk_surjective y
+    have he : r (a * d) = r (a' * d) := by rw [map_mul, map_mul]; exact h
+    obtain ⟨T, hT, -⟩ := existsUnique_isScalarDivisionPoint M s m Ω (a * d) P₀
+    have hT' := (hfree _ (a' * d) T hT).mpr (Ideal.Quotient.eq.mp he)
+    apply Ideal.Quotient.eq.mpr
+    apply (scalarParameterValue_eq_iff M s m Ω X constantCoeff_X
+      (by rw [coeff_one_X]; exact isUnit_one) hP a a').mp
+    rw [sec9_param_eq M s m Ω X constantCoeff_X (by rw [coeff_one_X]; exact isUnit_one),
+      sec9_scalar_comp M s m Ω hd, sec9_scalar_comp M s m Ω hd]
+    exact Eq.trans (Eq.symm hT) hT'
+  obtain ⟨x, hx⟩ := Finite.surjective_of_injective hinj (r b)
+  obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
+  have he : r b = r (a * d) := by rw [map_mul]; exact hx.symm
+  have hQ := (hfree _ _ Q hb).mpr (Ideal.Quotient.eq.mp he)
+  exact ⟨a, Eq.trans hQ (sec9_scalar_comp M s m Ω hd a).symm⟩
+
+private theorem sec9_scalar_one (P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) (f : PowerSeries Rw) :
+    scalarParameterValue M s m Ω f 1 P = parameterValue M s m Ω f P := by
+  rw [scalarParameterValue, IntegralModel.completedScalar, M.action.act_one,
+    TauCeti.FormalGroupHom.id_toPowerSeries, PowerSeries.map_X, X_subst]
+  rfl
+
+/-- An automorphism carrying the parameter to a scalar translate acts by the same
+scalar on the whole division scheme. -/
+private theorem sec9_acts_of_image (f : PowerSeries Rw) (hf0 : constantCoeff f = 0)
+    (hf1 : IsUnit (coeff 1 f)) {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω}
+    (hP : IsPrimitiveDivisionPoint M s m Ω P) (σ : Ω ≃ₐ[Lw] Ω) (a : 𝓞 F)
+    (h : σ (parameterValue M s m Ω f P) = scalarParameterValue M s m Ω f a P) :
+    ActsAsScalar Ω (M.divisionIdeal s m) (M.completedScalar w) σ a := by
+  obtain ⟨T, hT, -⟩ := existsUnique_isScalarDivisionPoint M s m Ω a P
+  let S := σ.toAlgHom.comp P
+  have hf : HasSubst f := .of_constantCoeff_zero' hf0
+  have he : sec9_eval M s m Ω S f = sec9_eval M s m Ω T f := by
+    rw [sec9_eval_subst M s m Ω P T hT]
+    exact h
+  have he' := sec9_eval_ext ((sec9_eval M s m Ω S).comp (substAlgHom hf))
+    ((sec9_eval M s m Ω T).comp (substAlgHom hf))
+    (by rw [AlgHom.comp_apply, substAlgHom_X]; exact sec9_eval_int M s m Ω S f)
+    (by rw [AlgHom.comp_apply, AlgHom.comp_apply, substAlgHom_X]; exact he)
+    (f.substInvOfIsUnit hf1)
+  rw [AlgHom.comp_apply, AlgHom.comp_apply, coe_substAlgHom,
+    subst_substInvOfIsUnit_left _ hf0 hf1] at he'
+  intro Q
+  obtain ⟨b, hb⟩ := sec9_generates M s m Ω hP Q
+  have hh := sec9_eval_ext _ _ (sec9_eval_int M s m Ω S X) he' (M.completedScalar w b)
+  rw [sec9_scalar_comp M s m Ω hT, mul_comm, ← sec9_scalar_comp M s m Ω hb] at hh
+  exact (congrArg σ hb).trans hh
+
+private theorem sec9_parameter_mem (P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) (f : PowerSeries Rw) :
+    parameterValue M s m Ω f P ∈ localDivisionField M s m Ω := by
+  let T := localDivisionField M s m Ω
+  have := IsAlgClosure.isGalois Lw Ω
+  suffices parameterValue M s m Ω f P ∈ IntermediateField.fixedField T.fixingSubgroup by
+    rwa [InfiniteGalois.fixedField_fixingSubgroup] at this
+  apply (IntermediateField.mem_fixedField_iff _ _).mpr
+  intro σ hσ
+  have he := (IntermediateField.mem_fixingSubgroup_iff _ _).mp hσ (divisionPointCoord M s m Ω P)
+    (IntermediateField.subset_adjoin _ _ ⟨P, rfl⟩)
+  exact (sec9_eval_ext _ (sec9_eval M s m Ω (σ.toAlgHom.comp P)) (sec9_eval_int M s m Ω P X)
+    he.symm f).symm
+
+end Sec9PrimitiveAction
+
+section Sec9UnitOrbit
+
+private theorem sec9_scalar_image (P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) (f : PowerSeries Rw)
+    (σ : Ω ≃ₐ[Lw] Ω) (e : 𝓞 F)
+    (he : ActsAsScalar Ω (M.divisionIdeal s m) (M.completedScalar w) σ e) (a : 𝓞 F) :
+    σ (scalarParameterValue M s m Ω f a P) = scalarParameterValue M s m Ω f (a * e) P := by
+  have hQ : IsScalarDivisionPoint M s m Ω e P (σ.toAlgHom.comp P) := he P
+  have h := sec9_eval_subst M s m Ω P _ hQ (f.subst (M.completedScalar w a))
+  rw [PowerSeries.subst_comp_subst_apply (sec9_hasSubst M a) (sec9_hasSubst M e)] at h
+  have hm : M.completedScalar w (a * e) =
+      (M.completedScalar w a).subst (M.completedScalar w e) := by
+    simp only [IntegralModel.completedScalar, M.action.act_mul_toPowerSeries]
+    exact PowerSeries.map_subst (M.action.act e).hasSubst _
+  rw [← hm] at h
+  exact h
+
+/-- Multiplication by a global unit permutes the chosen residue representatives. -/
+private theorem sec9_map_orbit (f : PowerSeries Rw) (hf0 : PowerSeries.constantCoeff f = 0)
+    (hf1 : IsUnit (PowerSeries.coeff 1 f)) {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω}
+    (hP : IsPrimitiveDivisionPoint M s m Ω P) (σ : Ω ≃ₐ[Lw] Ω) (e : (𝓞 F)ˣ)
+    (he : ActsAsScalar Ω (M.divisionIdeal s m) (M.completedScalar w) σ e) :
+    (orbitPolynomial M s m Ω f P).map σ.toRingEquiv.toRingHom = orbitPolynomial M s m Ω f P := by
+  let r := Units.map (Ideal.Quotient.mk (Ipm).val).toMonoidHom
+  let u : unitResidueImage Ipm := ⟨r e, ⟨e, rfl⟩⟩
+  have : Finite (𝓞 F ⧸ (Ipm).val) := Ring.HasFiniteQuotients.finiteQuotient
+    (nonZeroDivisors.ne_zero Ipm.2)
+  let : Fintype (unitResidueImage Ipm) := Fintype.ofFinite _
+  rw [orbitPolynomial, Polynomial.map_prod]
+  apply Fintype.prod_equiv (Equiv.mulRight u)
+  intro ε
+  rw [Polynomial.map_sub, Polynomial.map_X, Polynomial.map_C]
+  apply congrArg (fun x ↦ Polynomial.X - Polynomial.C x)
+  refine (sec9_scalar_image M s m Ω P f σ e he _).trans ?_
+  apply (scalarParameterValue_eq_iff M s m Ω f hf0 hf1 hP _ _).mpr
+  have h : r (unitResidueImage.lift Ipm ε * e) =
+      r (unitResidueImage.lift Ipm (ε * u)) := by
+    rw [map_mul]
+    dsimp only [r]
+    rw [unitResidueImage.lift_spec, unitResidueImage.lift_spec]
+    rfl
+  exact Ideal.Quotient.eq.mp (congrArg Units.val h)
+
+/-- If the polynomial is fixed, the parameter is sent to another root. -/
+private theorem sec9_image_root (f : PowerSeries Rw) (hf0 : PowerSeries.constantCoeff f = 0)
+    (hf1 : IsUnit (PowerSeries.coeff 1 f)) {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω}
+    (hP : IsPrimitiveDivisionPoint M s m Ω P) (σ : Ω ≃ₐ[Lw] Ω)
+    (h : (orbitPolynomial M s m Ω f P).map σ.toRingEquiv.toRingHom = orbitPolynomial M s m Ω f P) :
+    ∃ e : (𝓞 F)ˣ, σ (parameterValue M s m Ω f P) = scalarParameterValue M s m Ω f e P := by
+  have roots (z : Ω) : (orbitPolynomial M s m Ω f P).eval z = 0 ↔
+      ∃ ε : unitResidueImage Ipm, z = scalarParameterValue M s m Ω f
+        (unitResidueImage.lift Ipm ε) P := by
+    simp only [orbitPolynomial, Polynomial.eval_prod, Polynomial.eval_sub, Polynomial.eval_X,
+      Polynomial.eval_C, Finset.prod_eq_zero_iff, Finset.mem_univ, true_and, sub_eq_zero]
+  have ht := (roots (parameterValue M s m Ω f P)).mpr (by
+    refine ⟨1, ?_⟩
+    rw [← sec9_scalar_one M s m Ω P f, scalarParameterValue_eq_iff M s m Ω f hf0 hf1 hP]
+    exact Ideal.Quotient.eq.mp (congrArg Units.val (unitResidueImage.lift_spec Ipm 1).symm))
+  have he := Polynomial.eval_map_apply (p := orbitPolynomial M s m Ω f P)
+    σ.toRingEquiv.toRingHom (parameterValue M s m Ω f P)
+  rw [h, ht, map_zero] at he
+  obtain ⟨ε, hε⟩ := (roots _).mp he
+  exact ⟨unitResidueImage.lift Ipm ε, hε⟩
+
+end Sec9UnitOrbit
+
 /-- Paper: Complete Lemma III.2.7.3.2, p. 279, first sentence. For a primitive division point and an integral
 local parameter, the coefficients of W_{t_m} generate M = T_m^{E_{𝔭^m}} over H_w. -/
 theorem adjoin_orbitPolynomial_coeff (f : PowerSeries Rw) (hf0 : PowerSeries.constantCoeff f = 0)
@@ -489,32 +731,334 @@ theorem adjoin_orbitPolynomial_coeff (f : PowerSeries Rw) (hf0 : PowerSeries.con
     (hP : IsPrimitiveDivisionPoint M s m Ω P) :
     IntermediateField.adjoin Lw (Set.range (orbitPolynomial M s m Ω f P).coeff) =
       localOrbitField M s m Ω := by
+  have := IsAlgClosure.isGalois Lw Ω
+  let W := orbitPolynomial M s m Ω f P
+  let B := IntermediateField.adjoin Lw (Set.range W.coeff)
+  apply le_antisymm
+  · apply IntermediateField.adjoin_le_iff.mpr
+    rintro _ ⟨n, rfl⟩
+    apply (mem_unitOrbitField_iff Ω (M.divisionIdeal s m) (M.completedScalar w) _).mpr
+    refine ⟨?_, fun σ e he ↦ ?_⟩
+    · have : Finite (𝓞 F ⧸ (Ipm).val) := Ring.HasFiniteQuotients.finiteQuotient
+        (nonZeroDivisors.ne_zero Ipm.2)
+      let : Fintype (unitResidueImage Ipm) := Fintype.ofFinite _
+      exact sec9_prod_coeff_mem (localDivisionField M s m Ω).toSubalgebra.toSubring _
+        (fun _ ↦ sec9_parameter_mem M s m Ω P _) n
+    · have h := congrArg (fun p : Polynomial Ω ↦ p.coeff n)
+        (sec9_map_orbit M s m Ω f hf0 hf1 hP σ e he)
+      rw [Polynomial.coeff_map] at h
+      exact h
+  · intro z hz
+    suffices z ∈ IntermediateField.fixedField B.fixingSubgroup by
+      rwa [InfiniteGalois.fixedField_fixingSubgroup] at this
+    apply (IntermediateField.mem_fixedField_iff _ _).mpr
+    intro σ hσ
+    have hW : W.map σ.toRingEquiv.toRingHom = W := by
+      ext n
+      rw [Polynomial.coeff_map]
+      exact (IntermediateField.mem_fixingSubgroup_iff _ _).mp hσ _
+        (IntermediateField.subset_adjoin Lw (Set.range W.coeff) ⟨n, rfl⟩)
+    obtain ⟨e, he⟩ := sec9_image_root M s m Ω f hf0 hf1 hP σ hW
+    exact ((mem_unitOrbitField_iff Ω (M.divisionIdeal s m) (M.completedScalar w) z).mp hz).2 σ e
+      (sec9_acts_of_image M s m Ω f hf0 hf1 hP σ e he)
+
+/-- Paper: Complete Lemma III.2.7.3.2, proof, p. 279, with Appendix A, Lemma A.3, p. 45 (the integral parameter
+comparison; the polynomials P_n are (A.1.1)). In an integral change of parameter u with unit
+derivative to the relative Lubin–Tate parameter T = u(X) of f(T) = π_v T + T^{q_v}, the
+division ideal of the integral model at every level 𝔭^n is generated by P_n(u(X)).
+Forward proof: Appendix A, Lemma A.3 (not yet digested). -/
+theorem exists_primaryParameter :
+    ∃ u : PowerSeries Rw, PowerSeries.constantCoeff u = 0 ∧ IsUnit (PowerSeries.coeff 1 u) ∧
+      ∀ n : ℕ+, M.divisionIdeal s n = Ideal.span {(primaryDivisionPoly
+        (algebraMap (𝓞 H) Rw (c.pi v)) s.tauInt v.asIdeal.absNorm n : PowerSeries Rw).subst u} := by
   sorry
 
-/-- Paper: Complete Lemma III.2.7.3.2, p. 279, second sentence. The single coefficient W_{t_m}(0) already
-generates M over H_w. -/
-theorem adjoin_orbitPolynomial_coeff_zero (f : PowerSeries Rw)
-    (hf0 : PowerSeries.constantCoeff f = 0) (hf1 : IsUnit (PowerSeries.coeff 1 f))
-    {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω} (hP : IsPrimitiveDivisionPoint M s m Ω P) :
-    IntermediateField.adjoin Lw {(orbitPolynomial M s m Ω f P).coeff 0} =
-      localOrbitField M s m Ω := by
-  sorry
+section Sec9PrimaryRoots
 
-/-- Paper: Complete Lemma III.2.7.3.2, p. 279, and (III.2.7.3.3), p. 34. The orbit product b_m is a uniformizer of M
-(v_M(b_m) = 1). -/
-theorem orbitProduct_isLocalUniformizerIn (f : PowerSeries Rw)
-    (hf0 : PowerSeries.constantCoeff f = 0) (hf1 : IsUnit (PowerSeries.coeff 1 f))
-    {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω} (hP : IsPrimitiveDivisionPoint M s m Ω P) :
-    IsLocalUniformizerIn w (localOrbitField M s m Ω) (orbitProduct M s m Ω f P) := by
-  sorry
+local notation "πw" => algebraMap (𝓞 H) Rw (c.pi v)
+local notation "qv" => v.asIdeal.absNorm
 
-/-- Paper: Complete Lemma III.2.7.3.2, proof, p. 279. M = H_w(b_m): the orbit product generates M over H_w. -/
-theorem adjoin_orbitProduct (f : PowerSeries Rw)
-    (hf0 : PowerSeries.constantCoeff f = 0) (hf1 : IsUnit (PowerSeries.coeff 1 f))
+/-- At a primitive point the ideal of a lower level cannot vanish. -/
+private theorem sec9_lower_level {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω}
+    (hP : IsPrimitiveDivisionPoint M s m Ω P) (n : ℕ+) (hn : (n : ℕ) + 1 = m)
+    (h : ∀ t ∈ M.divisionIdeal s n, sec9_eval M s m Ω P t = 0) : False := by
+  obtain ⟨a, ha, ha'⟩ := exists_mem_notMem_of_lt (Ideal.pow_succ_lt_pow v.ne_bot (n : ℕ))
+  rw [hn] at ha'
+  apply ha' ∘ hP a
+  let O := v.adicCompletionIntegers F
+  let := s.intMap.toAlgebra
+  obtain ⟨ρ, hρ, -, hspan⟩ := M.divisionIdeal_eq_torsion s n
+  obtain ⟨π, hπ⟩ := IsDiscreteValuationRing.exists_irreducible O
+  apply h (M.completedScalar w a)
+  rw [hspan π hπ, Ideal.mem_span_singleton, IntegralModel.completedScalar, ← hρ]
+  apply ρ.act_dvd_act_of_dvd
+  rw [← Ideal.mem_span_singleton, ← Ideal.span_singleton_pow, ← hπ.maximalIdeal_eq,
+    v.mem_maximalIdeal_pow_iff]
+  exact (v.mem_asIdeal_pow_iff_valued_algebraMap_le (K := F)).mp ha
+
+/-- A change of parameter with unit derivative preserves nonvanishing. -/
+private theorem sec9_parameter_ne_zero (f : PowerSeries Rw) (hf0 : PowerSeries.constantCoeff f = 0)
+    (hf1 : IsUnit (PowerSeries.coeff 1 f)) {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω}
+    (hP : IsPrimitiveDivisionPoint M s m Ω P) : parameterValue M s m Ω f P ≠ 0 := by
+  obtain ⟨r, hr⟩ := PowerSeries.X_dvd_iff.mpr hf0
+  have hr' : IsUnit r := by
+    rw [PowerSeries.isUnit_iff_constantCoeff]
+    rwa [hr, PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_zero_eq_constantCoeff] at hf1
+  have hx : sec9_eval M s m Ω P PowerSeries.X ≠ 0 :=
+    (exists_isPrimitiveDivisionPoint M s m Ω).2 P hP
+  have hh : sec9_eval M s m Ω P f ≠ 0 := by
+    rw [hr, map_mul]
+    exact mul_ne_zero hx (hr'.map _).ne_zero
+  exact hh
+
+private theorem sec9_primary_root (u : PowerSeries Rw) (hu : PowerSeries.constantCoeff u = 0)
+    (hu' : IsUnit (PowerSeries.coeff 1 u))
+    (hi : ∀ n : ℕ+, M.divisionIdeal s n = Ideal.span
+      {(primaryDivisionPoly πw s.tauInt qv n : PowerSeries Rw).subst u})
     {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω} (hP : IsPrimitiveDivisionPoint M s m Ω P) :
-    IntermediateField.adjoin Lw {orbitProduct M s m Ω f P} = localOrbitField M s m Ω := by
-  rw [← adjoin_orbitPolynomial_coeff_zero M s m Ω f hf0 hf1 hP, orbitPolynomial_coeff_zero]
-  exact sec9_adjoin_sign_mul _ _
+    Polynomial.aeval (parameterValue M s m Ω u P)
+      (primitiveDivisionPoly πw s.tauInt qv ((m : ℕ) - 1)) = 0 := by
+  let p := sec9_eval M s m Ω P
+  let t := parameterValue M s m Ω u P
+  let A := primaryDivisionPoly πw s.tauInt qv
+  have h (n : ℕ+) : M.divisionIdeal s n = Ideal.span {Polynomial.aeval u (A n)} := by
+    rw [hi, PowerSeries.subst_coe (.of_constantCoeff_zero' hu)]
+  have ht (n : ℕ) : Polynomial.aeval t (A n) = p (Polynomial.aeval u (A n)) :=
+    Polynomial.aeval_algHom_apply p u _
+  have hm : Polynomial.aeval t (A m) = 0 := by
+    rw [ht]
+    have hz : Ideal.Quotient.mk (M.divisionIdeal s m) (Polynomial.aeval u (A m)) = 0 :=
+      Ideal.Quotient.eq_zero_iff_mem.mpr (by rw [h]; exact Ideal.mem_span_singleton_self _)
+    exact (congrArg (fun d ↦ P (1 ⊗ₜ[Rw] d)) hz).trans
+      (by rw [TensorProduct.tmul_zero, map_zero])
+  have hs := Nat.sub_add_cancel m.pos
+  have hq := sec9_two_le_absNorm v
+  have he := primaryDivisionPoly_succ_eq_mul πw s.tauInt (q := qv) (by omega) ((m : ℕ) - 1)
+  rw [hs] at he
+  dsimp only [A] at hm
+  rw [he, map_mul] at hm
+  refine (mul_eq_zero.mp hm).resolve_left ?_
+  intro h0
+  by_cases hn : (m : ℕ) - 1 = 0
+  · rw [hn, primaryDivisionPoly_zero, Polynomial.aeval_X] at h0
+    exact sec9_parameter_ne_zero M s m Ω u hu hu' hP h0
+  let n : ℕ+ := ⟨(m : ℕ) - 1, Nat.pos_of_ne_zero hn⟩
+  apply sec9_lower_level M s m Ω hP n hs
+  intro x hx
+  rw [h, Ideal.mem_span_singleton] at hx
+  obtain ⟨y, rfl⟩ := hx
+  have hz : p (Polynomial.aeval u (A n)) = 0 := (ht n).symm.trans h0
+  rw [map_mul, hz, zero_mul]
+
+end Sec9PrimaryRoots
+
+section Sec9NormCriterion
+
+/-- In a finite free algebra the norm reflects units, by Cayley–Hamilton. -/
+private theorem sec9_unit_of_norm {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] [Module.Free R S] [Module.Finite R S] {x : S}
+    (h : IsUnit (Algebra.norm R x)) : IsUnit x := by
+  classical
+  let b := Module.Free.chooseBasis R S
+  have hx : ((Algebra.leftMulMatrix b x).charpoly.map (algebraMap R S)).IsRoot x := by
+    rw [Polynomial.IsRoot, Polynomial.eval_map_algebraMap, Algebra.aeval_charpoly_leftMulMatrix]
+  apply isUnit_of_dvd_unit hx.dvd_coeff_zero
+  rw [Polynomial.coeff_map]
+  rw [Algebra.norm_eq_matrix_det b, Matrix.det_eq_sign_charpoly_coeff] at h
+  exact (isUnit_of_mul_isUnit_right h).map _
+
+/-- An integral element whose field norm is a uniformizer generates the maximal ideal
+of the integral closure in a finite extension of a complete discretely valued field. -/
+private theorem sec9_norm_prime {R K E : Type*} [CommRing R] [IsDomain R]
+    [IsDiscreteValuationRing R] [IsAdicComplete (IsLocalRing.maximalIdeal R) R]
+    [Field K] [Algebra R K] [IsFractionRing R K] [Field E] [Algebra K E] [Algebra R E]
+    [IsScalarTower R K E] [FiniteDimensional K E] [Algebra.IsSeparable K E]
+    [Module.IsTorsionFree R E] {x : E} (hi : IsIntegral R x) {π : R} (hπ : Irreducible π)
+    (hn : Algebra.norm K x = algebraMap R K π) :
+    x ≠ 0 ∧ ¬ IsIntegral R x⁻¹ ∧ ∀ y : E, IsIntegral R y →
+      (∀ t : E, t * y = 1 → ¬ IsIntegral R t) → IsIntegral R (y * x⁻¹) := by
+  let S := integralClosure R E
+  have := IsIntegralClosure.finite R K E S
+  have := IsIntegralClosure.module_free R K E S
+  have := IsIntegralClosure.isLocalization R K E S
+  have hDed := IsIntegralClosure.isDedekindDomain R K E S
+  have := TauCeti.IsIntegralClosure.isLocalRing R E S
+  have hnf : ¬ IsField S := fun h ↦ IsDiscreteValuationRing.not_isField R
+    (isField_of_isIntegral_of_isField (algebraMap_injective_of_field_isFractionRing R S K E) h)
+  have : IsDiscreteValuationRing S := ((IsDiscreteValuationRing.TFAE S hnf).out 1 3).mpr hDed
+  let a : S := ⟨x, hi⟩
+  have ha : Algebra.norm R a = π :=
+    (Algebra.norm_eq_iff R (Sₘ := E) (Rₘ := K) le_rfl).mpr hn
+  have hir : Irreducible a := by
+    have h : Irreducible (Algebra.norm R a) := ha.symm ▸ hπ
+    refine ⟨fun hu ↦ h.not_isUnit (hu.map _), fun b c hbc ↦ ?_⟩
+    exact (h.isUnit_or_isUnit ((congrArg (Algebra.norm R) hbc).trans
+      (map_mul _ b c))).imp sec9_unit_of_norm sec9_unit_of_norm
+  have hx : x ≠ 0 := fun he ↦ hir.ne_zero (Subtype.ext he)
+  refine ⟨hx, fun h ↦ hir.not_isUnit (IsUnit.of_mul_eq_one (⟨x⁻¹, h⟩ : S)
+    (Subtype.ext (mul_inv_cancel₀ hx))), ?_⟩
+  intro y hy hy'
+  let b : S := ⟨y, hy⟩
+  have hb : b ∈ IsLocalRing.maximalIdeal S := by
+    apply (IsLocalRing.mem_maximalIdeal _).mpr
+    rintro ⟨u, hu⟩
+    have h1 : (↑u⁻¹ : S) * b = 1 := by rw [← hu]; exact u.inv_mul
+    exact hy' _ (congrArg Subtype.val h1) (↑u⁻¹ : S).property
+  rw [hir.maximalIdeal_eq, Ideal.mem_span_singleton] at hb
+  obtain ⟨d, hd⟩ := hb
+  have hd' : y = x * (d : E) := congrArg Subtype.val hd
+  rw [hd', mul_comm x, mul_assoc, mul_inv_cancel₀ hx, mul_one]
+  exact d.property
+
+private theorem sec9_uniformizer_of_norm (K : IntermediateField Lw Ω) [FiniteDimensional Lw K]
+    {x : K} (hi : IsIntegral Rw x) {π : Rw} (hπ : Irreducible π)
+    (hn : Algebra.norm Lw x = algebraMap Rw Lw π) : IsLocalUniformizerIn w K (x : Ω) := by
+  have := Module.IsTorsionFree.trans_faithfulSMul Rw Lw K
+  obtain ⟨hx, hni, hdiv⟩ := sec9_norm_prime hi hπ hn
+  have hx' : (x : Ω) ≠ 0 := fun h ↦ hx (Subtype.ext h)
+  refine ⟨x.property, hx', ⟨IntermediateField.coe_isIntegral_iff.mpr hi, ?_⟩, ?_⟩
+  · intro t ht hti
+    rw [eq_inv_of_mul_eq_one_left ht] at hti
+    exact hni ((IntermediateField.coe_isIntegral_iff (R := Rw) (x := x⁻¹)).mp hti)
+  · rintro y hy ⟨hyi, hyn⟩
+    let b : K := ⟨y, hy⟩
+    apply (IntermediateField.coe_isIntegral_iff (R := Rw) (x := b * x⁻¹)).mpr
+    exact hdiv b ((IntermediateField.coe_isIntegral_iff (R := Rw) (x := b)).mp hyi) fun t ht hit ↦
+      hyn _ (congrArg Subtype.val ht) (IntermediateField.coe_isIntegral_iff.mpr hit)
+
+end Sec9NormCriterion
+
+section Sec9ParameterField
+
+open PowerSeries
+
+local notation "πw" => algebraMap (𝓞 H) Rw (c.pi v)
+local notation "qv" => v.asIdeal.absNorm
+local notation "T" => localDivisionField M s m Ω
+
+private theorem sec9_parameter_adjoin (f : PowerSeries Rw) (hf0 : constantCoeff f = 0)
+    (hf1 : IsUnit (coeff 1 f)) {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω}
+    (hP : IsPrimitiveDivisionPoint M s m Ω P) :
+    IntermediateField.adjoin Lw {parameterValue M s m Ω f P} = T := by
+  have := IsAlgClosure.isGalois Lw Ω
+  refine le_antisymm (IntermediateField.adjoin_simple_le_iff.mpr
+    (sec9_parameter_mem M s m Ω P f)) ?_
+  let B := IntermediateField.adjoin Lw {parameterValue M s m Ω f P}
+  suffices T ≤ IntermediateField.fixedField B.fixingSubgroup by
+    rwa [InfiniteGalois.fixedField_fixingSubgroup] at this
+  apply IntermediateField.adjoin_le_iff.mpr
+  rintro _ ⟨Q, rfl⟩
+  apply (IntermediateField.mem_fixedField_iff _ _).mpr
+  intro σ hσ
+  have h := sec9_acts_of_image M s m Ω f hf0 hf1 hP σ 1 (by
+    rw [sec9_scalar_one]
+    exact (IntermediateField.mem_fixingSubgroup_iff _ _).mp hσ _
+      (IntermediateField.mem_adjoin_simple_self _ _)) Q
+  rw [IntegralModel.completedScalar, M.action.act_one, TauCeti.FormalGroupHom.id_toPowerSeries,
+    PowerSeries.map_X] at h
+  exact h
+
+private theorem sec9_primary_minpoly (u : PowerSeries Rw) (hu : constantCoeff u = 0)
+    (hu' : IsUnit (coeff 1 u))
+    (hi : ∀ n : ℕ+, M.divisionIdeal s n = Ideal.span
+      {(primaryDivisionPoly πw s.tauInt qv n : PowerSeries Rw).subst u})
+    {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω} (hP : IsPrimitiveDivisionPoint M s m Ω P) :
+    minpoly Lw (parameterValue M s m Ω u P) =
+      (primitiveDivisionPoly πw s.tauInt qv ((m : ℕ) - 1)).map (algebraMap Rw Lw) := by
+  have hq := sec9_two_le_absNorm v
+  have hd : Irreducible πw := primeGenerator_uniformizer c s.liesOver
+  have hirr (j : ℕ) : Irreducible ((s.tauInt ^ j) πw) := hd.map (s.tauInt ^ j).toMulEquiv
+  obtain ⟨hm, hdeg⟩ := sec9_primitive_monic πw s.tauInt hq ((m : ℕ) - 1)
+  have he := sec9_primitive_isEisensteinAt πw s.tauInt hq (IsLocalRing.maximalIdeal Rw)
+    (Ideal.IsPrime.ne_top inferInstance)
+    (fun j ↦ (IsLocalRing.mem_maximalIdeal _).mpr (hirr j).not_isUnit) ((m : ℕ) - 1)
+    (sec9_irreducible_notMem_sq (hirr _))
+  refine (minpoly.eq_of_irreducible_of_monic
+    (hm.irreducible_iff_irreducible_map_fraction_map.mp
+      (he.irreducible inferInstance hm.isPrimitive ?_)) ?_ (hm.map _)).symm
+  · rw [hdeg]
+    exact Nat.mul_pos (Nat.pow_pos (by omega)) (by omega)
+  · rw [Polynomial.aeval_map_algebraMap]
+    exact sec9_primary_root M s m Ω u hu hu' hi hP
+
+private theorem sec9_simple_norm {K E R : Type*} [Field K] [Field E] [Algebra K E]
+    [CommRing R] [Algebra R K] (B : IntermediateField K E) (x : B)
+    (hx : IsIntegral K (x : E)) (hgen : IntermediateField.adjoin K {(x : E)} = B)
+    {p : Polynomial R} (hp : minpoly K (x : E) = p.map (algebraMap R K))
+    (h0 : Irreducible (p.coeff 0)) :
+    ∃ a : R, Irreducible a ∧ Algebra.norm K x = algebraMap R K a := by
+  generalize h : (x : E) = y at hx hgen hp
+  subst B
+  have he : x = IntermediateField.AdjoinSimple.gen K y := Subtype.ext h
+  let b := IntermediateField.adjoin.powerBasis hx
+  refine ⟨(-1) ^ b.dim * p.coeff 0,
+    irreducible_mul_iff.mpr (.inr ⟨h0, (isUnit_one.neg).pow _⟩), ?_⟩
+  rw [he, ← IntermediateField.adjoin.powerBasis_gen hx,
+    Algebra.PowerBasis.norm_gen_eq_coeff_zero_minpoly, IntermediateField.adjoin.powerBasis_gen,
+    IntermediateField.minpoly_gen, hp, Polynomial.coeff_map, map_mul, map_pow, map_neg, map_one]
+
+private theorem sec9_series_unit {R : Type*} [CommRing R] {f : PowerSeries R}
+    (hf0 : constantCoeff f = 0) (hf1 : IsUnit (coeff 1 f)) :
+    ∃ a : (PowerSeries R)ˣ, f = X * (a : PowerSeries R) := by
+  obtain ⟨r, hr⟩ := X_dvd_iff.mpr hf0
+  have hu : IsUnit r := by
+    rw [PowerSeries.isUnit_iff_constantCoeff]
+    rwa [hr, coeff_succ_X_mul, coeff_zero_eq_constantCoeff] at hf1
+  exact ⟨hu.unit, hr⟩
+
+/-- Changing an integral parameter multiplies its norm by a unit of the base. -/
+private theorem sec9_norm_unit {R K E : Type*} [CommRing R] [IsDomain R] [IsIntegrallyClosed R]
+    [Field K] [Algebra R K] [IsFractionRing R K] [Field E] [Algebra K E] [Algebra R E]
+    [IsScalarTower R K E] {x y : E} (hx : IsIntegral R x) (hy : IsIntegral R y)
+    (h : x * y = 1) : ∃ a : R, IsUnit a ∧ Algebra.norm K x = algebraMap R K a := by
+  obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp (Algebra.isIntegral_norm K hx)
+  obtain ⟨b, hb⟩ := IsIntegrallyClosed.isIntegral_iff.mp (Algebra.isIntegral_norm K hy)
+  refine ⟨a, IsUnit.of_mul_eq_one b (IsFractionRing.injective R K ?_), ha.symm⟩
+  rw [map_mul, ha, hb, ← map_mul, h, map_one, map_one]
+
+end Sec9ParameterField
+
+section Sec9ParameterNorm
+
+local notation "T" => localDivisionField M s m Ω
+
+private theorem sec9_parameter_norm (f : PowerSeries Rw) (hf0 : PowerSeries.constantCoeff f = 0)
+    (hf1 : IsUnit (PowerSeries.coeff 1 f)) {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω}
+    (hP : IsPrimitiveDivisionPoint M s m Ω P) :
+    ∃ π : Rw, Irreducible π ∧ Algebra.norm Lw
+      (⟨parameterValue M s m Ω f P, sec9_parameter_mem M s m Ω P f⟩ : T) =
+        algebraMap Rw Lw π := by
+  obtain ⟨u, hu, hu', hi⟩ := exists_primaryParameter M s
+  let p : PowerSeries Rw →+* T := (sec9_eval M s m Ω P).toRingHom.codRestrict
+    (T).toSubalgebra.toSubring
+    (sec9_parameter_mem M s m Ω P)
+  have hint (g : PowerSeries Rw) : IsIntegral Rw (p g) :=
+    IntermediateField.coe_isIntegral_iff.mp (sec9_eval_int M s m Ω P g)
+  have hp := sec9_primary_minpoly M s m Ω u hu hu' hi hP
+  have h0 : Irreducible ((primitiveDivisionPoly (algebraMap (𝓞 H) Rw (c.pi v)) s.tauInt
+      v.asIdeal.absNorm ((m : ℕ) - 1)).coeff 0) := by
+    have hq := sec9_two_le_absNorm v
+    rw [Polynomial.coeff_zero_eq_eval_zero, primitiveDivisionPoly, Polynomial.eval_add,
+      Polynomial.eval_C, Polynomial.eval_pow, sec9_primary_eval_zero _ _ (by omega),
+      zero_pow (by omega), add_zero]
+    exact (primeGenerator_uniformizer c s.liesOver).map (s.tauInt ^ ((m : ℕ) - 1)).toMulEquiv
+  obtain ⟨π, hπ, hn⟩ := sec9_simple_norm T (p u) (Algebra.IsIntegral.isIntegral _)
+    (sec9_parameter_adjoin M s m Ω u hu hu' hP) hp h0
+  obtain ⟨a, ha⟩ := sec9_series_unit hf0 hf1
+  obtain ⟨b, hb⟩ := sec9_series_unit hu hu'
+  let d := b⁻¹ * a
+  have hfu : f = u * (d : PowerSeries Rw) := by
+    rw [ha, hb, mul_assoc, ← Units.val_mul]
+    dsimp only [d]
+    rw [mul_inv_cancel_left]
+  obtain ⟨r, hr, he⟩ := sec9_norm_unit (K := Lw) (hint d) (hint (↑d⁻¹ : PowerSeries Rw))
+    (by rw [← map_mul, d.mul_inv, map_one])
+  refine ⟨π * r, irreducible_mul_iff.mpr (.inl ⟨hπ, hr⟩), ?_⟩
+  have hh : Algebra.norm Lw (p f) = algebraMap Rw Lw (π * r) := by
+    rw [hfu, map_mul, map_mul, hn, he, map_mul]
+  exact hh
+
+end Sec9ParameterNorm
 
 /-- Paper: Complete Lemma III.2.7.3.2, proof, p. 279. The value t_m of an integral local parameter at a
 primitive division point lies in T_m and is a uniformizer of T_m = H_w(t_m) (the same holds
@@ -524,19 +1068,118 @@ theorem parameterValue_isLocalUniformizerIn (f : PowerSeries Rw)
     {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω} (hP : IsPrimitiveDivisionPoint M s m Ω P) :
     IntermediateField.adjoin Lw {parameterValue M s m Ω f P} = localDivisionField M s m Ω ∧
       IsLocalUniformizerIn w (localDivisionField M s m Ω) (parameterValue M s m Ω f P) := by
-  sorry
+  have he := sec9_parameter_adjoin M s m Ω f hf0 hf1 hP
+  have : FiniteDimensional Lw (localDivisionField M s m Ω) := by
+    rw [← he]
+    exact IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral _)
+  obtain ⟨π, hπ, hn⟩ := sec9_parameter_norm M s m Ω f hf0 hf1 hP
+  exact ⟨he, sec9_uniformizer_of_norm Ω _ (IntermediateField.coe_isIntegral_iff.mp
+    (sec9_eval_int M s m Ω P f)) hπ hn⟩
 
-/-- Paper: Complete Lemma III.2.7.3.2, proof, p. 279. M/H_w is totally ramified: every element of M integral
-over 𝒪_{H_w} is congruent modulo the maximal ideal to an element of 𝒪_{H_w}. -/
-theorem localOrbitField_totallyRamified (y : Ω) (hy : y ∈ localOrbitField M s m Ω)
-    (hint : IsLocalIntegral w y) :
-    ∃ a : Rw, IsLocalNonunit w (y - algebraMap Lw Ω (a : Lw)) := by
-  obtain ⟨ι, hι⟩ := exists_isCompatibleCompletion s
-  let : Algebra (v.adicCompletion F) Lw := ι.toAlgebra
-  let : Algebra (v.adicCompletion F) Ω := ((algebraMap Lw Ω).comp ι).toAlgebra
-  have : IsScalarTower (v.adicCompletion F) Lw Ω := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
-  exact localDivisionField_totallyRamified M s m Ω hι y
-    (localOrbitField_le_localDivisionField M s m Ω hy) hint
+section Sec9OrbitEmbeddings
+
+/-- Compute the relative norm by indexing embeddings by their distinct images of
+a generator. Each embedding lifts to an automorphism of the algebraic closure. -/
+private theorem sec9_norm_product {K E ι : Type*} [Field K] [CharZero K] [Field E]
+    [Algebra K E] [IsAlgClosure K E] [Fintype ι] {B C : IntermediateField K E} (hBC : B ≤ C)
+    (x : IntermediateField.extendScalars hBC) (hx : IntermediateField.adjoin K {(x : E)} = C)
+    (r : ι → E) (hr : Function.Injective r)
+    (ha : ∀ i, ∃ σ : E ≃ₐ[K] E, (∀ z ∈ B, σ z = z) ∧ σ x = r i)
+    (hb : ∀ σ : E ≃ₐ[K] E, (∀ z ∈ B, σ z = z) → ∃ i, σ x = r i) :
+    ((Algebra.norm B x : B) : E) = ∏ i, r i := by
+  let D' := IntermediateField.extendScalars hBC
+  have hgen : D' = IntermediateField.adjoin B {(x : E)} := by
+    apply le_antisymm
+    · rw [IntermediateField.extendScalars_le_iff]
+      apply hx.ge.trans
+      rw [IntermediateField.adjoin_simple_le_iff]
+      exact IntermediateField.mem_adjoin_simple_self _ _
+    · exact IntermediateField.adjoin_simple_le_iff.mpr x.property
+  have : IsAlgClosed E := IsAlgClosure.isAlgClosed K
+  have := Algebra.IsAlgebraic.tower_top (K := K) (L := B) (A := E)
+  have : FiniteDimensional B D' := by
+    rw [hgen]
+    exact IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral _)
+  choose σ hσ hσx using ha
+  let e (i : ι) : D' →ₐ[B] E :=
+    { (σ i).toRingEquiv.toRingHom.comp (algebraMap D' E) with
+      commutes' := fun b ↦ hσ i b b.property }
+  have hei (i : ι) : e i x = r i := hσx i
+  have hinj : Function.Injective e := by
+    intro i j hij
+    exact hr (by rw [← hei, ← hei, hij])
+  have hsur : Function.Surjective e := by
+    intro φ
+    let τ := φ.liftNormal E
+    let a := (AlgEquiv.ofBijective τ (Algebra.IsAlgebraic.algHom_bijective τ)).restrictScalars K
+    obtain ⟨i, hi⟩ := hb a (fun z hz ↦ τ.commutes ⟨z, hz⟩)
+    refine ⟨i, IntermediateField.algHom_ext_of_eq_adjoin B hgen ?_⟩
+    rintro _ rfl
+    exact (hei i).trans (hi.symm.trans (φ.liftNormal_commutes E x))
+  exact (Algebra.norm_eq_prod_embeddings B E x).trans
+    (Fintype.prod_bijective e ⟨hinj, hsur⟩ r (fun φ ↦ φ x) fun i ↦ (hei i).symm).symm
+
+/-- A unit sends a primitive point to a primitive point, so both primary values
+have the same Eisenstein minimal polynomial. -/
+private theorem sec9_unit_automorphism {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω}
+    (hP : IsPrimitiveDivisionPoint M s m Ω P) (e : (𝓞 F)ˣ) :
+    ∃ σ : Ω ≃ₐ[Lw] Ω, ActsAsScalar Ω (M.divisionIdeal s m) (M.completedScalar w) σ e := by
+  obtain ⟨Q, hQ, -⟩ := existsUnique_isScalarDivisionPoint M s m Ω e P
+  have hQ' : IsPrimitiveDivisionPoint M s m Ω Q := by
+    intro a ha
+    have he := hP (a * e) ((sec9_scalar_comp M s m Ω hQ a).symm.trans ha)
+    have h := Ideal.mul_mem_right (↑e⁻¹ : 𝓞 F) _ he
+    rwa [mul_assoc, e.mul_inv, mul_one] at h
+  obtain ⟨u, hu, hu', hi⟩ := exists_primaryParameter M s
+  have hc : IsConjRoot Lw (parameterValue M s m Ω u Q) (parameterValue M s m Ω u P) :=
+    (sec9_primary_minpoly M s m Ω u hu hu' hi hQ').trans
+      (sec9_primary_minpoly M s m Ω u hu hu' hi hP).symm
+  obtain ⟨σ, hσ⟩ := isConjRoot_iff_exists_algEquiv.mp hc
+  exact ⟨σ, sec9_acts_of_image M s m Ω u hu hu' hP σ e
+    (hσ.trans (sec9_eval_subst M s m Ω P Q hQ u))⟩
+
+private theorem sec9_orbit_images (f : PowerSeries Rw)
+    (hf0 : PowerSeries.constantCoeff f = 0) (hf1 : IsUnit (PowerSeries.coeff 1 f))
+    {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω} (hP : IsPrimitiveDivisionPoint M s m Ω P) :
+    let r := fun ε : unitResidueImage Ipm ↦
+      scalarParameterValue M s m Ω f (unitResidueImage.lift Ipm ε) P
+    Function.Injective r ∧
+    (∀ i, ∃ σ : Ω ≃ₐ[Lw] Ω, (∀ z ∈ localOrbitField M s m Ω, σ z = z) ∧
+      σ (parameterValue M s m Ω f P) = r i) ∧
+    (∀ σ : Ω ≃ₐ[Lw] Ω, (∀ z ∈ localOrbitField M s m Ω, σ z = z) →
+      ∃ i, σ (parameterValue M s m Ω f P) = r i) := by
+  intro r
+  have hres (a b : 𝓞 F) : scalarParameterValue M s m Ω f a P =
+      scalarParameterValue M s m Ω f b P ↔
+      Ideal.Quotient.mk (Ipm).val a = Ideal.Quotient.mk (Ipm).val b :=
+    (scalarParameterValue_eq_iff M s m Ω f hf0 hf1 hP a b).trans Ideal.Quotient.eq.symm
+  refine ⟨?_, ?_, ?_⟩
+  · intro i j hij
+    apply Subtype.ext
+    rw [← unitResidueImage.lift_spec Ipm i, ← unitResidueImage.lift_spec Ipm j]
+    exact Units.ext ((hres (unitResidueImage.lift Ipm i) (unitResidueImage.lift Ipm j)).mp hij)
+  · intro ε
+    let e := unitResidueImage.lift Ipm ε
+    obtain ⟨σ, hσ⟩ := sec9_unit_automorphism M s m Ω hP e
+    refine ⟨σ, fun z hz ↦ ((mem_unitOrbitField_iff Ω (M.divisionIdeal s m)
+      (M.completedScalar w) z).mp hz).2 σ e hσ, ?_⟩
+    have h := sec9_scalar_image M s m Ω P f σ e hσ 1
+    rw [sec9_scalar_one, one_mul] at h
+    exact h
+  · intro σ hσ
+    have hW : (orbitPolynomial M s m Ω f P).map σ.toRingEquiv.toRingHom =
+        orbitPolynomial M s m Ω f P := by
+      ext n
+      rw [Polynomial.coeff_map]
+      apply hσ
+      rw [← adjoin_orbitPolynomial_coeff M s m Ω f hf0 hf1 hP]
+      exact IntermediateField.subset_adjoin _ _ ⟨n, rfl⟩
+    obtain ⟨e, he⟩ := sec9_image_root M s m Ω f hf0 hf1 hP σ hW
+    let ε : unitResidueImage Ipm := ⟨Units.map (Ideal.Quotient.mk (Ipm).val).toMonoidHom e, ⟨e, rfl⟩⟩
+    exact ⟨ε, he.trans ((hres e (unitResidueImage.lift Ipm ε)).mpr (congrArg Units.val
+      (unitResidueImage.lift_spec Ipm ε).symm))⟩
+
+end Sec9OrbitEmbeddings
 
 /-- Paper: Complete Lemma III.2.7.3.2, proof, (III.2.7.3.3), p. 279. t_m lies in T_m (viewed over M) and
 b_m = ∏_{e ∈ E_{𝔭^m}} [e](t_m) = N_{T_m/M}(t_m). The membership is part of the conclusion (it
@@ -549,7 +1192,124 @@ theorem orbitProduct_eq_norm (f : PowerSeries Rw)
       ((Algebra.norm (localOrbitField M s m Ω) (⟨_, ht⟩ : IntermediateField.extendScalars
         (localOrbitField_le_localDivisionField M s m Ω)) : localOrbitField M s m Ω) : Ω) =
         orbitProduct M s m Ω f P := by
-  sorry
+  have : Finite (𝓞 F ⧸ (Ipm).val) := Ring.HasFiniteQuotients.finiteQuotient
+    (nonZeroDivisors.ne_zero Ipm.2)
+  let : Fintype (unitResidueImage Ipm) := Fintype.ofFinite _
+  let r (ε : unitResidueImage Ipm) :=
+    scalarParameterValue M s m Ω f (unitResidueImage.lift Ipm ε) P
+  obtain ⟨hr, ha, hb⟩ := sec9_orbit_images M s m Ω f hf0 hf1 hP
+  have ht := sec9_parameter_mem M s m Ω P f
+  exact ⟨ht, sec9_norm_product (localOrbitField_le_localDivisionField M s m Ω)
+    ⟨parameterValue M s m Ω f P, ht⟩ (sec9_parameter_adjoin M s m Ω f hf0 hf1 hP)
+    r hr ha hb⟩
+
+section Sec9NormTower
+
+private theorem sec9_norm_trans {K E : Type*} [Field K] [Field E] [Algebra K E]
+    {B C : IntermediateField K E} (h : B ≤ C) (x : IntermediateField.extendScalars h) :
+    Algebra.norm K (Algebra.norm B x) = Algebra.norm K (⟨x, x.property⟩ : C) := by
+  let : Algebra B C := (IntermediateField.inclusion h).toAlgebra
+  have : IsScalarTower K B C := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  exact Algebra.norm_norm (S := B) (a := (⟨x, x.property⟩ : C))
+
+/-- By transitivity, the norm down to the original base is still a uniformizer. -/
+private theorem sec9_product_norm (f : PowerSeries Rw)
+    (hf0 : PowerSeries.constantCoeff f = 0) (hf1 : IsUnit (PowerSeries.coeff 1 f))
+    {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω} (hP : IsPrimitiveDivisionPoint M s m Ω P) :
+    FiniteDimensional Lw (localOrbitField M s m Ω) ∧
+    ∃ x : localOrbitField M s m Ω, (x : Ω) = orbitProduct M s m Ω f P ∧ IsIntegral Rw x ∧
+      ∃ π : Rw, Irreducible π ∧ Algebra.norm Lw x = algebraMap Rw Lw π := by
+  have h := localOrbitField_le_localDivisionField M s m Ω
+  have : FiniteDimensional Lw (localDivisionField M s m Ω) := by
+    rw [← sec9_parameter_adjoin M s m Ω f hf0 hf1 hP]
+    exact IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral _)
+  obtain ⟨ht, he⟩ := orbitProduct_eq_norm M s m Ω f hf0 hf1 hP
+  let t : IntermediateField.extendScalars h := ⟨parameterValue M s m Ω f P, ht⟩
+  refine ⟨FiniteDimensional.of_injective (IntermediateField.inclusion h).toLinearMap
+    (IntermediateField.inclusion h).injective, Algebra.norm (localOrbitField M s m Ω) t,
+    he, ?_, ?_⟩
+  · apply IntermediateField.coe_isIntegral_iff.mp
+    rw [he]
+    have : Finite (𝓞 F ⧸ (Ipm).val) := Ring.HasFiniteQuotients.finiteQuotient
+      (nonZeroDivisors.ne_zero Ipm.2)
+    let : Fintype (unitResidueImage Ipm) := Fintype.ofFinite _
+    exact IsIntegral.prod _ fun _ _ ↦ sec9_eval_int M s m Ω P _
+  · rw [sec9_norm_trans h]
+    exact sec9_parameter_norm M s m Ω f hf0 hf1 hP
+
+end Sec9NormTower
+
+/-- Paper: Complete Lemma III.2.7.3.2, p. 279, and (III.2.7.3.3), p. 34. The orbit product b_m is a uniformizer of M
+(v_M(b_m) = 1). -/
+theorem orbitProduct_isLocalUniformizerIn (f : PowerSeries Rw)
+    (hf0 : PowerSeries.constantCoeff f = 0) (hf1 : IsUnit (PowerSeries.coeff 1 f))
+    {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω} (hP : IsPrimitiveDivisionPoint M s m Ω P) :
+    IsLocalUniformizerIn w (localOrbitField M s m Ω) (orbitProduct M s m Ω f P) := by
+  obtain ⟨hfin, x, hx, hi, π, hπ, hn⟩ := sec9_product_norm M s m Ω f hf0 hf1 hP
+  rw [← hx]
+  exact sec9_uniformizer_of_norm Ω _ hi hπ hn
+
+section Sec9ConstantField
+
+/-- If the norm is irreducible, the relative degree over the field generated by
+the element is one. Otherwise the norm would be a proper power in the base DVR. -/
+private theorem sec9_adjoin_of_norm {R K E : Type*} [CommRing R] [IsDomain R]
+    [IsIntegrallyClosed R] [Field K] [Algebra R K] [IsFractionRing R K]
+    [Field E] [Algebra K E] [Algebra R E] [IsScalarTower R K E]
+    (B : IntermediateField K E) [FiniteDimensional K B]
+    (x : B) (hi : IsIntegral R x) {π : R} (hπ : Irreducible π)
+    (hn : Algebra.norm K x = algebraMap R K π) :
+    IntermediateField.adjoin K {(x : E)} = B := by
+  let A := IntermediateField.adjoin K {x}
+  have hgen : IsIntegral R (IntermediateField.AdjoinSimple.gen K x) :=
+    IntermediateField.coe_isIntegral_iff.mp hi
+  obtain ⟨a, ha⟩ := IsIntegrallyClosed.isIntegral_iff.mp (Algebra.isIntegral_norm K hgen)
+  have he : a ^ Module.finrank A B = π := by
+    apply IsFractionRing.injective R K
+    rw [map_pow, ha, ← hn, Algebra.norm_eq_norm_adjoin K x]
+  have hdeg : Module.finrank A B = 1 :=
+    Classical.byContradiction fun h ↦ not_irreducible_pow h (he.symm ▸ hπ)
+  apply IntermediateField.eq_of_le_of_finrank_le
+    (IntermediateField.adjoin_simple_le_iff.mpr x.property)
+  have hxi : IsIntegral K x := hi.tower_top
+  have hxe : IsIntegral K (x : E) := IntermediateField.coe_isIntegral_iff.mpr hxi
+  have hm : minpoly K (x : E) = minpoly K x :=
+    minpoly.algebraMap_eq (algebraMap B E).injective x
+  rw [← Module.finrank_mul_finrank K A B, hdeg, mul_one, IntermediateField.adjoin.finrank hxe, hm]
+  exact (IntermediateField.adjoin.finrank hxi).le
+
+end Sec9ConstantField
+
+/-- Paper: Complete Lemma III.2.7.3.2, p. 279, second sentence. The single coefficient W_{t_m}(0) already
+generates M over H_w. -/
+theorem adjoin_orbitPolynomial_coeff_zero (f : PowerSeries Rw)
+    (hf0 : PowerSeries.constantCoeff f = 0) (hf1 : IsUnit (PowerSeries.coeff 1 f))
+    {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω} (hP : IsPrimitiveDivisionPoint M s m Ω P) :
+    IntermediateField.adjoin Lw {(orbitPolynomial M s m Ω f P).coeff 0} =
+      localOrbitField M s m Ω := by
+  obtain ⟨hfin, x, hx, hi, π, hπ, hn⟩ := sec9_product_norm M s m Ω f hf0 hf1 hP
+  rw [orbitPolynomial_coeff_zero, ← sec9_adjoin_sign_mul, ← hx]
+  exact sec9_adjoin_of_norm _ x hi hπ hn
+
+/-- Paper: Complete Lemma III.2.7.3.2, proof, p. 279. M = H_w(b_m): the orbit product generates M over H_w. -/
+theorem adjoin_orbitProduct (f : PowerSeries Rw)
+    (hf0 : PowerSeries.constantCoeff f = 0) (hf1 : IsUnit (PowerSeries.coeff 1 f))
+    {P : (Lw ⊗[Rw] D) →ₐ[Lw] Ω} (hP : IsPrimitiveDivisionPoint M s m Ω P) :
+    IntermediateField.adjoin Lw {orbitProduct M s m Ω f P} = localOrbitField M s m Ω := by
+  rw [← adjoin_orbitPolynomial_coeff_zero M s m Ω f hf0 hf1 hP, orbitPolynomial_coeff_zero]
+  exact sec9_adjoin_sign_mul _ _
+
+/-- Paper: Complete Lemma III.2.7.3.2, proof, p. 279. M/H_w is totally ramified: every element of M integral
+over 𝒪_{H_w} is congruent modulo the maximal ideal to an element of 𝒪_{H_w}. -/
+theorem localOrbitField_totallyRamified (y : Ω) (hy : y ∈ localOrbitField M s m Ω)
+    (hint : IsLocalIntegral w y) :
+    ∃ a : Rw, IsLocalNonunit w (y - algebraMap Lw Ω (a : Lw)) := by
+  obtain ⟨ι, hι⟩ := exists_isCompatibleCompletion s
+  let : Algebra (v.adicCompletion F) Lw := ι.toAlgebra
+  let : Algebra (v.adicCompletion F) Ω := ((algebraMap Lw Ω).comp ι).toAlgebra
+  have : IsScalarTower (v.adicCompletion F) Lw Ω := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  exact localDivisionField_totallyRamified M s m Ω hι y
+    (localOrbitField_le_localDivisionField M s m Ω hy) hint
 
 /-- Paper: Complete Lemma III.2.7.3.2, proof, (III.2.7.3.2), p. 279. In the relative Lubin–Tate parameter the
 quotient σ_v^{m-1}(π_v) + P_{m-1}^{q_v-1} is monic and Eisenstein at w, for π_v the coherent
@@ -583,17 +1343,6 @@ theorem primitiveDivisionPoly_eval_of_root (y : Ω)
     add_zero, IsScalarTower.algebraMap_apply Rw Lw Ω, Ne, map_eq_zero]
   exact fun h0 ↦ hirr.ne_zero (Subtype.ext h0)
 
-/-- Paper: Complete Lemma III.2.7.3.2, proof, p. 279, with Appendix A, Lemma A.3, p. 45 (the integral parameter
-comparison; the polynomials P_n are (A.1.1)). In an integral change of parameter u with unit
-derivative to the relative Lubin–Tate parameter T = u(X) of f(T) = π_v T + T^{q_v}, the
-division ideal of the integral model at every level 𝔭^n is generated by P_n(u(X)).
-Forward proof: Appendix A, Lemma A.3 (not yet digested). -/
-theorem exists_primaryParameter :
-    ∃ u : PowerSeries Rw, PowerSeries.constantCoeff u = 0 ∧ IsUnit (PowerSeries.coeff 1 u) ∧
-      ∀ n : ℕ+, M.divisionIdeal s n = Ideal.span {(primaryDivisionPoly
-        (algebraMap (𝓞 H) Rw (c.pi v)) s.tauInt v.asIdeal.absNorm n : PowerSeries Rw).subst u} := by
-  sorry
-
 end OrbitPolynomial
 
 /-! ### Joint witnesses for §9.1 and §9.3 over ℚ_5
@@ -605,6 +1354,212 @@ section LocalWitness
 
 local notation "K" v => HeightOneSpectrum.adicCompletion ℚ v
 local notation "W" v => AlgebraicClosure (K v)
+
+section Sec9Five
+
+private theorem sec9_rat_ground (g : Ground ℚ ℚ) (v : HeightOneSpectrum (𝓞 ℚ)) :
+    ∃ s : LocalGround g v v, IsCompatibleCompletion v v s := by
+  have hw : v.asIdeal.LiesOver v.asIdeal := by
+    constructor
+    rw [Ideal.under, Algebra.algebraMap_self, Ideal.comap_id]
+  obtain ⟨s⟩ := localGround_nonempty g hw
+  exact ⟨{ s with
+    intMap := RingHom.id _
+    intMap_continuous := continuous_id
+    intMap_extends := fun a ↦ congrArg (algebraMap (𝓞 ℚ) (v.adicCompletionIntegers ℚ))
+      (RingOfIntegers.coe_injective («K» := ℚ) rfl) },
+    fun _ ↦ rfl⟩
+
+private theorem sec9_five_norm (v : HeightOneSpectrum (𝓞 ℚ))
+    (hv : v.asIdeal = Ideal.span {(5 : 𝓞 ℚ)}) : v.asIdeal.absNorm = 5 := by
+  rw [hv, ← Nat.cast_ofNat (R := 𝓞 ℚ) (n := 5), Ideal.absNorm_span_natCast,
+    RingOfIntegers.rank, Module.finrank_self, pow_one]
+
+private theorem sec9_minus_one_ne : (-1 : 𝓞 ℚ) - 1 ∉ Ideal.span {(5 : 𝓞 ℚ)} := by
+  intro h
+  have hd := map_dvd Rat.ringOfIntegersEquiv (Ideal.mem_span_singleton.mp h)
+  rw [map_sub, map_neg, map_one, map_ofNat] at hd
+  exact (by decide : ¬ (5 : ℤ) ∣ -1 - 1) hd
+
+private theorem sec9_five_card (I : (Ideal (𝓞 ℚ))⁰) (hI : I.val = Ideal.span {(5 : 𝓞 ℚ)}) :
+    Nat.card (unitResidueImage I) = 2 := by
+  let r := Units.map (Ideal.Quotient.mk I.val).toMonoidHom
+  let u : unitResidueImage I := ⟨r (-1), ⟨-1, rfl⟩⟩
+  rw [Nat.card_eq_two_iff]
+  refine ⟨u, 1, fun h ↦ ?_, ?_⟩
+  · have he : Ideal.Quotient.mk I.val (-1) = Ideal.Quotient.mk I.val 1 := by
+      rw [map_one]
+      exact congrArg (fun x : unitResidueImage I ↦ ((x : (𝓞 ℚ ⧸ I.val)ˣ) : 𝓞 ℚ ⧸ I.val)) h
+    rw [Ideal.Quotient.eq, hI] at he
+    exact sec9_minus_one_ne he
+  · ext x
+    simp only [Set.mem_univ, iff_true]
+    obtain ⟨x, a, rfl⟩ := x
+    let e := Units.mapEquiv Rat.ringOfIntegersEquiv.toMulEquiv
+    rcases Int.units_eq_one_or (e a) with h | h
+    · have ha := e.injective (h.trans (map_one e).symm)
+      subst a
+      exact Or.inr (Subtype.ext (map_one r))
+    · have he : e (-1) = -1 := Units.ext Rat.ringOfIntegersEquiv.map_neg_one
+      have ha := e.injective (h.trans he.symm)
+      subst a
+      exact Or.inl rfl
+
+end Sec9Five
+
+section Sec9RationalData
+
+local notation "O" v => HeightOneSpectrum.adicCompletionIntegers ℚ v
+
+/-- The untwisted Lubin–Tate construction with the specified local uniformizer. -/
+private theorem sec9_rat_datum (v : HeightOneSpectrum (𝓞 ℚ)) (π : O v)
+    (hπ : Irreducible π) :
+    ∃ D : RelativeLubinTateDatum v v, (D.xi : K v) = π ∧ adicOrd v (D.xi : K v) = 1 := by
+  have hcard := v.natCard_residueField_adicCompletionIntegers_eq_absNorm («K» := ℚ)
+  have hq : 2 ≤ Nat.card (IsLocalRing.ResidueField (O v)) := hcard.symm ▸ sec9_two_le_absNorm v
+  have hf := TauCeti.isLubinTateSeries_C_mul_X_add_X_pow
+    ((IsLocalRing.mem_maximalIdeal π).mpr hπ.not_isUnit) hq
+  obtain ⟨G, ρ, he, -⟩ := TauCeti.exists_formalModule_of_isLubinTateSeries hπ hf
+  have hlin : PowerSeries.coeff 1 (ρ.act π).toPowerSeries = π := he ▸ hf.coeff_one
+  have hord : adicOrd v (π : K v) = 1 := by
+    have hval : Valued.v (π : K v) = WithZero.exp (-1 : ℤ) :=
+      v.valued_algebraMap_eq_exp_neg_one_of_irreducible hπ
+    rw [adicOrd, hval, WithZero.log_exp, neg_neg]
+  have hne : (π : K v) ≠ 0 := fun h ↦ hπ.ne_zero (Subtype.ext h)
+  refine ⟨{ finite := inferInstance
+            compat := fun _ ↦ rfl
+            unramified := by rw [Algebra.algebraMap_self, Ideal.map_id]
+            tau := RingEquiv.refl _
+            tau_fix := fun _ ↦ rfl
+            tau_frob := ?_
+            law := G
+            action := ρ
+            frobHom := ρ.act π
+            frob_ord := ?_
+            frob_reduction := ?_
+            frob_intertwine := ?_
+            xi := Units.mk0 _ hne
+            xi_norm := ?_ }, rfl, hord⟩
+  · intro x
+    have := hf.finite_residueField
+    let := Fintype.ofFinite (IsLocalRing.ResidueField (O v))
+    rw [← hcard, Nat.card_eq_fintype_card, FiniteField.pow_card]
+    rfl
+  · rw [hlin]
+    exact hord
+  · rw [he, hf.map_residue, hcard]
+  · intro a
+    have h := congrArg (fun b ↦ (ρ.act b).toPowerSeries) (mul_comm π a)
+    rw [ρ.act_mul_toPowerSeries, ρ.act_mul_toPowerSeries] at h
+    exact h
+  · rw [hlin, Algebra.norm_self]
+    rfl
+
+end Sec9RationalData
+
+section Sec9RationalAction
+
+local notation "O" v => HeightOneSpectrum.adicCompletionIntegers ℚ v
+
+private theorem sec9_pow_ord (v : HeightOneSpectrum (𝓞 ℚ)) (a : (K v)ˣ)
+    (ha : adicOrd v (a : K v) = 1) (k : ℤ) (y : K v) (hy : Valued.v y = 1) :
+    adicOrd v ((a : K v) ^ k * y) = k := by
+  have hva : Valued.v (a : K v) ≠ 0 := (Valuation.ne_zero_iff _).mpr a.ne_zero
+  rw [adicOrd] at ha
+  rw [adicOrd, map_mul, map_zpow₀, hy, mul_one, WithZero.log_zpow, ← smul_neg, ha,
+    smul_eq_mul, mul_one]
+
+private theorem sec9_minus_nontrivial (v : HeightOneSpectrum (𝓞 ℚ))
+    (hv : v.asIdeal = Ideal.span {(5 : 𝓞 ℚ)}) (a : (K v)ˣ) (ha : adicOrd v (a : K v) = 1)
+    (k : ℤ) (y : O v) (he : (-1 : K v) = (a : K v) ^ k * y)
+    (hy : y - 1 ∈ IsLocalRing.maximalIdeal (O v) ^ ((1 : ℕ+) : ℕ)) : False := by
+  rw [PNat.one_coe, pow_one] at hy
+  have hu : IsUnit y := by
+    by_contra hnu
+    have h := sub_mem ((IsLocalRing.mem_maximalIdeal y).mpr hnu) hy
+    rw [sub_sub_cancel, IsLocalRing.mem_maximalIdeal] at h
+    exact h isUnit_one
+  have h := sec9_pow_ord v a ha k y
+    (HeightOneSpectrum.adicCompletionIntegers.isUnit_iff_valued_eq_one.mp hu)
+  rw [← he, adicOrd, Valuation.map_neg, map_one, WithZero.log_one, neg_zero] at h
+  rw [← h, zpow_zero, one_mul] at he
+  have hy' : y = algebraMap (𝓞 ℚ) (O v) (-1) := by
+    rw [map_neg, map_one]
+    exact Subtype.ext he.symm
+  rw [hy', ← map_one (algebraMap (𝓞 ℚ) (O v)), ← map_sub, IsLocalRing.mem_maximalIdeal,
+    mem_nonunits_iff, v.isUnit_algebraMap_adicCompletionIntegers_iff, not_not, hv] at hy
+  exact sec9_minus_one_ne hy
+
+/-- Local reciprocity at the unit −1 acts by −1, and the kernel formula
+excludes it from the subgroup fixing the full division field. -/
+private theorem sec9_minus_action (v : HeightOneSpectrum (𝓞 ℚ))
+    (hv : v.asIdeal = Ideal.span {(5 : 𝓞 ℚ)}) (D : RelativeLubinTateDatum v v)
+    (ha : adicOrd v (D.xi : K v) = 1)
+    (rec : (K v)ˣ → ((W v) ≃ₐ[K v] (W v))) (hrec : IsLocalArtinMap v rec) :
+    ∃ σ : ((W v) ≃ₐ[K v] (W v)), ActsAsScalar (W v) (D.divisionIdeal 1) D.unitScalar σ (-1) ∧
+      ∃ z ∈ divisionFieldOf (W v) (D.divisionIdeal 1), σ z ≠ z := by
+  obtain ⟨-, -, -, hker, hact⟩ := relativeLubinTate_reciprocity D 1 (W v) rec hrec
+  let b := Units.map (algebraMap (O v) (K v)).toMonoidHom (-1)
+  refine ⟨rec b, ?_, ?_⟩
+  · intro P
+    exact hact (-1) (algebraMap (𝓞 ℚ) (O v) (-1))
+      (by rw [map_neg, map_one, Units.val_neg, Units.val_one, neg_mul_neg, one_mul, sub_self]
+          exact zero_mem _) P ((rec b).toAlgHom.comp P) (fun _ ↦ rfl)
+  · by_contra! h
+    obtain ⟨k, y, he, hy⟩ := (hker b).mp h
+    have hb : (b : K v) = -1 := by
+      have hneg : algebraMap (O v) (K v) (-1) = -1 := by rw [map_neg, map_one]
+      exact hneg
+    exact sec9_minus_nontrivial v hv D.xi ha k y (hb.symm.trans he) hy
+
+private theorem sec9_ten_not_mem (v : HeightOneSpectrum (𝓞 ℚ)) (a b : (K v)ˣ)
+    (ha : adicOrd v (a : K v) = 1) (hb : adicOrd v (b : K v) = 1)
+    (h : b * a⁻¹ ∉ unitCongruenceSubgroup v 1) : b ∉ parameterNormSubgroup v a 1 := by
+  intro hm
+  obtain ⟨k, y, hy, rfl⟩ := (mem_parameterNormSubgroup_iff v a 1 b).mp hm
+  have hy0 := adicOrd_of_mem_unitCongruenceSubgroup v 1 hy
+  have hvy : Valued.v (y : K v) = 1 := by
+    rw [adicOrd, neg_eq_zero] at hy0
+    have hne : Valued.v (y : K v) ≠ 0 := (Valuation.ne_zero_iff _).mpr y.ne_zero
+    rw [← WithZero.exp_log hne, hy0, WithZero.exp_zero]
+  rw [Units.val_mul, Units.val_zpow_eq_zpow_val, sec9_pow_ord v a ha _ _ hvy] at hb
+  rw [hb, zpow_one, mul_comm, inv_mul_cancel_left] at h
+  exact h hy
+
+end Sec9RationalAction
+
+section Sec9RationalPair
+
+local notation "O" v => HeightOneSpectrum.adicCompletionIntegers ℚ v
+
+private theorem sec9_data_pair (v : HeightOneSpectrum (𝓞 ℚ))
+    (hv : v.asIdeal = Ideal.span {(5 : 𝓞 ℚ)}) (hπ : Irreducible (5 : O v))
+    (y : (K v)ˣ) (hy : (y : K v) = 2) (hyn : y ∉ unitCongruenceSubgroup v 1) :
+    ∃ D D' : RelativeLubinTateDatum v v, (D.xi : K v) = 5 ∧ (D'.xi : K v) = 10 ∧
+      adicOrd v (D.xi : K v) = 1 ∧ adicOrd v (D'.xi : K v) = 1 ∧
+      D'.xi * D.xi⁻¹ ∉ unitCongruenceSubgroup v 1 := by
+  have h2 : IsUnit (2 : O v) := by
+    rw [← map_ofNat (algebraMap (𝓞 ℚ) (O v)) 2,
+      v.isUnit_algebraMap_adicCompletionIntegers_iff, hv, Ideal.mem_span_singleton]
+    intro h
+    have hd := map_dvd Rat.ringOfIntegersEquiv h
+    rw [map_ofNat, map_ofNat] at hd
+    exact (by decide : ¬ (5 : ℤ) ∣ 2) hd
+  have hπ' : Irreducible (10 : O v) := by
+    rw [show (10 : O v) = 2 * 5 by norm_num]
+    exact irreducible_mul_iff.mpr (.inr ⟨hπ, h2⟩)
+  obtain ⟨D, hD, ha⟩ := sec9_rat_datum v 5 hπ
+  obtain ⟨D', hD', hb⟩ := sec9_rat_datum v 10 hπ'
+  have h5 : (D.xi : K v) = 5 := hD.trans (map_ofNat (algebraMap (O v) (K v)) 5)
+  have h10 : (D'.xi : K v) = 10 := hD'.trans (map_ofNat (algebraMap (O v) (K v)) 10)
+  have hr : D'.xi = y * D.xi := by
+    apply Units.ext
+    rw [h10, Units.val_mul, hy, h5]
+    norm_num
+  refine ⟨D, D', h5, h10, ha, hb, ?_⟩
+  rwa [hr, mul_inv_cancel_right]
+
+end Sec9RationalPair
 
 /-- Paper: ADIII Definitions 9.1–9.2 and Lemma 9.3, p. 32. Joint non-vacuity of the comparison of
 the two local fields over ℚ_5 at m = r_v = 1, a_v = 5: there are a relative Lubin–Tate datum D
@@ -635,7 +1590,40 @@ theorem agreement_joint :
       localOrbitField M s 1 (W v) = D.orbitField 1 (W v) ∧
       ∃ σ : ((W v) ≃ₐ[K v] (W v)), ActsAsScalar (W v) (D.divisionIdeal 1) D.unitScalar σ (-1) ∧
         ∃ z ∈ divisionFieldOf (W v) (D.divisionIdeal 1), σ z ≠ z := by
-  sorry
+  obtain ⟨v, hv, _, y, _, hy, _, hyn⟩ := unitCongruenceSubgroup_rational_witness
+  obtain ⟨g, c, hc, hnorm, -⟩ := rationalExample
+  obtain ⟨M⟩ := globalRelativeFormalModule c
+  obtain ⟨s, hs⟩ := sec9_rat_ground g v
+  have hπ : c.pi v = 5 := by rw [hc, sec9_five_norm v hv, Nat.cast_ofNat]
+  have hir := primeGenerator_uniformizer c s.liesOver
+  rw [hπ, map_ofNat] at hir
+  obtain ⟨D, D', h5, h10, ha, hb, hne⟩ := sec9_data_pair v hv hir y hy hyn
+  have hdeg : localDegree v = 1 := by
+    have hσ : g.sigma (primeIdeal v) = 1 := by
+      apply AlgEquiv.ext
+      intro x
+      exact (g.sigma (primeIdeal v)).commutes x
+    rw [localDegree_eq_orderOf_sigma g v, hσ, orderOf_one]
+  have hgen : IsPrimePowerGenerator v 5 := by rw [IsPrimePowerGenerator, hdeg, pow_one, hv]
+  let : Algebra ℚ (K v) := HeightOneSpectrum.instAlgebraAdicCompletion (𝓞 ℚ) ℚ v
+  have haK : (D.xi : K v) = algebraMap ℚ (K v) ((5 : 𝓞 ℚ) : ℚ) := by
+    rw [h5, RingOfIntegers.coe_eq_algebraMap, map_ofNat, map_ofNat]
+  obtain ⟨rec, hrec⟩ := exists_isLocalArtinMap v (Ω := W v)
+  have ht : IsScalarTower ℚ (K v) (W v) :=
+    IsScalarTower.of_algebraMap_eq' (Subsingleton.elim _ _)
+  let j : AlgebraicClosure ℚ →ₐ[ℚ] W v := IsAlgClosed.lift
+  obtain ⟨ρ, hρ⟩ := exists_isSignedRealization (Ω := AlgebraicClosure ℚ) (primeIdeal v ^ 1) ∅ g
+  have he (A : RelativeLubinTateDatum v v) :=
+    A.orbitField_eq_completedRealizationField_iff (W v) s hs 1 hρ j hgen D.xi haK
+  have hD := (he D).mpr (by rw [mul_inv_cancel]; exact one_mem _)
+  refine ⟨g, c, M, v, s, D, D', D.xi, rec, inferInstance, ht, j, ρ, hv, hπ, hs, hrec, hρ,
+    hgen, haK, ?_, rfl, h10, ?_, ?_, Subgroup.mem_sup_left (Subgroup.mem_zpowers D.xi),
+    sec9_ten_not_mem v _ _ ha hb hne, hD, (he D').not.mpr hne,
+    (localOrbitField_eq_completedRealizationField M (W v) s 1 hρ j).trans hD.symm,
+    sec9_minus_action v hv D ha rec hrec⟩
+  · rw [map_ofNat, hnorm, hπ]
+  · rw [hdeg, Nat.cast_one, hb]
+  · rw [hdeg, Nat.cast_one, ha]
 
 /-- Paper: Complete Definition III.2.7.3.1 and Lemma III.2.7.3.2, p. 279. Joint non-vacuity of the parameter value,
 the scalar action, the orbit polynomial and the orbit product on one primitive orbit over ℚ_5
@@ -658,7 +1646,25 @@ theorem polynomial_joint :
         scalarParameterValue M s 1 (W v) f (-1) P ≠ parameterValue M s 1 (W v) f P ∧
         (orbitPolynomial M s 1 (W v) f P).natDegree = 2 ∧
         orbitProduct M s 1 (W v) f P ≠ 0 := by
-  sorry
+  obtain ⟨v, hv, -⟩ := unitCongruenceSubgroup_rational_witness
+  obtain ⟨g, c, hc, -⟩ := rationalExample
+  obtain ⟨M⟩ := globalRelativeFormalModule c
+  obtain ⟨s, -⟩ := sec9_rat_ground g v
+  have hq := sec9_five_norm v hv
+  have hπ : c.pi v = 5 := by rw [hc, hq, Nat.cast_ofNat]
+  obtain ⟨f, hf0, hf1, hi⟩ := exists_primaryParameter M s
+  obtain ⟨P, hP⟩ := (exists_isPrimitiveDivisionPoint M s 1 (W v)).1
+  refine ⟨g, c, M, v, s, hv, hπ, f, P, hf0, hf1, hP,
+    sec9_parameter_mem M s 1 (W v) P f, sec9_parameter_ne_zero M s 1 (W v) f hf0 hf1 hP,
+    ?_, ?_, ?_, (orbitProduct_isLocalUniformizerIn M s 1 (W v) f hf0 hf1 hP).2.1⟩
+  · have h := sec9_primary_root M s 1 (W v) f hf0 hf1 hi hP
+    rw [hπ, map_ofNat, hq, PNat.one_coe, Nat.sub_self] at h
+    exact h
+  · rw [← sec9_scalar_one M s 1 (W v) P f, Ne, scalarParameterValue_eq_iff M s 1 (W v) f
+      hf0 hf1 hP, PNat.one_coe, pow_one, hv]
+    exact sec9_minus_one_ne
+  · rw [(orbitPolynomial_monic M s 1 (W v) f P).2, PNat.one_coe, pow_one]
+    exact sec9_five_card _ hv
 
 end LocalWitness
 

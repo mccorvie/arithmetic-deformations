@@ -495,6 +495,106 @@ theorem rational_boundedChart :
 
 end ChartWitness
 
+section ScalarExpansion
+
+open PowerSeries
+
+-- Keep the same coefficients for analytic germs and formal substitution.
+private def Expands (f : ℂ → ℂ) (P : PowerSeries ℂ) : Prop :=
+  ∀ᶠ z in 𝓝 (0 : ℂ), HasSum (fun n ↦ coeff n P * z ^ n) (f z)
+
+variable {f u : ℂ → ℂ} {P Q : PowerSeries ℂ}
+
+private theorem expands_iff :
+    Expands f P ↔ HasFPowerSeriesAt f (.ofScalars ℂ (fun n ↦ coeff n P)) 0 := by
+  simp only [Expands, hasFPowerSeriesAt_iff, FormalMultilinearSeries.coeff_ofScalars,
+    smul_eq_mul, zero_add, mul_comm]
+
+private theorem exists_expansion (hf : AnalyticAt ℂ f 0) : ∃ P, Expands f P := by
+  obtain ⟨p, hp⟩ := hf
+  refine ⟨mk p.coeff, ?_⟩
+  simpa only [Expands, coeff_mk, smul_eq_mul, zero_add, mul_comm] using
+    hasFPowerSeriesAt_iff.mp hp
+
+private theorem Expands.unique (hf : Expands f P) (hu : Expands u Q)
+    (h : f =ᶠ[𝓝 0] u) : P = Q := by
+  have e := (expands_iff.mp hf).eq_formalMultilinearSeries_of_eventually (expands_iff.mp hu) h
+  ext n
+  simpa only [FormalMultilinearSeries.coeff_ofScalars] using
+    congrArg (fun p : FormalMultilinearSeries ℂ ℂ ℂ ↦ p.coeff n) e
+
+private theorem Expands.constant (hf : Expands f P) : P.constantCoeff = f 0 := by
+  have h : (FormalMultilinearSeries.ofScalars ℂ (fun n ↦ coeff n P)).coeff 0 = f 0 :=
+    (expands_iff.mp hf).coeff_zero 1
+  rwa [FormalMultilinearSeries.coeff_ofScalars, coeff_zero_eq_constantCoeff_apply] at h
+
+private theorem Expands.tail (hf : Expands f P) :
+    Expands (dslope f 0) (mk fun n ↦ coeff (n + 1) P) := by
+  simpa only [Expands, coeff_mk, smul_eq_mul, zero_add, mul_comm,
+    FormalMultilinearSeries.coeff_fslope, FormalMultilinearSeries.coeff_ofScalars] using
+    hasFPowerSeriesAt_iff.mp (expands_iff.mp hf).dslope_fslope
+
+private theorem Expands.mul_add_const (hf : Expands f P) (hu : Expands u Q) (a : ℂ) :
+    Expands (fun z ↦ f z * u z + a) (P * Q + C a) := by
+  filter_upwards [hf, hu] with z hz hw
+  have hm := hasSum_sum_range_mul_of_summable_norm hz.summable.norm hw.summable.norm
+  rw [hz.tsum_eq, hw.tsum_eq] at hm
+  have hc : HasSum (fun n ↦ coeff n (C a) * z ^ n) a := by
+    simpa only [coeff_zero_C, pow_zero, mul_one] using
+      (hasSum_single (f := fun n ↦ coeff n (C a) * z ^ n) 0
+        (fun n hn ↦ by rw [coeff_C, ite_eq_right hn, zero_mul]))
+  convert hm.add hc using 1
+  funext n
+  rw [map_add, add_mul, coeff_mul, Finset.sum_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j ↦ coeff i P * coeff j Q * z ^ n)]
+  congr 1
+  refine Finset.sum_congr rfl fun k hk ↦ ?_
+  have he : z ^ n = z ^ k * z ^ (n - k) := by
+    rw [← pow_add, Nat.add_sub_of_le (Nat.le_of_lt_succ (Finset.mem_range.mp hk))]
+  rw [he]
+  ring
+
+-- Split off the outer constant term. Since P has no constant term, the
+-- coefficient of degree n uses the composed tail only in degrees below n.
+private theorem Expands.subst (hf : Expands f P) (hf0 : f 0 = 0) (hu : Expands u Q)
+    {R : PowerSeries ℂ} (hr : Expands (u ∘ f) R) : R = Q.subst P := by
+  have hP := hf.constant.trans hf0
+  have hs := HasSubst.of_constantCoeff_zero' hP
+  ext n
+  induction n using Nat.strong_induction_on generalizing u Q R with
+  | ind n ih =>
+    obtain ⟨T, ht⟩ := exists_expansion
+      ((expands_iff.mp hu.tail).analyticAt.comp_of_eq
+        (expands_iff.mp hf).analyticAt hf0)
+    have er : R = P * T + C (u 0) := by
+      refine hr.unique (hf.mul_add_const ht (u 0)) (Eventually.of_forall fun z ↦ ?_)
+      simpa only [Function.comp_apply, sub_zero, smul_eq_mul, sub_add_cancel] using
+        (congrArg (· + u 0) (sub_smul_dslope u 0 (f z))).symm
+    have eq : Q.subst P = P * (mk (fun k ↦ coeff (k + 1) Q)).subst P + C (u 0) := by
+      refine (congrArg (fun A : PowerSeries ℂ ↦ A.subst P) (eq_X_mul_shift_add_const Q)).trans ?_
+      rw [subst_add hs, subst_mul hs, subst_X hs, subst_C, hu.constant, PowerSeries.C_apply]
+    rw [er, eq, map_add, map_add, coeff_mul, coeff_mul]
+    congr 1
+    refine Finset.sum_congr rfl fun ij hij ↦ ?_
+    obtain ⟨i, j⟩ := ij
+    have hij' : i + j = n := Finset.mem_antidiagonal.mp hij
+    by_cases hi : i = 0
+    · simp only [hi, coeff_zero_eq_constantCoeff_apply, hP, zero_mul]
+    · exact congrArg (coeff i P * ·) (ih j (by omega) hu.tail ht)
+
+private theorem cancel_log_subst {L : PowerSeries ℂ} (hL : L.constantCoeff = 0)
+    (h1 : coeff 1 L = 1) (hp : P.constantCoeff = 0) (hq : Q.constantCoeff = 0)
+    (he : L.subst P = L.subst Q) : P = Q := by
+  have hu : IsUnit (coeff 1 L) := h1.symm ▸ isUnit_one
+  have hs := HasSubst.of_constantCoeff_zero' hL
+  have ht := HasSubst.of_constantCoeff_zero' hp
+  have hv := HasSubst.of_constantCoeff_zero' hq
+  have h := congrArg (fun A : PowerSeries ℂ ↦ (L.substInvOfIsUnit hu).subst A) he
+  rwa [← subst_comp_subst_apply hs ht, ← subst_comp_subst_apply hs hv,
+    subst_substInvOfIsUnit_left L hL, subst_X ht, subst_X hv] at h
+
+end ScalarExpansion
+
 section IsogenyHelpers
 
 variable {F H : Type*} [Field F] [NumberField F] [Field H] [NumberField H] [Algebra F H]
@@ -564,7 +664,45 @@ theorem isogeny_archLog_germ {C : ℝ} (hC : PrincipalizerBound c C) (τ : H →
       archLog c (τ.comp ((g.sigma 𝔞 : Gal(H/F)) : H →+* H))
           (seriesEval ((isogenySeries c 𝔞).map τ) T) =
         τ ((idealPrincipalizer c 𝔞 : 𝓞 H) : H) * archLog c τ T := by
-  sorry
+  obtain ⟨ρ, hρ⟩ := exists_isInverseRadius c hC
+  have hpos := half_pos ((isInverseRadius_iff c).mp hρ).1
+  let σ := τ.comp ((g.sigma 𝔞 : Gal(H/F)) : H →+* H)
+  let a := τ ((idealPrincipalizer c 𝔞 : 𝓞 H) : H)
+  let u : ℂ → ℂ := fun z ↦ a * archLog c τ z
+  have hu : Expands u (a • archLogSeries c τ) := by
+    filter_upwards [Metric.ball_mem_nhds (0 : ℂ) zero_lt_one] with z hz
+    rw [Metric.mem_ball, dist_zero_right] at hz
+    simpa only [u, PowerSeries.coeff_smul, smul_eq_mul, mul_assoc] using
+      (archLog_eq_tsum_coeff c hC τ hz).mul_left a
+  have hu0 : u 0 = 0 := by simp only [u, archLog_zero', mul_zero]
+  have hua := (expands_iff.mp hu).analyticAt
+  -- Construct the analytic isogeny first, then identify its Taylor series by
+  -- cancelling the twisted logarithm in the formal identity.
+  let f := archExp c ρ σ ∘ u
+  have hf0 : f 0 = 0 := by simp only [f, Function.comp_apply, hu0, archExp_zero' c hρ]
+  obtain ⟨P, hp⟩ := exists_expansion
+    ((archExp_analyticOnNhd' c hρ σ 0 (Metric.mem_ball_self hpos)).comp_of_eq hua hu0)
+  have he : archLog c σ ∘ f =ᶠ[𝓝 0] u := by
+    have ht : Tendsto u (𝓝 0) (𝓝 0) := by
+      simpa only [hu0] using hua.continuousAt.tendsto
+    filter_upwards [ht.eventually (Metric.ball_mem_nhds (0 : ℂ) hpos)] with z hz
+    rw [dist_zero_right] at hz
+    exact (archExp_spec' c hρ σ hz).2
+  have hl : Expands (archLog c σ) (archLogSeries c σ) := by
+    filter_upwards [Metric.ball_mem_nhds (0 : ℂ) zero_lt_one] with z hz
+    exact archLog_eq_tsum_coeff c hC σ (by simpa only [Metric.mem_ball, dist_zero_right] using hz)
+  have hr : Expands (archLog c σ ∘ f) (a • archLogSeries c τ) :=
+    expands_iff.mpr ((expands_iff.mp hu).congr he.symm)
+  have hP : P = (isogenySeries c 𝔞).map τ := by
+    refine cancel_log_subst (hl.constant.trans (archLog_zero' c σ)) ?_
+      (hp.constant.trans hf0) ?_ ((hp.subst hf0 hl hr).symm.trans (isogeny_archLogSeries c τ 𝔞).symm)
+    · rw [archLogSeries, PowerSeries.coeff_map, idealLog_linear, map_one]
+    · rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_map,
+        PowerSeries.coeff_zero_eq_constantCoeff_apply, sec11b_isogeny_constantCoeff, map_zero]
+  rw [← hP]
+  filter_upwards [hp, he] with z hz hez
+  rw [seriesEval, hz.tsum_eq]
+  exact hez
 
 end Isogeny
 

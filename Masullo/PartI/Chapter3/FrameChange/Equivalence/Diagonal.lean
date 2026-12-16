@@ -105,7 +105,8 @@ private theorem sec9h_closed {B : Type} [CommRing B] [IsNoetherianRing B]
   rw [Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson I)] at hm
   exact (Submodule.Quotient.mk_eq_zero J).mp hm
 
-private theorem sec9h_frob_complete [IsNoetherianRing A] (E : EtaleFrame d A)
+/-- Frobenius on the completed chart with the prescribed toric coordinates. -/
+public theorem sec9h_frob_complete [IsNoetherianRing A] (E : EtaleFrame d A)
     (p : ℕ) [Fact p.Prime] :
     let I := phIdeal(p, A)
     let B := AdicCompletion I A
@@ -158,7 +159,8 @@ section Test
 
 variable {d p : ℕ} {A B : Type} [CommRing A] [CommRing B] [Algebra S A]
 
-private theorem sec9h_chart_noetherian (E : EtaleFrame d A) : IsNoetherianRing A := by
+/-- An étale polynomial chart over the deformation line is noetherian. -/
+public theorem sec9h_chart_noetherian (E : EtaleFrame d A) : IsNoetherianRing A := by
   let : Algebra P[d] A := E.g.toRingHom.toAlgebra
   have : Algebra.Etale P[d] A := E.etale
   exact Algebra.FiniteType.isNoetherianRing P[d] A
@@ -250,7 +252,7 @@ private theorem sec9h_to_lattice (p m : ℕ) :
   exact RingHom.ext (AlgHom.congr_fun heq)
 
 /-- The two regular elements on the completed chart. -/
-private theorem sec9h_test_regular (E : EtaleFrame d A) (p : ℕ) [Fact p.Prime] :
+public theorem sec9h_test_regular (E : EtaleFrame d A) (p : ℕ) [Fact p.Prime] :
     let B := AdicCompletion (phIdeal(p, A)) A
     IsRegular (p : B) ∧
       IsRegular (QCrys.qInteger (algebraMap A B (algebraMap S A Polynomial.X)) p) := by
@@ -422,7 +424,8 @@ private theorem sec9h_test_jacobson (T : PDTest p) : T.J ≤ Ring.jacobson T.B :
   exact hr ⟨p, IsAdicComplete.le_jacobson I hpow⟩
 
 open Algebra.FormallyUnramified in
-private theorem sec9h_etale_ext {P A B : Type} [CommRing P] [CommRing A] [CommRing B]
+/-- Étale points agreeing over the parameter algebra and modulo the Jacobson radical coincide. -/
+public theorem sec9h_etale_ext {P A B : Type} [CommRing P] [CommRing A] [CommRing B]
     (e : P →+* A) (he : e.Etale) (a b : A →+* B) (hab : a.comp e = b.comp e)
     (hJ : ∀ x, a x - b x ∈ Ring.jacobson B) : a = b := by
   let : Algebra P A := e.toAlgebra

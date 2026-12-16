@@ -152,7 +152,7 @@ const ST = {
   none:   {label:'No Lean counterpart', short:'Not formalized', color:'var(--none)'},
 };
 const ORDER = ['done','partial','open','none'];
-const DST = {'No gap found':['c','gap-free'], 'Open here':['o','open here'], 'Depends on a gap':['d','depends on a gap'], 'Literature assumption':['l','literature assumption']};
+const DST = {'No gap found':['c','gap-free'], 'Open here':['o','open here'], 'Depends on a gap':['d','depends on a gap'], 'Literature assumption':['l','literature assumption'], 'Uses literature assumption':['l','uses literature assumption']};
 const BR = D.git.branch && D.git.branch !== 'HEAD' ? D.git.branch : 'main';
 const gh = (path, l1, l2) => `${D.repo}/blob/${BR}/${path}` + (l1 ? `#L${l1}` + (l2 && l2 !== l1 ? `-L${l2}` : '') : '');
 const PARTS = {I:'Part I · Global q-crystalline cohomology', II:'Part II · Global prismatic cohomology', III:'Part III · Global Lubin–Tate structures', IV:'Part IV · Arithmetic crystals', A:'Appendices', B:'Appendices'};
@@ -196,6 +196,7 @@ $('#maplegend').innerHTML = ORDER.map(k=>`<span><span class="sw" style="backgrou
 const L = D.lean, LT = L.totals, K = L.kinds, DS = D.decl_status;
 $('#cards').innerHTML = [
   ['Book results', fmt(S.results), `${S.items} items in total, incl. ${fmt(S.nonresult_kinds.Definition||0)} definitions`],
+  ['Examples &amp; definitions in Lean', fmt(S.nonresult_linked), `of ${fmt(S.items - S.results)} definitions, examples and remarks`],
   ['With earlier-paper link', fmt(S.with_earlier), `${pct(S.with_earlier,S.results)}% of results map to ADI–ADIV`],
   ['Audited statements ★', S.audited, 'kernel + axiom checked targets'],
   ['Lean lines', fmt(LT.lines), `${fmt(LT.code)} code lines in ${fmt(LT.files)} files`],
@@ -397,7 +398,7 @@ $('#leancards').innerHTML = [
   ['theorem / lemma', fmt(K.theorem), 'declarations'],
   ['def / abbrev', fmt((K.def||0)+(K.abbrev||0)), `${fmt((K.structure||0)+(K.class||0)+(K.inductive||0))} structures/classes/inductives · ${fmt(K.instance)} instances`],
   ['sorry', fmt(LT.sorry), `${L.sorry_files.length} files · ${fmt(K.standard_result||0)} literature axiom(s)`],
-  ['Linked to the book', fmt(D.n_cited_decls), `${fmt(DS['No gap found'])} gap-free · ${fmt(DS['Open here'])} open · ${fmt(DS['Depends on a gap'])} depend on a gap · ${fmt(DS['Literature assumption']||0)} literature`],
+  ['Linked to the book', fmt(D.n_cited_decls), `${fmt(DS['No gap found'])} gap-free · ${fmt(DS['Open here'])} open · ${fmt(DS['Depends on a gap'])} depend on a gap · ${fmt((DS['Literature assumption']||0)+(DS['Uses literature assumption']||0))} literature`],
 ].map(c => `<div class="card"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><div class="s">${c[2]}</div></div>`).join('');
 const maxLines = Math.max(...Object.values(L.areas).map(a => a.lines));
 $('#areatable').innerHTML = `<tr><th>Area</th><th class="n">Files</th><th class="n">Lines</th><th style="width:26%"></th><th class="n">Theorems</th><th class="n">Defs</th><th class="n">sorry</th></tr>` +

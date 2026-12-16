@@ -24,10 +24,75 @@ open scoped nonZeroDivisors
 
 variable {F H : Type*} [Field F] [NumberField F] [Field H] [baseNumberField : NumberField H] [Algebra F H]
 
+section
+
+open TauCeti.ClassFieldTheory
+
+/-- In universe zero we can compare directly with the ray class field of modulus one. -/
+private theorem hilbert_bound_small {K E : Type} [Field K] [NumberField K]
+    [Field E] [NumberField E] [Algebra K E] [IsAbelianGalois K E]
+    (hu : ∀ w : HeightOneSpectrum (𝓞 E), Algebra.IsUnramifiedAt (𝓞 K) w.asIdeal)
+    (hi : IsUnramifiedAtInfinitePlaces K E) :
+    Module.finrank K E ≤ classNumber K ∧
+      (Module.finrank K E = classNumber K → ∀ I : Ideal (𝓞 K),
+        (I.map (algebraMap (𝓞 K) (𝓞 E))).IsPrincipal) := by
+  let i : E →ₐ[K] SeparableClosure K := IsSepClosed.lift
+  have hle := (fieldRange_le_hilbertClassField_iff i).mpr ⟨hu, hi⟩
+  constructor
+  · rw [i.equivFieldRange.toLinearEquiv.finrank_eq, ← finrank_hilbertClassField]
+    exact IntermediateField.finrank_le_of_le_right hle
+  · intro hd
+    have heq := fieldRange_eq_hilbertClassField_of_unramified_of_finrank_eq_classNumber i hu hi hd
+    exact isPrincipal_map_of_algHom_hilbertClassField
+      ((IntermediateField.equivOfEq heq.symm).trans i.equivFieldRange.symm).toAlgHom
+
+/-- Transport both the degree bound and the equality case along a square of field
+isomorphisms. This keeps the number fields in the manuscript universe-polymorphic. -/
+private theorem hilbert_bound [IsAbelianGalois F H]
+    (hu : ∀ w : HeightOneSpectrum (𝓞 H), Algebra.IsUnramifiedAt (𝓞 F) w.asIdeal)
+    (hi : IsUnramifiedAtInfinitePlaces F H) :
+    Module.finrank F H ≤ classNumber F ∧
+      (Module.finrank F H = classNumber F → ∀ I : Ideal (𝓞 F),
+        (I.map (algebraMap (𝓞 F) (𝓞 H))).IsPrincipal) := by
+  have : Small.{0} F := Module.Finite.small ℚ F
+  have : Small.{0} H := Module.Finite.small ℚ H
+  let K := Shrink.{0} F
+  let E := Shrink.{0} H
+  let f : F ≃+* K := (Shrink.ringEquiv F).symm
+  let e : H ≃+* E := (Shrink.ringEquiv H).symm
+  let : NumberField K := NumberField.of_ringEquiv F K f
+  let : NumberField E := NumberField.of_ringEquiv H E e
+  let : Algebra K E := (e.toRingHom.comp ((algebraMap F H).comp f.symm.toRingHom)).toAlgebra
+  have hc : (algebraMap K E).comp f.toRingHom = e.toRingHom.comp (algebraMap F H) :=
+    RingHom.ext fun x ↦ congrArg (fun y ↦ e (algebraMap F H y)) (f.symm_apply_apply x)
+  let : IsAbelianGalois K E := IsAbelianGalois.of_equiv_equiv f e hc
+  have hb := hilbert_bound_small
+    ((RingEquiv.forall_heightOneSpectrum_ringOfIntegers_isUnramifiedAt_iff f e hc).mp hu)
+    (IsUnramifiedAtInfinitePlaces.of_equiv_equiv f e hc)
+  have hn : classNumber F = classNumber K :=
+    Fintype.card_congr (ClassGroup.mulEquiv (RingOfIntegers.mapRingEquiv f)).toEquiv
+  rw [Algebra.finrank_eq_of_equiv_equiv f e hc, hn]
+  refine ⟨hb.1, fun hd I ↦ ?_⟩
+  let t := RingOfIntegers.mapRingEquiv e
+  have hp := hb.2 hd (I.map (RingOfIntegers.mapRingEquiv f : 𝓞 F →+* 𝓞 K))
+  rw [Ideal.map_map, RingEquiv.algebraMap_comp_mapRingEquiv f e
+    (fun x ↦ (RingHom.congr_fun hc x).symm), ← Ideal.map_map, Ideal.map_comap_of_equiv] at hp
+  exact Ideal.IsPrincipal.of_comap t.symm t.symm.surjective _
+
+private theorem ground_degree (g : Ground F H) : Module.finrank F H = classNumber F := by
+  let := g.abelian
+  rw [← IsGalois.card_aut_eq_finrank, ← Nat.card_congr g.artin.toEquiv,
+    classNumber, Nat.card_eq_fintype_card]
+
+end
+
 /-- Paper: Complete §III.1.3.1. Each extended finite prime is principal in the ordinary
 Hilbert field. The generator here is chosen for a single ideal. -/
 theorem Ground.prime_principalizes (g : Ground F H) (v : HeightOneSpectrum (𝓞 F)) :
-    ∃ b : 𝓞 H, Ideal.span {b} = v.asIdeal.map (algebraMap (𝓞 F) (𝓞 H)) := by sorry
+    ∃ b : 𝓞 H, Ideal.span {b} = v.asIdeal.map (algebraMap (𝓞 F) (𝓞 H)) := by
+  let := g.abelian
+  have := (hilbert_bound g.unramified g.infinitePlaces).2 (ground_degree g) v.asIdeal
+  exact ⟨_, Ideal.span_singleton_generator _⟩
 
 section
 
@@ -679,11 +744,71 @@ theorem secondHilbert_isGalois {L : Type*} [Field L] [NumberField L] [Algebra H 
   let : IsGalois F M := .mk
   exact ground_galois_of_ambient (M := M) h
 
+section
+
+open IntermediateField
+
+private theorem commutator_fixed_abelian [IsGalois F H] :
+    IsAbelianGalois F (fixedField (commutator (Gal(H/F)))) := by
+  let e : Group.Abelianization (Gal(H/F)) ≃* Gal(fixedField (commutator (Gal(H/F)))/F) :=
+    IsGalois.normalAutEquivQuotient _
+  have : IsMulCommutative (Gal(fixedField (commutator (Gal(H/F)))/F)) :=
+    .of_comm fun x y ↦ e.symm.injective (by rw [map_mul, map_mul, mul_comm])
+  exact {}
+
+private theorem unramified_subfield (E : Type*) [Field E] [NumberField E]
+    [Algebra F E] [Algebra E H] [IsScalarTower F E H]
+    (hu : ∀ w : HeightOneSpectrum (𝓞 H), Algebra.IsUnramifiedAt (𝓞 F) w.asIdeal)
+    (v : HeightOneSpectrum (𝓞 E)) : Algebra.IsUnramifiedAt (𝓞 F) v.asIdeal := by
+  obtain ⟨Q, _, _⟩ := (inferInstance : Nonempty (v.asIdeal.primesOver (𝓞 H)))
+  have : Algebra.IsUnramifiedAt (𝓞 F) Q :=
+    hu ⟨Q, inferInstance, Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot Q⟩
+  exact Algebra.IsUnramifiedAt.of_liesOver (𝓞 F) v.asIdeal Q
+
+variable {L : Type*} [Field L] [NumberField L] [Algebra H L] [Algebra F L] [IsScalarTower F H L]
+
+private theorem second_unramified (g : Ground F H) (h : Ground H L)
+    (w : HeightOneSpectrum (𝓞 L)) : Algebra.IsUnramifiedAt (𝓞 F) w.asIdeal := by
+  have := g.unramified (w.under (𝓞 H))
+  have := h.unramified w
+  exact Algebra.IsUnramifiedAt.comp (w.under (𝓞 H)).asIdeal w.asIdeal
+
+/-- In an everywhere-unramified Galois overfield, the commutator fixes exactly
+the given Hilbert field. The degree bound rules out a larger fixed field. -/
+private theorem ground_kernel [IsGalois F L] [IsUnramifiedAtInfinitePlaces F L]
+    (g : Ground F H) (hu : ∀ w : HeightOneSpectrum (𝓞 L),
+      Algebra.IsUnramifiedAt (𝓞 F) w.asIdeal) [Normal F H] :
+    (AlgEquiv.restrictNormalHom (F := F) (K₁ := L) H).ker = commutator (Gal(L/F)) := by
+  let := g.abelian
+  let E := IntermediateField.fixedField (commutator (Gal(L/F)))
+  let i := IsScalarTower.toAlgHom F H L
+  let : IsAbelianGalois F E := commutator_fixed_abelian
+  have hle : i.fieldRange ≤ E := by
+    rw [IntermediateField.le_fixedField_iff_le_fixingSubgroup,
+      ← AlgEquiv.ker_restrictNormalHom]
+    exact Group.Abelianization.commutator_le_ker _
+  have hdeg := (hilbert_bound (unramified_subfield E hu)
+    (IsUnramifiedAtInfinitePlaces.bot F E L)).1
+  have heq : i.fieldRange = E := IntermediateField.eq_of_le_of_finrank_le hle
+    (by rw [← i.equivFieldRange.toLinearEquiv.finrank_eq, ground_degree g]; exact hdeg)
+  rw [AlgEquiv.ker_restrictNormalHom]
+  exact (congrArg IntermediateField.fixingSubgroup heq).trans
+    (IntermediateField.fixingSubgroup_fixedField _)
+
+end
+
 /-- Paper: Complete Lemma III.1.3.1.5, p. 240. Restriction of scalars embeds the abelian upper Galois
 group as the commutator subgroup of the full group. -/
 theorem secondHilbert_commutator {L : Type*} [Field L] [NumberField L] [Algebra H L] [Algebra F L]
     [IsScalarTower F H L] (g : Ground F H) (h : Ground H L) :
-    (AlgEquiv.restrictScalarsHom F : Gal(L/H) →* Gal(L/F)).range = commutator (Gal(L/F)) := by sorry
+    (AlgEquiv.restrictScalarsHom F : Gal(L/H) →* Gal(L/F)).range = commutator (Gal(L/F)) := by
+  let := g.abelian
+  let := secondHilbert_isGalois g h
+  let := g.infinitePlaces
+  let := h.infinitePlaces
+  let := IsUnramifiedAtInfinitePlaces.trans F H L
+  rw [AlgEquiv.range_restrictScalarsHom_eq_ker_restrictNormalHom]
+  exact ground_kernel g (second_unramified g h)
 
 /-- Paper: Complete Lemmas III.1.3.1.5 and III.1.3.2.2, pp. 240, 247. Transfer along an injective homomorphism, transported
 from its image and factored through the abelianization of the source of transfer. -/
@@ -691,6 +816,258 @@ from its image and factored through the abelianization of the source of transfer
     (inc : V →* P) (hinj : Function.Injective inc) : Group.Abelianization P →* Group.Abelianization V :=
   Group.Abelianization.lift (MonoidHom.transfer
     (Group.Abelianization.of.comp (MonoidHom.ofInjective hinj).symm.toMonoidHom))
+
+section
+
+open IntermediateField
+
+private theorem compositum_infinite {Ω : Type*} [Field Ω] [Algebra F Ω]
+    [Algebra.IsAlgebraic F Ω] (A B : IntermediateField F Ω)
+    [IsUnramifiedAtInfinitePlaces F A] [IsUnramifiedAtInfinitePlaces F B] :
+    IsUnramifiedAtInfinitePlaces F ↥(A ⊔ B) := by
+  rw [sup_eq_iSup]
+  have : ∀ b : Bool, IsUnramifiedAtInfinitePlaces F ↥(cond b A B) := by
+    intro b
+    cases b <;> assumption
+  exact IsUnramifiedAtInfinitePlaces.iSup _
+
+private theorem unramified_in (hu : ∀ w : HeightOneSpectrum (𝓞 H),
+    Algebra.IsUnramifiedAt (𝓞 F) w.asIdeal) (v : HeightOneSpectrum (𝓞 F)) :
+    Algebra.IsUnramifiedIn (𝓞 H) v.asIdeal :=
+  fun Q hQ _ ↦ hu ⟨Q, hQ, Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot Q⟩
+
+variable {K L Ω : Type*} [Field K] [NumberField K] [Field L] [NumberField L] [Field Ω]
+  [Algebra K H] [Algebra K L] [Algebra H L] [IsScalarTower K H L] [Algebra K Ω]
+
+/-- On the compositum, automorphisms over H restrict to commuting automorphisms
+on each factor, since the first restriction fixes H and the second field is abelian over K. -/
+private theorem compositum_abelian (A B : IntermediateField K Ω)
+    [Algebra H A] [IsScalarTower K H A] [IsGalois K A] [IsAbelianGalois H A]
+    [IsAbelianGalois K B] [IsAbelianGalois K H]
+    [Algebra H ↥(A ⊔ B)] [IsScalarTower K H ↥(A ⊔ B)]
+    (hc : ∀ x : H, inclusion (le_sup_left : A ≤ A ⊔ B) (algebraMap H A x) =
+      algebraMap H ↥(A ⊔ B) x) : IsAbelianGalois H ↥(A ⊔ B) := by
+  let E := A ⊔ B
+  let : Algebra A E := (inclusion le_sup_left).toAlgebra
+  let : IsScalarTower K A E := .of_algebraMap_eq fun _ ↦ rfl
+  let : IsGalois K E := .mk
+  let := IsGalois.tower_top_of_isGalois K H E
+  let r := restrictNormalHomSupProd A B
+  let j : Gal(E/H) →* Gal(E/K) := AlgEquiv.restrictScalarsHom K
+  have ha (σ : Gal(E/H)) : (r (j σ)).1 ∈
+      (AlgEquiv.restrictScalarsHom K : Gal(A/H) →* Gal(A/K)).range := by
+    rw [AlgEquiv.range_restrictScalarsHom_eq_ker_restrictNormalHom, MonoidHom.mem_ker]
+    apply (AlgEquiv.restrictNormal_eq_one_iff_algebraMap K H A _).mpr
+    intro x
+    apply (algebraMap A E).injective
+    have hx : algebraMap A E (algebraMap H A x) = algebraMap H E x := hc x
+    exact ((j σ).restrictNormal_commutes A _).trans
+      (by rw [hx]; exact σ.commutes x)
+  have : IsMulCommutative (Gal(E/H)) := .of_comm fun σ τ ↦ by
+    apply AlgEquiv.restrictScalarsHom_injective K
+    apply restrictNormalHomSupProd_injective A B
+    rw [map_mul, map_mul, map_mul, map_mul]
+    apply Prod.ext
+    · obtain ⟨s, hs⟩ := ha σ
+      obtain ⟨t, ht⟩ := ha τ
+      change (r (j σ)).1 * (r (j τ)).1 = (r (j τ)).1 * (r (j σ)).1
+      rw [← hs, ← ht, ← map_mul, ← map_mul, mul_comm' s t]
+    · exact mul_comm' _ _
+  exact {}
+
+/-- The Hilbert field of K embeds into L. Its compositum with L is still
+everywhere unramified and abelian over H, so the degree bound forces equality. -/
+private theorem hilbert_embedding [IsAbelianGalois K H] [IsGalois K L]
+    [Algebra.IsAlgebraic K Ω] [IsUnramifiedAtInfinitePlaces K L]
+    (h : Ground H L) (i : L →ₐ[K] Ω) (B : IntermediateField K Ω) [NumberField B]
+    (b : Ground K B) (hu : ∀ w : HeightOneSpectrum (𝓞 L),
+      Algebra.IsUnramifiedAt (𝓞 K) w.asIdeal) : Nonempty (B →ₐ[K] L) := by
+  let A := i.fieldRange
+  let E := A ⊔ B
+  let := b.abelian
+  let := b.infinitePlaces
+  let := h.abelian
+  let := i.isUnramifiedAtInfinitePlaces_fieldRange
+  let : FiniteDimensional K A := i.equivFieldRange.toLinearEquiv.finiteDimensional
+  let : NumberField E := NumberField.of_module_finite K E
+  let : IsGalois K A := IsGalois.of_algEquiv i.equivFieldRange
+  let : Algebra H A := (i.equivFieldRange.toRingHom.comp (algebraMap H L)).toAlgebra
+  let : IsScalarTower K H A := .of_algebraMap_eq fun x ↦ by
+    rw [← i.equivFieldRange.commutes, IsScalarTower.algebraMap_apply K H L]; rfl
+  let : IsAbelianGalois H A := IsAbelianGalois.of_equiv_equiv (RingEquiv.refl H)
+    i.equivFieldRange.toRingEquiv rfl
+  let : Algebra H E :=
+    ((inclusion (le_sup_left : A ≤ E)).toRingHom.comp (algebraMap H A)).toAlgebra
+  let : IsScalarTower K H E := .of_algebraMap_eq fun x ↦ by
+    exact congrArg (inclusion (le_sup_left : A ≤ E))
+      (IsScalarTower.algebraMap_apply K H A x)
+  let : IsAbelianGalois H E := compositum_abelian A B (fun _ ↦ rfl)
+  let : IsUnramifiedAtInfinitePlaces K E := compositum_infinite A B
+  have he (w : HeightOneSpectrum (𝓞 E)) : Algebra.IsUnramifiedAt (𝓞 H) w.asIdeal := by
+    let v := w.under (𝓞 K)
+    have ha := ((RingOfIntegers.mapAlgEquiv i.equivFieldRange).isUnramifiedIn_iff
+      v.asIdeal).mp (unramified_in hu v)
+    have hur := (isUnramifiedIn_sup_iff A B v.asIdeal).mpr ⟨ha, unramified_in b.unramified v⟩
+    have := hur w.asIdeal w.isPrime ⟨rfl⟩
+    exact Algebra.IsUnramifiedAt.of_restrictScalars (𝓞 K) _
+  have hd := (hilbert_bound he (IsUnramifiedAtInfinitePlaces.top K H E)).1
+  have hle : E ≤ A := (eq_of_le_of_finrank_le (le_sup_left : A ≤ E) (by
+    rw [← i.equivFieldRange.toLinearEquiv.finrank_eq, ← Module.finrank_mul_finrank K H E,
+      ← Module.finrank_mul_finrank K H L, ground_degree h]
+    exact Nat.mul_le_mul_left _ hd)).ge
+  exact ⟨i.equivFieldRange.symm.toAlgHom.comp (inclusion (le_sup_right.trans hle))⟩
+
+end
+
+section
+
+open Group.Abelianization
+
+/-- The arithmetic Frobenius condition for an Artin map into the abelianization. -/
+private def OnFrobenius {K L : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
+    [Algebra K L] (a : ClassGroup (𝓞 K) →* Group.Abelianization Gal(L/K)) : Prop :=
+  ∀ (v : HeightOneSpectrum (𝓞 K)) (w : HeightOneSpectrum (𝓞 L)), w.asIdeal.LiesOver v.asIdeal →
+    ∀ σ : Gal(L/K), IsArithFrobAt (𝓞 K) σ w.asIdeal → a (ClassGroup.mk0 (primeIdeal v)) = of σ
+
+variable {L : Type*} [Field L] [NumberField L] [Algebra F L] [Algebra H L] [IsScalarTower F H L]
+
+private theorem artin_of_ground [IsGalois F L] [IsUnramifiedAtInfinitePlaces F L]
+    (g : Ground F H) (hu : ∀ w : HeightOneSpectrum (𝓞 L),
+      Algebra.IsUnramifiedAt (𝓞 F) w.asIdeal) :
+    ∃ a : ClassGroup (𝓞 F) ≃* Group.Abelianization Gal(L/F), OnFrobenius a.toMonoidHom ∧
+      ∀ (σ : Gal(L/F)) (τ : Gal(H/F)), (∀ x : H, σ (algebraMap H L x) = algebraMap H L (τ x)) →
+        a (g.artin.symm τ) = of σ := by
+  let := g.abelian
+  let e : Group.Abelianization Gal(L/F) ≃* Gal(H/F) :=
+    QuotientGroup.liftEquiv _ (AlgEquiv.restrictNormalHom_surjective L)
+      (ground_kernel g hu).symm
+  have he (σ : Gal(L/F)) : e (of σ) = σ.restrictNormal H := rfl
+  refine ⟨g.artin.trans e.symm, ?_, ?_⟩
+  · intro v w hw σ hσ
+    have hv : w.under (𝓞 F) = v := HeightOneSpectrum.ext_iff.mpr hw.over.symm
+    have ht := restriction_artin_frob g w σ hσ
+    rw [hv] at ht
+    exact e.symm_apply_eq.mpr ((g.artin.symm_apply_eq.mp ht).symm.trans (he σ).symm)
+  · intro σ τ hτ
+    rw [MulEquiv.trans_apply, MulEquiv.apply_symm_apply, e.symm_apply_eq, he]
+    exact AlgEquiv.ext fun x ↦ (algebraMap H L).injective
+      ((hτ x).symm.trans (σ.restrictNormal_commutes H x).symm)
+
+private theorem extended_prime_class (hu : ∀ w : HeightOneSpectrum (𝓞 H),
+    Algebra.IsUnramifiedAt (𝓞 F) w.asIdeal) (v : HeightOneSpectrum (𝓞 F)) :
+    ClassGroup.extendedHom (𝓞 F) (𝓞 H) (ClassGroup.mk0 (primeIdeal v)) =
+      ∏ P : v.asIdeal.primesOver (𝓞 H), ClassGroup.mk0
+        (primeIdeal ((HeightOneSpectrum.liesOverEquivPrimesOver (𝓞 H) v).symm P).val) := by
+  rw [ClassGroup.extendedHom_mk0, ← map_prod]
+  apply congrArg ClassGroup.mk0
+  apply Subtype.ext
+  simp only [Submonoid.coe_finsetProd, primeIdeal,
+    HeightOneSpectrum.liesOverEquivPrimesOver_symm_apply]
+  rw [Ideal.map_algebraMap_eq_finsetProd_pow v.ne_bot, ← Finset.prod_set_coe]
+  refine Finset.prod_congr rfl fun P _ ↦ ?_
+  have := P.property.1
+  have := unramified_in hu v P.val P.property.1 P.property.2
+  rw [Ideal.ramificationIdx_eq_one, pow_one]
+
+open MulAction
+open scoped Pointwise
+
+variable [IsGalois F L] [IsGalois H L]
+
+/- The next two proofs adapt the orbit calculation from TauCeti's
+   NumberTheory/ClassFieldTheory/Global/LocalArtin/Transfer.lean
+   (© 2026 The Tau Ceti contributors, Apache 2.0) to ordinary ideal classes. -/
+
+/-- The period of a Frobenius orbit is the residue degree since the ramification
+index is one. The transfer factor is therefore the relative Frobenius. -/
+private theorem cycle_frobenius (hu : ∀ w : HeightOneSpectrum (𝓞 L),
+    Algebra.IsUnramifiedAt (𝓞 F) w.asIdeal) (v : HeightOneSpectrum (𝓞 F))
+    (Q : Ideal (𝓞 L)) [Q.IsMaximal] [Q.LiesOver v.asIdeal]
+    {σ : Gal(L/F)} (hσ : IsArithFrobAt (𝓞 F) σ Q)
+    (c : Gal(L/F) ⧸ (AlgEquiv.restrictScalarsHom F : Gal(L/H) →* Gal(L/F)).range) :
+    IsArithFrobAt (𝓞 H)
+      ((MonoidHom.ofInjective (AlgEquiv.restrictScalarsHom_injective F (S := H) (A := L))).symm
+        ⟨c.out⁻¹ * σ ^ Function.minimalPeriod (σ • ·) c * c.out,
+          QuotientGroup.out_conj_pow_minimalPeriod_mem _ σ c⟩) (c.out⁻¹ • Q) := by
+  let U := (AlgEquiv.restrictScalarsHom F : Gal(L/H) →* Gal(L/F)).range
+  have hU : IsGaloisGroup U (𝓞 H) (𝓞 L) :=
+    IsGaloisGroup.of_isIntegralClosure_range_restrictScalarsHom F H L (𝓞 H) (𝓞 L)
+  have := hU.commutes
+  have hq := unramified_in hu v Q inferInstance inferInstance
+  have hp := unramified_in hu v (c.out⁻¹ • Q) inferInstance inferInstance
+  have : Algebra.IsUnramifiedAt (𝓞 F) ((c.out⁻¹ • Q).under (𝓞 H)) :=
+    .of_liesOver (𝓞 F) _ (c.out⁻¹ • Q)
+  have hz := Ideal.zpowers_eq_stabilizer_of_isArithFrobAt Q hσ
+  have hd := Ideal.card_orbit_stabilizer_coset v.asIdeal Q U (𝓞 H) c
+  have he : (Ideal.primesOverOfCoset v.asIdeal Q U (𝓞 H) c).val =
+      (c.out⁻¹ • Q).under (𝓞 H) := by
+    conv_lhs => rw [← QuotientGroup.out_eq' c]
+    exact Ideal.coe_primesOverOfCoset_mk v.asIdeal Q U (𝓞 H) c.out
+  rw [he, Ideal.ramificationIdx_eq_one, one_mul] at hd
+  have ho : (orbit (Subgroup.zpowers σ) c : Set (Gal(L/F) ⧸ U)) =
+      orbit (stabilizer Gal(L/F) Q) c := by
+    ext y
+    simp only [mem_orbit_iff, Subtype.exists, Subgroup.mk_smul, hz]
+  have hc : IsArithFrobAt (𝓞 F) (c.out⁻¹ * σ * c.out) (c.out⁻¹ • Q) := by
+    simpa only [mul_assoc, inv_inv] using hσ.conj c.out⁻¹
+  rw [NumberField.isArithFrobAt_iff_restrictScalars_eq_pow_inertiaDeg hc,
+    ← AlgEquiv.restrictScalarsHom_apply,
+    MonoidHom.apply_ofInjective_symm (AlgEquiv.restrictScalarsHom_injective F (S := H) (A := L)),
+    ← hd, ← ho, natCard_orbit_zpowers]
+  simpa only [MulAut.conj_apply, inv_inv, mul_assoc] using
+    (map_pow (MulAut.conj c.out⁻¹) σ (Function.minimalPeriod (σ • ·) c))
+
+private theorem transfer_prime (hu : ∀ w : HeightOneSpectrum (𝓞 L),
+    Algebra.IsUnramifiedAt (𝓞 F) w.asIdeal)
+    {a : ClassGroup (𝓞 F) →* Group.Abelianization Gal(L/F)}
+    {b : ClassGroup (𝓞 H) →* Group.Abelianization Gal(L/H)}
+    (ha : OnFrobenius a) (hb : OnFrobenius b) (v : HeightOneSpectrum (𝓞 F)) :
+    b (ClassGroup.extendedHom (𝓞 F) (𝓞 H) (ClassGroup.mk0 (primeIdeal v))) =
+      transferAlong (AlgEquiv.restrictScalarsHom F) (AlgEquiv.restrictScalarsHom_injective F)
+        (a (ClassGroup.mk0 (primeIdeal v))) := by
+  classical
+  obtain ⟨Q, hm, hv⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) v.asIdeal
+  have hn := Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot Q
+  obtain ⟨σ, hσ⟩ := NumberField.exists_isArithFrobAt F Q hn
+  have := unramified_in hu v Q inferInstance hv
+  let U := (AlgEquiv.restrictScalarsHom F : Gal(L/H) →* Gal(L/F)).range
+  have hU : IsGaloisGroup U (𝓞 H) (𝓞 L) :=
+    IsGaloisGroup.of_isIntegralClosure_range_restrictScalarsHom F H L (𝓞 H) (𝓞 L)
+  have := hU.commutes
+  have hz := Ideal.zpowers_eq_stabilizer_of_isArithFrobAt Q hσ
+  let d : _root_.Quotient (orbitRel (Subgroup.zpowers σ) (Gal(L/F) ⧸ U)) ≃
+      orbitRel.Quotient (stabilizer Gal(L/F) Q) (Gal(L/F) ⧸ U) :=
+    Quotient.congr (Equiv.refl _) fun _ _ ↦ by rw [Equiv.refl_apply, Equiv.refl_apply, hz]
+  let e := d.trans (Ideal.orbitQuotientEquivPrimesOver v.asIdeal Q U (𝓞 H))
+  have hh := unramified_subfield H hu
+  rw [extended_prime_class hh, map_prod, ← Equiv.prod_comp e, ha v ⟨Q, hm.isPrime, hn⟩ hv σ hσ,
+    transferAlong, lift_apply_of, MonoidHom.transfer_eq_prod_quotient_orbitRel_zpowers_quot]
+  refine Finset.prod_congr rfl fun q _ ↦ ?_
+  let P := q.out.out⁻¹ • Q
+  have hq : d q = _root_.Quotient.mk'' (q.out.out : Gal(L/F) ⧸ U) := by
+    conv_lhs => rw [← Quotient.out_eq q, ← QuotientGroup.out_eq' q.out]
+    rw [Quotient.congr_mk, Equiv.refl_apply, ← Quotient.mk''_eq_mk]
+  have he : (e q).val = P.under (𝓞 H) := by
+    rw [Equiv.trans_apply, hq, Ideal.orbitQuotientEquivPrimesOver_mk,
+      Ideal.coe_primesOverOfCoset_mk]
+  exact hb _ ⟨P, inferInstance, Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot P⟩
+    ⟨(HeightOneSpectrum.liesOverEquivPrimesOver_symm_apply (𝓞 H) v (e q)).trans he⟩ _
+    (cycle_frobenius hu v Q hσ q.out)
+
+private theorem transfer_classes (hu : ∀ w : HeightOneSpectrum (𝓞 L),
+    Algebra.IsUnramifiedAt (𝓞 F) w.asIdeal)
+    {a : ClassGroup (𝓞 F) →* Group.Abelianization Gal(L/F)}
+    {b : ClassGroup (𝓞 H) →* Group.Abelianization Gal(L/H)}
+    (ha : OnFrobenius a) (hb : OnFrobenius b) (x : ClassGroup (𝓞 F)) :
+    b (ClassGroup.extendedHom (𝓞 F) (𝓞 H) x) =
+      transferAlong (AlgEquiv.restrictScalarsHom F) (AlgEquiv.restrictScalarsHom_injective F)
+        (a x) := by
+  obtain ⟨I, rfl⟩ := ClassGroup.mk0_surjective x
+  obtain ⟨m, rfl⟩ := (primeFactorizationEquiv F).surjective I
+  simp only [primeFactorizationEquiv, Equiv.coe_fn_mk, map_multiset_prod, Multiset.map_map,
+    Function.comp_def, transfer_prime hu ha hb]
+
+end
 
 /-- Paper: Complete Lemma III.1.3.1.5, p. 240. The two squares (III.1.3.1.6) commute in the same Artin
 identifications. The middle map is specified at arithmetic Frobenius elements, the
@@ -712,8 +1089,36 @@ theorem classGroup_transferDiagram {L : Type*} [Field L] [NumberField L]
       (∀ x, aK (ClassGroup.extendedHom (𝓞 F) (𝓞 K) x) =
         transferAlong (AlgEquiv.restrictScalarsHom F) (AlgEquiv.restrictScalarsHom_injective F) (aF x)) ∧
       (∀ x, Group.Abelianization.of (h.artin (ClassGroup.extendedHom (𝓞 K) (𝓞 H) x)) =
-        transferAlong (AlgEquiv.restrictScalarsHom K) (AlgEquiv.restrictScalarsHom_injective K) (aK x)) :=
-  by sorry
+        transferAlong (AlgEquiv.restrictScalarsHom K) (AlgEquiv.restrictScalarsHom_injective K) (aK x)) := by
+  let := g.abelian
+  let := h.abelian
+  let := secondHilbert_isGalois g h
+  let := IsGalois.tower_top_of_isGalois F K L
+  let := IsAbelianGalois.tower_top F K H
+  let := g.infinitePlaces
+  let := h.infinitePlaces
+  let := IsUnramifiedAtInfinitePlaces.trans F H L
+  let := IsUnramifiedAtInfinitePlaces.top F K L
+  have hu := second_unramified g h
+  have hk (w : HeightOneSpectrum (𝓞 L)) : Algebra.IsUnramifiedAt (𝓞 K) w.asIdeal := by
+    have := hu w
+    exact Algebra.IsUnramifiedAt.of_restrictScalars (𝓞 F) _
+  let Ω := AlgebraicClosure L
+  let : Algebra.IsAlgebraic K Ω := Algebra.IsAlgebraic.trans K L Ω
+  obtain ⟨B, _, ⟨b⟩⟩ := exists_hilbertLayer K Ω
+  obtain ⟨j⟩ := hilbert_embedding h (IsScalarTower.toAlgHom K L Ω) B b hk
+  let := j.toAlgebra
+  let : IsScalarTower K B L := .of_algebraMap_eq' j.comp_algebraMap.symm
+  obtain ⟨aF, hf, hf'⟩ := artin_of_ground g hu
+  obtain ⟨aK, ha, _⟩ := artin_of_ground b hk
+  have ht : OnFrobenius (Group.Abelianization.of.comp h.artin.toMonoidHom) := by
+    intro v w hw σ hσ
+    have := h.unramified w
+    exact congrArg Group.Abelianization.of
+      (isArithFrobAt_eq_of_isUnramifiedAt (h.arithmetic v w hw) hσ)
+  exact ⟨aF, aK, hf', fun v w hw ↦
+    ⟨NumberField.exists_isArithFrobAt K w.asIdeal w.ne_bot, ha v w hw⟩,
+    transfer_classes hu hf ha, transfer_classes hk ha ht⟩
 
 /-- Paper: Complete §III.1.3.1. A continuous parameter section into the discrete integers
 takes u to a nilpotent element, which in the integers must be zero. -/

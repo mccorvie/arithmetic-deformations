@@ -2,7 +2,8 @@ module
 
 public import Masullo.PartI.Chapter3.Relative.FramedComplex.RelativeAlgebra.Discrete
 public import Masullo.PartI.Chapter1.TaylorModel.RelativeProjection
-import Masullo.PartI.Chapter1.TaylorModel.Weights.SingletonDiscrete
+public import Masullo.PartI.Chapter1.TaylorModel.Weights.SingletonDiscrete
+public import Masullo.PartI.Chapter1.TaylorModel.Totalization.WeightUnit
 import Masullo.PartI.Chapter1.TaylorModel.Weights.SingletonHomotopy
 import Masullo.PartI.Chapter1.TaylorModel.Weights.TotalSwap
 import Masullo.PartI.Chapter1.TaylorModel.Totalization.CellAssoc
@@ -216,4 +217,91 @@ theorem limit_family {C : Type*} [Category* C] (N : C ⥤ Δ ⥤ CommAlgCat.{0} 
   limit_of_weights B (weights B) (operations B) (preservesConstants B)
     (N ⋙ (Functor.whiskeringRight Δ _ _).obj (discrete B).embed)
 
+end Masullo.ADII.Scholze.RelativeAlgebra
+
+namespace Masullo.ADII.Scholze.RelativeAlgebra
+
+open CategoryTheory Higher Higher.Weighted
+
+section Regularity
+
+private theorem total_regular {R : Type} [CommRing R]
+    (K : CochainComplex (SimplexCategory ⥤ ModuleCat.{0} R) ℤ)
+    (Y : SimplexCategory ⥤ CochainComplex (ModuleCat.{0} R) ℤ)
+    (r : R) (hr : ∀ a n, IsSMulRegular ((Y.obj a).X n) r) (n : ℤ) :
+    IsSMulRegular (((total K).obj Y).X n) r := by
+  intro x y h
+  apply total_ext
+  intro a i u
+  apply hr
+  have e := congrArg (projection K Y n i (i + n) rfl a) h
+  change projection K Y n i (i + n) rfl a (r • x) =
+    projection K Y n i (i + n) rfl a (r • y) at e
+  rw [map_smul, map_smul] at e
+  exact ConcreteCategory.congr_hom e u
+
+/-- A scalar acting regularly on the cosimplicial coefficients acts
+regularly on every term of every finite-set level of the strict algebra.
+This includes the singleton used to compute derived specialization. -/
+theorem level_regular {B : Type} [CommRing B] (Y : SimplexCategory ⥤ CommAlgCat.{0} B)
+    (r : B) (hr : ∀ a, IsSMulRegular (Y.obj a) r) (I : FintypeCat.{0}) (n : ℤ) :
+    IsSMulRegular ((((functor B).obj Y).level I).X n) r := by
+  let Z := Y ⋙ (discrete B).embed ⋙ SimplexWeights.coefficients I
+  refine total_regular ((weights B).K I) Z r ?_ n
+  intro a j
+  by_cases hj : j = 0
+  · subst j
+    exact (((discrete B).value (Y.obj a) I).toLinearEquiv.isSMulRegular_congr r).mpr (hr a)
+  · have hZ := (discrete B).zero_off (Y.obj a) I j hj
+    have hz (x : (Z.obj a).X j) : x = 0 :=
+      ConcreteCategory.congr_hom (hZ.eq_of_src (𝟙 _) 0) x
+    exact fun x y _ => (hz x).trans (hz y).symm
+
+end Regularity
+end Masullo.ADII.Scholze.RelativeAlgebra
+
+namespace Masullo.ADII.Scholze.RelativeAlgebra
+
+open CategoryTheory AlgebraicTopology Higher Higher.Weighted
+
+section Evaluation
+
+variable (B : Type) [CommRing B] (X : SimplexCategory ⥤ CommAlgCat.{0} B)
+local notation "oneI" => FintypeCat.of (Fin 1)
+local notation "Alt" => alternatingCofaceMapComplex (ModuleCat B)
+
+/-- Evaluate a finite-set level of a discrete diagram against a specified
+comparison of weights. This retains the signed standard simplex convention. -/
+@[expose] def weightEvaluation (I : FintypeCat.{0})
+    {K : CochainComplex (SimplexCategory ⥤ ModuleCat.{0} B) ℤ}
+    (u : simplexChains B ⟶ K) :
+    (total K).obj ((X ⋙ (discrete B).embed) ⋙ SimplexWeights.coefficients I) ⟶ (((Alt).obj ((modules B).obj X)).extend ComplexShape.embeddingUpNat) :=
+  (total K).map (((Functor.whiskeringLeft _ _ _).obj X).map
+    (eqToHom (discrete_level B I))) ≫
+  (precomp u).app _ ≫ (singletonDiscreteIso B).inv.app ((modules B).obj X)
+
+/-- The chosen chain algebra and its particular singleton comparison
+are obtained together by the weighted construction. In the presentation
+the algebra unit and multiplication are precisely the augmented weight
+unit and the product of the universal pairings. -/
+theorem of_weightPresentation
+    (T : ∀ A : ChainAlgebra (CommRingCat.of B), (A.level oneI ⟶ (((Alt).obj ((modules B).obj X)).extend ComplexShape.embeddingUpNat)) → Prop)
+    (h : ∀ (D : WeightDiagram (CommRingCat.of B)) (W : D.Products)
+      (O : D.toSimplexWeights.Operations), O.unit = D.unit → O.mul = W.mul →
+      T ((D.toSimplexWeights.functor O).obj (X ⋙ (discrete B).embed))
+        (weightEvaluation B X oneI (D.simplexEquiv oneI ⟨0⟩).inv)) :
+    T ((functor B).obj X) ((toAlternating B).app X) := by
+  have ht : (toAlternating B).app X =
+      weightEvaluation B X oneI ((weights B).simplexEquiv oneI ⟨0⟩).inv := by
+    unfold toAlternating weightEvaluation
+    rw [NatTrans.comp_app, eqToHom_app, eqToHom_map, eqToHom_map]
+    rfl
+  rw [ht]
+  let W := Cell.products (CommRingCat.of B) orders
+  have he : (operations B).unit = (weights B).unit ∧ (operations B).mul = W.mul := by
+    unfold operations
+    exact W.operations_values _ _ _ _
+  exact h (weights B) W (operations B) he.1 he.2
+
+end Evaluation
 end Masullo.ADII.Scholze.RelativeAlgebra

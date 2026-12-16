@@ -1,6 +1,6 @@
 module
 
-public import Masullo.PartI.Chapter3.HodgeTate.TorusSixthRoot
+public import Masullo.PartI.Chapter3.HodgeTate.TorusSixthRoot.Base
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 public import Mathlib.Data.Nat.Factorization.Basic
 import Masullo.Supplement.HabiroTests.ToricDiagonalFiltration_Imports

@@ -379,4 +379,16 @@ theorem PerfectTarget.laurentChart_charts (hD : D.IsCechAlexander) :
 
 end Uniqueness
 
+/-- On a perfect target the given commutation with Frobenius gives the
+δ-compatibility needed for base change of marked test rings. -/
+theorem PerfectTarget.compatible_delta :
+    ∃ δ : DeltaRing p.val (CompletedBase G p),
+      (∀ b, δ.delta b = (completedBaseEquiv G p).symm
+        ((G.completedDeltaRing p (N.bounded p)).delta (completedBaseEquiv G p b))) ∧
+      ∀ b, T.delta.delta (algebraMap (CompletedBase G p) B' b) =
+        algebraMap (CompletedBase G p) B' (δ.delta b) :=
+  letI := (completedBase_delta N p).choose
+  letI := T.delta
+  ⟨_, (completedBase_delta N p).choose_spec, fun b => ((target_delta T).map_delta b).symm⟩
+
 end Masullo.ADIV.PrimeComparison

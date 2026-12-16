@@ -656,19 +656,19 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.precShift_precMap`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L145) | No gap found |
 | [`ADII.Scholze.exists_precJackson`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L237) | No gap found |
 | [`ADII.Scholze.precJackson_precMap`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L267) | No gap found |
-| [`ADII.Scholze.exists_precPartial`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L458) | No gap found |
-| [`ADII.Scholze.precPartial_spec`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L469) | No gap found |
-| [`ADII.Scholze.precShift_log`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L663) | No gap found |
-| [`ADII.Scholze.logOp_connection`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L978) | No gap found |
-| [`ADII.Scholze.expOp_qConnection`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L992) | No gap found |
-| [`ADII.Scholze.expOp_logOp`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1046) | No gap found |
-| [`ADII.Scholze.logOp_expOp`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1055) | No gap found |
-| [`ADII.Scholze.logOp_unit`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1063) | No gap found |
-| [`ADII.Scholze.logOp_horizontal_iff`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1090) | No gap found |
-| [`ADII.Scholze.exists_precTensor`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1206) | No gap found |
-| [`ADII.Scholze.logOp_tensor`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1224) | No gap found |
-| [`ADII.Scholze.precQConnection_witness`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1298) | No gap found |
-| [`ADII.Scholze.prec_operator_witness`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1310) | No gap found |
+| [`ADII.Scholze.exists_precPartial`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L465) | No gap found |
+| [`ADII.Scholze.precPartial_spec`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L476) | No gap found |
+| [`ADII.Scholze.precShift_log`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L670) | No gap found |
+| [`ADII.Scholze.logOp_connection`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L985) | No gap found |
+| [`ADII.Scholze.expOp_qConnection`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L999) | No gap found |
+| [`ADII.Scholze.expOp_logOp`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1053) | No gap found |
+| [`ADII.Scholze.logOp_expOp`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1062) | No gap found |
+| [`ADII.Scholze.logOp_unit`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1070) | No gap found |
+| [`ADII.Scholze.logOp_horizontal_iff`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1097) | No gap found |
+| [`ADII.Scholze.exists_precTensor`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1213) | No gap found |
+| [`ADII.Scholze.logOp_tensor`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1231) | No gap found |
+| [`ADII.Scholze.precQConnection_witness`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1305) | No gap found |
+| [`ADII.Scholze.prec_operator_witness`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1317) | No gap found |
 | [`ADII.Scholze.divided_exp_leibniz_iff`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm/Connection.lean#L257) | No gap found |
 | [`ADII.Scholze.divided_log_exp_inverse`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm/Inverse.lean#L227) | No gap found |
 | [`ADII.Scholze.exists_finiteLog_derivation`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm/PrecPartial.lean#L160) | No gap found |
@@ -676,12 +676,12 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.tensorD_tmul`](../../Masullo/PartI/Chapter3/CompletedCrystals/QConnections.lean#L746) | No gap found |
 | [`ADII.Scholze.tensorD_comm`](../../Masullo/PartI/Chapter3/CompletedCrystals/QConnections.lean#L764) | No gap found |
 | [`ADII.Scholze.tensorD_leibniz`](../../Masullo/PartI/Chapter3/CompletedCrystals/QConnections.lean#L777) | No gap found |
-| [`ADII.Scholze.QObj.tensorHom_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L540) | No gap found |
-| [`ADII.Scholze.QObj.comm_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L572) | No gap found |
-| [`ADII.Scholze.QObj.precTensorMap_precOf`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L667) | No gap found |
-| [`ADII.Scholze.QObj.exists_precBaseChange`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L673) | No gap found |
-| [`ADII.Scholze.QObj.precBaseChange_tmul`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L697) | No gap found |
-| [`ADII.Scholze.QObj.precTensor_witness`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L705) | No gap found |
+| [`ADII.Scholze.QObj.tensorHom_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L550) | No gap found |
+| [`ADII.Scholze.QObj.comm_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L582) | No gap found |
+| [`ADII.Scholze.QObj.precTensorMap_precOf`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L677) | No gap found |
+| [`ADII.Scholze.QObj.exists_precBaseChange`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L683) | No gap found |
+| [`ADII.Scholze.QObj.precBaseChange_tmul`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L707) | No gap found |
+| [`ADII.Scholze.QObj.precTensor_witness`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L715) | No gap found |
 | [`ADII.Scholze.QObj.precBaseChange_precOf`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Modules.lean#L211) | No gap found |
 | [`ADII.Scholze.QObj.horizontal_of_prec_log`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Modules.lean#L224) | No gap found |
 
@@ -933,6 +933,7 @@ The declaration index groups theorems by the paper, kind and number in their cit
 
 | Lean declaration | Dependency scan |
 |---|---|
+| [`ADII.Scholze.PrimeAction.universal_joint`](../../Masullo/PartI/Chapter3/Absolute/Frobenius/Universal.lean#L390) | No gap found |
 | [`ADII.Scholze.exists_xi`](../../Masullo/PartI/Chapter3/Periods/PeriodRing.lean#L371) | No gap found |
 | [`ADII.Scholze.xi_spec`](../../Masullo/PartI/Chapter3/Periods/PeriodRing.lean#L385) | No gap found |
 | [`ADII.Scholze.exists_periodBase`](../../Masullo/PartI/Chapter3/Periods/PeriodRing.lean#L400) | No gap found |
@@ -941,10 +942,23 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.fontaineTheta_ker`](../../Masullo/PartI/Chapter3/Periods/PeriodRing.lean#L496) | No gap found |
 | [`ADII.Scholze.topologies_agree`](../../Masullo/PartI/Chapter3/Periods/PeriodRing.lean#L515) | No gap found |
 | [`ADII.Scholze.periodRing_witness`](../../Masullo/PartI/Chapter3/Periods/PeriodRing.lean#L718) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.period_scalars`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope.lean#L102) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.period_qPD`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope.lean#L122) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.period_universal`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope.lean#L166) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.period_completed_universal`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope.lean#L190) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.period_fraction_one`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope.lean#L235) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.period_presentation_universal`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope.lean#L262) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.period_generator`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope.lean#L303) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.baseChange_universal`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope/Adjunction.lean#L176) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.completed_universal`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope/Ambient.lean#L133) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.period_augmentation`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope/Fibre.lean#L200) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.substitution_baseChange`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope/Naturality.lean#L135) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.baseChange_qPD`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope/QPD.lean#L128) | No gap found |
+| [`ADII.Scholze.PeriodEnvelope.denominator_bound`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodEnvelope/Regular.lean#L133) | No gap found |
 | [`ADII.Scholze.periodBaseDp_X`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodFlat.lean#L124) | No gap found |
 | [`ADII.Scholze.periodBaseDp_flat`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodFlat.lean#L218) | No gap found |
 | [`ADII.Scholze.periodBase_flat`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodFlat.lean#L281) | No gap found |
-| [`ADII.Hab.PeriodNormalization.isIso_periodMap_reduction`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodNormalization.lean#L185) | No gap found |
+| [`ADII.Hab.PeriodNormalization.isIso_periodMap_reduction`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodNormalization.lean#L193) | No gap found |
 | [`ADII.Scholze.periodPadicBase_q`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodPrism.lean#L72) | No gap found |
 | [`ADII.Scholze.periodPadicBase_map_X_le`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodPrism.lean#L103) | No gap found |
 | [`ADII.Scholze.periodBase_qPow`](../../Masullo/PartI/Chapter3/Periods/PeriodRing/PeriodPrism.lean#L157) | No gap found |
@@ -1027,23 +1041,26 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.RelativeNerve.stageSpecialize_polynomial`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativePD/Stages.lean#L216) | No gap found |
 | [`ADII.Scholze.RelativeNerve.habiroPD_polynomial`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativePD/Taylor.lean#L64) | No gap found |
 | [`ADII.Scholze.RelativeNerve.habiroPD_square`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativePD/Taylor.lean#L155) | No gap found |
+| [`ADII.Scholze.SpecialComparison.stageEvaluation_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/SpecialComparison/Stages.lean#L243) | No gap found |
 
 <a id="lean-r-i-3-5-5-1"></a>
 ### [I.3.5.5.1](I.3.md#r-i-3-5-5-1)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADII.Scholze.smoothAlgebras_self`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L437) | No gap found |
-| [`ADII.Scholze.RelFrame.total_etale`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L463) | No gap found |
-| [`ADII.Scholze.RelFrame.relPartial_baseLinear`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L536) | No gap found |
-| [`ADII.Scholze.RelFrame.relDifferential_sq`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L596) | No gap found |
-| [`ADII.Scholze.exists_relDeRhamMap`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L622) | No gap found |
-| [`ADII.Scholze.relDeRhamMap_id`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L668) | No gap found |
-| [`ADII.Scholze.relDeRhamMap_comp`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L675) | No gap found |
-| [`ADII.Scholze.order_ideal_le`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L829) | No gap found |
-| [`ADII.Scholze.relComplex_zero`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L835) | No gap found |
-| [`ADII.Scholze.relFrame_witness`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L877) | No gap found |
-| [`ADII.Scholze.RelativeAlgebra.comparison`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeAlgebra.lean#L121) | No gap found |
+| [`ADII.Scholze.relative_affine_etale`](../../Masullo/AppendixA/Relative/RelativeCohomology.lean#L53) | No gap found |
+| [`ADII.Scholze.relative_cohomology_and_projectivity`](../../Masullo/AppendixA/Relative/RelativeCohomology.lean#L63) | No gap found |
+| [`ADII.Scholze.smoothAlgebras_self`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L438) | No gap found |
+| [`ADII.Scholze.RelFrame.total_etale`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L464) | No gap found |
+| [`ADII.Scholze.RelFrame.relPartial_baseLinear`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L537) | No gap found |
+| [`ADII.Scholze.RelFrame.relDifferential_sq`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L597) | No gap found |
+| [`ADII.Scholze.exists_relDeRhamMap`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L623) | No gap found |
+| [`ADII.Scholze.relDeRhamMap_id`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L669) | No gap found |
+| [`ADII.Scholze.relDeRhamMap_comp`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L676) | No gap found |
+| [`ADII.Scholze.order_ideal_le`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L818) | No gap found |
+| [`ADII.Scholze.relComplex_zero`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L824) | No gap found |
+| [`ADII.Scholze.relFrame_witness`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L866) | No gap found |
+| [`ADII.Scholze.RelativeAlgebra.comparison`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeAlgebra.lean#L122) | No gap found |
 | [`ADII.Scholze.RelFrame.coord_D_constAug`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeForms.lean#L59) | No gap found |
 | [`ADII.Scholze.RelFrame.deRhamDifferential_coord`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeForms.lean#L118) | No gap found |
 | [`ADII.Scholze.RelFrame.deRhamDifferential_reduction`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeForms.lean#L149) | No gap found |
@@ -1063,10 +1080,57 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.relChartRing_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology.lean#L93) | No gap found |
 | [`ADII.Scholze.exists_relEtaleComplex`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology.lean#L203) | No gap found |
 | [`ADII.Scholze.exists_relResolution`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology.lean#L227) | No gap found |
-| [`ADII.Scholze.relative_joint_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology.lean#L390) | Open here |
-| [`ADII.Scholze.relative_line_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology.lean#L406) | Open here |
 | [`ADII.Scholze.RelativeTotal.chainModel_comparison`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/ChainModel.lean#L33) | No gap found |
 | [`ADII.Scholze.RelativeTotal.chainModel_of_comparisons`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/ChainModel.lean#L46) | No gap found |
+| [`ADII.Scholze.RelativeTotal.hframe`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison.lean#L34) | No gap found |
+| [`ADII.Scholze.RelativeTotal.chainModel_of_diagrams`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison.lean#L61) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.specialize_lift`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Augmentation.lean#L111) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.specialAugmentation_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Augmentation.lean#L160) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.augmentation_reduce`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Augmentation.lean#L197) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.stageLift_eq`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Base.lean#L164) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.stageLift_natural`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Base.lean#L197) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.lift_base`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Base.lean#L231) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.lift_simplex`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Base.lean#L307) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.lift_scalars`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Base.lean#L317) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.includeStage_section`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Colimit.lean#L76) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.special_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Colimit.lean#L185) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.envelope_zero`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Constant.lean#L99) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.vertical_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Criterion.lean#L94) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.comparison_isIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Criterion.lean#L116) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.fibreExact_dense`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Dense.lean#L23) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.fibreExact_expand`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Dense.lean#L95) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.single_complete`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Etale.lean#L59) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.augmentation_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Etale.lean#L75) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.identity_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Etale.lean#L108) | No gap found |
+| [`ADII.Scholze.RelativeTotal.hframe_zero`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Etale.lean#L138) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.insert_derivative`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Expanded.lean#L158) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.familyMap_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Exterior.lean#L83) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.nerveTest_of_stages`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Filtered.lean#L176) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.sectionPD_injective`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Fold.lean#L98) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.stage_equalizer`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Fold.lean#L296) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.fold_identity`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Fold.lean#L324) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.stage_exact`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Frame.lean#L75) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.cofinal_exact`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Frame.lean#L87) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.column_lift`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Lifting.lean#L66) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.adic_eq`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Operators.lean#L24) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.scalar_eq`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Operators.lean#L36) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.lift_identity`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Operators.lean#L59) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.fibreExact_pull`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Pull.lean#L20) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.simplexTest_of_nerveTest`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Reduction.lean#L32) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.simplex_exact`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Reduction.lean#L49) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.fromNerve_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Reduction.lean#L54) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.selected_star`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Retract.lean#L60) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.sectionPD_base`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Section.lean#L77) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.sectionPD_label`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Section.lean#L134) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.chart_map`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Section.lean#L180) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.sectionPD_map`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Section.lean#L211) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.fibreExact_select`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Selection.lean#L80) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.full_star`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Star.lean#L102) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.ringTaylor_partial`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Taylor.lean#L53) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.selected_habiro`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Taylor.lean#L71) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.fibreExact_retract`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Test.lean#L44) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.horizontalAug_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Total.lean#L98) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Framed.toTotal_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/FramedComparison/Total.lean#L177) | No gap found |
 | [`ADII.Scholze.Projectivity.globalComparisons_of_model`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GlobalComparisons.lean#L53) | No gap found |
 | [`ADII.Scholze.properProjective_of_model`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GlobalComparisons.lean#L69) | No gap found |
 | [`ADII.Scholze.Projectivity.relChart_satisfies`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GlobalComplete.lean#L52) | No gap found |
@@ -1101,6 +1165,13 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.relative_joint_witness_of_model`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/ModelWitness.lean#L106) | No gap found |
 | [`ADII.Scholze.IsRelativeComplexModel.relative_line_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/ModelWitness.lean#L163) | No gap found |
 | [`ADII.Scholze.relative_line_witness_of_model`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/ModelWitness.lean#L182) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.rationalDiagrams_of_stages`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/PrecisionModel.lean#L54) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.rationalDiagrams_of_positive`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/PrecisionModel.lean#L61) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.rational_stage`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/PrecisionModel/Evaluation.lean#L31) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.pd_jet`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/PrecisionModel/PD.lean#L80) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.jet_dpow`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/PrecisionModel/PD.lean#L128) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.finite_kernel_at`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/PrecisionModel/Reduction.lean#L126) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.stage_zero`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/PrecisionModel/Zero.lean#L91) | No gap found |
 | [`ADII.Scholze.Projectivity.GlobalComparisons.of_derived`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Projectivity.lean#L112) | No gap found |
 | [`ADII.Scholze.Projectivity.GlobalComparisons.of_quotients`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Projectivity.lean#L126) | No gap found |
 | [`ADII.Scholze.Projectivity.relCoh_finite_projective`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Projectivity.lean#L144) | No gap found |
@@ -1120,21 +1191,35 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.Projectivity.toPrecision_surjective`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Projectivity/Torsion.lean#L267) | No gap found |
 | [`ADII.Scholze.Projectivity.reduction_surjective`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Projectivity/Torsion.lean#L279) | No gap found |
 | [`ADII.Scholze.Projectivity.RationalComparison.of_quotients`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Projectivity/Tower.lean#L91) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.finiteComparison_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison.lean#L32) | No gap found |
+| [`ADII.Scholze.RelativeTotal.rationalDiagrams`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison.lean#L38) | No gap found |
+| [`ADII.Scholze.RelativeTotal.chainModel_and_properProjective`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison.lean#L44) | No gap found |
+| [`ADII.Scholze.RelativeTotal.exists_relativeComplex`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison.lean#L58) | No gap found |
+| [`ADII.Scholze.RelativeTotal.exists_relativeComplex_proper`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison.lean#L66) | No gap found |
+| [`ADII.Scholze.RelativeTotal.relative_joint_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison.lean#L89) | No gap found |
+| [`ADII.Scholze.RelativeTotal.relative_line_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison.lean#L103) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.ordered_eq_onLabels`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison/First.lean#L120) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.inclusion_ordinary`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison/First.lean#L136) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.ordinary_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison/First.lean#L162) | No gap found |
+| [`ADII.Scholze.RelativeTotal.Precision.first_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison/First.lean#L169) | No gap found |
+| [`ADII.Scholze.relative_joint_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Results.lean#L69) | No gap found |
+| [`ADII.Scholze.relative_line_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Results.lean#L86) | No gap found |
+| [`ADII.Scholze.SpecialComparison.specialToForms_quasiIso`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/SpecialComparison.lean#L32) | No gap found |
+| [`ADII.Scholze.SpecialComparison.chainModel_of_rational_and_frame`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/SpecialComparison.lean#L52) | No gap found |
+| [`ADII.Scholze.SpecialComparison.vertical_poincare`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/SpecialComparison/Exact.lean#L98) | No gap found |
 
 <a id="lean-r-i-3-5-5-2"></a>
 ### [I.3.5.5.2](I.3.md#r-i-3-5-5-2)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADII.Scholze.RelFrame.basePartial_commute`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L854) | No gap found |
-| [`ADII.Scholze.RelFrame.basePartial_leibniz`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L862) | No gap found |
+| [`ADII.Scholze.RelFrame.basePartial_commute`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L843) | No gap found |
+| [`ADII.Scholze.RelFrame.basePartial_leibniz`](../../Masullo/PartI/Chapter3/Relative/FramedComplex.lean#L851) | No gap found |
 | [`ADII.Scholze.RelativeNerve.relCoh_connection`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeOperators.lean#L107) | No gap found |
 | [`ADII.Scholze.RelativeNerve.relCoh_connection_of_comparison`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeOperators.lean#L126) | No gap found |
 | [`ADII.Scholze.RelativeNerve.coefficientEquiv_partial`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeOperators/Comparison.lean#L166) | No gap found |
 | [`ADII.Scholze.RelativeNerve.nervePartial_mul`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeOperators/Nerve.lean#L219) | No gap found |
 | [`ADII.Scholze.RelativeNerve.stageSection_natural`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeOperators/Section.lean#L228) | No gap found |
-| [`ADII.Scholze.exists_relativeComplex_connection`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology.lean#L372) | Open here |
-| [`ADII.Scholze.relative_joint_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology.lean#L390) | Open here |
 | [`ADII.Scholze.RelativeTotal.scalars_eq_scalar`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/ConnectionModel.lean#L96) | No gap found |
 | [`ADII.Scholze.RelativeTotal.relativeComplex_taylor_comparison`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/ConnectionModel.lean#L160) | No gap found |
 | [`ADII.Scholze.RelFrame.relCohConnection_D`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Connections.lean#L97) | No gap found |
@@ -1143,8 +1228,23 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.ZFrame.identityH0_D`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Connections.lean#L336) | No gap found |
 | [`ADII.Scholze.ZFrame.identityChart_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Connections.lean#L349) | No gap found |
 | [`ADII.Scholze.relCoh_of_operators`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Connections.lean#L432) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.affine_boundary`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Affine.lean#L92) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.relative_gauss_manin`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Corollary.lean#L78) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.derivative_tensor`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Derivative.lean#L143) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.approximate`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Derivative.lean#L160) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.absolute_d`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Differential.lean#L205) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.absolute_cycle`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Differential.lean#L221) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.global_boundary`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Global.lean#L116) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.project_kernel`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Kernel.lean#L138) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.project_normalized`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Projection.lean#L98) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.proper_boundary`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Reduction.lean#L115) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.d_baseWedge`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Shift.lean#L88) | No gap found |
+| [`ADII.Scholze.SpecialComparison.GaussManin.lift_d`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/GaussManin/Specialization.lean#L180) | No gap found |
 | [`ADII.Scholze.IsRelativeComplexModel.relative_joint_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/ModelWitness.lean#L89) | No gap found |
 | [`ADII.Scholze.relative_joint_witness_of_model`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/ModelWitness.lean#L106) | No gap found |
+| [`ADII.Scholze.RelativeTotal.exists_relativeComplex_connection`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/RelativeComparison.lean#L76) | No gap found |
+| [`ADII.Scholze.exists_relativeComplex_connection`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Results.lean#L51) | No gap found |
+| [`ADII.Scholze.relative_joint_witness`](../../Masullo/PartI/Chapter3/Relative/ProperCohomology/Results.lean#L69) | No gap found |
 
 <a id="lean-r-i-3-5-6-1"></a>
 ### [I.3.5.6.1](I.3.md#r-i-3-5-6-1)
@@ -1154,25 +1254,31 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.QConnection.tensor_quasiNilpotent`](../../Masullo/PartI/Chapter3/CompletedCrystals/QConnections.lean#L791) | No gap found |
 | [`ADII.Scholze.QObj.tensor_finite`](../../Masullo/PartI/Chapter3/CompletedCrystals/QConnections.lean#L857) | No gap found |
 | [`ADII.Scholze.QObj.tensor_projective`](../../Masullo/PartI/Chapter3/CompletedCrystals/QConnections.lean#L865) | No gap found |
+| [`ADII.Scholze.exists_frameChange`](../../Masullo/PartI/Chapter3/FrameChange/Coherence.lean#L30) | No gap found |
+| [`ADII.Scholze.exists_frameChange_cocycle`](../../Masullo/PartI/Chapter3/FrameChange/Coherence.lean#L52) | No gap found |
+| [`ADII.Scholze.frameChange_line_witness`](../../Masullo/PartI/Chapter3/FrameChange/Coherence.lean#L159) | No gap found |
 | [`ADII.Scholze.toSite_underlying_braided`](../../Masullo/PartI/Chapter3/FrameChange/CrystalBridge.lean#L1011) | No gap found |
-| [`ADII.Scholze.exists_siteFrameChange_cocycle`](../../Masullo/PartI/Chapter3/FrameChange/CrystalBridge.lean#L1354) | Depends on a gap |
-| [`ADII.Scholze.QObj.tensorHom_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L540) | No gap found |
-| [`ADII.Scholze.QObj.assoc_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L553) | No gap found |
-| [`ADII.Scholze.QObj.lid_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L560) | No gap found |
-| [`ADII.Scholze.QObj.rid_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L566) | No gap found |
-| [`ADII.Scholze.QObj.comm_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L572) | No gap found |
-| [`ADII.Scholze.QObj.tensorObj_M`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L626) | No gap found |
-| [`ADII.Scholze.QObj.braiding_hom_f`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L630) | No gap found |
-| [`ADII.Scholze.QObj.precTensorMap_precOf`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L667) | No gap found |
-| [`ADII.Scholze.QObj.exists_precBaseChange`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L673) | No gap found |
-| [`ADII.Scholze.QObj.precBaseChange_tmul`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L697) | No gap found |
-| [`ADII.Scholze.QObj.precTensor_witness`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L705) | No gap found |
-| [`ADII.Scholze.nonempty_canonicalFrameChange_self`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L1251) | No gap found |
-| [`ADII.Scholze.exists_frameChange_cocycle`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L1267) | Open here |
-| [`ADII.Scholze.frameChange_line_witness`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L1403) | Open here |
-| [`ADII.Scholze.exists_self_diagonal_test`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/Diagonal.lean#L374) | No gap found |
+| [`ADII.Scholze.QObj.tensorHom_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L550) | No gap found |
+| [`ADII.Scholze.QObj.assoc_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L563) | No gap found |
+| [`ADII.Scholze.QObj.lid_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L570) | No gap found |
+| [`ADII.Scholze.QObj.rid_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L576) | No gap found |
+| [`ADII.Scholze.QObj.comm_horizontal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L582) | No gap found |
+| [`ADII.Scholze.QObj.tensorObj_M`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L636) | No gap found |
+| [`ADII.Scholze.QObj.braiding_hom_f`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L640) | No gap found |
+| [`ADII.Scholze.QObj.precTensorMap_precOf`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L677) | No gap found |
+| [`ADII.Scholze.QObj.exists_precBaseChange`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L683) | No gap found |
+| [`ADII.Scholze.QObj.precBaseChange_tmul`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L707) | No gap found |
+| [`ADII.Scholze.QObj.precTensor_witness`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L715) | No gap found |
+| [`ADII.Scholze.nonempty_canonicalFrameChange_self`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence.lean#L1267) | No gap found |
+| [`ADII.Scholze.exists_self_diagonal_test`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/Diagonal.lean#L376) | No gap found |
+| [`ADII.Scholze.FrameLattices.isLog`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/IntegralFunctor.lean#L128) | No gap found |
+| [`ADII.Scholze.QObj.existsUnique_connection`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/IntegralOperators.lean#L54) | No gap found |
 | [`ADII.Scholze.MixedTest.specialize_dilation`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/MixedTest/Comparison.lean#L144) | No gap found |
 | [`ADII.Scholze.MixedTest.mixedTransport_of_universal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/MixedTest/Transport.lean#L101) | No gap found |
+| [`ADII.Scholze.PrecQConnection.changeFrame_log`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/OpenChange.lean#L139) | No gap found |
+| [`ADII.Scholze.open_translation_witness`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/OpenComparison.lean#L62) | No gap found |
+| [`ADII.Scholze.FramePermutation.swapped_plane`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/Permutation.lean#L215) | No gap found |
+| [`ADII.Scholze.FramePermutation.associativity`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/Permutation.lean#L280) | No gap found |
 | [`ADII.Scholze.exists_frameChange_cocycle_of_integral`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection.lean#L37) | No gap found |
 | [`ADII.Scholze.CanonicalFrameChange.comp_integral_iff_completed`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection.lean#L102) | No gap found |
 | [`ADII.Scholze.exists_frameChange_cocycle_of_completed`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection.lean#L131) | No gap found |
@@ -1193,10 +1299,11 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.CanonicalFrameChange.existsUnique_comp_linear`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Integral.lean#L39) | No gap found |
 | [`ADII.Scholze.CanonicalFrameChange.comp_bijective`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Integral.lean#L68) | No gap found |
 | [`ADII.Scholze.CanonicalFrameChange.existsUnique_comp_iso`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Integral.lean#L96) | No gap found |
-| [`ADII.Scholze.CanonicalFrameChange.precIso_transition_iff`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Lifting.lean#L92) | No gap found |
-| [`ADII.Scholze.QObj.isAdicComplete_base`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Lifting.lean#L109) | No gap found |
-| [`ADII.Scholze.QObj.existsUnique_precOf`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Lifting.lean#L117) | No gap found |
-| [`ADII.Scholze.QObj.existsUnique_precTensorMap`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Lifting.lean#L143) | No gap found |
+| [`ADII.Scholze.localized_transition_iff`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Lifting.lean#L90) | No gap found |
+| [`ADII.Scholze.CanonicalFrameChange.precIso_transition_iff`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Lifting.lean#L103) | No gap found |
+| [`ADII.Scholze.QObj.isAdicComplete_base`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Lifting.lean#L120) | No gap found |
+| [`ADII.Scholze.QObj.existsUnique_precOf`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Lifting.lean#L128) | No gap found |
+| [`ADII.Scholze.QObj.existsUnique_precTensorMap`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Lifting.lean#L154) | No gap found |
 | [`ADII.Scholze.precMap_eq_zero_iff`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Modules.lean#L64) | No gap found |
 | [`ADII.Scholze.precMap_ext`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Modules.lean#L70) | No gap found |
 | [`ADII.Scholze.QObj.localized_tmul_eq_iff`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Modules.lean#L125) | No gap found |
@@ -1209,6 +1316,12 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.CanonicalFrameChange.comp_isMonoidal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Monoidal.lean#L112) | No gap found |
 | [`ADII.Scholze.QObj.exists_precOf_of_completed`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Primewise.lean#L171) | No gap found |
 | [`ADII.Scholze.QObj.exists_precOf_iff_completed`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrecisionDetection/Primewise.lean#L200) | No gap found |
+| [`ADII.Scholze.QConnection.quasiNilpotent_iff_completed`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/PrimeDetection.lean#L77) | No gap found |
+| [`ADII.Scholze.TaylorCrystal.chart_compares`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/TaylorCrystal/ChartCompares.lean#L34) | No gap found |
+| [`ADII.Scholze.TaylorCrystal.exists_chart_connection`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/TaylorCrystal/ChartConnection.lean#L55) | No gap found |
+| [`ADII.Scholze.exists_frameChange_cocycle_for_family`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/TaylorCrystal/Coherence.lean#L19) | No gap found |
+| [`ADII.Scholze.TaylorCrystal.exists_braided`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/TaylorCrystal/TensorBraided.lean#L36) | No gap found |
+| [`ADII.Scholze.TaylorCrystal.quasiNilpotent_of_one`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/TaylorCrystal/TransportQN.lean#L62) | No gap found |
 | [`ADII.Scholze.pdTaylorIso_isMonoidal`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/TripleTransport.lean#L530) | No gap found |
 | [`ADII.Scholze.factorial_regular`](../../Masullo/PartI/Chapter3/FrameChange/MixedDiagonal.lean#L442) | No gap found |
 | [`ADII.Scholze.new_prime_large`](../../Masullo/PartI/Chapter3/FrameChange/MixedDiagonal.lean#L451) | No gap found |
@@ -1218,16 +1331,18 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.precNext_precMap`](../../Masullo/PartI/Chapter3/FrameChange/PrecisionTransition.lean#L83) | No gap found |
 | [`ADII.Scholze.precNext_witness`](../../Masullo/PartI/Chapter3/FrameChange/PrecisionTransition.lean#L149) | No gap found |
 | [`ADII.Scholze.nonempty_pdTest`](../../Masullo/PartI/Chapter3/FrameChange/PrecisionTransition.lean#L206) | No gap found |
+| [`ADII.Scholze.exists_siteFrameChange`](../../Masullo/PartI/Chapter3/FrameChange/SiteEquivalence.lean#L50) | No gap found |
+| [`ADII.Scholze.exists_siteFrameChange_cocycle`](../../Masullo/PartI/Chapter3/FrameChange/SiteEquivalence.lean#L159) | No gap found |
 
 <a id="lean-r-i-3-5-6-2"></a>
 ### [I.3.5.6.2](I.3.md#r-i-3-5-6-2)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADII.Scholze.frobenius_linear`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1439) | No gap found |
-| [`ADII.Scholze.qn_exponent`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1467) | No gap found |
-| [`ADII.Scholze.qn_exponent_complete`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1484) | No gap found |
-| [`ADII.Scholze.qInt_topology`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1558) | No gap found |
+| [`ADII.Scholze.frobenius_linear`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1446) | No gap found |
+| [`ADII.Scholze.qn_exponent`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1474) | No gap found |
+| [`ADII.Scholze.qn_exponent_complete`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1491) | No gap found |
+| [`ADII.Scholze.qInt_topology`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm.lean#L1565) | No gap found |
 | [`ADII.Scholze.QN.prime_leibniz`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm/QN.lean#L18) | No gap found |
 | [`ADII.Scholze.QN.uniform_bound`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm/QN.lean#L132) | No gap found |
 | [`ADII.Scholze.QN.completion_bound`](../../Masullo/PartI/Chapter3/CompletedCrystals/FiniteLogarithm/QN.lean#L156) | No gap found |
@@ -1256,6 +1371,11 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Scholze.MixedTest.diagonal_unique`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/MixedTest/Overlap.lean#L82) | No gap found |
 | [`ADII.Scholze.MixedTest.diagonal_truncate`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/MixedTest/Overlap.lean#L156) | No gap found |
 | [`ADII.Scholze.MixedTest.rescaled_test`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/MixedTest/Rescale.lean#L342) | No gap found |
+| [`ADII.Scholze.MixedTriple.jet_legs`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/MixedTriple.lean#L200) | No gap found |
+| [`ADII.Scholze.MixedTriple.evaluate_thickening`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/MixedTriple/Nilpotent.lean#L71) | No gap found |
+| [`ADII.Scholze.MixedTriple.jet_pair`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/MixedTriple/Reindex.lean#L48) | No gap found |
+| [`ADII.Scholze.MixedTriple.jet_change`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/MixedTriple/Reindex.lean#L107) | No gap found |
+| [`ADII.Scholze.MixedTriple.jet_truncate`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/MixedTriple/Truncation.lean#L110) | No gap found |
 | [`ADII.Scholze.frobenius_t_mem`](../../Masullo/PartI/Chapter3/FrameChange/MixedDiagonal.lean#L69) | No gap found |
 | [`ADII.Scholze.qInt_scaled`](../../Masullo/PartI/Chapter3/FrameChange/MixedDiagonal.lean#L79) | No gap found |
 | [`ADII.Scholze.qInt_unit_mod`](../../Masullo/PartI/Chapter3/FrameChange/MixedDiagonal.lean#L127) | No gap found |
@@ -1265,6 +1385,8 @@ The declaration index groups theorems by the paper, kind and number in their cit
 
 | Lean declaration | Dependency scan |
 |---|---|
+| [`ADII.Scholze.PrecQConnection.translated_log`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/OpenChange.lean#L260) | No gap found |
+| [`ADII.Scholze.open_translation_witness`](../../Masullo/PartI/Chapter3/FrameChange/Equivalence/OpenComparison.lean#L62) | No gap found |
 | [`ADII.Scholze.mixed_denominator`](../../Masullo/PartI/Chapter3/FrameChange/MixedDiagonal.lean#L193) | No gap found |
 | [`ADII.Scholze.mixed_denominator_at_two`](../../Masullo/PartI/Chapter3/FrameChange/MixedDiagonal.lean#L272) | No gap found |
 

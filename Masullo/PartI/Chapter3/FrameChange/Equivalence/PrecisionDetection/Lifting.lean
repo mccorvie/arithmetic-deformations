@@ -87,6 +87,17 @@ private theorem transition_iff (p : B →ₐ[A] C) (q : D →ₐ[A] C)
   rw [← (along_injective p e).eq_iff, along_apply, h, along_apply]
   rfl
 
+/-- Paper: Complete I.3.5.6.1, p. 115. Comparison after scalar
+extension preserves and reflects transition compatibility on all vectors
+if it is compatible on the original generators. -/
+theorem localized_transition_iff (p : B →ₐ[A] C) (q : D →ₐ[A] C)
+    (e : B ⊗[A] M ≃ₗ[B] B ⊗[A] N) (f : D ⊗[A] M ≃ₗ[D] D ⊗[A] N)
+    (he : ∀ v, p.toLinearMap.rTensor N (e (1 ⊗ₜ[A] v)) =
+      q.toLinearMap.rTensor N (f (1 ⊗ₜ[A] v))) (x : B ⊗[A] M) (y : D ⊗[A] M) :
+    p.toLinearMap.rTensor N (e x) = q.toLinearMap.rTensor N (f y) ↔
+      p.toLinearMap.rTensor M x = q.toLinearMap.rTensor M y :=
+  transition_iff p q e f he x y
+
 end Transition
 
 /-- Paper: Complete Theorem I.3.5.6.1, p. 110. The logarithmic comparison preserves

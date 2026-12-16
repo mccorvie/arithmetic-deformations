@@ -154,3 +154,21 @@ theorem discrete_evaluation (B : Type) [CommRing B] :
       underlying B ⋙ single (ModuleCat B) (ComplexShape.up ℤ) 0 := by rfl
 
 end Masullo.ADII.Scholze.RelativeAlgebra
+
+namespace Masullo.ADII.Scholze.RelativeAlgebra
+
+open CategoryTheory HomologicalComplex Higher
+
+/-- All finite-set levels of the chosen discrete diagram have the
+same underlying single complex, strictly and naturally. -/
+theorem discrete_level (B : Type) [CommRing B] (I : FintypeCat.{0}) :
+    (discrete B).embed ⋙ SimplexWeights.coefficients I =
+      underlying B ⋙ single (ModuleCat B) (ComplexShape.up ℤ) 0 := by rfl
+
+/-- The transport along the strict level identification reads the given
+degree-zero coefficient. -/
+theorem discrete_level_zero (B : Type) [CommRing B] (I : FintypeCat.{0})
+    (Y : CommAlgCat.{0} B) :
+    ((eqToHom (discrete_level B I)).app Y).f 0 = ((discrete B).value Y I).hom := by rfl
+
+end Masullo.ADII.Scholze.RelativeAlgebra

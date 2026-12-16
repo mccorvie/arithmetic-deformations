@@ -503,6 +503,124 @@ theorem isScalarDivisionPoint_zero (P Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) :
   rw [isScalarDivisionPoint_iff, M.action.act_zero, map_zero, map_zero, TensorProduct.tmul_zero,
     map_zero]
 
+section PrimitivePoint
+
+local notation "Ov" => v.adicCompletionIntegers F
+local notation "Pt" n => (Lw ⊗[Rw] (PowerSeries Rw ⧸ M.divisionIdeal s n)) →ₐ[Lw] Ω
+
+private theorem sec8a_point_card [IsAlgClosure Lw Ω] :
+    Nat.card (Pt m) = v.asIdeal.absNorm ^ (m : ℕ) := by
+  let e := IsAlgClosure.equiv Lw Ω (AlgebraicClosure Lw)
+  exact (Nat.card_congr (AlgEquiv.arrowCongr (AlgEquiv.refl : (Lw ⊗[Rw] D) ≃ₐ[Lw] _) e)).trans
+    (M.divisionGeneric_card s m)
+
+/-- One can take a global integer which is a uniformizer at v to cut out every level. -/
+private theorem sec8a_global_span (ϖ : 𝓞 F) (hπ : Irreducible (algebraMap (𝓞 F) Ov ϖ)) :
+    M.divisionIdeal s m =
+      Ideal.span {(M.action.act (ϖ ^ (m : ℕ))).toPowerSeries.map (algebraMap (𝓞 H) Rw)} := by
+  let := s.intMap.toAlgebra
+  obtain ⟨ρ, hρ, -, hspan⟩ := M.divisionIdeal_eq_torsion s m
+  rw [hspan _ hπ, ← map_pow, hρ]
+
+variable [Algebra (w.adicCompletionIntegers H) Ω]
+  [IsScalarTower (w.adicCompletionIntegers H) (w.adicCompletion H) Ω]
+
+private def sec8a_point_eval (P : Pt m) : PowerSeries Rw →ₐ[Rw] Ω :=
+  ((AlgHom.liftEquiv Rw Lw D Ω).symm P).comp (Ideal.Quotient.mkₐ Rw (M.divisionIdeal s m))
+
+private theorem sec8a_point_eval_apply (P : Pt m) (f : PowerSeries Rw) :
+    sec8a_point_eval M s m Ω P f = P (1 ⊗ₜ Ideal.Quotient.mk _ f) := by
+  rw [sec8a_point_eval, AlgHom.comp_apply, AlgHom.liftEquiv_symm_apply,
+    Ideal.Quotient.mkₐ_eq_mk]
+
+/-- A point annihilating the ideal of level n gives a point there with the same coordinate. -/
+private theorem sec8a_point_factor (P : Pt m) (n : ℕ+)
+    (h : ∀ f ∈ M.divisionIdeal s n, sec8a_point_eval M s m Ω P f = 0) :
+    ∃ Q : Pt n, divisionPointCoord M s n Ω Q = divisionPointCoord M s m Ω P := by
+  let Q := Ideal.Quotient.liftₐ (M.divisionIdeal s n) (sec8a_point_eval M s m Ω P) h
+  refine ⟨AlgHom.liftEquiv Rw Lw _ Ω Q, ?_⟩
+  rw [divisionPointCoord, AlgHom.liftEquiv_tmul, one_smul]
+  exact sec8a_point_eval_apply M s m Ω P PowerSeries.X
+
+/-- There are more points at level m than can factor through level m − 1.
+At level one the latter set consists just of the origin. -/
+private theorem sec8a_primitive [IsAlgClosure Lw Ω] (ϖ : 𝓞 F)
+    (hπ : Irreducible (algebraMap (𝓞 F) Ov ϖ)) :
+    ∃ P : Pt m, sec8a_point_eval M s m Ω P
+      ((M.action.act (ϖ ^ ((m : ℕ) - 1))).toPowerSeries.map (algebraMap (𝓞 H) Rw)) ≠ 0 := by
+  by_contra! h
+  have hq := HeightOneSpectrum.one_lt_absNorm v
+  have hlt : v.asIdeal.absNorm ^ ((m : ℕ) - 1) < Nat.card (Pt m) := by
+    rw [sec8a_point_card]
+    exact pow_lt_pow_right₀ hq (Nat.sub_lt m.pos Nat.one_pos)
+  apply hlt.not_ge
+  rcases Nat.eq_zero_or_pos ((m : ℕ) - 1) with h0 | hn
+  · have hz (P : Pt m) : divisionPointCoord M s m Ω P = 0 := by
+      have he := h P
+      rw [h0, pow_zero, M.action.act_one, TauCeti.FormalGroupHom.id_toPowerSeries,
+        PowerSeries.map_X, sec8a_point_eval_apply] at he
+      exact he
+    have hunit : Nat.card Unit = 1 := by rw [Nat.card_eq_fintype_card, Fintype.card_unit]
+    rw [h0, pow_zero, ← hunit]
+    exact Nat.card_le_card_of_injective (fun _ ↦ ()) fun P Q _ ↦
+      sec8a_divisionPoint_ext M s m Ω P Q ((hz P).trans (hz Q).symm)
+  · let n : ℕ+ := ⟨_, hn⟩
+    have hf (P : Pt m) : ∃ Q : Pt n,
+        divisionPointCoord M s n Ω Q = divisionPointCoord M s m Ω P := by
+      apply sec8a_point_factor M s m Ω P n
+      rw [sec8a_global_span M s n ϖ hπ]
+      intro f hmem
+      obtain ⟨u, rfl⟩ := Ideal.mem_span_singleton.mp hmem
+      rw [map_mul]
+      exact mul_eq_zero_of_left (h P) _
+    choose f hf using hf
+    have hi : Function.Injective f := fun P Q he ↦ sec8a_divisionPoint_ext M s m Ω P Q
+      ((hf P).symm.trans ((congrArg (divisionPointCoord M s n Ω) he).trans (hf Q)))
+    have hpos : 0 < Nat.card (Pt n) := by
+      rw [sec8a_point_card]
+      exact pow_pos (lt_trans Nat.zero_lt_one hq) _
+    have : Finite (Pt n) := (Nat.card_pos_iff.mp hpos).2
+    exact (Nat.card_le_card_of_injective f hi).trans (sec8a_point_card M s n Ω).le
+
+/-- The annihilator of a point outside level m − 1 is precisely the m-th prime power. -/
+private theorem sec8a_annihilator (ϖ : 𝓞 F)
+    (hπ : Irreducible (algebraMap (𝓞 F) Ov ϖ)) (P : Pt m)
+    (hP : sec8a_point_eval M s m Ω P
+      ((M.action.act (ϖ ^ ((m : ℕ) - 1))).toPowerSeries.map (algebraMap (𝓞 H) Rw)) ≠ 0)
+    (a : 𝓞 F) :
+    sec8a_point_eval M s m Ω P ((M.action.act a).toPowerSeries.map (algebraMap (𝓞 H) Rw)) = 0 ↔
+      a ∈ v.asIdeal ^ (m : ℕ) := by
+  let := s.intMap.toAlgebra
+  obtain ⟨ρ, hρ, -, hspan⟩ := M.divisionIdeal_eq_torsion s m
+  have hd : a ∈ v.asIdeal ^ (m : ℕ) ↔
+      algebraMap (𝓞 F) Ov ϖ ^ (m : ℕ) ∣ algebraMap (𝓞 F) Ov a := by
+    have he : a ∈ v.asIdeal ^ (m : ℕ) ↔ algebraMap (𝓞 F) Ov a ∈
+        IsLocalRing.maximalIdeal Ov ^ (m : ℕ) := by
+      rw [← HeightOneSpectrum.under_maximalIdeal_pow_adicCompletionIntegers
+        (K := F) (v := v) (m : ℕ)]
+      rfl
+    rw [he, (IsDiscreteValuationRing.irreducible_iff_uniformizer _).mp hπ,
+      Ideal.span_singleton_pow, Ideal.mem_span_singleton]
+  rw [← hρ, hd]
+  constructor
+  · intro ha
+    by_contra hn
+    have ha0 : algebraMap (𝓞 F) Ov a ≠ 0 := fun h ↦ hn (by rw [h]; exact dvd_zero _)
+    obtain ⟨k, hk⟩ := IsDiscreteValuationRing.associated_pow_irreducible ha0 hπ
+    have hkm : k < (m : ℕ) :=
+      lt_of_not_ge fun h ↦ hn ((pow_dvd_pow _ h).trans hk.symm.dvd)
+    obtain ⟨u, hu⟩ := ρ.act_dvd_act_of_dvd
+      (hk.dvd.trans (pow_dvd_pow _ (show k ≤ (m : ℕ) - 1 by omega)))
+    apply hP
+    rw [← hρ, map_pow, hu, map_mul, ha, zero_mul]
+  · intro ha
+    have hmem := Ideal.mem_span_singleton.mpr (ρ.act_dvd_act_of_dvd ha)
+    rw [← hspan _ hπ] at hmem
+    rw [sec8a_point_eval_apply, Ideal.Quotient.eq_zero_iff_mem.mpr hmem,
+      TensorProduct.tmul_zero, map_zero]
+
+end PrimitivePoint
+
 /-- Paper: Complete Definition III.2.6.1.2, p. 273. The geometric generic points of G_w[𝔭^m] form a free
 rank-one A/𝔭^m-module: for some point P₀, every point is [a]P₀, and [a]P₀ = [b]P₀ exactly
 when a ≡ b mod 𝔭^m. (Its order q_v^m is `IntegralModel.divisionGeneric_card`.)
@@ -511,7 +629,38 @@ theorem divisionPoints_freeRankOne [IsAlgClosure Lw Ω] :
     ∃ P₀ : (Lw ⊗[Rw] D) →ₐ[Lw] Ω, (∀ Q, ∃ a : 𝓞 F, IsScalarDivisionPoint M s m Ω a P₀ Q) ∧
       ∀ (a b : 𝓞 F) (Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω), IsScalarDivisionPoint M s m Ω a P₀ Q →
         (IsScalarDivisionPoint M s m Ω b P₀ Q ↔ a - b ∈ v.asIdeal ^ (m : ℕ)) := by
-  sorry
+  let : Algebra Rw Ω := ((algebraMap Lw Ω).comp (algebraMap Rw Lw)).toAlgebra
+  have : IsScalarTower Rw Lw Ω := .of_algebraMap_eq fun _ ↦ rfl
+  obtain ⟨ϖ, hv, -⟩ := sec8a_intMap_uniformizer s
+  have hπ : Irreducible (algebraMap (𝓞 F) (v.adicCompletionIntegers F) ϖ) :=
+    (IsDiscreteValuationRing.irreducible_iff_uniformizer _).mpr (sec8a_maximalIdeal_eq_span v hv)
+  obtain ⟨P, hP⟩ := sec8a_primitive M s m Ω ϖ hπ
+  have heq (a b : 𝓞 F) (Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω) (ha : IsScalarDivisionPoint M s m Ω a P Q) :
+      IsScalarDivisionPoint M s m Ω b P Q ↔ a - b ∈ v.asIdeal ^ (m : ℕ) := by
+    obtain ⟨u, hu, hd⟩ := M.action.exists_act_sub_act_eq_mul a b
+    have hunit := (hu.map (PowerSeries.map (algebraMap (𝓞 H) Rw))).map (sec8a_point_eval M s m Ω P)
+    rw [isScalarDivisionPoint_iff, ← sec8a_point_eval_apply] at ha ⊢
+    rw [ha, ← sub_eq_zero, ← map_sub, ← map_sub, hd, map_mul, map_mul, mul_eq_zero,
+      or_iff_left hunit.ne_zero, sec8a_annihilator M s m Ω ϖ hπ P hP]
+  refine ⟨P, ?_, heq⟩
+  let lift (r : 𝓞 F ⧸ v.asIdeal ^ (m : ℕ)) := (Ideal.Quotient.mk_surjective r).choose
+  have hlift (r : 𝓞 F ⧸ v.asIdeal ^ (m : ℕ)) : Ideal.Quotient.mk _ (lift r) = r :=
+    (Ideal.Quotient.mk_surjective r).choose_spec
+  choose f hf using fun r ↦ sec8a_exists_scalarDivisionPoint M s m Ω (lift r) P
+  have hinj : Function.Injective f := by
+    intro r t h
+    rw [← hlift r, ← hlift t]
+    exact Ideal.Quotient.eq.mpr ((heq _ _ _ (hf r)).mp (h.symm ▸ hf t))
+  have hc := sec8a_point_card M s m Ω
+  have hpos : 0 < Nat.card ((Lw ⊗[Rw] D) →ₐ[Lw] Ω) := by
+    rw [hc]
+    exact pow_pos (lt_trans Nat.zero_lt_one (HeightOneSpectrum.one_lt_absNorm v)) _
+  have := (Nat.card_pos_iff.mp hpos).2
+  have hcard : Nat.card (𝓞 F ⧸ v.asIdeal ^ (m : ℕ)) = v.asIdeal.absNorm ^ (m : ℕ) := by
+    rw [← Ideal.absNorm_eq_natCard, map_pow]
+  intro Q
+  obtain ⟨r, rfl⟩ := (hinj.bijective_of_nat_card_le (hc.trans hcard.symm).le).2 Q
+  exact ⟨lift r, hf r⟩
 
 end DivisionField
 
@@ -793,6 +942,54 @@ section RelativeLubinTateWitness
 
 local notation "Kp" v => HeightOneSpectrum.adicCompletion ℚ v
 
+section RationalHelpers
+
+open TauCeti
+
+/-- Restrict the binomial action through an isomorphism of the coefficient rings. -/
+private theorem sec8a_multiplicative_action {A B : Type*} [CommRing A] [CommRing B]
+    [BinomialRing B] (e : A ≃+* B) :
+    Nonempty (FormalModule A (FormalGroup.𝔾ₘ (R := A))) := by
+  let := e.toRingHom.toAlgebra
+  let := e.symm.toRingHom.toAlgebra
+  have : IsScalarTower A B A := .of_algebraMap_eq fun x ↦ (e.symm_apply_apply x).symm
+  exact ⟨(FormalModule.𝔾ₘ B A).restrictScalars A⟩
+
+variable (v : HeightOneSpectrum (𝓞 ℚ))
+local notation "O" => v.adicCompletionIntegers ℚ
+
+private theorem sec8a_rational_frobenius (x : O) :
+    IsLocalRing.residue O x = IsLocalRing.residue O x ^ v.asIdeal.absNorm := by
+  let e := v.residueFieldEquivAdicCompletionIntegers (K := ℚ)
+  have hcard : v.asIdeal.absNorm = Nat.card (IsLocalRing.ResidueField O) :=
+    (Ideal.absNorm_eq_natCard _).trans (Nat.card_congr e.toEquiv)
+  let := Fintype.ofFinite (IsLocalRing.ResidueField O)
+  rw [hcard, Nat.card_eq_fintype_card, FiniteField.pow_card]
+
+private theorem sec8a_two_valuation (hv : v.asIdeal = Ideal.span {(2 : 𝓞 ℚ)}) :
+    Valued.v ((2 : O) : Kp v) = WithZero.exp (-1 : ℤ) := by
+  have h2 : (2 : 𝓞 ℚ) ≠ 0 := fun h ↦ v.ne_bot (by rw [hv, h, Ideal.span_singleton_zero])
+  rw [← map_ofNat (algebraMap (𝓞 ℚ) O), sec8a_valued_int v 2,
+    HeightOneSpectrum.intValuation_eq_exp_neg_multiplicity v h2, ← hv,
+    multiplicity_self (FiniteMultiplicity.of_prime_left v.prime v.ne_bot), Nat.cast_one]
+
+private theorem sec8a_two_reduction (hv : v.asIdeal = Ideal.span {(2 : 𝓞 ℚ)}) :
+    ((1 + PowerSeries.X) ^ 2 - 1 : PowerSeries O).map (IsLocalRing.residue O) =
+      PowerSeries.X ^ v.asIdeal.absNorm := by
+  have hq : v.asIdeal.absNorm = 2 := by
+    rw [hv, ← Nat.cast_ofNat, Ideal.absNorm_span_natCast, RingOfIntegers.rank,
+      Module.finrank_self, pow_one]
+  have hm := sec8a_maximalIdeal_eq_span v (d := 2) (sec8a_two_valuation v hv)
+  have hz : IsLocalRing.residue O 2 = 0 :=
+    Ideal.Quotient.eq_zero_iff_mem.mpr (hm.symm ▸ Ideal.mem_span_singleton_self (2 : O))
+  have hz' : (2 : PowerSeries (IsLocalRing.ResidueField O)) = 0 := by
+    rw [map_ofNat] at hz
+    rw [← map_ofNat PowerSeries.C, hz, map_zero]
+  rw [hq, map_sub, map_pow, map_add, map_one, PowerSeries.map_X, add_sq, hz',
+    zero_mul, zero_mul, add_zero, one_pow, add_sub_cancel_left]
+
+end RationalHelpers
+
 /-- Paper: Complete §III.2.6.1. Non-vacuity of `RelativeLubinTateDatum` (the classical case
 K = L = ℚ_p, τ = id): the multiplicative formal group 𝔾_m with φ(X) = (1 + X)^p − 1 and
 ξ = p. -/
@@ -802,7 +999,42 @@ theorem relativeLubinTateDatum_rational_witness :
         D.frobHom.toPowerSeries =
           ((1 + PowerSeries.X) ^ p - 1 : PowerSeries (HeightOneSpectrum.adicCompletionIntegers ℚ v)) ∧
         (D.xi : Kp v) = p := by
-  sorry
+  obtain ⟨v, hv⟩ := sec8a_exists_prime_two
+  refine ⟨v, 2, Nat.prime_two, hv, ?_⟩
+  rw [Nat.cast_ofNat] at hv
+  let A := v.adicCompletionIntegers ℚ
+  let e := Rat.HeightOneSpectrum.adicCompletionIntegers.padicIntEquiv v
+  obtain ⟨ρ⟩ := sec8a_multiplicative_action e.toAlgEquiv.toRingEquiv
+  let τ := RingEquiv.refl A
+  have hex : ∃ φ : TauCeti.FormalGroupHom (FormalGroup.𝔾ₘ (R := A))
+      (FormalGroup.𝔾ₘ.map τ.toRingHom), φ.toPowerSeries = (ρ.act ((2 : ℕ) : A)).toPowerSeries := by
+    rw [FormalGroup.map_𝔾ₘ]
+    exact ⟨_, rfl⟩
+  obtain ⟨φ, hφ⟩ := hex
+  have hlin : PowerSeries.coeff 1 φ.toPowerSeries = 2 := by
+    rw [hφ, ρ.coeff_one_act, Algebra.algebraMap_self_apply, Nat.cast_ofNat]
+  have hseries : φ.toPowerSeries = (1 + PowerSeries.X) ^ 2 - 1 := by
+    rw [hφ, ρ.act_natCast, FormalGroup.nsmulSeries_𝔾ₘ]
+  have hv2 := sec8a_two_valuation v hv
+  have hn : ((2 : A) : Kp v) ≠ 0 := by
+    intro h
+    rw [h, map_zero] at hv2
+    exact WithZero.exp_ne_zero hv2.symm
+  let d : RelativeLubinTateDatum v v :=
+    { finite := inferInstance
+      compat := fun _ ↦ rfl
+      unramified := by rw [Algebra.algebraMap_self, Ideal.map_id]
+      tau := τ, tau_fix := fun _ ↦ rfl, tau_frob := sec8a_rational_frobenius v
+      law := FormalGroup.𝔾ₘ, action := ρ, frobHom := φ
+      frob_ord := by rw [adicOrd, hlin, hv2, WithZero.log_exp, neg_neg]
+      frob_reduction := by rw [hseries]; exact sec8a_two_reduction v hv
+      frob_intertwine := fun a ↦ by
+        have hid : τ.toRingHom = RingHom.id A := rfl
+        rw [hφ, hid, PowerSeries.map_id, id_eq, ← ρ.act_mul_toPowerSeries,
+          ← ρ.act_mul_toPowerSeries, mul_comm]
+      xi := Units.mk0 _ hn
+      xi_norm := by rw [hlin, Algebra.norm_self]; rfl }
+  exact ⟨d, rfl, hseries, by rw [Nat.cast_ofNat]; rfl⟩
 
 /-- Paper: Complete §III.2.6.2. Non-vacuity and non-triviality of `IsLocalNonunit`,
 `IsResidueFrobeniusPower` and `IsLocalArtinMap` over K = ℚ_p: a uniformizer π is a nonzero
@@ -863,6 +1095,169 @@ local notation "Ov" => v.adicCompletionIntegers F
 local notation "Rw" => w.adicCompletionIntegers H
 local notation "D" => PowerSeries Rw ⧸ M.divisionIdeal s m
 
+section ModelComparison
+
+/-- The continuous inclusion realizing the local norm agrees with the given algebra
+on the dense global integers, hence on the completed integers and their fraction field. -/
+private theorem sec8a_model_norm (hKL : IsCompatibleCompletion v w s)
+    (ξ : 𝓞 F) (hξ : algebraMap (𝓞 F) (𝓞 H) ξ = normParameter g v ⟨c.pi v, c.generates v⟩) :
+    FiniteDimensional Kv Lw ∧
+      Algebra.norm Kv (algebraMap H Lw (c.pi v)) = algebraMap F Kv ξ := by
+  obtain ⟨ι, hι, hext, h⟩ := normParameter_localNorm c v w s.liesOver ξ hξ
+  have hi : ι = algebraMap Kv Lw := by
+    apply IsFractionRing.ringHom_ext (A := Ov)
+    intro a
+    refine Eq.trans ?_ (hKL a).symm
+    have hc := continuous_subtypeVal.comp s.intMap_continuous
+    refine congrFun ((v.denseRange_algebraMap_adicCompletionIntegers (K := F)).equalizer
+      (hι.comp continuous_subtypeVal) hc ?_) a
+    funext x
+    simp only [Function.comp_apply, s.intMap_extends]
+    exact hext (x : F)
+  rwa [hi, toAlgebra_algebraMap] at h
+
+private theorem sec8a_tau_fix (a : Ov) : s.tauInt (s.intMap a) = s.intMap a := by
+  apply Subtype.ext
+  rw [s.tauInt_coe]
+  have hc := continuous_subtypeVal.comp s.intMap_continuous
+  refine congrFun ((v.denseRange_algebraMap_adicCompletionIntegers (K := F)).equalizer
+    (s.tau_continuous.comp hc) hc ?_) a
+  funext x
+  simp only [Function.comp_apply, s.intMap_extends]
+  exact (s.tau_extends (algebraMap F H (x : F))).trans
+    (congrArg (algebraMap H Lw) (AlgEquiv.commutes _ _))
+
+private theorem sec8a_tau_extends (x : 𝓞 H) :
+    s.tauInt (algebraMap (𝓞 H) Rw x) = algebraMap (𝓞 H) Rw
+      ((RingOfIntegers.mapAlgEquiv (g.sigma (primeIdeal v))).toRingHom x) := by
+  apply Subtype.ext
+  rw [s.tauInt_coe]
+  exact s.tau_extends x
+
+/-- Base change of the prime isogeny has the Frobenius twist as target. -/
+private theorem sec8a_model_frob :
+    let G := M.law.map (algebraMap (𝓞 H) Rw)
+    ∃ φ : TauCeti.FormalGroupHom G (G.map s.tauInt.toRingHom),
+      φ.toPowerSeries = (M.idealHom (primeIdeal v)).toPowerSeries.map (algebraMap (𝓞 H) Rw) := by
+  let f := algebraMap (𝓞 H) Rw
+  let σ := (RingOfIntegers.mapAlgEquiv (g.sigma (primeIdeal v))).toRingHom
+  have ht : (M.law.map f).map s.tauInt.toRingHom = (M.law.map σ).map f := by
+    apply FormalGroup.ext
+    apply MvPowerSeries.ext
+    intro d
+    simp only [FormalGroup.map_toPowerSeries, MvPowerSeries.coeff_map]
+    exact sec8a_tau_extends s _
+  dsimp only
+  rw [ht]
+  exact ⟨(M.idealHom (primeIdeal v)).toFormalGroupHom.map f,
+    TauCeti.FormalGroupHom.map_toPowerSeries _ _⟩
+
+/-- Twisted iteration agrees with multiplication of prime ideals in the integral model. -/
+private theorem sec8a_model_iterate [Algebra Ov Rw] (d : RelativeLubinTateDatum v w)
+    (ht : d.tau = s.tauInt)
+    (hf : d.frobHom.toPowerSeries =
+      (M.idealHom (primeIdeal v)).toPowerSeries.map (algebraMap (𝓞 H) Rw)) :
+    d.iterate m = M.divisionSeries s m := by
+  let f := algebraMap (𝓞 H) Rw
+  let σ := (RingOfIntegers.mapAlgEquiv (g.sigma (primeIdeal v))).toRingHom
+  have twist (A : PowerSeries (𝓞 H)) :
+      (A.map f).map s.tauInt.toRingHom = (A.map σ).map f := by
+    apply PowerSeries.ext
+    intro i
+    simp only [PowerSeries.coeff_map]
+    exact sec8a_tau_extends s _
+  have step (n : ℕ) : d.iterate (n + 1) =
+      (M.idealHom (primeIdeal v ^ (n + 1))).toPowerSeries.map f := by
+    induction n with
+    | zero =>
+      rw [d.iterate_succ, d.iterate_zero, PowerSeries.map_X,
+        PowerSeries.subst_X d.frobHom.hasSubst, hf, Nat.zero_add, pow_one]
+    | succ n ih =>
+      rw [d.iterate_succ, ih, hf, ht, twist, pow_succ' _ (n + 1), M.idealHom_mul]
+      exact (PowerSeries.map_subst
+        (M.idealHom (primeIdeal v)).toFormalGroupHom.hasSubst _).symm
+  obtain ⟨n, hn⟩ := m
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  exact step k
+
+/-- The datum records both the descended norm and the original action on global integers. -/
+private theorem sec8a_model_datum (hKL : IsCompatibleCompletion v w s)
+    (ξ : 𝓞 F) (hξ : algebraMap (𝓞 F) (𝓞 H) ξ = normParameter g v ⟨c.pi v, c.generates v⟩) :
+    letI := s.intMap.toAlgebra
+    ∃ d : RelativeLubinTateDatum v w,
+      d.iterate m = M.divisionSeries s m ∧ (d.xi : Kv) = algebraMap F Kv ξ ∧
+      ∀ a : 𝓞 F, (d.action.act (algebraMap (𝓞 F) Ov a)).toPowerSeries =
+        (M.action.act a).toPowerSeries.map (algebraMap (𝓞 H) Rw) := by
+  let := s.intMap.toAlgebra
+  obtain ⟨hfin, hnorm⟩ := sec8a_model_norm s hKL ξ hξ
+  obtain ⟨ρ, hρ, hinter⟩ := M.localFormalModule s
+  obtain ⟨φ, hφ⟩ := sec8a_model_frob M s
+  have hlin : PowerSeries.coeff 1 φ.toPowerSeries = algebraMap (𝓞 H) Rw (c.pi v) := by
+    rw [hφ, PowerSeries.coeff_map, M.primeHom_linear]
+  have hirr := primeGenerator_uniformizer c s.liesOver
+  have hne : algebraMap H Lw (c.pi v) ≠ 0 := fun h ↦ hirr.ne_zero (Subtype.ext h)
+  have hξ0 : algebraMap F Kv ξ ≠ 0 := hnorm ▸ Algebra.norm_ne_zero_iff.mpr hne
+  have hord : adicOrd w ((PowerSeries.coeff 1 φ.toPowerSeries : Rw) : Lw) = 1 := by
+    have hv : Valued.v ((algebraMap (𝓞 H) Rw (c.pi v) : Rw) : Lw) =
+        WithZero.exp (-1 : ℤ) := w.valued_algebraMap_eq_exp_neg_one_of_irreducible hirr
+    rw [adicOrd, hlin, hv, WithZero.log_exp, neg_neg]
+  have hred : φ.toPowerSeries.map (IsLocalRing.residue Rw) = PowerSeries.X ^ v.asIdeal.absNorm := by
+    have h1 : M.divisionSeries s 1 =
+        (M.idealHom (primeIdeal v)).toPowerSeries.map (algebraMap (𝓞 H) Rw) :=
+      congrArg (fun I ↦ (M.idealHom I).toPowerSeries.map (algebraMap (𝓞 H) Rw))
+        (pow_one (primeIdeal v))
+    rw [hφ, ← h1, M.divisionSeries_reduction, PNat.one_coe, pow_one]
+  let d : RelativeLubinTateDatum v w :=
+    { finite := hfin, compat := hKL, unramified := maximalIdeal_map_intMap s
+      tau := s.tauInt, tau_fix := sec8a_tau_fix s, tau_frob := s.residue_pow
+      law := M.law.map (algebraMap (𝓞 H) Rw), action := ρ, frobHom := φ
+      frob_ord := hord, frob_reduction := hred
+      frob_intertwine := fun a ↦ by rw [hφ]; exact hinter a
+      xi := Units.mk0 _ hξ0
+      xi_norm := by rw [hlin]; exact hnorm.symm }
+  exact ⟨d, sec8a_model_iterate M s m d rfl hφ, rfl, hρ⟩
+
+/-- Apply relative reciprocity in the coordinate of the integral model. -/
+private theorem sec8a_model_reciprocity [IsAlgClosure Lw Ω] (hKL : IsCompatibleCompletion v w s)
+    (ξ : 𝓞 F) (hξ : algebraMap (𝓞 F) (𝓞 H) ξ = normParameter g v ⟨c.pi v, c.generates v⟩)
+    (rec : Kvˣ → (Ω ≃ₐ[Kv] Ω)) (hrec : IsLocalArtinMap v rec) :
+    FiniteDimensional Kv ((localDivisionField M s m Ω).restrictScalars Kv) ∧
+    IsAbelianGalois Kv ((localDivisionField M s m Ω).restrictScalars Kv) ∧
+    (∀ y ∈ localDivisionField M s m Ω, IsLocalIntegral w y →
+      ∃ a : Rw, IsLocalNonunit w (y - algebraMap Lw Ω (a : Lw))) ∧
+    (∀ x : Kvˣ, (∀ z ∈ localDivisionField M s m Ω, rec x z = z) ↔
+      ∃ (k : ℤ) (h : Ov), (x : Kv) = algebraMap F Kv (ξ : F) ^ k * (h : Kv) ∧
+        h - 1 ∈ IsLocalRing.maximalIdeal Ov ^ (m : ℕ)) ∧
+    (∀ (b : Ovˣ) (a : 𝓞 F), algebraMap (𝓞 F) Ov a * b - 1 ∈
+        IsLocalRing.maximalIdeal Ov ^ (m : ℕ) →
+      ∀ P Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω,
+        (∀ t, Q t = rec (Units.map (algebraMap Ov Kv).toMonoidHom b) (P t)) →
+        IsScalarDivisionPoint M s m Ω a P Q) := by
+  let := s.intMap.toAlgebra
+  obtain ⟨d, hit, hnorm, hact⟩ := sec8a_model_datum M s m hKL ξ hξ
+  have h := relativeLubinTate_reciprocity d m Ω rec hrec
+  rw [hit, hnorm] at h
+  refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, ?_⟩
+  intro b a hab P Q hQ
+  rw [isScalarDivisionPoint_iff, ← hact]
+  exact h.2.2.2.2 b _ hab P Q hQ
+
+/-- The first three conclusions are independent of the choice of Artin lifts. -/
+private theorem sec8a_field_properties [IsAlgClosure Lw Ω] (hKL : IsCompatibleCompletion v w s) :
+    FiniteDimensional Kv ((localDivisionField M s m Ω).restrictScalars Kv) ∧
+    IsAbelianGalois Kv ((localDivisionField M s m Ω).restrictScalars Kv) ∧
+    (∀ y ∈ localDivisionField M s m Ω, IsLocalIntegral w y →
+      ∃ a : Rw, IsLocalNonunit w (y - algebraMap Lw Ω (a : Lw))) := by
+  obtain ⟨ξ, hξ, -⟩ := normParameter_descends c v
+  have := (sec8a_model_norm s hKL ξ hξ).1
+  have : IsAlgClosure Kv Ω :=
+    ⟨IsAlgClosure.isAlgClosed Lw, Algebra.IsAlgebraic.trans Kv Lw Ω⟩
+  obtain ⟨rec, hrec⟩ := exists_isLocalArtinMap v (Ω := Ω)
+  have h := sec8a_model_reciprocity M s m Ω hKL ξ hξ rec hrec
+  exact ⟨h.1, h.2.1, h.2.2.1⟩
+
+end ModelComparison
+
 /-- Paper: Complete §III.2.6.1. Relative Lubin–Tate reciprocity: T_m/K is finite abelian.
 Project theorem: to be derived from `relativeLubinTate_reciprocity` applied to the relative
 Lubin–Tate datum of the integral model at w (the local formal module
@@ -872,7 +1267,8 @@ theorem localDivisionField_isAbelianGalois [IsAlgClosure Lw Ω]
     (hKL : IsCompatibleCompletion v w s) :
     FiniteDimensional Kv ((localDivisionField M s m Ω).restrictScalars Kv) ∧
       IsAbelianGalois Kv ((localDivisionField M s m Ω).restrictScalars Kv) := by
-  sorry
+  have h := sec8a_field_properties M s m Ω hKL
+  exact ⟨h.1, h.2.1⟩
 
 /-- Paper: Complete §III.2.6.1. T_m/L is totally ramified: every element of T_m integral over 𝒪_L
 is congruent modulo the maximal ideal to an element of 𝒪_L (the residue extension is
@@ -882,7 +1278,7 @@ theorem localDivisionField_totallyRamified [IsAlgClosure Lw Ω]
     (hKL : IsCompatibleCompletion v w s) (y : Ω) (hy : y ∈ localDivisionField M s m Ω)
     (hint : IsLocalIntegral w y) :
     ∃ a : Rw, IsLocalNonunit w (y - algebraMap Lw Ω (a : Lw)) := by
-  sorry
+  exact (sec8a_field_properties M s m Ω hKL).2.2 y hy hint
 
 /-- Paper: Complete §III.2.6.1, (III.2.6.1.3), p. 273. ker(K^× → Gal(T_m/K)) = ξ^ℤ (1 + 𝔭^m 𝒪_K): x ∈ K^× fixes
 T_m under local reciprocity exactly when x = ξ^k h with k ∈ ℤ and h ∈ 1 + 𝔭^m 𝒪_K. Project
@@ -894,7 +1290,7 @@ theorem localDivisionField_artin_ker [IsAlgClosure Lw Ω] (hKL : IsCompatibleCom
     (∀ z ∈ localDivisionField M s m Ω, rec x z = z) ↔
       ∃ (k : ℤ) (h : Ov), (x : Kv) = algebraMap F Kv (ξ : F) ^ k * (h : Kv) ∧
         h - 1 ∈ IsLocalRing.maximalIdeal Ov ^ (m : ℕ) := by
-  sorry
+  exact (sec8a_model_reciprocity M s m Ω hKL ξ hξ rec hrec).2.2.2.1 x
 
 /-- Paper: Complete §III.2.6.1. With the arithmetic Frobenius convention a unit b ∈ 𝒪_K^× acts on the
 division points by the scalar b⁻¹ mod 𝔭^m: if a ∈ A has a b ≡ 1 mod 𝔭^m and Q = rec_K(b) ∘ P,
@@ -906,7 +1302,8 @@ theorem localArtin_unit_divisionPoint [IsAlgClosure Lw Ω] (hKL : IsCompatibleCo
     (P Q : (Lw ⊗[Rw] D) →ₐ[Lw] Ω)
     (hQ : ∀ t, Q t = rec (Units.map (algebraMap Ov Kv).toMonoidHom b) (P t)) :
     IsScalarDivisionPoint M s m Ω a P Q := by
-  sorry
+  obtain ⟨ξ, hξ, -⟩ := normParameter_descends c v
+  exact (sec8a_model_reciprocity M s m Ω hKL ξ hξ rec hrec).2.2.2.2 b a hab P Q hQ
 
 end LubinTate
 

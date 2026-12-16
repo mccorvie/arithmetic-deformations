@@ -1,5 +1,6 @@
 module
 
+public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusResolution
 public import Masullo.PartII.Chapter3.Comparisons.Classical.CrystallineLinear.Derived
 public import StacksFrontier.AlgebraicGeometry.Crystalline.SmallSite.Equation07LP
 import StacksFrontier.Algebra.Homology.Embedding.ExtendMap
@@ -275,6 +276,97 @@ def singleIso (F : SheafOfModules.{u} (structureSheaf S)) :
   (Functor.singleFunctorPlusIsoCompQh 0).app _ ≪≫
     Plus.Qh.mapIso (ObjectProperty.isoMk _ ((HomotopyCategory.quotient _ _).mapIso
       (HomologicalComplex.extendSingleIso ComplexShape.embeddingUpNat (term F) 0 0 rfl).symm))
+
+section
+
+open HomologicalComplex
+local notation "emb" => ComplexShape.embeddingUpNat
+
+/-- Transporting a base scalar across the forgetful isomorphism gives the
+extension by zero of an endomorphism of the abelian de Rham complex.
+On every sheafification unit it multiplies the tensor by the section
+of the base scalar on that thickening. -/
+theorem complexForget_action (hF : F.IsQuasicoherentOnSite) (r : A) :
+    ∃ a : (crystalDeRhamSheafData hF).natComplex ⟶ (crystalDeRhamSheafData hF).natComplex,
+      (∀ (i : ℕ) (B : CrystallineThickening S)
+        (x : (tensorDifferentialForms (F.val : PresheafOfModules.{u} P) i).obj (op B)),
+        (a.f i).hom.app (op B)
+            ((toSheafify (smallTopology S) (tensorFormsULift F i)).app (op B) (ULift.up x)) =
+          (toSheafify (smallTopology S) (tensorFormsULift F i)).app (op B)
+            (ULift.up ((show (P).obj (op B) from (baseRingHom S r).val (op B)) • x))) ∧
+      ∀ j : ℤ, (action ((complex hF).obj.X j) r).asHom ≫ (complexForget hF).hom.hom.f j =
+        (complexForget hF).hom.hom.f j ≫ (extendMap a emb).f j := by
+  let α : V ⟶ V :=
+    { app M := (action M r).asHom
+      naturality := fun _ _ f => Sheaf.hom_ext (NatTrans.ext (funext fun X =>
+        ModuleCat.smul_naturality (f.hom.app X) r)) }
+  let b := (α.mapHomologicalComplex _).app (natComplex hF)
+  let e := natForget hF
+  let a := e.inv ≫ b ≫ e.hom
+  refine ⟨a, ?_, ?_⟩
+  · intro i B x
+    have ha : a.f i = (formsAction F i r).asHom := by
+      change 𝟙 _ ≫ (formsAction F i r).asHom ≫ 𝟙 _ = _
+      rw [Category.id_comp, Category.comp_id]
+    rw [ha]
+    exact formsAction_apply F i r B x
+  · have he : b ≫ e.hom = e.hom ≫ a := (e.hom_inv_id_assoc _).symm
+    let q := mapHomologicalComplexExtendIso V (natComplex hF) emb
+    have h : (α.mapHomologicalComplex _).app ((natComplex hF).extend emb) ≫
+        q.inv ≫ extendMap e.hom emb = (q.inv ≫ extendMap e.hom emb) ≫ extendMap a emb := by
+      rw [← Category.assoc, mapHomologicalComplexExtendIso_inv_naturality_functor,
+        Category.assoc, Category.assoc, ← extendMap_comp, ← extendMap_comp, he]
+    intro j
+    exact congrArg (fun g => g.f j) h
+
+/-- Extension by zero of the single term is the usual single complex. -/
+def singleExtension (E : SheafOfModules.{u} (structureSheaf S)) :
+    (single E).obj ≅ (CochainComplex.singleFunctor _ 0).obj
+      ((coefficients S).obj ((moduleULift S).obj E)) :=
+  extendSingleIso emb (term E) 0 0 rfl
+
+/-- Localization of the single-term identification. -/
+theorem singleIso_inv (E : SheafOfModules.{u} (structureSheaf S)) :
+    (singleIso E).inv =
+      Plus.Qh.map (HomotopyCategory.Plus.quotientHomMk (single E).property
+        (CochainComplex.plus_singleFunctor_obj _) (singleExtension E).hom) ≫
+      (Functor.singleFunctorPlusIsoCompQh 0).inv.app ((coefficients S).obj ((moduleULift S).obj E)) := by rfl
+
+/-- Evaluation of an extension by zero after forgetting coefficients. -/
+theorem extend_forget_zero {C D : Type*} [Category* C] [Category* D] [HasZeroObject C]
+    [HasZeroObject D] [HasZeroMorphisms C] [HasZeroMorphisms D] (G : C ⥤ D)
+    [G.PreservesZeroMorphisms] (K : CochainComplex C ℕ) (L : CochainComplex D ℕ)
+    (e : (G.mapHomologicalComplex _).obj K ⟶ L) :
+    ((mapHomologicalComplexExtendIso G K emb).inv ≫ extendMap e emb).f 0 ≫
+      (L.extendXIso emb (i := 0) (i' := 0) rfl).hom =
+      G.map (K.extendXIso emb (i := 0) (i' := 0) rfl).hom ≫ e.f 0 := by
+  let f := mapHomologicalComplexExtendIso G K emb
+  have h : f.hom.f 0 ≫ f.inv.f 0 = 𝟙 _ := congrArg (fun φ => φ.f 0) f.hom_inv_id
+  apply (cancel_epi (f.hom.f 0)).mp
+  rw [comp_f, ← Category.assoc, ← Category.assoc, h, Category.id_comp,
+    extendMap_f e emb (i := 0) (i' := 0) rfl, Category.assoc, Category.assoc, Iso.inv_hom_id,
+    Category.comp_id, show f.hom.f 0 = _ from mapHomologicalComplexExtendIso_hom_f G K emb
+      (i := 0) (i' := 0) rfl, Category.assoc, ← Category.assoc (G.map _), ← G.map_comp,
+    Iso.inv_hom_id, G.map_id, Category.id_comp]
+
+/-- The projection identifies the degree zero term with the lifted crystal. -/
+theorem truncation_singleExtension (hF : F.IsQuasicoherentOnSite) :
+    (V).map ((truncation hF).hom.f 0) ≫ (V).map ((singleExtension F).hom.f 0) =
+      (complexForget hF).hom.hom.f 0 ≫
+        ((crystalDeRhamSheafData hF).natComplex.extendXIso emb (i := 0) (i' := 0) rfl).hom ≫
+        (tensorDifferentialFormsSheafZeroIso S F).hom := by
+  have h := extend_forget_zero V (natComplex hF) _ (natForget hF).hom
+  erw [← Category.assoc, show (complexForget hF).hom.hom.f 0 ≫ _ = _ from h]
+  change (V).map ((extendMap (projection hF) emb).f 0) ≫
+    (V).map ((extendSingleIso emb (term F) 0 0 rfl).hom.f 0) = _
+  erw [← Functor.map_comp, extendMap_f _ emb (i := 0) (i' := 0) rfl, extendSingleIso_hom_f]
+  simp only [singleObjXSelf, singleObjXIsoOfEq,
+    Category.assoc, Iso.inv_hom_id_assoc, Functor.map_comp]
+  erw [show (natForget hF).hom.f 0 = 𝟙 _ from rfl]
+  erw [Category.id_comp]
+  rfl
+
+end
 
 end
 

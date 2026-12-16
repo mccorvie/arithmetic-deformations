@@ -1,7 +1,7 @@
 module
 
 public import Masullo.PartI.Chapter3.FrameChange.Equivalence
-public import Masullo.PartI.Chapter3.Relative.ProperCohomology
+public import Masullo.PartI.Chapter3.Relative.ProperCohomology.Results
 public import Masullo.PartI.Chapter3.FrameChange.CrystalBridge
 import Masullo.PartI.Chapter3.FrameChange.MixedDiagonal_Imports
 

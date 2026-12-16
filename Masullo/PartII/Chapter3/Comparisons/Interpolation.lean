@@ -1,6 +1,7 @@
 module
 
 public import Masullo.PartII.Chapter3.Comparisons.Classical
+public import Masullo.PartII.Chapter3.Comparisons.Interpolation.FormsBase
 public import Mathlib.NumberTheory.Padics.Complex
 public import Mathlib.RingTheory.AdjoinRoot
 public import Mathlib.RingTheory.Perfectoid.FontaineTheta
@@ -13,6 +14,9 @@ public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.GlobalSectionsClo
 public import Mathlib.AlgebraicGeometry.Sites.EtalePoint
 public import Mathlib.Algebra.Category.Grp.EquivalenceGroupAddGroup
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
+import Masullo.PartII.Chapter3.Comparisons.Interpolation.CrystallinePullback
+import Masullo.PartII.Chapter3.Comparisons.Interpolation.CartierLimit.BaseChange
+import Masullo.PartII.Chapter3.Comparisons.Interpolation.HodgeTateSpectral.Sequence
 import Masullo.PartII.Chapter3.Comparisons.Interpolation_Imports
 import Masullo.PartII.Chapter3.Comparisons.Classical.HodgeTateComparison
 import Masullo.PartII.Chapter3.Comparisons.Classical.HodgeTateEdges
@@ -305,7 +309,8 @@ theorem crystalline_frobenius_pullback {R : Type u} [CommRing R] [Algebra (A ⧸
       ∃ (E : RelativeCech p ordinary) (F : RelativeCech p twisted),
         Nonempty ((pComp S).obj ((scalarExtension φ).obj (affineComplex E.rings)) ≅
           affineComplex F.rings) ∧
-        Nonempty (affineComplex F.rings ≅ (scalarExtension q).obj (affineComplex D.algebras)) := by sorry
+        Nonempty (affineComplex F.rings ≅ (scalarExtension q).obj (affineComplex D.algebras)) := by
+          exact crystalline_frobenius_pullback_affine N p V D _hD
 
 section TorusWeights
 
@@ -446,63 +451,6 @@ theorem torus_completed_weights :
       rw [AdicCompletion.map_of, hsubst, nsmul_zero]
     exact ⟨F, hF, by rw [hF, hzero, map_nsmul]⟩
 
-section Forms
-
-variable {T : Type u} [CommRing T] {Y : Scheme.{u}} (g : Y ⟶ Spec (CommRingCat.of T))
-/-- Paper: Complete §II.3.8.3. The coefficient sheaf of the relative de Rham
-complex is the inverse image of the structure sheaf of the base. -/
-@[expose] def formBaseRing : TopCat.Sheaf RingCat.{u} Y.carrier :=
-  AlgebraicGeometry.SheafOfModules.underlyingRingSheaf
-    ((TopCat.Sheaf.pullback CommRingCat.{u} g.base).obj (Spec (CommRingCat.of T)).sheaf)
-
-/-- Paper: Complete §II.3.9.4. Evaluation of inverse-image base modules on the
-whole scheme, with scalars restricted along the structural map from T. -/
-def formSections : (_root_.SheafOfModules.{u} (formBaseRing g)) ⥤ ModuleCat.{u} T :=
-  let F := (TopCat.Sheaf.pullback CommRingCat.{u} g.base).obj (Spec (CommRingCat.of T)).sheaf
-  let η := (TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} g.base).unit.app
-    (Spec (CommRingCat.of T)).sheaf
-  let h : (⊤ : Y.Opens) ≤ (TopologicalSpace.Opens.map g.base).obj ⊤ := fun _ _ => trivial
-  let ρ := ((F.presheaf.map (homOfLE h).op).hom.comp
-    (((TopCat.Sheaf.forget CommRingCat.{u} _).map η).app (op ⊤)).hom).comp
-    (Scheme.ΓSpecIso (CommRingCat.of T)).inv.hom
-  _root_.SheafOfModules.evaluation (formBaseRing g) (op ⊤) ⋙ ModuleCat.restrictScalars ρ
-
-/-- Paper: Complete §II.3.9.4. Sections take zero morphisms to zero. -/
-theorem formSections_zero : (formSections g).PreservesZeroMorphisms := by
-  constructor
-  intro M N
-  rfl
-
-/-- Paper: Complete §II.3.9.4. A bounded-below resolution by injectives exists
-for the relative de Rham complex and for each individual sheaf of forms. -/
-theorem formResolution (K : CochainComplex (_root_.SheafOfModules.{u} (formBaseRing g)) ℕ) :
-    ∃ L : CochainComplex (_root_.SheafOfModules.{u} (formBaseRing g)) ℕ, (∀ j, Injective (L.X j)) ∧ ∃ t : K ⟶ L, QuasiIso t := by
-  let : EnoughInjectives (_root_.SheafOfModules.{u} (formBaseRing g)) :=
-    IsGrothendieckAbelian.enoughInjectives
-  let e := ComplexShape.embeddingUpNat
-  obtain ⟨L, t, ht, hinj, hL⟩ :=
-    CochainComplex.Plus.modelCategoryQuillen.exists_quasiIso_injective (K.extend e) 0
-  let : L.IsStrictlyGE 0 := hL
-  let s : K.extend e ⟶ (L.restriction e).extend e := t ≫ inv (L.ιStupidTrunc e)
-  let F := e.extendFunctor (_root_.SheafOfModules.{u} (formBaseRing g))
-  let k : K ⟶ L.restriction e := F.preimage s
-  refine ⟨L.restriction e, fun j => hinj (j : ℤ), k,
-    (HomologicalComplex.quasiIso_extendMap_iff k e).mp ?_⟩
-  have hk : HomologicalComplex.extendMap k e = s := F.map_preimage s
-  rw [hk]
-  dsimp only [s]
-  infer_instance
-
-/-- Paper: Complete §II.3.9.4. Hypercohomology over the indicated affine base,
-computed by taking global sections of a bounded-below injective model. -/
-def formHypercohomology (K : CochainComplex (_root_.SheafOfModules.{u} (formBaseRing g)) ℕ) : DerivedCategory (ModuleCat.{u} T) :=
-  letI := formSections_zero g
-  let L := (formResolution g K).choose
-  DerivedCategory.Q.obj (((formSections g).mapHomologicalComplex _).obj
-    (L.extend ComplexShape.embeddingUpNat))
-
-end Forms
-
 /-- Paper: Complete §II.3.8.3 (related results). Earlier formulation in ADIV Theorem 5.4.1, p. 31. With the conormal oriented by dₚ, a
 decomposable differential symbol is the Čech cup product of its degree-one
 Bocksteins. Boundaries are the alternating cofaces. The image in cochains
@@ -537,7 +485,51 @@ theorem hodgeTate_symbols {R : Type u} [CommRing R] [Algebra (A ⧸ G.I) R]
   exact hodgeTate_symbols_of_bijective N p V D _hD j
     (HodgeTateCup.comparison_bijective p D _hD (j+1))
 
-/-- Paper: Complete Equation (II.3.8.3.3), p. 210. The first-quadrant Hodge–Tate
+section Forms
+
+variable {T : Type u} [CommRing T] {Y : Scheme.{u}} (g : Y ⟶ Spec (CommRingCat.of T))
+/-- Paper: Complete §II.3.9.4. Evaluation of inverse-image base modules on the
+whole scheme, with scalars restricted along the structural map from T. -/
+def formSections : (_root_.SheafOfModules.{u} (formBaseRing g)) ⥤ ModuleCat.{u} T :=
+  let F := (TopCat.Sheaf.pullback CommRingCat.{u} g.base).obj (Spec (CommRingCat.of T)).sheaf
+  let η := (TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat.{u} g.base).unit.app
+    (Spec (CommRingCat.of T)).sheaf
+  let h : (⊤ : Y.Opens) ≤ (TopologicalSpace.Opens.map g.base).obj ⊤ := fun _ _ => trivial
+  let ρ := ((F.presheaf.map (homOfLE h).op).hom.comp
+    (((TopCat.Sheaf.forget CommRingCat.{u} _).map η).app (op ⊤)).hom).comp
+    (Scheme.ΓSpecIso (CommRingCat.of T)).inv.hom
+  _root_.SheafOfModules.evaluation (formBaseRing g) (op ⊤) ⋙ ModuleCat.restrictScalars ρ
+
+/-- Paper: Complete §II.3.9.4. Sections take zero morphisms to zero. -/
+theorem formSections_zero : (formSections g).PreservesZeroMorphisms := by
+  constructor
+  intro M N
+  rfl
+
+/-- Paper: Complete §II.3.9.4. Hypercohomology over the indicated affine base,
+computed by taking global sections of a bounded-below injective model. -/
+def formHypercohomology (K : CochainComplex (_root_.SheafOfModules.{u} (formBaseRing g)) ℕ) : DerivedCategory (ModuleCat.{u} T) :=
+  letI := formSections_zero g
+  let L := (formResolution g K).choose
+  DerivedCategory.Q.obj (((formSections g).mapHomologicalComplex _).obj
+    (L.extend ComplexShape.embeddingUpNat))
+
+namespace HodgeTateSpectral
+
+/-- Paper: Complete Proposition II.3.8.3.2, p. 210. Evaluation on the
+chosen resolution gives the hypercohomology used for the E₂ page. -/
+public theorem formHypercohomology_eq_resolved :
+    formHypercohomology g = resolvedHypercohomology g := by
+  funext K
+  unfold formHypercohomology formSections
+  rfl
+
+end HodgeTateSpectral
+
+end Forms
+
+open HodgeTateSpectral in
+/-- Paper: Complete Proposition II.3.8.3.2, p. 210, equation (II.3.8.3.3). The first-quadrant Hodge–Tate
 spectral sequence on the Adams pullback. Étale cohomology of continuous
 forms is computed on its algebraic model by derived p-completion of the
 cohomology complex of the coherent sheaf of forms. The filtration of each
@@ -561,7 +553,21 @@ theorem hodgeTate_spectralSequence [Smooth f] (n : ℤ) :
       ∀ d : ℕ, ∃ F : ℕ → Submodule C (target d), Antitone F ∧ F 0 = ⊤ ∧ F (d+1) = ⊥ ∧
         ∀ i j : ℕ, i+j = d →
           Nonempty ((E.page (d+2)).X (i,j) ≅
-            ModuleCat.of C (F i ⧸ (F (i+1)).comap (F i).subtype)) := by sorry
+            ModuleCat.of C (F i ⧸ (F (i+1)).comap (F i).subtype)) := by
+  intro J C g Ω L K Kbar target
+  have hK := adams_cartier_limit f N p
+  have hΩ := formHypercohomology_eq_resolved g
+  let e : (scalarExtension (Ideal.Quotient.mk J)).obj (derivedRow (adamsModules f N p)) ≅ Kbar :=
+    hK.some ≪≫ (site_cartier f N p).some.symm
+  obtain ⟨E, h₂, hF⟩ := sequence_of_comparisons f N p n Kbar
+    (fun j => (pComp C).obj (formHypercohomology g ((CochainComplex.single₀ _).obj (Ω.X j))))
+    ⟨(chart_cartier f N p).some.symm ≪≫
+      (scalarExtension (Ideal.Quotient.mk J)).mapIso (integral_evaluation f N p).some ≪≫ e⟩
+    (fun j => ⟨(forms_completion f N p j).some.symm ≪≫ (pComp C).mapIso
+      ((forms_descent f N p j).some ≪≫ eqToIso (congrFun hΩ.symm _))⟩)
+  refine ⟨E, h₂, fun d => ?_⟩
+  obtain ⟨F, ha, h₀, hd, h⟩ := hF d
+  exact ⟨F, ha, h₀, hd, fun i j hij => h i j hij _ le_rfl⟩
 
 /-- Paper: Complete Example II.3.8.3.3, p. 210. On the multiplicative group dlog t is
 represented by t⁻¹ times the Bockstein of t. In a generator e of J, divide
@@ -611,45 +617,6 @@ structure RelativeLaurent {p : Nat.Primes} [Fact p.val.Prime] {T : Type u} [Comm
   frob : rings ⟶ rings
   frob_loc (a : SimplexCategory) (x : D.rings.obj a) :
     (frob.app a).hom (loc a x) = loc a (@DeltaRing.frobenius p.val _ _ _ (D.point a).delta x)
-
-/-- Paper: Complete Theorem II.3.8.4.1, p. 211. The derived sections of nearby cycles
-on the smooth formal-affine basis over the perfect target. A smooth
-algebraic affine model can be replaced by any étale affine over it. On
-the generic side one inverts p after completing the chosen affine. The
-transition squares compare the towers used for continuous ℤₚ-coefficients. -/
-theorem nearbyCycles_affineBasis {T : Type u} [CommRing T] (p : Nat.Primes) [Fact p.val.Prime]
-    [δ : DeltaRing p.val T] (P : Prism p.val T) (_hb : P.IsBounded)
-    (_perf : Function.Bijective (DeltaRing.frobenius p.val T)) (e : T)
-    (_he : P.ideal = Ideal.span {e}) (R : CommAlgCat.{u} (T ⧸ P.ideal))
-    (_smooth : Algebra.Smooth (T ⧸ P.ideal) R) :
-    (∃ D : RelativeCech p R, Nonempty (RelativeLaurent D e)) ∧
-    ∀ (D : RelativeCech p R) (E : RelativeLaurent D e),
-      let Rhat := AdicCompletion (Ideal.span {(p.val : R)}) R
-      let Y := Spec (CommRingCat.of (Localization.Away (p.val : Rhat)))
-      let m := fun r : ℕ => p.val ^ (r+1)
-      let Z := fun r => AddCommGrpCat.of (ULift.{u+1} (ZMod (m r)))
-      let constant := constantSheaf Y.smallEtaleTopology AddCommGrpCat.{u+1}
-      let U := forget₂ CommRingCat.{u} RingCat.{u} ⋙ forget₂ RingCat.{u} AddCommGrpCat.{u}
-      let alt := AlgebraicTopology.alternatingCofaceMapComplex AddCommGrpCat.{u}
-      let K := (alt.obj (E.rings ⋙ U)).extend ComplexShape.embeddingUpNat
-      let φ := HomologicalComplex.extendMap (alt.map (Functor.whiskerRight E.frob U)) ComplexShape.embeddingUpNat
-      let fibre := (CochainComplex.mappingCone (𝟙 _ - φ))⟦(-1 : ℤ)⟧
-      let mult := fun r => m r • 𝟙 fibre
-      let lift := AddCommGrpCat.uliftFunctor.{u+1,u}.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q
-      ∃ (I : ∀ r, InjectiveResolution (constant.obj (Z r))) (O : Y.Etale), Nonempty (IsTerminal O) ∧
-        let sections := sheafToPresheaf Y.smallEtaleTopology AddCommGrpCat.{u+1} ⋙ (evaluation _ _).obj (op O)
-        let glob := sections.mapHomologicalComplex (.up ℤ) ⋙ DerivedCategory.Q
-        let ext := ComplexShape.embeddingUpNat
-        ∃ cmp : ∀ r, glob.obj ((I r).cocomplex.extend ext) ≅ lift.obj (CochainComplex.mappingCone (mult r)),
-          (∀ r, Nonempty (lift.obj (CochainComplex.mappingCone (mult r)) ≅
-            lift.obj (finiteFixedPoints K φ (m r)))) ∧
-          ∀ r, ∃ (π : Z (r+1) ⟶ Z r) (α : (I (r+1)).cocomplex ⟶ (I r).cocomplex)
-            (sq : mult (r+1) ≫ 𝟙 fibre = (p.val • 𝟙 fibre) ≫ mult r),
-            (∀ x : ZMod (m (r+1)), (π (ULift.up x)).down =
-              ZMod.castHom (show m r ∣ m (r+1) from pow_dvd_pow _ (Nat.le_succ _)) _ x) ∧
-            (I (r+1)).ι ≫ α = (CochainComplex.single₀ _).map (constant.map π) ≫ (I r).ι ∧
-            glob.map (HomologicalComplex.extendMap α ext) ≫ (cmp r).hom =
-              (cmp (r+1)).hom ≫ lift.map (CochainComplex.mappingCone.map _ _ _ _ sq) := by sorry
 
 -- TODO(later): needs the formal small étale site and the adic nearby-cycles
 -- morphism to assemble (5.5.1) as a single equivalence of derived sheaves.

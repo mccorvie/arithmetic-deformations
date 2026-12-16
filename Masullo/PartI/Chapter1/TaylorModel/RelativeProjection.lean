@@ -107,3 +107,31 @@ theorem projection_quasiIso (X : CosimplicialObject (ModuleCat.{0} B)) :
   infer_instance
 
 end Masullo.ADII.Scholze.RelativeTotal
+
+namespace Masullo.ADII.Scholze.RelativeTotal
+
+open CategoryTheory Limits AlgebraicTopology DoldKan Opposite
+open scoped Simplicial
+
+section HigherCofaces
+variable {B : Type} [CommRing B] (X : CosimplicialObject (ModuleCat.{0} B))
+
+/-- In degree zero the normalization projector is the identity. -/
+theorem projection_zero_val (x : X.obj ⦋0⦌) :
+    (((projection B).app X).f 0 x).val = x := by rfl
+
+/-- A coefficient map vanishing on the positive-index cofaces factors
+through the specific Dold–Kan projector used by the relative model. -/
+theorem projection_factor {N : ModuleCat.{0} B} {n : ℕ} (f : X.obj ⦋n+1⦌ ⟶ N)
+    (hf : ∀ i : Fin (n+1), X.δ i.succ ≫ f = 0) (x : X.obj ⦋n+1⦌) :
+    f (((projection B).app X).f (n+1) x).val = f x := by
+  have hv : HigherFacesVanish (X := X.op) (n := n) (n+1) f.op :=
+    fun i _ => (congrArg Quiver.Hom.op (hf i)).trans (op_zero _ _)
+  have hp : f.op ≫ (PInfty (X := X.op)).f (n+1) = f.op := by
+    rw [PInfty_f]
+    exact hv.comp_P_eq_self
+  have he : projector X (n+1) ≫ f = f := congrArg Quiver.Hom.unop hp
+  exact ConcreteCategory.congr_hom he x
+
+end HigherCofaces
+end Masullo.ADII.Scholze.RelativeTotal

@@ -233,4 +233,12 @@ theorem restriction_forget
   erw [hc, Category.comp_id, abelianRestriction, push_abelian] at h
   exact h
 
+/-- The derived restriction agrees with restriction of compatible families
+on the units, for every bounded below complex. -/
+theorem restriction_unit
+    (K : HomotopyCategory.Plus (Sheaf (smallTopology S) (ModuleCat.{u+1} A))) :
+    (uC).app K ≫ (restriction B).app K =
+      Plus.Qh.map ((s).app K) ≫ (uL).app ((P).mapHomotopyCategoryPlus.obj K) :=
+  push_unit P (restrictSections B : F ⟶ P ⋙ L) K
+
 end Masullo.ADIV.PrimeComparison.CrystallineTower.Linear

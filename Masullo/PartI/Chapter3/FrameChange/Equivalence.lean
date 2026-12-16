@@ -339,6 +339,16 @@ private theorem sec9h_prec_exists (F : ZFrame d R) (m : ℕ) {M : Type} [AddComm
         (precShift_precMap F m j) (fun a => F.lift.shift_commute i j a) y)
       (C.comm i j) x
 
+/-- Base change to finite open precision for an arbitrary module with a
+Jackson connection. This also applies to a module on a completed chart. -/
+theorem prec_connection (F : ZFrame d R) (m : ℕ) {M : Type} [AddCommGroup M]
+    [Module Ah(R) M] (C : QConnection F M) :
+    ∃ D : PrecQConnection F m (Bm(R, m) ⊗[Ah(R)] M), ∀ i b v,
+      D.D i (b ⊗ₜ[Ah(R)] v) =
+        precJackson F m i b ⊗ₜ[Ah(R)] v + precShift F m i b ⊗ₜ[Ah(R)] C.D i v := by
+  obtain ⟨T,hT,hc,hl⟩ := sec9h_prec_exists F m C
+  exact ⟨⟨T,hc,hl⟩,hT⟩
+
 end Sec9hHelpersPrec
 
 
@@ -1248,58 +1258,19 @@ private def sec9h_taylor (F : ZFrame d R) (p : ℕ) [Fact p.Prime] : Sec9hTaylor
   inverse _ _ _ c := pdTaylorTransport_inverse c (sec9h_swap c)
   dilation _ _ _ c := pdTaylorTransport_dilation c
 
+/-- The integral Taylor comparisons for a single frame, with identity
+finite-precision evaluation. Used also when the coordinates are reordered. -/
+theorem mixedTransport_identity (F : ZFrame d R) :
+    MixedTransport F F (𝟭 _) (fun _ _ => LinearEquiv.refl _ _) :=
+  sec9h_mixed_of_taylor F (sec9h_taylor F)
+
 /-- Paper: Complete Theorem I.3.5.6.1, p. 110. Non-vacuity witness for `CanonicalFrameChange`: the
 identity of `𝒬_x(R)` is a canonical change from `x` to itself, since
 `∂_{q,j}(xᵢ) = δᵢⱼ` and `∂ⱼ(xᵢ) = δᵢⱼ`. -/
 theorem nonempty_canonicalFrameChange_self (F : ZFrame d R) :
     Nonempty (CanonicalFrameChange F F) := by
   exact sec9h_self_of_mixed F (fun m j => (precPartial_spec F m j).2)
-    (sec9h_mixed_of_taylor F (sec9h_taylor F))
-
-/-- Paper: ADII Theorem 9.4.1 (Conjecture 7.5 with quasi-nilpotent special fibre), p. 28.
-For two étale frames `x, y` of `R` there is a canonical symmetric monoidal equivalence
-`𝒬_x(R) ≃ 𝒬_y(R)`. The construction is integral, including at the prime 2.
-Forward proof: `Masullo.ArithmeticDeformations.II.Sec9` (§9.5). -/
-theorem exists_frameChange {d' : ℕ} (F : ZFrame d R) (F' : ZFrame d' R) :
-    Nonempty (CanonicalFrameChange F F') := by
-  sorry
-
-/-- Paper: Complete Theorem I.3.5.6.1, p. 110. For three frames the canonical equivalences have natural
-composition isomorphisms `c : Φ_{yz} ∘ Φ_{xy} ≅ Φ_{xz}` satisfying the associativity
-condition for four frames. The isomorphisms `c` are monoidal, reduce to the composite
-identification of special fibres modulo `h`, and at every finite precision intertwine
-the composite of the logarithmic identifications `precIso`.
-Forward proof: `Masullo.ArithmeticDeformations.II.Sec9` (§9.5, the triple-envelope
-cocycle (9.5.1)). -/
-theorem exists_frameChange_cocycle (R : Type) [CommRing R] :
-    ∃ (Φ : ∀ {d₁ d₂ : ℕ} (G₁ : ZFrame d₁ R) (G₂ : ZFrame d₂ R), CanonicalFrameChange G₁ G₂)
-      (c : ∀ {d₁ d₂ d₃ : ℕ} (F₁ : ZFrame d₁ R) (F₂ : ZFrame d₂ R) (F₃ : ZFrame d₃ R),
-        (Φ F₁ F₂).equiv.functor ⋙ (Φ F₂ F₃).equiv.functor ≅ (Φ F₁ F₃).equiv.functor),
-      (∀ {d₁ d₂ d₃ : ℕ} (F₁ : ZFrame d₁ R) (F₂ : ZFrame d₂ R) (F₃ : ZFrame d₃ R),
-        letI := (Φ F₁ F₂).braided
-        letI := (Φ F₂ F₃).braided
-        letI := (Φ F₁ F₃).braided
-        NatTrans.IsMonoidal (c F₁ F₂ F₃).hom) ∧
-      (∀ {d₁ d₂ d₃ : ℕ} (F₁ : ZFrame d₁ R) (F₂ : ZFrame d₂ R) (F₃ : ZFrame d₃ R)
-          (X : QObj F₁) (v : ((Φ F₂ F₃).equiv.functor.obj ((Φ F₁ F₂).equiv.functor.obj X)).M),
-        (Φ F₁ F₃).fiberIso X (((c F₁ F₂ F₃).hom.app X).f v) -
-            (Φ F₁ F₂).fiberIso X ((Φ F₂ F₃).fiberIso ((Φ F₁ F₂).equiv.functor.obj X) v) ∈
-          (hIdeal(Ah(R))) • (⊤ : Submodule Ah(R) X.M)) ∧
-      (∀ {d₁ d₂ d₃ : ℕ} (F₁ : ZFrame d₁ R) (F₂ : ZFrame d₂ R) (F₃ : ZFrame d₃ R) (m : ℕ)
-          (X : QObj F₁)
-          (w : QObj.precTensor R m
-            ((Φ F₂ F₃).equiv.functor.obj ((Φ F₁ F₂).equiv.functor.obj X)).M),
-        (Φ F₁ F₃).precIso m X (QObj.precTensorMap m ((c F₁ F₂ F₃).hom.app X).f w) =
-          (Φ F₁ F₂).precIso m X ((Φ F₂ F₃).precIso m ((Φ F₁ F₂).equiv.functor.obj X) w)) ∧
-      ∀ {d₁ d₂ d₃ d₄ : ℕ} (F₁ : ZFrame d₁ R) (F₂ : ZFrame d₂ R) (F₃ : ZFrame d₃ R)
-        (F₄ : ZFrame d₄ R) (X : QObj F₁),
-        ((Φ F₃ F₄).equiv.functor.map ((c F₁ F₂ F₃).hom.app X) ≫ (c F₁ F₃ F₄).hom.app X :
-          (Φ F₃ F₄).equiv.functor.obj ((Φ F₂ F₃).equiv.functor.obj ((Φ F₁ F₂).equiv.functor.obj X)) ⟶
-            (Φ F₁ F₄).equiv.functor.obj X) =
-          ((c F₂ F₃ F₄).hom.app ((Φ F₁ F₂).equiv.functor.obj X) ≫ (c F₁ F₂ F₄).hom.app X :
-            (Φ F₃ F₄).equiv.functor.obj ((Φ F₂ F₃).equiv.functor.obj ((Φ F₁ F₂).equiv.functor.obj X)) ⟶
-              (Φ F₁ F₄).equiv.functor.obj X) := by
-  sorry
+    (mixedTransport_identity F)
 
 section Sec9hTranslation
 
@@ -1333,90 +1304,13 @@ private theorem sec9h_translated_diagonal_two {T : PDTest 2}
   rw [Nat.cast_ofNat]
   exact add_left_cancel ((add_right_cancel hφ).trans (add_zero _).symm)
 
-/-- The two opposite translations give inverse changes of polynomial coordinate. -/
-private theorem sec9h_translated_frame :
-    ∃ G : ZFrame 1 (MvPolynomial (Fin 1) ℤ),
-      G.x (MvPolynomial.X 0) = MvPolynomial.X 0 + 1 := by
-  let f : MvPolynomial (Fin 1) ℤ →ₐ[ℤ] MvPolynomial (Fin 1) ℤ :=
-    MvPolynomial.aeval fun i => MvPolynomial.X i + 1
-  let g : MvPolynomial (Fin 1) ℤ →ₐ[ℤ] MvPolynomial (Fin 1) ℤ :=
-    MvPolynomial.aeval fun i => MvPolynomial.X i - 1
-  have hgf : g.comp f = AlgHom.id _ _ := by
-    ext i
-    simp only [f, g, AlgHom.comp_apply, MvPolynomial.aeval_X, map_add, map_one,
-      sub_add_cancel, AlgHom.id_apply]
-  have hfg : f.comp g = AlgHom.id _ _ := by
-    ext i
-    simp only [f, g, AlgHom.comp_apply, MvPolynomial.aeval_X, map_sub, map_one,
-      add_sub_cancel_right, AlgHom.id_apply]
-  have hf : Function.Bijective f := Function.bijective_iff_has_inverse.mpr
-    ⟨g, AlgHom.congr_fun hgf, AlgHom.congr_fun hfg⟩
-  exact ⟨⟨f, RingHom.Etale.of_bijective hf⟩, MvPolynomial.aeval_X _ _⟩
-
-/-- The Leibniz rule on the coordinate detects a zero module if a direction vanishes. -/
-private theorem sec9h_D_ne_zero {F : ZFrame d R} (X : QObj F) [Nontrivial X.M]
-    (i : Fin d) : X.conn.D i ≠ 0 := by
-  intro h0
-  obtain ⟨v, hv⟩ := exists_ne (0 : X.M)
-  have hD := X.conn.leibniz i (F.lift.t i) v
-  rw [h0, AddMonoidHom.zero_apply, AddMonoidHom.zero_apply, sec9h_partial_t, one_smul,
-    smul_zero, add_zero] at hD
-  exact hv hD.symm
-
-/-- All the nonvanishing assertions on the line follow from the underlying
-module and precision identifications, independently of the change chosen. -/
-private theorem sec9h_line_nonvanishing
-    {G : ZFrame 1 (MvPolynomial (Fin 1) ℤ)}
-    (Φ : CanonicalFrameChange (ZFrame.polynomial 1) G) :
-    let U := QObj.unit (ZFrame.polynomial 1)
-    Nontrivial (Φ.equiv.functor.obj U).M ∧
-      (Φ.equiv.functor.obj U).conn.D 0 ≠ 0 ∧
-      (Φ.precIso 2 U).symm (QObj.precOf (M := U.M) 2
-        (1 : Ah(MvPolynomial (Fin 1) ℤ))) ≠ 0 := by
-  intro U
-  have : Nontrivial U.M := qObj_witness.1
-  have ht := (Φ.fiberIso U).symm.injective.nontrivial
-  exact ⟨ht, sec9h_D_ne_zero _ 0, (map_ne_zero_iff _ (Φ.precIso 2 U).symm.injective).mpr
-    QObj.precTensor_witness.2⟩
-
-/-- For the explicit translation it remains to construct the equivalence on all
-objects. Its behavior on the unit and at precision two requires no further choices. -/
-private theorem sec9h_line_of_translation
-    (hΦ : Nonempty (CanonicalFrameChange (ZFrame.polynomial 1) sec9h_translated_frame.choose)) :
-    let R := MvPolynomial (Fin 1) ℤ
-    let F := ZFrame.polynomial 1
-    let U := QObj.unit F
-    ∃ (G : ZFrame 1 R) (Φ : CanonicalFrameChange F G),
-      G.x (MvPolynomial.X 0) = MvPolynomial.X 0 + 1 ∧
-      Nontrivial (Φ.equiv.functor.obj U).M ∧
-      (Φ.equiv.functor.obj U).conn.D 0 ≠ 0 ∧
-      (letI := Φ.braided
-       PrecUnit Φ.equiv.functor 2 (Φ.precIso 2) ∧
-       PrecTensor Φ.equiv.functor 2 (Φ.precIso 2)) ∧
-      (Φ.precIso 2 U).symm (QObj.precOf (M := U.M) 2 (1 : Ah(R))) ≠ 0 := by
-  obtain ⟨Φ⟩ := hΦ
-  obtain ⟨ht, hD, hne⟩ := sec9h_line_nonvanishing Φ
-  exact ⟨_, Φ, sec9h_translated_frame.choose_spec, ht, hD, Φ.prec_monoidal 2, hne⟩
-
 end Sec9hTranslation
 
-/-- Paper: Complete Theorem I.3.5.6.1, p. 110, with Example 9.5.1, p. 30. Joint witness on the
-polynomial line `R = ℤ[x]` for a change to the translated frame `y = x + 1`: there is a
-canonical change of frame `Φ` such that `Φ` of the unit is nontrivial with nonzero
-operator `D₀`, `precIso 2` is compatible with the unit and tensor maps of the braided
-functor, and `precIso 2` inverts `1 ⊗ 1` to a nonzero element. -/
-theorem frameChange_line_witness :
-    let R := MvPolynomial (Fin 1) ℤ
-    let F := ZFrame.polynomial 1
-    let U := QObj.unit F
-    ∃ (G : ZFrame 1 R) (Φ : CanonicalFrameChange F G),
-      G.x (MvPolynomial.X 0) = MvPolynomial.X 0 + 1 ∧
-      Nontrivial (Φ.equiv.functor.obj U).M ∧
-      (Φ.equiv.functor.obj U).conn.D 0 ≠ 0 ∧
-      (letI := Φ.braided
-       PrecUnit Φ.equiv.functor 2 (Φ.precIso 2) ∧
-       PrecTensor Φ.equiv.functor 2 (Φ.precIso 2)) ∧
-      (Φ.precIso 2 U).symm (QObj.precOf (M := U.M) 2 (1 : Ah(R))) ≠ 0 := by sorry
+/-- The Jackson derivative of a lifted coordinate in its own direction.
+Used to detect the action on the image of the unit under a change of frame. -/
+theorem partial_lift_coordinate (F : ZFrame d R) (i : Fin d) :
+    F.lift.partialOp i (F.lift.t i) = 1 :=
+  sec9h_partial_t F i
 
 /-- Paper: ADII §9.4 and Lemma 9.4.2, p. 28. Joint witness for the operations of `𝒬_x(R)`
 on a one-variable frame over a nontrivial `R`: on the unit object, the dilation moves

@@ -792,6 +792,319 @@ theorem annihilates_idealTransport_iff (P : PrimitiveDivisionTuple M places)
     (P.toDivisionTuple.idealTransport a).Annihilates x ↔ x ∈ J.val :=
   sec11_annihilates_idealTransport_iff P.toDivisionTuple P.toDivisionTuple_isPrimitive a D J hD hJ x
 
+section Sec11Strata
+
+open PowerSeries
+
+private def sec11_class (J : (Ideal (𝓞 F))⁰) (S : Set {τ : InfinitePlace F // τ.IsReal})
+    (a : (Ideal (𝓞 F))⁰) (ha : IsCoprime a.val J.val) : RayClassGroup J S :=
+  RayClassGroup.mk J S ⟨FractionalIdeal.mk0 F a, Subgroup.subset_closure ⟨a, ha, rfl⟩⟩
+
+/-- In the finite ray class group, inverses of integral classes are represented
+by nonnegative powers. Thus the generators of the fractional ideal group suffice. -/
+private theorem sec11_integral_rep (κ : RayClassGroup I S) :
+    ∃ (a : (Ideal (𝓞 F))⁰) (ha : IsCoprime a.val I.val), sec11_class I S a ha = κ := by
+  have hR : Finite (𝓞 F ⧸ I.val) :=
+    Ring.HasFiniteQuotients.finiteQuotient (nonZeroDivisors.ne_zero I.property)
+  have hk : Finite (rayForget I S).ker := by
+    rw [← rayDelta_range]
+    exact Finite.of_surjective _ (rayDelta I S).rangeRestrict_surjective
+  have hq : Finite (RayClassGroup I S ⧸ (rayForget I S).ker) :=
+    Finite.of_injective _ (QuotientGroup.kerLift_injective (rayForget I S))
+  have hfin : Finite (RayClassGroup I S) := Finite.of_subgroup_quotient (rayForget I S).ker
+  obtain ⟨x, rfl⟩ := RayClassGroup.mk_surjective I S κ
+  refine Subgroup.closure_induction (p := fun y hy ↦
+    ∃ (a : (Ideal (𝓞 F))⁰) (ha : IsCoprime a.val I.val),
+      sec11_class I S a ha = RayClassGroup.mk I S ⟨y, hy⟩) ?_ ?_ ?_ ?_ x.property
+  · rintro _ ⟨a, ha, rfl⟩
+    exact ⟨a, ha, rfl⟩
+  · refine ⟨1, isCoprime_one_left, congrArg (RayClassGroup.mk I S) (Subtype.ext ?_)⟩
+    exact map_one (FractionalIdeal.mk0 F)
+  · rintro y z hy hz ⟨a, ha, ea⟩ ⟨b, hb, eb⟩
+    refine ⟨a * b, ha.mul_left hb, ?_⟩
+    have h : sec11_class I S (a * b) (ha.mul_left hb) =
+        sec11_class I S a ha * sec11_class I S b hb := by
+      rw [sec11_class, sec11_class, sec11_class, ← map_mul]
+      exact congrArg (RayClassGroup.mk I S) (Subtype.ext (map_mul (FractionalIdeal.mk0 F) a b))
+    rw [h, ea, eb, ← map_mul]
+    rfl
+  · rintro y hy ⟨a, ha, ea⟩
+    let n := Nat.card (RayClassGroup I S) - 1
+    have hn : n + 1 = Nat.card (RayClassGroup I S) := Nat.sub_add_cancel Nat.card_pos
+    refine ⟨a ^ n, ha.pow_left, ?_⟩
+    have h : sec11_class I S (a ^ n) ha.pow_left = sec11_class I S a ha ^ n := by
+      rw [sec11_class, sec11_class, ← map_pow]
+      exact congrArg (RayClassGroup.mk I S) (Subtype.ext (map_pow (FractionalIdeal.mk0 F) a n))
+    have hi : (⟨y⁻¹, Subgroup.inv_mem _ hy⟩ : idealsPrimeToLevel I) = ⟨y, hy⟩⁻¹ := rfl
+    rw [h, ea, hi, map_inv, _root_.eq_inv_iff_mul_eq_one, ← pow_succ, hn, pow_card_eq_one']
+
+private theorem sec11_mult_mul (v : HeightOneSpectrum (𝓞 F)) (D J : (Ideal (𝓞 F))⁰) :
+    multiplicity v.asIdeal (D * J).val =
+      multiplicity v.asIdeal D.val + multiplicity v.asIdeal J.val :=
+  multiplicity_mul v.prime (Ideal.finiteMultiplicity v.isPrime.ne_top
+    (nonZeroDivisors.ne_zero (D * J).property))
+
+private theorem sec11_factor {J : (Ideal (𝓞 F))⁰} {d : Ideal (𝓞 F)} (h : d ∣ J.val) :
+    ∃ K : (Ideal (𝓞 F))⁰, J.val = d * K.val := by
+  obtain ⟨k, hk⟩ := h
+  have hk0 : k ≠ 0 := fun he ↦ nonZeroDivisors.ne_zero J.property
+    (hk.trans (by rw [he, mul_zero]))
+  exact ⟨⟨k, mem_nonZeroDivisors_iff_ne_zero.mpr hk0⟩, hk⟩
+
+private def sec11_killed (Q : DivisionTuple M places) (v : Support) (n : ℕ) : Prop :=
+  Q.point v (conjugateIdealSeries M (places.above v) Q.component (primeIdeal v.val ^ n)) = 0
+
+private def sec11_exact (Q : DivisionTuple M places) (J : (Ideal (𝓞 F))⁰) : Prop :=
+  ∀ v : Support, sec11_killed Q v (multiplicity v.val.asIdeal J.val) ∧
+    (v.val.asIdeal ∣ J.val → ¬ sec11_killed Q v (multiplicity v.val.asIdeal J.val - 1))
+
+/-- Choose a divisor maximal by inclusion among those killing all components.
+Removing any further prime would violate the corresponding local equation. -/
+private theorem sec11_exact_exists (Q : DivisionTuple M places) :
+    ∃ D J : (Ideal (𝓞 F))⁰, I = D * J ∧ sec11_exact Q J := by
+  let good := fun J : (Ideal (𝓞 F))⁰ ↦ J.val ∣ I.val ∧
+    ∀ v : Support, sec11_killed Q v (multiplicity v.val.asIdeal J.val)
+  obtain ⟨J, ⟨hd, hk⟩, hmax⟩ := exists_maximalFor_of_wellFoundedGT good Subtype.val
+    ⟨I, dvd_refl _, Q.annihilated⟩
+  obtain ⟨D, hD⟩ := sec11_factor (J := I) hd
+  refine ⟨D, J, Subtype.ext (hD.trans (mul_comm _ _)), fun v ↦ ⟨hk v, ?_⟩⟩
+  intro hv hprev
+  obtain ⟨K, hK⟩ := sec11_factor (J := J) hv
+  have he : J = primeIdeal v.val * K := Subtype.ext hK
+  have hg : good K := by
+    refine ⟨(Dvd.intro_left _ hK.symm).trans hd, fun w ↦ ?_⟩
+    by_cases hw : w = v
+    · subst w
+      rw [he, sec11_mult_mul, primeIdeal,
+        multiplicity_self (Ideal.finiteMultiplicity v.val.isPrime.ne_top v.val.ne_bot),
+        Nat.add_sub_cancel_left] at hprev
+      exact hprev
+    · have hn : ¬ w.val.asIdeal ∣ v.val.asIdeal := fun h ↦ hw (Subtype.ext
+        (HeightOneSpectrum.ext (associated_iff_eq.mp ((w.val.prime.dvd_prime_iff_associated
+          v.val.prime).mp h))))
+      have hw' := hk w
+      rw [he, sec11_mult_mul, multiplicity_eq_zero_of_not_dvd
+        (show ¬ w.val.asIdeal ∣ (primeIdeal v.val).val from hn), zero_add] at hw'
+      exact hw'
+  have heq : J.val = K.val := le_antisymm (hK.le.trans Ideal.mul_le_right)
+    (hmax hg (hK.le.trans Ideal.mul_le_right))
+  exact v.val.prime.not_isUnit (isUnit_of_dvd_one ⟨1, by
+    rw [mul_one]
+    exact (mul_right_cancel₀ (nonZeroDivisors.ne_zero K.property)
+      ((one_mul K.val).trans (heq.symm.trans hK)))⟩)
+
+/-- Locally, the prime-to-`v` part of `D` acts by a series with unit linear
+coefficient, so only the exponent of `v` in `D` lowers the order of the point. -/
+private theorem sec11_transport_exact (P : PrimitiveDivisionTuple M places)
+    (D J : (Ideal (𝓞 F))⁰) (hI : I = D * J) :
+    sec11_exact (P.toDivisionTuple.idealTransport D) J := by
+  intro v
+  let k := multiplicity v.val.asIdeal D.val
+  obtain ⟨B, hB⟩ := sec11_factor (J := D) (pow_multiplicity_dvd v.val.asIdeal D.val)
+  have he : D = primeIdeal v.val ^ k * B := Subtype.ext hB
+  have hn : ¬ B.val ≤ v.val.asIdeal := by
+    intro h
+    obtain ⟨b, hb⟩ := Ideal.dvd_iff_le.mpr h
+    have hfin := Ideal.finiteMultiplicity v.val.isPrime.ne_top (nonZeroDivisors.ne_zero D.property)
+    exact hfin.not_pow_dvd_of_multiplicity_lt (Nat.lt_succ_self _)
+      ⟨b, by rw [pow_succ, mul_assoc, ← hb]; exact hB⟩
+  have htest (n : ℕ) : sec11_killed (P.toDivisionTuple.idealTransport D) v n ↔
+      sec11_killed P.toDivisionTuple v (k + n) := by
+    dsimp only [sec11_killed, DivisionTuple.idealTransport]
+    rw [sec11_point_comp_subst _ (conjugateIdealSeries_constantCoeff M _ _ _),
+      ← sec11_conjugateIdealSeries_mul, he, mul_right_comm, ← pow_add,
+      sec11_conjugateIdealSeries_mul]
+    exact sec11_subst_point_eq_zero_iff _ (conjugateIdealSeries_constantCoeff M _ _ _)
+      (conjugateIdealSeries_constantCoeff M _ _ _)
+      (sec11_conjugateIdealSeries_linear_unit M (places.liesOver v) _ B hn)
+  have hm : multiplicity v.val.asIdeal I.val = k + multiplicity v.val.asIdeal J.val :=
+    (congrArg (fun A : (Ideal (𝓞 F))⁰ ↦ multiplicity v.val.asIdeal A.val) hI).trans
+      (sec11_mult_mul v.val D J)
+  refine ⟨(htest _).mpr ?_, fun hv h ↦ ?_⟩
+  · rw [← hm]
+    exact P.toDivisionTuple.annihilated v
+  · have hp := multiplicity_pos_of_dvd hv (Ideal.finiteMultiplicity v.val.isPrime.ne_top
+      (nonZeroDivisors.ne_zero J.property))
+    have e : k + (multiplicity v.val.asIdeal J.val - 1) = multiplicity v.val.asIdeal I.val - 1 :=
+      by omega
+    exact P.toDivisionTuple_isPrimitive v (e ▸ (htest _).mp h)
+
+variable {J : (Ideal (𝓞 F))⁰}
+
+private def sec11_places (places : DivisionPlaces H I S) (h : J.val ∣ I.val) :
+    DivisionPlaces H J S where
+  above v := places.above ⟨v.val, v.property.trans h⟩
+  liesOver v := places.liesOver ⟨v.val, v.property.trans h⟩
+  realLift := places.realLift
+  extendsReal := places.extendsReal
+
+private def sec11_restrict (h : J.val ∣ I.val) (Q : DivisionTuple M places) (hq : sec11_exact Q J) :
+    PrimitiveDivisionTuple M (sec11_places places h) where
+  component := Q.component
+  signs := Q.signs
+  point v := Q.point ⟨v.val, v.property.trans h⟩
+  exactOrder v := ⟨(hq ⟨v.val, v.property.trans h⟩).1,
+    (hq ⟨v.val, v.property.trans h⟩).2 v.property⟩
+
+/-- Extending a primitive level-`J` tuple to level `I` keeps the label and signs
+and inserts the origin at every prime absent from `J`. -/
+private def sec11_matches (h : J.val ∣ I.val) (Q : DivisionTuple M places)
+    (R : PrimitiveDivisionTuple M (sec11_places places h)) : Prop :=
+  Q.component = R.component ∧ Q.signs = R.signs ∧
+    (∀ v : {v : HeightOneSpectrum (𝓞 F) // v.asIdeal ∣ J.val},
+      Q.point ⟨v.val, v.property.trans h⟩ = R.point v) ∧
+    ∀ v : Support, ¬ v.val.asIdeal ∣ J.val → Q.point v X = 0
+
+private theorem sec11_restrict_matches (h : J.val ∣ I.val) (Q : DivisionTuple M places)
+    (hq : sec11_exact Q J) : sec11_matches h Q (sec11_restrict h Q hq) := by
+  refine ⟨rfl, rfl, fun _ ↦ rfl, fun v hv ↦ ?_⟩
+  have ht := (hq v).1
+  rw [sec11_killed, multiplicity_eq_zero_of_not_dvd hv, pow_zero, conjugateIdealSeries,
+    sec11_idealHom_unit_series, PowerSeries.map_X] at ht
+  exact ht
+
+private theorem sec11_zero_point {A L : Type*} [CommRing A] [CommRing L] [Algebra A L]
+    (P : PowerSeries A →ₐ[A] L) (hp : P X = 0) (f : PowerSeries A) :
+    P f = algebraMap A L f.constantCoeff := by
+  have e := congrArg P (sub_const_eq_X_mul_shift f)
+  rw [map_sub, map_mul, hp, zero_mul, sub_eq_zero] at e
+  exact e.trans (P.commutes _)
+
+private theorem sec11_matches_transport {h : J.val ∣ I.val} {Q : DivisionTuple M places}
+    {R : PrimitiveDivisionTuple M (sec11_places places h)} (hr : sec11_matches h Q R)
+    (a : (Ideal (𝓞 F))⁰) (ha : IsCoprime a.val J.val) :
+    sec11_matches h (Q.idealTransport a) (R.idealTransport M _ a ha) := by
+  obtain ⟨hc, hs, hp, hz⟩ := hr
+  refine ⟨congrArg (· * g.sigma a) hc, ?_, fun v ↦ ?_, fun v hv ↦ ?_⟩
+  · dsimp only [DivisionTuple.idealTransport, PrimitiveDivisionTuple.idealTransport]
+    rw [hc, hs]
+    rfl
+  · let w := places.above ⟨v.val, v.property.trans h⟩
+    exact congrArg₂ (fun γ (p : PowerSeries (w.adicCompletionIntegers H) →ₐ[w.adicCompletionIntegers H]
+        AlgebraicClosure (w.adicCompletion H)) ↦ p.comp (substAlgHom (.of_constantCoeff_zero'
+          (conjugateIdealSeries_constantCoeff M w γ a)))) hc (hp v)
+  · rw [sec11_idealTransport_point, PowerSeries.subst_X
+      (.of_constantCoeff_zero' (conjugateIdealSeries_constantCoeff M _ _ _)),
+      sec11_zero_point _ (hz v hv), conjugateIdealSeries_constantCoeff, map_zero]
+
+private theorem sec11_matches_eq {h : J.val ∣ I.val} {Q T : DivisionTuple M places}
+    {R U : PrimitiveDivisionTuple M (sec11_places places h)} (hr : sec11_matches h Q R)
+    (hu : sec11_matches h T U) : Q = T ↔ R = U := by
+  obtain ⟨hc, hs, hp, hz⟩ := hr
+  obtain ⟨hc', hs', hp', hz'⟩ := hu
+  constructor
+  · rintro rfl
+    have e1 := hc.symm.trans hc'
+    have e2 := hs.symm.trans hs'
+    have e3 : R.point = U.point := funext fun v ↦ (hp v).symm.trans (hp' v)
+    cases R
+    cases U
+    cases e1
+    cases e2
+    cases e3
+    rfl
+  · rintro rfl
+    refine sec11_tuple_ext (hc.trans hc'.symm) (hs.trans hs'.symm) fun v f ↦ ?_
+    by_cases hv : v.val.asIdeal ∣ J.val
+    · exact DFunLike.congr_fun ((hp ⟨v.val, hv⟩).trans (hp' ⟨v.val, hv⟩).symm) f
+    · rw [sec11_zero_point _ (hz v hv), sec11_zero_point _ (hz' v hv)]
+
+private theorem sec11_matches_orbit {h : J.val ∣ I.val} {Q T : DivisionTuple M places}
+    {R U : PrimitiveDivisionTuple M (sec11_places places h)} (hr : sec11_matches h Q R)
+    (hu : sec11_matches h T U) :
+    AllDivisionOrbit.mk M places Q = AllDivisionOrbit.mk M places T ↔
+      DivisionOrbit.mk M _ R = DivisionOrbit.mk M _ U := by
+  rw [AllDivisionOrbit.mk_eq_mk_iff, DivisionOrbit.mk_eq_mk_iff]
+  apply exists_congr
+  intro e
+  apply sec11_matches_eq _ hu
+  obtain ⟨hc, hs, hp, hz⟩ := hr
+  refine ⟨hc, congrArg (_ * ·) hs, fun v ↦ ?_, fun v hv ↦ ?_⟩
+  · let w := places.above ⟨v.val, v.property.trans h⟩
+    exact congrArg₂ (fun γ (p : PowerSeries (w.adicCompletionIntegers H) →ₐ[w.adicCompletionIntegers H]
+        AlgebraicClosure (w.adicCompletion H)) ↦ p.comp (substAlgHom (.of_constantCoeff_zero'
+          (conjugateScalarSeries_constantCoeff M w γ (e : 𝓞 F))))) hc (hp v)
+  · rw [sec11_unitTransport_point, PowerSeries.subst_X
+      (.of_constantCoeff_zero' (conjugateScalarSeries_constantCoeff M _ _ _)),
+      sec11_zero_point _ (hz v hv), conjugateScalarSeries_constantCoeff, map_zero]
+
+private theorem sec11_coprime_iff (D J a : (Ideal (𝓞 F))⁰) (hI : I = D * J) :
+    IsCoprime a.val J.val ↔ D.val = (D * a).val ⊔ I.val := by
+  rw [Ideal.isCoprime_iff_sup_eq, hI, Submonoid.coe_mul, Submonoid.coe_mul, ← Ideal.mul_sup]
+  exact ⟨fun h ↦ by rw [h, Ideal.mul_top], fun h ↦ mul_left_cancel₀
+    (nonZeroDivisors.ne_zero D.property) (h.symm.trans (Ideal.mul_top _).symm)⟩
+
+/-- At fixed gcd `D`, compare the two actions on the restriction of `Ψ_D(P)`
+using simple transitivity at level `J`. -/
+private theorem sec11_same_stratum (P : PrimitiveDivisionTuple M places)
+    (D J a b : (Ideal (𝓞 F))⁰) (hI : I = D * J)
+    (ha : D.val = (D * a).val ⊔ I.val) (hb : D.val = (D * b).val ⊔ I.val) :
+    AllDivisionOrbit.mk M places (P.toDivisionTuple.idealTransport (D * a)) =
+      AllDivisionOrbit.mk M places (P.toDivisionTuple.idealTransport (D * b)) ↔
+        IsRayPrincipal J S (FractionalIdeal.mk0 F a / FractionalIdeal.mk0 F b) := by
+  have h : J.val ∣ I.val := Dvd.intro_left D.val (congrArg Subtype.val hI.symm)
+  have hr := sec11_restrict_matches h _ (sec11_transport_exact P D J hI)
+  have ha' := (sec11_coprime_iff D J a hI).mpr ha
+  have hb' := (sec11_coprime_iff D J b hI).mpr hb
+  let T := DivisionOrbit.mk M (sec11_places places h)
+    (sec11_restrict h _ (sec11_transport_exact P D J hI))
+  rw [DivisionTuple.idealTransport_mul, DivisionTuple.idealTransport_mul,
+    sec11_matches_orbit (sec11_matches_transport hr a ha') (sec11_matches_transport hr b hb'),
+    ← orbitIdealMap_mk, ← orbitIdealMap_mk, ← formalIdealAction_integral,
+    ← formalIdealAction_integral, ← rayClassOrbitAction_mk, ← rayClassOrbitAction_mk]
+  refine Iff.trans ?_ (QuotientGroup.eq_iff_div_mem (N := rayPrincipalSubgroup J S)
+    (x := ⟨FractionalIdeal.mk0 F a, Subgroup.subset_closure ⟨a, ha', rfl⟩⟩)
+    (y := ⟨FractionalIdeal.mk0 F b, Subgroup.subset_closure ⟨b, hb', rfl⟩⟩))
+  exact ⟨fun he ↦ (rayClassOrbitAction_simplyTransitive M _ T _).unique he rfl,
+    fun he ↦ congrArg (fun κ : RayClassGroup J S ↦ rayClassOrbitAction M _ κ T) he⟩
+
+private theorem sec11_ideal_orbit_iff (P : PrimitiveDivisionTuple M places) (hP : P.component = 1)
+    (a b : (Ideal (𝓞 F))⁰) :
+    AllDivisionOrbit.mk M places (P.toDivisionTuple.idealTransport a) =
+      AllDivisionOrbit.mk M places (P.toDivisionTuple.idealTransport b) ↔ DeligneRibetRel I S a b := by
+  constructor
+  · intro he
+    obtain ⟨D, J, a', _, ha, _, hI, ea, _, _⟩ := (deligneRibetRel_equivalence I S).refl a
+    obtain ⟨E, K, b', _, hb, _, hK, eb, _, _⟩ := (deligneRibetRel_equivalence I S).refl b
+    have ej : J = K := by
+      apply Subtype.ext
+      ext x
+      rw [← annihilates_idealTransport_iff P hP a D J ha hI,
+        ← annihilates_idealTransport_iff P hP b E K hb hK]
+      exact DivisionTuple.annihilates_iff_of_unitRelated
+        ((AllDivisionOrbit.mk_eq_mk_iff _ _).mp he) x
+    subst K
+    have ed : D = E := Subtype.ext (mul_right_cancel₀ (nonZeroDivisors.ne_zero J.property)
+      (congrArg Subtype.val (hI.symm.trans hK)))
+    subst E
+    subst a
+    subst b
+    exact ⟨D, J, a', b', ha, hb, hI, rfl, rfl,
+      (sec11_same_stratum P D J a' b' hI ha hb).mp he⟩
+  · rintro ⟨D, J, a', b', ha, hb, hI, rfl, rfl, hr⟩
+    exact (sec11_same_stratum P D J a' b' hI ha hb).mpr hr
+
+private theorem sec11_ideal_orbit_surjective (P : PrimitiveDivisionTuple M places) :
+    Function.Surjective fun a ↦ AllDivisionOrbit.mk M places
+      (P.toDivisionTuple.idealTransport a) := by
+  intro x
+  obtain ⟨Q, rfl⟩ := AllDivisionOrbit.mk_surjective x
+  obtain ⟨D, J, hI, hq⟩ := sec11_exact_exists Q
+  have h : J.val ∣ I.val := Dvd.intro_left D.val (congrArg Subtype.val hI.symm)
+  have hp := sec11_transport_exact P D J hI
+  obtain ⟨κ, hk, -⟩ := rayClassOrbitAction_simplyTransitive M (sec11_places places h)
+    (DivisionOrbit.mk M _ (sec11_restrict h _ hp)) (DivisionOrbit.mk M _ (sec11_restrict h Q hq))
+  obtain ⟨a, ha, rfl⟩ := sec11_integral_rep κ
+  rw [sec11_class, rayClassOrbitAction_mk, formalIdealAction_integral M _ a ha,
+    orbitIdealMap_mk] at hk
+  refine ⟨D * a, ?_⟩
+  dsimp only
+  rw [DivisionTuple.idealTransport_mul]
+  exact (sec11_matches_orbit (sec11_matches_transport (sec11_restrict_matches h _ hp) a ha)
+    (sec11_restrict_matches h Q hq)).mpr hk
+
+end Sec11Strata
+
 /-- Paper: Complete Proposition III.3.2.2.6, p. 296, (III.3.2.2.6). For a primitive signed tuple `P` in the identity
 component, `[𝔞] ↦ Ψ_𝔞(P)` is a well-defined bijection `DR(𝔣) → 𝒟_{I,S}` intertwining
 multiplication by integral ideals with the formal isogenies and their sign actions. -/
@@ -802,7 +1115,26 @@ theorem deligneRibet_divisionOrbit_bijection (P : PrimitiveDivisionTuple M place
         AllDivisionOrbit.mk M places (P.toDivisionTuple.idealTransport a)) ∧
       ∀ (b : (Ideal (𝓞 F))⁰) (x : DeligneRibet I S),
         φ (DeligneRibet.mk I S b * x) = allOrbitIdealMap b (φ x) := by
-  sorry
+  classical
+  let f := fun a ↦ AllDivisionOrbit.mk M places (P.toDivisionTuple.idealTransport a)
+  have hm := DeligneRibet.mk_surjective I S
+  let φ := f ∘ Function.surjInv hm
+  have hφ (a) : φ (DeligneRibet.mk I S a) = f a :=
+    (sec11_ideal_orbit_iff P hP _ _).mpr ((DeligneRibet.mk_eq_mk_iff I S _ _).mp
+      (Function.surjInv_eq hm _))
+  refine ⟨φ, ⟨?_, ?_⟩, hφ, ?_⟩
+  · intro x y he
+    have h := (DeligneRibet.mk_eq_mk_iff I S _ _).mpr
+      ((sec11_ideal_orbit_iff P hP _ _).mp he)
+    rwa [Function.surjInv_eq hm, Function.surjInv_eq hm] at h
+  · intro y
+    obtain ⟨a, rfl⟩ := sec11_ideal_orbit_surjective P y
+    exact ⟨_, hφ a⟩
+  · intro b x
+    obtain ⟨a, rfl⟩ := hm x
+    rw [mul_comm, ← map_mul, hφ, hφ]
+    exact congrArg (AllDivisionOrbit.mk M places)
+      (DivisionTuple.idealTransport_mul a b P.toDivisionTuple)
 
 variable (M places) in
 /-- Paper: Complete Lemma III.3.2.2.5 and Proposition III.3.2.2.6, pp. 295, 296. Non-vacuity of the hypotheses: a
@@ -815,6 +1147,151 @@ theorem exists_primitiveDivisionTuple_component_one :
 
 end AllAnnihilators
 
+section Sec11RationalClasses
+
+local notation "QIdeal" => (Ideal (𝓞 ℚ))⁰
+
+private theorem sec11_rat_norm (n : ℕ) : Ideal.absNorm (Ideal.span {(n : 𝓞 ℚ)}) = n := by
+  let e : 𝓞 ℚ ≃ₗ[ℤ] ℤ := AddEquiv.toIntLinearEquiv Rat.ringOfIntegersEquiv.toAddEquiv
+  rw [Ideal.absNorm_span_natCast, e.finrank_eq, Module.finrank_self, pow_one]
+
+private theorem sec11_rat_span (a : QIdeal) :
+    a.val = Ideal.span {(Ideal.absNorm a.val : 𝓞 ℚ)} := by
+  obtain ⟨g, c, _, _, h, _⟩ := rationalExample
+  have he := idealPrincipalizer_generates c a
+  rw [h] at he
+  refine (he.trans (Eq.trans ?_ (Ideal.map_id a.val))).symm
+  exact congrArg (fun f : 𝓞 ℚ →+* 𝓞 ℚ ↦ Ideal.map f a.val) (RingHom.ext fun _ ↦ rfl)
+
+private theorem sec11_rat_congr (I : QIdeal) (m k : ℕ) :
+    m ≡ k [MOD Ideal.absNorm I.val] ↔ (m : 𝓞 ℚ) - (k : 𝓞 ℚ) ∈ I.val := by
+  conv_rhs => rw [sec11_rat_span I, Ideal.mem_span_singleton, ← map_dvd_iff Rat.ringOfIntegersEquiv,
+    map_sub, map_natCast, map_natCast, map_natCast]
+  exact ⟨fun h ↦ Nat.modEq_iff_dvd.mp h.symm, fun h ↦ (Nat.modEq_iff_dvd.mpr h).symm⟩
+
+/-- A positive generator of the ratio of rational ideals is the ratio of their norms. -/
+private theorem sec11_rat_generator (a b : QIdeal) (z : ℚˣ)
+    (hz : toPrincipalIdeal (𝓞 ℚ) ℚ z = FractionalIdeal.mk0 ℚ a / FractionalIdeal.mk0 ℚ b)
+    (hpos : 0 < (z : ℚ)) :
+    (z : ℚ) * Ideal.absNorm b.val = Ideal.absNorm a.val := by
+  have he := congrArg Units.val (eq_div_iff_mul_eq'.mp hz)
+  rw [Units.val_mul, coe_toPrincipalIdeal, FractionalIdeal.coe_mk0, FractionalIdeal.coe_mk0,
+    sec11_rat_span a, sec11_rat_span b, FractionalIdeal.coeIdeal_span_singleton,
+    FractionalIdeal.coeIdeal_span_singleton, ← map_mul (FractionalIdeal.spanSingleton (𝓞 ℚ)⁰),
+    map_natCast (algebraMap (𝓞 ℚ) ℚ), map_natCast (algebraMap (𝓞 ℚ) ℚ)] at he
+  obtain ⟨u, hu⟩ := FractionalIdeal.spanSingleton_eq_spanSingleton.mp he
+  let f := Units.mapEquiv Rat.ringOfIntegersEquiv.toMulEquiv
+  rcases Int.units_eq_one_or (f u) with h | h
+  · rw [f.injective (h.trans (map_one f).symm), one_smul] at hu
+    exact hu
+  · have hn : u = -1 := f.injective (h.trans (Units.ext Rat.ringOfIntegersEquiv.map_neg_one).symm)
+    rw [hn, Units.smul_def, Units.val_neg, Units.val_one, neg_smul, one_smul] at hu
+    have h1 : (0 : ℚ) < z * Ideal.absNorm b.val := mul_pos hpos
+      (Nat.cast_pos.mpr (Nat.pos_of_ne_zero (Ideal.absNorm_ne_zero_of_nonZeroDivisors b)))
+    have h2 : (0 : ℚ) ≤ Ideal.absNorm a.val := Nat.cast_nonneg _
+    linarith
+
+private theorem sec11_rat_ray_iff (J a b : QIdeal) (hb : IsCoprime b.val J.val) :
+    IsRayPrincipal J Set.univ (FractionalIdeal.mk0 ℚ a / FractionalIdeal.mk0 ℚ b) ↔
+      Ideal.absNorm a.val ≡ Ideal.absNorm b.val [MOD Ideal.absNorm J.val] := by
+  rw [sec11_rat_congr]
+  constructor
+  · rintro ⟨z, hz, hpos, x, d, _, hd, hx, hxd⟩
+    have h := hpos ⟨Rat.infinitePlace, Rat.isReal_infinitePlace⟩ trivial
+    rw [eq_ratCast (InfinitePlace.embedding_of_isReal Rat.isReal_infinitePlace)] at h
+    have he := sec11_rat_generator a b z hz (Rat.cast_pos.mp h)
+    have hmul : x * (Ideal.absNorm b.val : 𝓞 ℚ) = (Ideal.absNorm a.val : 𝓞 ℚ) * d := by
+      apply RingOfIntegers.coe_injective (K := ℚ)
+      have hx' : algebraMap (𝓞 ℚ) ℚ x = (z : ℚ) * algebraMap (𝓞 ℚ) ℚ d := hx
+      rw [map_mul, map_mul, map_natCast, map_natCast, hx', mul_right_comm, he]
+    have hq := congrArg (Ideal.Quotient.mk J.val) hmul
+    rw [map_mul, map_mul, Ideal.Quotient.eq.mpr hxd] at hq
+    exact Ideal.Quotient.eq.mp (hd.mul_left_cancel (hq.trans (mul_comm _ _))).symm
+  · intro h
+    have hu : IsUnit (Ideal.Quotient.mk J.val (Ideal.absNorm b.val : 𝓞 ℚ)) := by
+      rw [sec11_rat_span b, Ideal.isCoprime_iff_exists] at hb
+      obtain ⟨x, hx, y, hy, hxy⟩ := hb
+      obtain ⟨d, rfl⟩ := Ideal.mem_span_singleton.mp hx
+      refine IsUnit.of_mul_eq_one (Ideal.Quotient.mk _ d) ?_
+      rw [← map_mul, ← map_one (Ideal.Quotient.mk J.val), Ideal.Quotient.eq, ← hxy,
+        sub_add_cancel_left]
+      exact neg_mem hy
+    have ha0 : (Ideal.absNorm a.val : ℚ) ≠ 0 :=
+      Nat.cast_ne_zero.mpr (Ideal.absNorm_ne_zero_of_nonZeroDivisors a)
+    have hb0 : (Ideal.absNorm b.val : ℚ) ≠ 0 :=
+      Nat.cast_ne_zero.mpr (Ideal.absNorm_ne_zero_of_nonZeroDivisors b)
+    refine ⟨Units.mk0 _ (div_ne_zero ha0 hb0), ?_, fun τ _ ↦ ?_, _, _,
+      Nat.cast_ne_zero.mpr (Ideal.absNorm_ne_zero_of_nonZeroDivisors b), hu, ?_, h⟩
+    · have hspan (d : QIdeal) : (FractionalIdeal.mk0 ℚ d).val =
+          FractionalIdeal.spanSingleton (𝓞 ℚ)⁰ (Ideal.absNorm d.val : ℚ) := by
+        rw [FractionalIdeal.coe_mk0]
+        conv_lhs => rw [sec11_rat_span d, FractionalIdeal.coeIdeal_span_singleton, map_natCast]
+      rw [eq_div_iff_mul_eq']
+      apply Units.ext
+      rw [Units.val_mul, coe_toPrincipalIdeal, hspan, hspan,
+        ← map_mul (FractionalIdeal.spanSingleton (𝓞 ℚ)⁰), Units.val_mk0, div_mul_cancel₀ _ hb0]
+    · rw [Units.val_mk0, eq_ratCast, Rat.cast_pos]
+      exact div_pos (lt_of_le_of_ne (Nat.cast_nonneg _) ha0.symm)
+        (lt_of_le_of_ne (Nat.cast_nonneg _) hb0.symm)
+    · rw [Units.val_mk0, RingOfIntegers.coe_eq_algebraMap, RingOfIntegers.coe_eq_algebraMap,
+        map_natCast, map_natCast, div_mul_cancel₀ _ hb0]
+
+/-- Cancelling the common divisor of the ideal and level works for nonunit residues too. -/
+private theorem sec11_rat_relation (I a b : QIdeal) :
+    DeligneRibetRel I Set.univ a b ↔
+      Ideal.absNorm a.val ≡ Ideal.absNorm b.val [MOD Ideal.absNorm I.val] := by
+  constructor
+  · rintro ⟨D, J, a', b', _, hb, hI, rfl, rfl, hr⟩
+    have h := (sec11_rat_ray_iff J a' b' ((sec11_coprime_iff D J b' hI).mpr hb)).mp hr
+    rw [hI, Submonoid.coe_mul, Submonoid.coe_mul, Submonoid.coe_mul, map_mul, map_mul, map_mul]
+    exact h.mul_left' _
+  · intro h
+    have hle (x y : QIdeal) (he : Ideal.absNorm x.val ≡ Ideal.absNorm y.val [MOD Ideal.absNorm I.val]) :
+        x.val ⊔ I.val ≤ y.val ⊔ I.val := by
+      refine sup_le ?_ le_sup_right
+      rw [sec11_rat_span x, Ideal.span_singleton_le_iff_mem]
+      have hx := (sec11_rat_congr I _ _).mp he
+      exact (sub_add_cancel (Ideal.absNorm x.val : 𝓞 ℚ) (Ideal.absNorm y.val : 𝓞 ℚ)) ▸
+        (y.val ⊔ I.val).add_mem ((le_sup_right : I.val ≤ y.val ⊔ I.val) hx)
+          ((le_sup_left : y.val ≤ y.val ⊔ I.val) (Ideal.absNorm_mem y.val))
+    obtain ⟨D, J, a', _, ha, _, hI, ea, _, _⟩ := (deligneRibetRel_equivalence I Set.univ).refl a
+    have hb := ha.trans (le_antisymm (hle a b h) (hle b a h.symm))
+    obtain ⟨b', eb⟩ := sec11_factor (J := b)
+      (Ideal.dvd_iff_le.mpr (le_sup_left.trans_eq hb.symm))
+    have eb' : b = D * b' := Subtype.ext eb
+    refine ⟨D, J, a', b', ha, hb, hI, ea, eb', ?_⟩
+    rw [ea, eb', hI, Submonoid.coe_mul, Submonoid.coe_mul, Submonoid.coe_mul,
+      map_mul, map_mul, map_mul] at h
+    exact (sec11_rat_ray_iff J a' b' ((sec11_coprime_iff D J b' hI).mpr
+      (hb.trans (congrArg (fun e : QIdeal ↦ e.val ⊔ I.val) eb')))).mpr
+      (Nat.ModEq.mul_left_cancel' (Ideal.absNorm_ne_zero_of_nonZeroDivisors D) h)
+
+private theorem sec11_rat_card (I : QIdeal) :
+    Nat.card (DeligneRibet I Set.univ) = Ideal.absNorm I.val := by
+  classical
+  let n := Ideal.absNorm I.val
+  have hn : n ≠ 0 := Ideal.absNorm_ne_zero_of_nonZeroDivisors I
+  let : NeZero n := ⟨hn⟩
+  let f := fun a : QIdeal ↦ (Ideal.absNorm a.val : ZMod n)
+  have he (a b) : DeligneRibet.mk I Set.univ a = DeligneRibet.mk I Set.univ b ↔ f a = f b :=
+    (DeligneRibet.mk_eq_mk_iff I Set.univ a b).trans
+      ((sec11_rat_relation I a b).trans (ZMod.natCast_eq_natCast_iff _ _ n).symm)
+  have hm := DeligneRibet.mk_surjective I Set.univ
+  refine (Nat.card_eq_of_bijective (f ∘ Function.surjInv hm) ⟨?_, ?_⟩).trans (Nat.card_zmod n)
+  · intro x y h
+    have hxy := (he _ _).mpr h
+    rwa [Function.surjInv_eq hm, Function.surjInv_eq hm] at hxy
+  · intro x
+    have h0 : Ideal.span {((x.val + n : ℕ) : 𝓞 ℚ)} ≠ 0 := by
+      rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]
+      exact Nat.cast_ne_zero.mpr (by omega)
+    let a : QIdeal := ⟨_, mem_nonZeroDivisors_iff_ne_zero.mpr h0⟩
+    refine ⟨DeligneRibet.mk I Set.univ a, ((he _ a).mp (Function.surjInv_eq hm _)).trans ?_⟩
+    dsimp only [f, a]
+    rw [sec11_rat_norm, Nat.cast_add, ZMod.natCast_self, add_zero, ZMod.natCast_zmod_val]
+
+end Sec11RationalClasses
+
 /-- Paper: Complete Definition III.3.2.2.4 and Proposition III.3.2.2.6, pp. 295, 296. Nontriviality witness, as in the
 example "three annihilators at level nine" of §7.3: over `ℚ` with `I = (9)` and the real place,
 `𝒟_{I,S}` has nine elements (residues `0`, `3, 6` and the six units modulo `9`), matching
@@ -824,7 +1301,14 @@ theorem rationalNineAllOrbitsWitness :
       ∀ I : (Ideal (𝓞 ℚ))⁰, I.val = Ideal.span {(9 : 𝓞 ℚ)} →
         Nonempty (DivisionPlaces ℚ I Set.univ) ∧
           ∀ places : DivisionPlaces ℚ I Set.univ, Nat.card (AllDivisionOrbit M places) = 9 := by
-  sorry
+  obtain ⟨g, c, _⟩ := rationalExample
+  obtain ⟨M⟩ := globalRelativeFormalModule c
+  refine ⟨g, c, M, fun I hI ↦ ⟨divisionPlaces_nonempty g I Set.univ, fun places ↦ ?_⟩⟩
+  obtain ⟨P, hP⟩ := exists_primitiveDivisionTuple_component_one M places
+  obtain ⟨φ, hφ, _⟩ := deligneRibet_divisionOrbit_bijection P hP
+  rw [← Nat.card_eq_of_bijective φ hφ, sec11_rat_card, hI]
+  exact (congrArg (fun x : 𝓞 ℚ ↦ Ideal.absNorm (Ideal.span {x}))
+    (Nat.cast_ofNat (R := 𝓞 ℚ) (n := 9)).symm).trans (sec11_rat_norm 9)
 
 /-! ### The generic algebras -/
 
@@ -939,6 +1423,127 @@ theorem genericAlgebraComparison {g : Ground F H} {c : CoherentGenerators g}
 
 end GenericComparison
 
+section Sec11Three
+
+open Polynomial
+
+local notation "QIdeal" => (Ideal (𝓞 ℚ))⁰
+local notation "Qbar" => AlgebraicClosure ℚ
+local notation "Cube" => AdjoinRoot (X ^ 3 - 1 : Polynomial ℚ)
+
+/-- Pull the geometric labels back along an algebra isomorphism. Precomposition
+commutes with the action of arithmetic Frobenius on the target of a point. -/
+private theorem sec11_generic_pullback {g : Ground ℚ ℚ} {c : CoherentGenerators g} {I : QIdeal}
+    {A B : Type*} [CommRing A] [CommRing B] [Algebra ℚ A] [Algebra ℚ B] (e : A ≃ₐ[ℚ] B)
+    (Y : SignedGenericFiber c I Set.univ B Qbar) :
+    Nonempty (SignedGenericFiber c I Set.univ A Qbar) := by
+  have := Y.finite
+  have := Y.etale
+  let p : (A →ₐ[ℚ] Qbar) ≃ (B →ₐ[ℚ] Qbar) :=
+    { toFun := fun u ↦ u.comp e.symm.toAlgHom
+      invFun := fun u ↦ u.comp e.toAlgHom
+      left_inv := fun u ↦ AlgHom.ext fun x ↦ congrArg u (e.symm_apply_apply x)
+      right_inv := fun u ↦ AlgHom.ext fun x ↦ congrArg u (e.apply_symm_apply x) }
+  refine ⟨⟨Module.Finite.of_surjective e.symm.toLinearMap e.symm.surjective,
+    Algebra.Etale.of_equiv e.symm, p.trans Y.label, ?_⟩⟩
+  intro v hv w hw W hW hover σ hσ ξ hξ z hz P x s hx
+  exact Y.frobenius v hv w hw W hW hover σ hσ ξ hξ z hz (p P) x s hx
+
+private theorem sec11_cube_baseChange :
+    Nonempty ((ℚ ⊗[𝓞 ℚ] AdjoinRoot (X ^ 3 - 1 : Polynomial (𝓞 ℚ))) ≃ₐ[ℚ] Cube) := by
+  refine ⟨(AdjoinRoot.algebraTensorAlgEquiv ℚ _).trans (AdjoinRoot.algEquivOfEq ℚ _ _ ?_)⟩
+  rw [Polynomial.map_sub, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_one]
+
+/-- Split the two coprime cyclotomic factors and identify the quadratic factor
+by the minimal polynomial of a primitive cube root. -/
+private theorem sec11_cube_split {ζ : Qbar} (hζ : IsPrimitiveRoot ζ 3) :
+    Nonempty (Cube ≃ₐ[ℚ] ℚ × IntermediateField.adjoin ℚ {ζ}) := by
+  let U := Ideal.span {cyclotomic 1 ℚ}
+  let V := Ideal.span {cyclotomic 3 ℚ}
+  have hcop : IsCoprime U V :=
+    (Ideal.isCoprime_span_singleton_iff _ _).mpr (cyclotomic.isCoprime_rat (by decide))
+  have huv : Ideal.span {(X ^ 3 - 1 : Polynomial ℚ)} = U * V := by
+    dsimp only [U, V]
+    rw [Ideal.span_singleton_mul_span_singleton, cyclotomic_one, cyclotomic_three]
+    congr 2
+    ring
+  let e : (Polynomial ℚ ⧸ U * V) ≃ₐ[ℚ] (Polynomial ℚ ⧸ U) × (Polynomial ℚ ⧸ V) :=
+    AlgEquiv.ofCommutes (Ideal.quotientMulEquivQuotientProd U V hcop) fun a ↦
+      Prod.ext (Ideal.quotientMulEquivQuotientProd_fst U V hcop (Ideal.Quotient.mk _ (C a)))
+        (Ideal.quotientMulEquivQuotientProd_snd U V hcop (Ideal.Quotient.mk _ (C a)))
+  have hU : U = Ideal.span {X - C (1 : ℚ)} := by rw [map_one, ← cyclotomic_one]
+  let eU := (Ideal.quotientEquivAlgOfEq ℚ hU).trans (quotientSpanXSubCAlgEquiv 1)
+  let eV := (AdjoinRoot.algEquivOfEq ℚ _ _ (cyclotomic_eq_minpoly_rat hζ (by decide))).trans
+    (IntermediateField.adjoinRootEquivAdjoin ℚ (Algebra.IsIntegral.isIntegral ζ))
+  exact ⟨(Ideal.quotientEquivAlgOfEq ℚ huv).trans (e.trans (AlgEquiv.prodCongr eU eV))⟩
+
+private theorem sec11_two_factors {ι : Type*} (A : ι → Type*) [∀ i, CommRing (A i)]
+    [∀ i, Algebra ℚ (A i)] (i j : ι) (hne : i ≠ j) (hall : ∀ k, k = i ∨ k = j) :
+    Nonempty (((k : ι) → A k) ≃ₐ[ℚ] A i × A j) := by
+  classical
+  refine ⟨AlgEquiv.ofBijective ((Pi.evalAlgHom ℚ A i).prod (Pi.evalAlgHom ℚ A j)) ⟨?_, ?_⟩⟩
+  · intro x y he
+    funext k
+    rcases hall k with rfl | rfl
+    · exact congrArg Prod.fst he
+    · exact congrArg Prod.snd he
+  · rintro ⟨x, y⟩
+    refine ⟨Pi.single i x + Pi.single j y, Prod.ext ?_ ?_⟩
+    · exact (congrArg₂ (· + ·) (Pi.single_eq_same (M := A) i x)
+        (Pi.single_eq_of_ne (M := A) hne y)).trans (add_zero x)
+    · exact (congrArg₂ (· + ·) (Pi.single_eq_of_ne (M := A) hne.symm x)
+        (Pi.single_eq_same (M := A) j y)).trans (zero_add y)
+
+/-- The two indexings interchange the linear and quadratic factors. -/
+private theorem sec11_three_families (I : QIdeal) (hI : I.val = Ideal.span {(3 : 𝓞 ℚ)})
+    (E : IntermediateField ℚ Qbar) (hne : E ≠ ⊥)
+    (h1 : IsSignedRayField (1 : QIdeal) Set.univ (⊥ : IntermediateField ℚ Qbar))
+    (h3 : IsSignedRayField I Set.univ E) :
+    ∃ K L : {J : QIdeal // J.val ∣ I.val} → IntermediateField ℚ Qbar,
+      (∀ J, IsSignedRayField J.val Set.univ (K J)) ∧
+      (∀ D (J : QIdeal), I = D.val * J → IsSignedRayField J Set.univ (L D)) ∧
+      Nonempty ((ℚ × E) ≃ₐ[ℚ] ((D : {D : QIdeal // D.val ∣ I.val}) → L D)) ∧
+      ∃ D, K D ≠ L D := by
+  classical
+  have hn : Ideal.absNorm I.val = 3 := by
+    rw [hI, ← Nat.cast_ofNat (R := 𝓞 ℚ) (n := 3), sec11_rat_norm]
+  have hm := (Ideal.isPrime_of_irreducible_absNorm (I := I.val)
+    (by rw [hn]; exact Nat.prime_three)).isMaximal (nonZeroDivisors.ne_zero I.property)
+  let T := {D : QIdeal // D.val ∣ I.val}
+  let i : T := ⟨I, dvd_refl _⟩
+  let j : T := ⟨1, one_dvd _⟩
+  have hij : i ≠ j := fun h ↦ hm.ne_top
+    ((congrArg (fun d : T ↦ d.val.val) h).trans Ideal.one_eq_top)
+  have hall (d : T) : d = i ∨ d = j := by
+    by_cases h : d.val.val = ⊤
+    · exact Or.inr (Subtype.ext (Subtype.ext (h.trans Ideal.one_eq_top.symm)))
+    · exact Or.inl (Subtype.ext (Subtype.ext (hm.eq_of_le h (Ideal.dvd_iff_le.mp d.property)).symm))
+  let K : T → IntermediateField ℚ Qbar := fun d ↦ if d = i then E else ⊥
+  let L : T → IntermediateField ℚ Qbar := fun d ↦ if d = i then ⊥ else E
+  have hLi : L i = ⊥ := ite_eq_left rfl
+  have hLj : L j = E := ite_eq_right hij.symm
+  refine ⟨K, L, fun d ↦ ?_, fun d J hd ↦ ?_, ?_, i, ?_⟩
+  · rcases hall d with rfl | rfl
+    · rw [show K i = E from ite_eq_left rfl]
+      exact h3
+    · rw [show K j = ⊥ from ite_eq_right hij.symm]
+      exact h1
+  · rcases hall d with rfl | rfl
+    · have he : J = 1 := Subtype.ext (mul_left_cancel₀ (nonZeroDivisors.ne_zero I.property)
+        (congrArg Subtype.val (hd.symm.trans (mul_one I).symm)))
+      rw [he, hLi]
+      exact h1
+    · have he : I = J := hd.trans (one_mul J)
+      rw [← he, hLj]
+      exact h3
+  · obtain ⟨e⟩ := sec11_two_factors (fun d ↦ ↥(L d)) i j hij hall
+    exact ⟨(AlgEquiv.prodCongr ((IntermediateField.botEquiv ℚ Qbar).symm.trans
+      (IntermediateField.equivOfEq hLi.symm)) (IntermediateField.equivOfEq hLj.symm)).trans e.symm⟩
+  · rw [hLi, show K i = E from ite_eq_left rfl]
+    exact hne
+
+end Sec11Three
+
 /-- Paper: Complete Proposition III.3.2.2.6, p. 296. Joint non-vacuity witness for all hypotheses of
 `genericAlgebraComparison` at the nontrivial modulus `I = (3)`, `S = {∞}` over `ℚ` (`H = ℚ`,
 `X = R = 𝓞_ℚ[T]/(T^3 - 1)`, so `ℚ ⊗ X ≃ ℚ × ℚ(ζ_3)`): the two divisors `(1)` and `(3)` have
@@ -956,6 +1561,22 @@ theorem genericAlgebraComparison_witness :
        Nonempty (SignedGenericFiber c I Set.univ (ℚ ⊗[𝓞 ℚ] X) (AlgebraicClosure ℚ)) ∧
          Nonempty (ℚ ⊗[𝓞 ℚ] X ≃ₐ[ℚ] ((D : {D : (Ideal (𝓞 ℚ))⁰ // D.val ∣ I.val}) → L D))) ∧
       ∃ D : {D : (Ideal (𝓞 ℚ))⁰ // D.val ∣ I.val}, K D ≠ L D := by
-  sorry
+  obtain ⟨g, c, M, I, _, _, hI, _, places, _, _, _, Y, _⟩ := threeOrbitFieldWitness
+  have h9 : Ideal.span {(9 : 𝓞 ℚ)} ≠ 0 := by
+    rw [Ne, Ideal.zero_eq_bot, Ideal.span_singleton_eq_bot]
+    norm_num
+  obtain ⟨ζ, _, hζ, _, h1, h3, _⟩ := levelNine_fields 1 I
+    ⟨_, mem_nonZeroDivisors_iff_ne_zero.mpr h9⟩ Ideal.one_eq_top hI rfl
+  have hne : IntermediateField.adjoin ℚ {ζ} ≠ ⊥ := by
+    intro he
+    have hr := IntermediateField.adjoin.finrank
+      (show IsIntegral ℚ ζ from Algebra.IsIntegral.isIntegral ζ)
+    rw [he, IntermediateField.finrank_bot, ← Polynomial.cyclotomic_eq_minpoly_rat hζ (by decide),
+      Polynomial.natDegree_cyclotomic, Nat.totient_prime Nat.prime_three] at hr
+    exact (by decide : 1 ≠ 3 - 1) hr
+  obtain ⟨K, L, hK, hL, ⟨eL⟩, hd⟩ := sec11_three_families I hI _ hne h1 h3
+  obtain ⟨e⟩ := sec11_cube_baseChange
+  obtain ⟨e'⟩ := sec11_cube_split hζ
+  exact ⟨g, c, I, K, L, hI, hK, hL, ⟨sec11_generic_pullback e Y, ⟨e.trans (e'.trans eL)⟩⟩, hd⟩
 
 end Masullo.ADIII

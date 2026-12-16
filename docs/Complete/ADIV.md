@@ -2,7 +2,7 @@
 
 [All chapters](README.md) · [Priorities](PRIORITIES.md)
 
-Source revision `b95c4a5355b3`. The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
+Source revision `dd216358e65f`. The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
 
 <a id="r-adiv-1-1-2"></a>
 
@@ -549,8 +549,8 @@ Complete · [II.3.5.2.2](II.3.md#r-ii-3-5-2-2)
 | [`ADIV.RelativeDiagonal.infinitesimalVertex_exists`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L302) | No gap found |
 | [`ADIV.RelativeDiagonal.infinitesimalPoint_square`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L425) | No gap found |
 | [`ADIV.RelativeDiagonal.gaussManin`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L506) | Open here |
-| [`ADIV.RelativeDiagonal.relativeUnit_exists`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L797) | No gap found |
-| [`ADIV.RelativeDiagonal.relative_line_witness`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L842) | Open here |
+| [`ADIV.RelativeDiagonal.relativeUnit_exists`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L1709) | No gap found |
+| [`ADIV.RelativeDiagonal.relative_line_witness`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L1754) | Open here |
 | [`ADIV.RelativeDiagonal.factorialPDBase_powers`](../../Masullo/PartII/Chapter3/Relative/MixedDiagonal.lean#L1480) | No gap found |
 | [`ADIV.RelativeDiagonal.pdAugmentation_exists`](../../Masullo/PartII/Chapter3/Relative/MixedDiagonal.lean#L1541) | No gap found |
 | [`ADIV.RelativeDiagonal.prescribed_base_envelope`](../../Masullo/PartII/Chapter3/Relative/MixedDiagonal.lean#L1899) | No gap found |
@@ -576,10 +576,10 @@ Complete · [II.3.5.2.4](II.3.md#r-ii-3-5-2-4)
 | Lean declaration | Dependency scan |
 |---|---|
 | [`ADIV.RelativeDiagonal.classUnit_exists`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L35) | No gap found |
-| [`ADIV.RelativeDiagonal.locallyFree_directImages`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L560) | Open here |
-| [`ADIV.RelativeDiagonal.even_classes_lift`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L589) | Open here |
-| [`ADIV.RelativeDiagonal.powerSeries_twoTerm_example`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L608) | No gap found |
-| [`ADIV.RelativeDiagonal.twoAdic_torsion_example`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L667) | Open here |
+| [`ADIV.RelativeDiagonal.locallyFree_directImages`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L1459) | Depends on a gap |
+| [`ADIV.RelativeDiagonal.even_classes_lift`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L1496) | Depends on a gap |
+| [`ADIV.RelativeDiagonal.powerSeries_twoTerm_example`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L1520) | No gap found |
+| [`ADIV.RelativeDiagonal.twoAdic_torsion_example`](../../Masullo/PartII/Chapter3/Relative/GaussManin.lean#L1579) | Open here |
 
 <a id="r-adiv-5-1-1"></a>
 
@@ -672,7 +672,6 @@ Complete · [II.3.8.2.1](II.3.md#r-ii-3-8-2-1)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIV.PrimeComparison.crystalline_comparison`](../../Masullo/PartII/Chapter3/Comparisons/Classical.lean#L571) | Open here |
 | [`ADIV.PrimeComparison.crystallineBase_completion`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineBase.lean#L44) | No gap found |
 | [`ADIV.PrimeComparison.crystallineBase_complete`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineBase.lean#L52) | No gap found |
 | [`ADIV.PrimeComparison.crystallineBase_regular`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineBase.lean#L61) | No gap found |
@@ -684,14 +683,15 @@ Complete · [II.3.8.2.1](II.3.md#r-ii-3-8-2-1)
 | [`ADIV.PrimeComparison.crystallineBase_adamsPullback`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineBase.lean#L401) | No gap found |
 | [`ADIV.PrimeComparison.crystallineBase_twistedFibre`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineBase.lean#L447) | No gap found |
 | [`ADIV.PrimeComparison.crystalline_comparison_iff_canonical`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineBase.lean#L479) | No gap found |
+| [`ADIV.PrimeComparison.crystalline_comparison`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineComparison.lean#L27) | No gap found |
 | [`ADIV.PrimeComparison.crystallineLift_fibre`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineFibre/DeRham.lean#L52) | No gap found |
 | [`ADIV.PrimeComparison.CrystallineTower.direct_milnor`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineLevels.lean#L220) | No gap found |
 | [`ADIV.PrimeComparison.CrystallineTower.comparison_of_quotientLevels`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineLevels.lean#L293) | No gap found |
 | [`ADIV.PrimeComparison.CrystallineTower.crystalline_comparison_of_quotientLevels`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineLevels.lean#L312) | No gap found |
 | [`ADIV.PrimeComparison.crystallineSourceMod_limit`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineLimit.lean#L72) | No gap found |
 | [`ADIV.PrimeComparison.crystallineSourceMod_limitIso_transition`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineLimit.lean#L99) | No gap found |
-| [`ADIV.PrimeComparison.CrystallineTower.source_isDerivedLimit_pd`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallinePDTower.lean#L394) | No gap found |
-| [`ADIV.PrimeComparison.CrystallineTower.crystalline_comparison_of_pdLevels`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallinePDTower.lean#L444) | No gap found |
+| [`ADIV.PrimeComparison.CrystallineTower.source_isDerivedLimit_pd`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallinePDTower.lean#L395) | No gap found |
+| [`ADIV.PrimeComparison.CrystallineTower.crystalline_comparison_of_pdLevels`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallinePDTower.lean#L445) | No gap found |
 | [`ADIV.PrimeComparison.crystallineBase_perfect`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallinePerfect.lean#L174) | No gap found |
 | [`ADIV.PrimeComparison.crystallineSourceMod_perfect`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallinePerfect.lean#L195) | No gap found |
 | [`ADIV.PrimeComparison.crystallineSource_complete`](../../Masullo/PartII/Chapter3/Comparisons/Classical/CrystallineSource.lean#L257) | No gap found |
@@ -763,7 +763,7 @@ Complete · [II.3.8.3.1](II.3.md#r-ii-3-8-3-1) · [II.3.8.3.2](II.3.md#r-ii-3-8-
 | [`ADIV.PrimeComparison.HodgeTateForms.comparison_bijective`](../../Masullo/PartII/Chapter3/Comparisons/Classical/HodgeTateSpanning.lean#L122) | No gap found |
 | [`ADIV.PrimeComparison.HodgeTateForms.closed_spanning`](../../Masullo/PartII/Chapter3/Comparisons/Classical/HodgeTateSpanning/Fibre.lean#L281) | No gap found |
 | [`ADIV.PrimeComparison.affine_hodgeTate_zero`](../../Masullo/PartII/Chapter3/Comparisons/Classical/HodgeTateZero.lean#L119) | No gap found |
-| [`ADIV.Interpolation.hodgeTate_symbols`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L506) | No gap found |
+| [`ADIV.Interpolation.hodgeTate_symbols`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L454) | No gap found |
 
 <a id="r-adiv-5-5-1"></a>
 
@@ -773,7 +773,6 @@ Complete · [II.3.8.4.1](II.3.md#r-ii-3-8-4-1)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADIV.PrimeComparison.affine_etale`](../../Masullo/PartII/Chapter3/Comparisons/Classical.lean#L750) | Open here |
 | [`ADIV.PrimeComparison.ArtinSchreier.affine`](../../Masullo/PartII/Chapter3/Comparisons/Classical/ArtinSchreier/Affine.lean#L211) | No gap found |
 | [`ADIV.PrimeComparison.EtaleCoefficients.affine_model_iff`](../../Masullo/PartII/Chapter3/Comparisons/Classical/EtaleCoefficients.lean#L47) | No gap found |
 | [`ADIV.PrimeComparison.EtaleCoefficients.affine_etale_of_mod_p`](../../Masullo/PartII/Chapter3/Comparisons/Classical/EtaleCoefficients.lean#L82) | No gap found |
@@ -783,13 +782,19 @@ Complete · [II.3.8.4.1](II.3.md#r-ii-3-8-4-1)
 | [`ADIV.PrimeComparison.LaurentChart.fixedPoints_replaceGenerator`](../../Masullo/PartII/Chapter3/Comparisons/Classical/Laurent.lean#L299) | No gap found |
 | [`ADIV.PrimeComparison.cechAlexander_flat_completedBase`](../../Masullo/PartII/Chapter3/Comparisons/Classical/Laurent/BaseChange.lean#L77) | No gap found |
 | [`ADIV.PrimeComparison.laurentChart_of_pushouts`](../../Masullo/PartII/Chapter3/Comparisons/Classical/Laurent/BaseChange.lean#L333) | No gap found |
-| [`ADIV.PrimeComparison.boundedPrism_completedFlat`](../../Masullo/PartII/Chapter3/Comparisons/Classical/Laurent/Bounded.lean#L188) | No gap found |
+| [`ADIV.PrimeComparison.boundedPrism_completedFlat`](../../Masullo/PartII/Chapter3/Comparisons/Classical/Laurent/Bounded.lean#L276) | No gap found |
 | [`ADIV.PrimeComparison.LaurentChart.derivedComplete`](../../Masullo/PartII/Chapter3/Comparisons/Classical/Laurent/Comparison.lean#L85) | No gap found |
 | [`ADIV.PrimeComparison.LaurentChart.laurentChart_exists_iff`](../../Masullo/PartII/Chapter3/Comparisons/Classical/Laurent/Comparison.lean#L132) | No gap found |
 | [`ADIV.PrimeComparison.LaurentChart.isIso_completedBaseChange`](../../Masullo/PartII/Chapter3/Comparisons/Classical/Laurent/Comparison.lean#L271) | No gap found |
 | [`ADIV.PrimeComparison.LaurentChart.laurentChart_exists_of_koszul`](../../Masullo/PartII/Chapter3/Comparisons/Classical/Laurent/Comparison.lean#L287) | No gap found |
 | [`ADIV.PrimeComparison.LaurentChart.isUnit_iterate`](../../Masullo/PartII/Chapter3/Comparisons/Classical/Laurent/Reduction.lean#L37) | No gap found |
 | [`ADIV.PrimeComparison.LaurentChart.frob_mod`](../../Masullo/PartII/Chapter3/Comparisons/Classical/Laurent/Reduction.lean#L182) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.affine_etale_one_iff`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentArtinSchreier.lean#L145) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.affine_etale_one_iff_nonempty`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentArtinSchreier.lean#L213) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.completedScalarIso_exists`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentArtinSchreier/Choice.lean#L49) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.genericFibre_empty_of_prime_mem`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentArtinSchreier/Crystalline.lean#L106) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.reduced_frob`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentArtinSchreier/Fibre.lean#L133) | No gap found |
+| [`ADIV.PrimeComparison.LaurentChart.chart_prime_regular`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentArtinSchreier/Regular.lean#L296) | No gap found |
 | [`ADIV.PrimeComparison.LaurentChart.ordinaryBaseChange_koszul`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentBaseChange.lean#L132) | No gap found |
 | [`ADIV.PrimeComparison.LaurentChart.ordinaryBaseChange_completion`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentBaseChange.lean#L165) | No gap found |
 | [`ADIV.PrimeComparison.LaurentChart.chartBaseChange_koszul_of_closed`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentBaseChange.lean#L278) | No gap found |
@@ -806,4 +811,5 @@ Complete · [II.3.8.4.1](II.3.md#r-ii-3-8-4-1)
 | [`ADIV.PrimeComparison.laurentChart_exists`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentComparison.lean#L30) | No gap found |
 | [`ADIV.PrimeComparison.LaurentChart.cechAlexander_reducedForms_quasiIso`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentReducedForms.lean#L293) | No gap found |
 | [`ADIV.PrimeComparison.LaurentChart.cechAlexander_reduced_boundedFlat`](../../Masullo/PartII/Chapter3/Comparisons/Classical/LaurentReducedForms.lean#L344) | No gap found |
-| [`ADIV.Interpolation.nearbyCycles_affineBasis`](../../Masullo/PartII/Chapter3/Comparisons/Interpolation.lean#L615) | Open here |
+| [`ADIV.PrimeComparison.affine_etale`](../../Masullo/PartII/Chapter3/Comparisons/EtaleComparison.lean#L30) | Uses literature assumption |
+| [`ADIV.Interpolation.nearbyCycles_affineBasis`](../../Masullo/PartII/Chapter3/Comparisons/EtaleComparison.lean#L73) | Uses literature assumption |

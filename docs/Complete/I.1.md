@@ -75,7 +75,7 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.other_prime_trunc`](../../Masullo/PartI/Chapter1/Envelopes/SpecialFibre.lean#L194) | No gap found |
 | [`ADII.one_prime_injective`](../../Masullo/PartI/Chapter1/Envelopes/SpecialFibre.lean#L779) | No gap found |
 | [`ADII.one_prime_fiber`](../../Masullo/PartI/Chapter1/Envelopes/SpecialFibre.lean#L942) | No gap found |
-| [`ADII.special_h_delta_mem`](../../Masullo/PartI/Chapter1/Envelopes/SpecialFibre/Regular.lean#L370) | No gap found |
+| [`ADII.special_h_delta_mem`](../../Masullo/PartI/Chapter1/Envelopes/SpecialFibre/Regular.lean#L372) | No gap found |
 
 <a id="lean-r-i-1-2-4-1"></a>
 ### [I.1.2.4.1](I.1.md#r-i-1-2-4-1)
@@ -90,7 +90,7 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.h_regular_D`](../../Masullo/PartI/Chapter1/Envelopes/SpecialFibre.lean#L1331) | No gap found |
 | [`ADII.Setup.rho_factors`](../../Masullo/PartI/Chapter1/Envelopes/SpecialFibre.lean#L1352) | No gap found |
 | [`ADII.Setup.augmentation_eq`](../../Masullo/PartI/Chapter1/Envelopes/SpecialFibre.lean#L1358) | No gap found |
-| [`ADII.joint_presentation_h_regular`](../../Masullo/PartI/Chapter1/Envelopes/SpecialFibre/Regular.lean#L921) | No gap found |
+| [`ADII.joint_presentation_h_regular`](../../Masullo/PartI/Chapter1/Envelopes/SpecialFibre/Regular.lean#L945) | No gap found |
 | [`ADII.Presentation.exists_specialAug`](../../Masullo/PartI/Chapter1/Envelopes/TensorEnvelope.lean#L603) | No gap found |
 | [`ADII.Presentation.specialAug_spec`](../../Masullo/PartI/Chapter1/Envelopes/TensorEnvelope.lean#L616) | No gap found |
 | [`ADII.Presentation.ker_specialAug`](../../Masullo/PartI/Chapter1/Envelopes/TensorEnvelope.lean#L623) | No gap found |
@@ -356,7 +356,7 @@ The declaration index groups theorems by the paper, kind and number in their cit
 | [`ADII.Higher.Weighted.projection_totalMul`](../../Masullo/PartI/Chapter1/TaylorModel/Weights/WeightedPairing.lean#L378) | No gap found |
 | [`ADII.Higher.Weighted.totalMul_leibniz`](../../Masullo/PartI/Chapter1/TaylorModel/Weights/WeightedPairing.lean#L455) | No gap found |
 | [`ADII.Higher.IAlgebra.Precision.integralTotal_exists`](../../Masullo/PartI/Chapter3/QDeRham/CompletedSiteSections/PrecisionLimit/Total.lean#L94) | No gap found |
-| [`ADII.Scholze.RelativeAlgebra.limit_family`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeAlgebra.lean#L210) | No gap found |
+| [`ADII.Scholze.RelativeAlgebra.limit_family`](../../Masullo/PartI/Chapter3/Relative/FramedComplex/RelativeAlgebra.lean#L211) | No gap found |
 
 <a id="lean-r-i-1-6-4-4"></a>
 ### [I.1.6.4.4](I.1.md#r-i-1-6-4-4)

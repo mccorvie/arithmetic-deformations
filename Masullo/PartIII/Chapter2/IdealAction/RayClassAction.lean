@@ -464,6 +464,162 @@ private theorem sec6b_commute_of_centralizer {X : Type*} (G : Set (X → X))
 
 end Sec6bCentralizer
 
+section Sec6bRayComparison
+
+-- Transport the universe-zero splitting law along ring equivalences as in
+-- AppendixB.RayClassAlgebras. Only the splitting test is needed here.
+variable {K L F E : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
+  [Field F] [NumberField F] [Field E] [NumberField E]
+
+/-- The splitting test, stated independently of an ambient algebraic closure. -/
+private def sec6b_signedGenerator (I : (Ideal (𝓞 K))⁰) (S : Set {τ : InfinitePlace K // τ.IsReal})
+    (p : Ideal (𝓞 K)) : Prop :=
+  ∃ a : 𝓞 K, Ideal.span {a} = p ∧ a - 1 ∈ I.val ∧
+    ∀ τ ∈ S, 0 < InfinitePlace.embedding_of_isReal τ.property a
+
+private def sec6b_rayLaw (I : (Ideal (𝓞 K))⁰)
+    (S : Set {τ : InfinitePlace K // τ.IsReal}) (L : Type*) [Field L] [Algebra K L] : Prop :=
+  ∀ v : HeightOneSpectrum (𝓞 K), ¬ v.asIdeal ∣ I.val →
+    ((v.asIdeal.primesOver (𝓞 L)).ncard = Module.finrank K L ↔ sec6b_signedGenerator I S v.asIdeal)
+
+open TauCeti.ClassFieldTheory TauCeti.GlobalNumberFields in
+/-- Tau Ceti constructs its class fields over number fields in universe zero. -/
+private theorem sec6b_small_rayLaw {k : Type} [Field k] [NumberField k] (I : (Ideal (𝓞 k))⁰)
+    (S : Set {τ : InfinitePlace k // τ.IsReal}) :
+    ∃ (l : Type) (_ : Field l) (_ : NumberField l) (_ : Algebra k l),
+      IsAbelianGalois k l ∧ sec6b_rayLaw I S l := by
+  classical
+  let m : Modulus k := ⟨I.val, nonZeroDivisors.ne_zero I.property, S.toFinite.toFinset⟩
+  refine ⟨TauCeti.ClassFieldTheory.rayClassField m, inferInstance, inferInstance, inferInstance,
+    inferInstance, fun v hv ↦ ?_⟩
+  let p : integralIdealsPrimeTo m := ⟨v.asIdeal, Modulus.mem_integralIdealsPrimeTo.mpr
+    (Modulus.isCoprimeTo_iff_sup_eq_top.mpr ⟨v.ne_bot, (primeIdeal_isCoprime_of_not_dvd v hv).sup_eq⟩)⟩
+  have hp : p.val.IsMaximal := v.isMaximal
+  refine (ncard_primesOver_rayClassField_eq_finrank_iff m p).trans ?_
+  have hmS (w) : w ∈ m.infinitePart ↔ w ∈ S := Set.Finite.mem_toFinset _
+  simp only [hmS]
+  exact ⟨fun ⟨a, ha, hs, e⟩ ↦ ⟨a, e.symm, ha, hs⟩, fun ⟨a, e, ha, hs⟩ ↦ ⟨a, ha, hs, e.symm⟩⟩
+
+private theorem sec6b_comap_ne_bot {R T : Type*} [CommRing R] [CommRing T] (f : R ≃+* T)
+    {P : Ideal T} (hP : P ≠ ⊥) : P.comap f ≠ ⊥ := by
+  intro h
+  apply hP
+  rw [← Ideal.map_comap_of_surjective f f.surjective P, h, Ideal.map_bot]
+
+private def sec6b_pullReal (f : K ≃+* F) (τ : {τ : InfinitePlace F // τ.IsReal}) :
+    {τ : InfinitePlace K // τ.IsReal} :=
+  ⟨τ.val.comap (f : K →+* F), (InfinitePlace.isReal_comap_iff f).mpr τ.property⟩
+
+private theorem sec6b_signedGenerator_comap (f : K ≃+* F) (I : (Ideal (𝓞 F))⁰)
+    (S : Set {τ : InfinitePlace F // τ.IsReal}) (p : Ideal (𝓞 F)) :
+    sec6b_signedGenerator ⟨I.val.comap (RingOfIntegers.mapRingEquiv f),
+      mem_nonZeroDivisors_of_ne_zero (sec6b_comap_ne_bot _ (nonZeroDivisors.ne_zero I.property))⟩
+      (sec6b_pullReal f '' S) (p.comap (RingOfIntegers.mapRingEquiv f)) ↔ sec6b_signedGenerator I S p := by
+  let e := RingOfIntegers.mapRingEquiv f
+  have span (a : 𝓞 K) : Ideal.span {a} = p.comap e ↔ Ideal.span {e a} = p := by
+    have h : Ideal.map e (Ideal.span {a}) = Ideal.span {e a} := by
+      rw [Ideal.map_span, Set.image_singleton]
+    rw [← h]
+    exact ⟨fun he ↦ he.symm ▸ Ideal.map_comap_of_surjective e e.surjective p, fun he ↦
+      (Ideal.comap_map_of_bijective e e.bijective).symm.trans (congrArg (Ideal.comap e) he)⟩
+  have sign (a : 𝓞 K) (τ : {τ : InfinitePlace F // τ.IsReal}) :
+      InfinitePlace.embedding_of_isReal (sec6b_pullReal f τ).property a =
+        InfinitePlace.embedding_of_isReal τ.property (e a) := by
+    dsimp only [sec6b_pullReal]
+    rw [InfinitePlace.embedding_of_isReal_comap (f : K →+* F) τ.property]
+    rfl
+  have mem (a : 𝓞 K) : a - 1 ∈ I.val.comap e ↔ e a - 1 ∈ I.val := by
+    rw [Ideal.mem_comap, map_sub, map_one]
+  constructor
+  · rintro ⟨a, ha, hI, hs⟩
+    exact ⟨e a, (span a).mp ha, (mem a).mp hI, fun τ hτ ↦
+      (sign a τ) ▸ hs _ (Set.mem_image_of_mem _ hτ)⟩
+  · rintro ⟨b, hb, hI, hs⟩
+    obtain ⟨a, rfl⟩ := e.surjective b
+    refine ⟨a, (span a).mpr hb, (mem a).mpr hI, ?_⟩
+    rintro _ ⟨τ, hτ, rfl⟩
+    rw [sign]
+    exact hs τ hτ
+
+variable [Algebra K L] [Algebra F E]
+
+private theorem sec6b_comap_over_iff (f : K ≃+* F) (g : L ≃+* E)
+    (he : ∀ c, g (algebraMap K L c) = algebraMap F E (f c)) (p : Ideal (𝓞 F)) (Q : Ideal (𝓞 E)) :
+    (Q.comap (RingOfIntegers.mapRingEquiv g)).LiesOver (p.comap (RingOfIntegers.mapRingEquiv f)) ↔
+      Q.LiesOver p := by
+  have hu : (Q.comap (RingOfIntegers.mapRingEquiv g)).under (𝓞 K) =
+      (Q.under (𝓞 F)).comap (RingOfIntegers.mapRingEquiv f) := by
+    ext a
+    exact Iff.of_eq (congrArg (fun x ↦ x ∈ Q)
+      (RingHom.congr_fun (RingEquiv.algebraMap_comp_mapRingEquiv f g he) a).symm)
+  exact ⟨fun h ↦ ⟨Ideal.comap_injective_of_surjective _ (RingOfIntegers.mapRingEquiv f).surjective
+    (h.over.trans hu)⟩, fun h ↦ ⟨(congrArg _ h.over).trans hu.symm⟩⟩
+
+private theorem sec6b_ncard_comap_primesOver (f : K ≃+* F) (g : L ≃+* E)
+    (he : ∀ c, g (algebraMap K L c) = algebraMap F E (f c)) (p : Ideal (𝓞 F)) :
+    (p.primesOver (𝓞 E)).ncard =
+      ((p.comap (RingOfIntegers.mapRingEquiv f)).primesOver (𝓞 L)).ncard := by
+  let e := RingOfIntegers.mapRingEquiv g
+  refine Set.ncard_congr (fun Q _ ↦ Q.comap e)
+    (fun Q hQ ↦ ⟨hQ.1.comap e, (sec6b_comap_over_iff f g he p Q).mpr hQ.2⟩)
+    (fun _ _ _ _ h ↦ Ideal.comap_injective_of_surjective e e.surjective h) ?_
+  rintro q ⟨hq, hover⟩
+  have h := Ideal.comap_map_of_bijective e e.bijective (I := q)
+  exact ⟨q.map e, ⟨Ideal.map_isPrime_of_equiv e, (sec6b_comap_over_iff f g he p _).mp
+    (h.symm ▸ hover)⟩, h⟩
+
+private theorem sec6b_rayLaw_transport (f : K ≃+* F) (g : L ≃+* E)
+    (he : ∀ c, g (algebraMap K L c) = algebraMap F E (f c))
+    [IsAbelianGalois K L] [IsAbelianGalois F E] (I : (Ideal (𝓞 F))⁰)
+    (S : Set {τ : InfinitePlace F // τ.IsReal})
+    (h : sec6b_rayLaw ⟨I.val.comap (RingOfIntegers.mapRingEquiv f),
+      mem_nonZeroDivisors_of_ne_zero (sec6b_comap_ne_bot _ (nonZeroDivisors.ne_zero I.property))⟩
+      (sec6b_pullReal f '' S) L) : sec6b_rayLaw I S E := by
+  intro v hv
+  let e := RingOfIntegers.mapRingEquiv f
+  let p : HeightOneSpectrum (𝓞 K) := ⟨v.asIdeal.comap e, v.isPrime.comap e, sec6b_comap_ne_bot e v.ne_bot⟩
+  have hp : ¬ p.asIdeal ∣ I.val.comap e := by
+    intro hd
+    apply hv
+    have hh := Ideal.map_mono (f := e) (Ideal.le_of_dvd hd)
+    rw [Ideal.map_comap_of_surjective e e.surjective] at hh
+    exact Ideal.dvd_iff_le.mpr (hh.trans_eq (Ideal.map_comap_of_surjective e e.surjective _))
+  have hd : Module.finrank F E = Module.finrank K L := by
+    rw [← IsGalois.card_aut_eq_finrank, ← IsGalois.card_aut_eq_finrank]
+    exact Nat.card_congr (RingEquiv.algAutCongr f g he).toEquiv.symm
+  rw [sec6b_ncard_comap_primesOver f g he, hd]
+  exact (h p hp).trans (sec6b_signedGenerator_comap f I S _)
+
+end Sec6bRayComparison
+
+section Sec6bRayExistence
+
+variable {K E : Type*} [Field K] [NumberField K] [Field E] [Algebra K E] [IsAlgClosure K E]
+
+private theorem sec6b_ray_exists (I : (Ideal (𝓞 K))⁰)
+    (S : Set {τ : InfinitePlace K // τ.IsReal}) :
+    ∃ D : IntermediateField K E, IsSignedRayField I S D := by
+  have : Small.{0} K := Module.Finite.small ℚ K
+  let k := Shrink.{0} K
+  let f : k ≃+* K := Shrink.ringEquiv K
+  have : NumberField k := NumberField.of_ringEquiv K k f.symm
+  let J : (Ideal (𝓞 k))⁰ := ⟨I.val.comap (RingOfIntegers.mapRingEquiv f),
+    mem_nonZeroDivisors_of_ne_zero (sec6b_comap_ne_bot _ (nonZeroDivisors.ne_zero I.property))⟩
+  obtain ⟨L, _, _, _, hab, hL⟩ := sec6b_small_rayLaw J (sec6b_pullReal f '' S)
+  let : Algebra K L := ((algebraMap k L).comp f.symm.toRingHom).toAlgebra
+  have : IsAlgClosed E := IsAlgClosure.isAlgClosed K
+  let i := IsAlgClosed.lift (R := K) (S := L) (M := E)
+  let g := i.equivFieldRange.toRingEquiv
+  have : NumberField i.fieldRange := NumberField.of_ringEquiv L _ g
+  have he (c : k) : g (algebraMap k L c) = algebraMap K i.fieldRange (f c) := by
+    rw [← i.equivFieldRange.commutes (f c)]
+    exact congrArg i.equivFieldRange (congrArg (algebraMap k L) (f.symm_apply_apply c).symm)
+  have he' := IsAbelianGalois.of_equiv_equiv f g (RingHom.ext fun c ↦ (he c).symm)
+  have h := sec6b_rayLaw_transport f g he I S hL
+  exact ⟨i.fieldRange, inferInstance, he', h⟩
+
+end Sec6bRayExistence
+
 section Action
 
 universe uF uH
@@ -1144,6 +1300,211 @@ theorem IndependentRealization.isAbelianGalois (R : IndependentRealization M pla
     ⟨⟨sec6b_galois_comm R⟩⟩
   exact { toIsGalois := hgal, toIsMulCommutative := hcomm }
 
+section Sec6bSpecialization
+
+open IsLocalRing
+
+variable {K : Type*} [Field K] [NumberField K] [Algebra F K]
+  {v : HeightOneSpectrum (𝓞 F)} {Q : Ideal (𝓞 K)} [Q.IsPrime] [hQ : Q.LiesOver v.asIdeal]
+  {A : Type*} [CommRing A] [Algebra (𝓞 F) A] [Algebra (Localization.AtPrime v.asIdeal) A]
+  [IsScalarTower (𝓞 F) (Localization.AtPrime v.asIdeal) A]
+
+/-- Clear a denominator outside v. Its image stays outside Q, so every coordinate of the
+point lies in the local ring at Q. -/
+private theorem sec6b_extend_point [Module.Finite (Localization.AtPrime v.asIdeal) A]
+    (P : A →ₐ[𝓞 F] K) :
+    ∃ f : A →ₐ[𝓞 F] Localization.AtPrime Q,
+      ∀ x, Localization.mapToFractionRing K Q.primeCompl (Localization.AtPrime Q)
+        Q.primeCompl_le_nonZeroDivisors (f x) = P x := by
+  let j := Localization.mapToFractionRing K Q.primeCompl (Localization.AtPrime Q)
+    Q.primeCompl_le_nonZeroDivisors
+  have hj : Function.Injective j := by
+    exact (IsLocalization.lift_injective_iff
+      (Localization.map_isUnit_of_le K _ Q.primeCompl_le_nonZeroDivisors)).mpr
+        fun a b ↦ ⟨fun h ↦ congrArg _ (IsLocalization.injective _ Q.primeCompl_le_nonZeroDivisors h),
+          fun h ↦ congrArg _ (IsFractionRing.injective (𝓞 K) K h)⟩
+  let e := AlgEquiv.ofInjective (j.restrictScalars (𝓞 F)) hj
+  have hP (x : A) : P x ∈ (j.restrictScalars (𝓞 F)).range := by
+    obtain ⟨m, hm⟩ := IsIntegral.exists_multiple_integral_of_isLocalization v.asIdeal.primeCompl x
+      (Algebra.IsIntegral.isIntegral (R := Localization.AtPrime v.asIdeal) x)
+    obtain ⟨a, ha⟩ := (IsIntegralClosure.isIntegral_iff (A := 𝓞 K)).mp (hm.map P)
+    have hs : algebraMap (𝓞 F) (𝓞 K) m.val ∈ Q.primeCompl := by
+      intro h
+      apply m.property
+      exact (congrArg (fun J : Ideal (𝓞 F) ↦ m.val ∈ J) hQ.over).mpr h
+    apply (Localization.mem_range_mapToFractionRing_iff K _ (Localization.AtPrime Q)
+      Q.primeCompl_le_nonZeroDivisors _).mpr
+    refine ⟨a, _, hs, IsLocalization.eq_mk'_iff_mul_eq.mpr ?_⟩
+    rw [ha, Submonoid.smul_def, map_smul, Algebra.smul_def, mul_comm]
+    rfl
+  refine ⟨e.symm.toAlgHom.comp (P.codRestrict _ hP), fun x ↦ ?_⟩
+  exact congrArg Subtype.val (e.apply_symm_apply (P.codRestrict _ hP x))
+
+/-- The two maps agree modulo the maximal ideal. Formal unramifiedness propagates this
+agreement to all powers, whose intersection is zero. -/
+private theorem sec6b_local_eq [Algebra.Etale (Localization.AtPrime v.asIdeal) A]
+    (φ : A →ₐ[Localization.AtPrime v.asIdeal] A)
+    (hφ : ∀ x, φ x - x ^ v.asIdeal.absNorm ∈ v.asIdeal.map (algebraMap (𝓞 F) A))
+    (f : A →ₐ[𝓞 F] Localization.AtPrime Q)
+    {σ : K ≃ₐ[F] K} (hσ : (RingOfIntegers.mapAlgEquiv σ).toAlgHom.IsArithFrobAt Q) :
+    hσ.localize.comp f = f.comp (φ.restrictScalars (𝓞 F)) := by
+  have : Algebra.FormallyUnramified (𝓞 F) (Localization.AtPrime v.asIdeal) :=
+    Algebra.FormallyUnramified.of_isLocalization v.asIdeal.primeCompl
+  have := Algebra.FormallyUnramified.comp (𝓞 F) (Localization.AtPrime v.asIdeal) A
+  let J := maximalIdeal (Localization.AtPrime Q)
+  have hJ : J.under (𝓞 F) = v.asIdeal := by
+    rw [← Ideal.under_under (B := 𝓞 K), Localization.AtPrime.under_maximalIdeal,
+      ← Ideal.over_def Q v.asIdeal]
+  have hle : v.asIdeal.map (algebraMap (𝓞 F) A) ≤ J.comap f := by
+    refine Ideal.map_le_iff_le_comap.mpr fun x hx ↦ ?_
+    rw [Ideal.mem_comap, Ideal.mem_comap, f.commutes]
+    exact (show x ∈ J.under (𝓞 F) from hJ.symm ▸ hx)
+  apply Algebra.FormallyUnramified.ext_of_iInf J
+    (Ideal.iInf_pow_eq_bot_of_isLocalRing J Ideal.IsPrime.ne_top')
+  intro x
+  rw [AlgHom.comp_apply, hσ.isArithFrobAt_localize.mk_apply, hJ, ← Ideal.absNorm_eq_natCard,
+    ← map_pow, AlgHom.comp_apply, eq_comm, Ideal.Quotient.eq]
+  simpa only [AlgHom.restrictScalars_apply, Ideal.mem_comap, map_sub, map_pow] using hle (hφ x)
+
+private theorem sec6b_specialize [Module.Finite (Localization.AtPrime v.asIdeal) A]
+    [Algebra.Etale (Localization.AtPrime v.asIdeal) A]
+    (φ : A →ₐ[Localization.AtPrime v.asIdeal] A)
+    (hφ : ∀ x, φ x - x ^ v.asIdeal.absNorm ∈ v.asIdeal.map (algebraMap (𝓞 F) A))
+    (P : A →ₐ[𝓞 F] K) {σ : K ≃ₐ[F] K}
+    (hσ : (RingOfIntegers.mapAlgEquiv σ).toAlgHom.IsArithFrobAt Q) (x : A) :
+    σ (P x) = P (φ x) := by
+  obtain ⟨f, hf⟩ := sec6b_extend_point (v := v) (Q := Q) P
+  let j := Localization.mapToFractionRing K Q.primeCompl (Localization.AtPrime Q)
+    Q.primeCompl_le_nonZeroDivisors
+  have he : σ.toRingHom.comp j.toRingHom = j.toRingHom.comp hσ.localize.toRingHom := by
+    apply IsLocalization.ringHom_ext Q.primeCompl
+    refine RingHom.ext fun a ↦ ?_
+    simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom,
+      hσ.localize_algebraMap, j.commutes]
+    rfl
+  rw [← hf, ← hf (φ x)]
+  exact (DFunLike.congr_fun he (f x)).trans
+    (congrArg j (DFunLike.congr_fun (sec6b_local_eq φ hφ f hσ) x))
+
+end Sec6bSpecialization
+
+section Sec6bRecognition
+
+local notation "L" => allPointField F Z Ω
+
+/-- The Galois group acts faithfully on the finite set of geometric points. -/
+private theorem sec6b_finite_pointField : FiniteDimensional F L := by
+  have : IsGalois F L := sec6b_isGalois
+  have : Finite (L ≃ₐ[F] L) :=
+    Finite.of_injective (fun σ : L ≃ₐ[F] L ↦ sec6b_act σ)
+      fun σ τ h ↦ sec6b_eq_of_act σ τ (congrFun h)
+  exact IsGalois.finiteDimensional_of_finite F L
+
+private theorem sec6b_exists_frob (v : HeightOneSpectrum (𝓞 F))
+    (Q : Ideal (𝓞 L)) [Q.IsPrime] [Q.LiesOver v.asIdeal] :
+    ∃ σ : L ≃ₐ[F] L, (RingOfIntegers.mapAlgEquiv σ).toAlgHom.IsArithFrobAt Q := by
+  have : FiniteDimensional F L := sec6b_finite_pointField
+  have : NumberField L := NumberField.of_module_finite F L
+  have : IsGalois F L := sec6b_isGalois
+  have : Finite (𝓞 L ⧸ Q) := Ring.HasFiniteQuotients.finiteQuotient
+    (Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot Q)
+  exact IsArithFrobAt.exists_of_isInvariant (𝓞 F) (L ≃ₐ[F] L) Q
+
+/-- Compare the two actions on the integral model, then extend equality to the generic
+fibre using its tensor product presentation. -/
+private theorem sec6b_frob_act (R : IndependentRealization M places Z Ω)
+    (v : HeightOneSpectrum (𝓞 F)) (hv : ¬ v.asIdeal ∣ I.val)
+    (h : IsFrobeniusRealizedAt R.label v hv)
+    (Q : Ideal (𝓞 L)) [Q.IsPrime] [Q.LiesOver v.asIdeal] (σ : L ≃ₐ[F] L)
+    (hσ : (RingOfIntegers.mapAlgEquiv σ).toAlgHom.IsArithFrobAt Q)
+    (T : DivisionOrbit M places) :
+    sec6b_transport R σ T = formalIdealAction M places (primeToLevel I v hv) T := by
+  have : FiniteDimensional F L := sec6b_finite_pointField
+  have : NumberField L := NumberField.of_module_finite F L
+  obtain ⟨φ, hφ, A, _, _, _, _, hfin, het, ψ, e, he, hψ⟩ := h
+  obtain ⟨P, rfl⟩ := R.label.surjective T
+  let p : Z →ₐ[F] L := P.codRestrict (allPointField F Z Ω).toSubalgebra
+    (sec6b_mem_allPointField P)
+  let f := ((p.comp e.toAlgHom).restrictScalars (𝓞 F)).comp Algebra.TensorProduct.includeRight
+  have eq : (σ.toAlgHom.comp p).comp e.toAlgHom = (p.comp φ).comp e.toAlgHom := by
+    apply (Algebra.TensorProduct.liftEquivRight (𝓞 F) F A L).symm.injective
+    refine AlgHom.ext fun x ↦ ?_
+    have hfx : σ (p (e (1 ⊗ₜ x))) = p (e (1 ⊗ₜ ψ x)) :=
+      sec6b_specialize ψ hψ f hσ x
+    rw [he] at hfx
+    exact hfx
+  have hact : sec6b_act σ P = P.comp φ := by
+    refine AlgHom.ext fun z ↦ ?_
+    obtain ⟨x, rfl⟩ := e.surjective z
+    exact congrArg Subtype.val (DFunLike.congr_fun eq x)
+  have ha : ⇑(formalIdealAction M places (primeToLevel I v hv)) =
+      orbitIdealMap M places (primeIdeal v) (primeIdeal_isCoprime_of_not_dvd v hv) :=
+    formalIdealAction_integral M places _ _
+  rw [sec6b_transport, Equiv.symm_apply_apply, hact, hφ, ha]
+
+private theorem sec6b_transport_inj (R : IndependentRealization M places Z Ω) :
+    Function.Injective (sec6b_transport R) := by
+  intro σ τ h
+  apply sec6b_eq_of_act
+  intro P
+  apply R.label.injective
+  simpa only [sec6b_transport, Equiv.symm_apply_apply] using congrFun h (R.label P)
+
+private theorem sec6b_transport_mul (R : IndependentRealization M places Z Ω)
+    (σ τ : L ≃ₐ[F] L) (T : DivisionOrbit M places) :
+    sec6b_transport R (σ * τ) T = sec6b_transport R σ (sec6b_transport R τ T) := by
+  simp only [sec6b_transport, sec6b_act_mul, Equiv.symm_apply_apply]
+
+private theorem sec6b_transport_one (R : IndependentRealization M places Z Ω)
+    (T : DivisionOrbit M places) : sec6b_transport R 1 T = T :=
+  R.label.apply_symm_apply T
+
+private theorem sec6b_good_lift (R : IndependentRealization M places Z Ω)
+    (y : idealsPrimeToLevel I) (hy : y ∈ sec6b_goodSubgroup I R.bad R.level_bad) :
+    ∃ σ : L ≃ₐ[F] L, ∀ T, sec6b_transport R σ T = formalIdealAction M places y T := by
+  induction hy using Subgroup.closure_induction with
+  | mem y hy =>
+    obtain ⟨v, hv, rfl⟩ := hy
+    have : FiniteDimensional F L := sec6b_finite_pointField
+    have : NumberField L := NumberField.of_module_finite F L
+    obtain ⟨Q, hQ, hQv⟩ :=
+      Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) v.asIdeal
+    obtain ⟨σ, hσ⟩ := sec6b_exists_frob v Q
+    exact ⟨σ, sec6b_frob_act R v _ (R.good v hv) Q σ hσ⟩
+  | one =>
+    exact ⟨1, fun T ↦ by rw [sec6b_transport_one, map_one, Equiv.Perm.one_apply]⟩
+  | mul y z _ _ ih ih' =>
+    obtain ⟨σ, hσ⟩ := ih
+    obtain ⟨τ, hτ⟩ := ih'
+    exact ⟨σ * τ, fun T ↦ by rw [sec6b_transport_mul, hτ, hσ, map_mul, Equiv.Perm.mul_apply]⟩
+  | inv y _ ih =>
+    obtain ⟨σ, hσ⟩ := ih
+    refine ⟨σ⁻¹, fun T ↦ ?_⟩
+    apply (formalIdealAction M places y).injective
+    rw [← hσ, ← sec6b_transport_mul, mul_inv_cancel, sec6b_transport_one,
+      ← Equiv.Perm.mul_apply, ← map_mul, mul_inv_cancel, map_one, Equiv.Perm.one_apply]
+
+/-- Both actions commute with the transitive subgroup generated by good primes. Thus
+agreement at a single orbit gives agreement everywhere. -/
+private theorem sec6b_transport_ext (R : IndependentRealization M places Z Ω)
+    (σ : L ≃ₐ[F] L) (a : idealsPrimeToLevel I) (T : DivisionOrbit M places)
+    (h : sec6b_transport R σ T = formalIdealAction M places a T) :
+    ∀ U, sec6b_transport R σ U = formalIdealAction M places a U := by
+  intro U
+  obtain ⟨y, hy, rfl⟩ := sec6b_good_transitive R T U
+  rw [← sec6b_transport_commute R σ y hy, h, ← Equiv.Perm.mul_apply, ← map_mul,
+    mul_comm, map_mul, Equiv.Perm.mul_apply]
+
+private theorem sec6b_lift (R : IndependentRealization M places Z Ω) (a : idealsPrimeToLevel I) :
+    ∃ σ : L ≃ₐ[F] L, ∀ T, sec6b_transport R σ T = formalIdealAction M places a T := by
+  obtain ⟨T, -⟩ := DivisionOrbit.component_surjective M places 1
+  obtain ⟨y, hy, h⟩ := sec6b_good_transitive R T (formalIdealAction M places a T)
+  obtain ⟨σ, hσ⟩ := sec6b_good_lift R y hy
+  exact ⟨σ, sec6b_transport_ext R σ a T ((hσ T).trans h)⟩
+
+end Sec6bRecognition
+
+
 /-- Paper: Complete Proposition III.2.4.2.2, (III.2.4.2.1), p. 265. There is a homomorphism 𝓘(I) → Gal(K/F),
 𝔞 ↦ Ψ_𝔞, through which Gal(K/F) acts on Z(F̄) = 𝒯 by the ideal permutations. It is
 surjective, its kernel is precisely the signed ray principal subgroup, and at every prime
@@ -1159,19 +1520,139 @@ theorem IndependentRealization.artin (R : IndependentRealization M places Z Ω) 
         IsFrobeniusRealizedAt R.label v hv → ∀ Q : Ideal (𝓞 (allPointField F Z Ω)),
           Q.IsPrime → Q.LiesOver v.asIdeal →
             (RingOfIntegers.mapAlgEquiv (ρ (primeToLevel I v hv))).toAlgHom.IsArithFrobAt Q := by
-  sorry
+  choose f hf using sec6b_lift R
+  let ρ : idealsPrimeToLevel I →* (allPointField F Z Ω ≃ₐ[F] allPointField F Z Ω) :=
+    { toFun := f
+      map_one' := sec6b_transport_inj R (funext fun T ↦ by
+        rw [hf, map_one, Equiv.Perm.one_apply, sec6b_transport_one])
+      map_mul' := fun a b ↦ sec6b_transport_inj R (funext fun T ↦ by
+        rw [hf, sec6b_transport_mul, hf, hf, map_mul, Equiv.Perm.mul_apply]) }
+  have hρ (a : idealsPrimeToLevel I) (T : DivisionOrbit M places) :
+      sec6b_transport R (ρ a) T = formalIdealAction M places a T := hf a T
+  refine ⟨ρ, ?_, ?_, ?_, ?_⟩
+  · intro σ
+    obtain ⟨T, -⟩ := DivisionOrbit.component_surjective M places 1
+    obtain ⟨y, _, h⟩ := sec6b_good_transitive R T (sec6b_transport R σ T)
+    exact ⟨y, sec6b_transport_inj R (funext fun U ↦
+      (hρ y U).trans (sec6b_transport_ext R σ y T h.symm U).symm)⟩
+  · rw [← formalIdealAction_ker M places]
+    ext a
+    rw [MonoidHom.mem_ker, MonoidHom.mem_ker]
+    constructor
+    · intro h
+      exact Equiv.ext fun T ↦ by rw [← hρ, h, sec6b_transport_one, Equiv.Perm.one_apply]
+    · intro h
+      exact sec6b_transport_inj R (funext fun T ↦ by
+        rw [hρ, h, Equiv.Perm.one_apply, sec6b_transport_one])
+  · intro a P x hx
+    rw [← hρ, sec6b_transport, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+    exact (sec6b_act_apply (ρ a) P x).symm
+  · intro v hv h Q hQ hQv
+    obtain ⟨σ, hσ⟩ := sec6b_exists_frob v Q
+    have he : ρ (primeToLevel I v hv) = σ := sec6b_transport_inj R (funext fun T ↦
+      (hρ _ T).trans (sec6b_frob_act R v hv h Q σ hσ T).symm)
+    rw [he]
+    exact hσ
 
--- TODO(paper-gap): at the finitely many bad primes v ∤ I the printed proof concludes by
--- comparing K with "two finite Galois extensions with the same completely split primes"
--- (Chebotarev on the compositum, as in Proposition 7.4). The second extension is not named;
--- it must be the ray class field of modulus (I, S), whose existence is the existence
--- theorem of class field theory, which §6.2 says is only used in §7.
+section Sec6bSplitting
+
+/-- For an integral prime the ray generator is integral. Its denominator can be
+cancelled modulo the level since it is a unit there. -/
+private theorem sec6b_ray_prime (v : HeightOneSpectrum (𝓞 F)) (hv : ¬ v.asIdeal ∣ I.val) :
+    primeToLevel I v hv ∈ rayPrincipalSubgroup I S ↔ sec6b_signedGenerator I S v.asIdeal := by
+  rw [mem_rayPrincipalSubgroup_iff, primeToLevel_val]
+  constructor
+  · rintro ⟨z, hz, hpos, b, d, -, hd, hb, hbd⟩
+    have he : FractionalIdeal.spanSingleton (𝓞 F)⁰ (z : F) =
+        (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) := by
+      rw [← coe_toPrincipalIdeal, hz]
+      rfl
+    have hm : (z : F) ∈ (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) :=
+      he ▸ FractionalIdeal.mem_spanSingleton_self _ _
+    obtain ⟨a, -, ha⟩ := (FractionalIdeal.mem_coeIdeal _).mp hm
+    refine ⟨a, ?_, ?_, fun τ hτ ↦ ?_⟩
+    · apply FractionalIdeal.coeIdeal_injective (K := F)
+      simp only [FractionalIdeal.coeIdeal_span_singleton, ha, he]
+    · have hab : a * d = b := by
+        apply RingOfIntegers.coe_injective
+        rw [map_mul, ha]
+        exact hb.symm
+      apply Ideal.Quotient.eq.mp
+      apply hd.mul_left_inj.mp
+      rw [← map_mul, hab, map_one, one_mul]
+      exact Ideal.Quotient.eq.mpr hbd
+    · rw [RingOfIntegers.coe_eq_algebraMap a, ha]
+      exact hpos τ hτ
+  · rintro ⟨a, ha, hI, hs⟩
+    have h0 : (a : F) ≠ 0 := by
+      intro he
+      exact v.ne_bot (ha.symm.trans (Ideal.span_singleton_eq_bot.mpr
+        (RingOfIntegers.coe_injective (he.trans rfl))))
+    refine ⟨Units.mk0 (a : F) h0, ?_, hs, a, 1, one_ne_zero, ?_, ?_, hI⟩
+    · apply Units.ext
+      rw [coe_toPrincipalIdeal, FractionalIdeal.coe_mk0]
+      exact (FractionalIdeal.coeIdeal_span_singleton (S := (𝓞 F)⁰) (P := F) a).symm.trans
+        (congrArg (fun J : Ideal (𝓞 F) ↦ (J : FractionalIdeal (𝓞 F)⁰ F)) ha)
+    · rw [map_one]
+      exact isUnit_one
+    · exact (mul_one (a : F)).symm
+
+open NumberField.Chebotarev in
+private theorem sec6b_split_iff {K : Type*} [Field K] [NumberField K] [Algebra F K]
+    [IsGalois F K] (v : HeightOneSpectrum (𝓞 F)) (hv : v ∉ ramifiedPrimes F K)
+    (σ : K ≃ₐ[F] K) (hσ : ∀ Q : Ideal (𝓞 K), Q.IsPrime → Q.LiesOver v.asIdeal →
+      (RingOfIntegers.mapAlgEquiv σ).toAlgHom.IsArithFrobAt Q) :
+    (v.asIdeal.primesOver (𝓞 K)).ncard = Module.finrank F K ↔ σ = 1 := by
+  obtain ⟨Q, hQ, hQv⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 K) v.asIdeal
+  rw [mem_ramifiedPrimes_iff, not_not] at hv
+  have hf : IsArithFrobAt (𝓞 F) σ Q := hσ Q hQ.isPrime hQv
+  have hmem := mem_frobeniusPrimeSet_mk_of_isArithFrobAt hv Q hf
+  rw [← mem_frobeniusPrimeSet_one_iff_ncard_primesOver_eq_finrank]
+  constructor
+  · intro h
+    have he : ConjClasses.mk σ = 1 := by
+      by_contra hne
+      exact Set.disjoint_left.mp (disjoint_frobeniusPrimeSet hne) hmem h
+    exact isConj_one_left.mp (ConjClasses.mk_eq_mk_iff_isConj.mp he)
+  · rintro rfl
+    exact hmem
+
+end Sec6bSplitting
+
+
+-- The second extension in the comparison of split primes is the ray class field
+-- supplied by global class field theory. Bauer's criterion allows the finite exceptions.
 /-- Paper: Complete Proposition III.2.4.2.2, p. 265. K has the splitting characterization of the ray class
 field of modulus (I, S): it is finite abelian over F and a prime v ∤ I splits completely in
 K exactly when it is generated by an element ≡ 1 mod I and positive at S. -/
 theorem IndependentRealization.isSignedRayField (R : IndependentRealization M places Z Ω) :
     IsSignedRayField I S (allPointField F Z Ω) := by
-  sorry
+  classical
+  have hfin : FiniteDimensional F (allPointField F Z Ω) := sec6b_finite_pointField
+  have : NumberField (allPointField F Z Ω) := NumberField.of_module_finite F _
+  have : IsAbelianGalois F (allPointField F Z Ω) := R.isAbelianGalois
+  obtain ⟨D, hD⟩ := sec6b_ray_exists (E := Ω) I S
+  have : FiniteDimensional F D := hD.1
+  have : NumberField D := NumberField.of_module_finite F _
+  have : IsAbelianGalois F D := hD.2.1
+  obtain ⟨ρ, -, hker, -, hf⟩ := R.artin
+  let B := R.bad ∪ NumberField.Chebotarev.ramifiedPrimes F (allPointField F Z Ω)
+  have hs (v : HeightOneSpectrum (𝓞 F)) (hv : v ∉ B) :
+      (v.asIdeal.primesOver (𝓞 (allPointField F Z Ω))).ncard =
+        Module.finrank F (allPointField F Z Ω) ↔
+      (v.asIdeal.primesOver (𝓞 D)).ncard = Module.finrank F D := by
+    obtain ⟨hg, hu⟩ := not_or.mp (mt Finset.mem_union.mpr hv)
+    have hi : ¬ v.asIdeal ∣ I.val := fun h ↦ hg (R.level_bad v h)
+    rw [sec6b_split_iff v hu _ (hf v hi (R.good v hg)), ← MonoidHom.mem_ker, hker,
+      sec6b_ray_prime, hD.2.2 v hi]
+    rfl
+  have he : allPointField F Z Ω = D := by
+    apply le_antisymm
+    · apply (IntermediateField.le_iff_eventually_splitCompletely_imp_splitCompletely _ _).mpr
+      exact Filter.mem_of_superset B.finite_toSet.compl_mem_cofinite fun v hv ↦ (hs v hv).mpr
+    · apply (IntermediateField.le_iff_eventually_splitCompletely_imp_splitCompletely _ _).mpr
+      exact Filter.mem_of_superset B.finite_toSet.compl_mem_cofinite fun v hv ↦ (hs v hv).mp
+  exact he.symm ▸ hD
 
 end Realization
 
@@ -1239,6 +1720,357 @@ theorem rationalThreeActionWitness :
     exact hmove T h.symm
   · rw [Nat.card_congr (Equiv.ofBijective _ hbij), hcard]
 
+section Sec6bCyclotomicModel
+
+open Polynomial
+
+variable {n : ℕ} (v : HeightOneSpectrum (𝓞 ℚ))
+
+local notation "B" => Localization.AtPrime v.asIdeal
+local notation "A" => AdjoinRoot (cyclotomic n B)
+local notation "Cyc" => AdjoinRoot (cyclotomic n ℚ)
+
+/-- After tensoring with ℚ the localization of the coefficient ring disappears, and
+the base change of the cyclotomic polynomial is again cyclotomic. -/
+private theorem sec6b_generic_cyclotomic :
+    ∃ e : ℚ ⊗[𝓞 ℚ] A ≃ₐ[ℚ] Cyc, e (1 ⊗ₜ AdjoinRoot.root (cyclotomic n B)) =
+      AdjoinRoot.root (cyclotomic n ℚ) := by
+  let D := Algebra.algebraMapSubmonoid ℚ v.asIdeal.primeCompl
+  have : IsLocalization D ℚ := by
+    apply IsLocalization.self
+    rintro _ ⟨x, hx, rfl⟩
+    exact Localization.map_isUnit_of_le ℚ _ v.asIdeal.primeCompl_le_nonZeroDivisors ⟨x, hx⟩
+  let e := IsLocalization.algEquiv D (ℚ ⊗[𝓞 ℚ] B) ℚ
+  let f := AdjoinRoot.tensorAlgEquiv (R := 𝓞 ℚ) (T := ℚ) (cyclotomic n B)
+    (cyclotomic n (ℚ ⊗[𝓞 ℚ] B)) (map_cyclotomic n _)
+  let g := AdjoinRoot.mapAlgEquiv e (cyclotomic n (ℚ ⊗[𝓞 ℚ] B)) (cyclotomic n ℚ)
+    (by rw [map_cyclotomic])
+  refine ⟨f.trans g, ?_⟩
+  rw [AlgEquiv.trans_apply, AdjoinRoot.tensorAlgEquiv_root,
+    AdjoinRoot.coe_mapAlgEquiv, AdjoinRoot.map_root]
+
+/-- Compare ring maps on the generator and on the coefficients. On coefficients,
+localization reduces the comparison to uniqueness of ring maps out of ℤ. -/
+private theorem sec6b_cyclotomic_reduction (ψ : A →ₐ[B] A)
+    (hψ : ψ (AdjoinRoot.root (cyclotomic n B)) =
+      AdjoinRoot.root (cyclotomic n B) ^ v.asIdeal.absNorm) (x : A) :
+    ψ x - x ^ v.asIdeal.absNorm ∈ v.asIdeal.map (algebraMap (𝓞 ℚ) A) := by
+  let J := v.asIdeal.map (algebraMap (𝓞 ℚ) A)
+  let q := Ideal.Quotient.mk J
+  apply Ideal.Quotient.eq.mp
+  rcases subsingleton_or_nontrivial (A ⧸ J) with h | h
+  · exact Subsingleton.elim _ _
+  have hp := Rat.HeightOneSpectrum.prime_absNorm_asIdeal v
+  have : Fact v.asIdeal.absNorm.Prime := ⟨hp⟩
+  have : CharP (A ⧸ J) v.asIdeal.absNorm := by
+    apply (CharP.charP_iff_prime_eq_zero hp).mpr
+    rw [← map_natCast q, Ideal.Quotient.eq_zero_iff_mem,
+      ← map_natCast (algebraMap (𝓞 ℚ) A)]
+    exact Ideal.mem_map_of_mem _ ((Rat.HeightOneSpectrum.natCast_mem_iff_absNorm_asIdeal_dvd v).mpr
+      dvd_rfl)
+  have he : q.comp ψ.toRingHom = (frobenius (A ⧸ J) v.asIdeal.absNorm).comp q := by
+    apply AdjoinRoot.ringHom_ext
+    · apply IsLocalization.ringHom_ext v.asIdeal.primeCompl
+      have uniq (f g : 𝓞 ℚ →+* A ⧸ J) : f = g := by
+        apply RingHom.ext
+        intro a
+        obtain ⟨b, rfl⟩ := Rat.ringOfIntegersEquiv.symm.surjective a
+        exact RingHom.congr_fun (RingHom.ext_int
+          (f.comp Rat.ringOfIntegersEquiv.symm.toRingHom)
+          (g.comp Rat.ringOfIntegersEquiv.symm.toRingHom)) b
+      exact uniq _ _
+    · simp only [RingHom.comp_apply, AlgHom.toRingHom_eq_coe, AlgHom.coe_toRingHom, hψ,
+        map_pow, frobenius_def]
+  exact (RingHom.congr_fun he x).trans (map_pow q x _).symm
+
+private theorem sec6b_cyclotomic_lift (hn : (n : 𝓞 ℚ) ∉ v.asIdeal) :
+    Algebra.Etale B A ∧ ∃ ψ : A →ₐ[B] A,
+      ψ (AdjoinRoot.root (cyclotomic n B)) =
+        AdjoinRoot.root (cyclotomic n B) ^ v.asIdeal.absNorm := by
+  have hu : IsUnit (n : B) := by
+    rw [← map_natCast (algebraMap (𝓞 ℚ) B)]
+    exact IsLocalization.map_units B (⟨_, hn⟩ : v.asIdeal.primeCompl)
+  have hcop : n.Coprime v.asIdeal.absNorm :=
+    ((Rat.HeightOneSpectrum.prime_absNorm_asIdeal v).coprime_iff_not_dvd.mpr
+      (mt (Rat.HeightOneSpectrum.natCast_mem_iff_absNorm_asIdeal_dvd v).mpr hn)).symm
+  constructor
+  · apply (cyclotomic.monic n B).etale_adjoinRoot_iff.mpr
+    have h := separable_X_pow_sub_C_unit (1 : Bˣ) hu
+    rw [Units.val_one, C_1] at h
+    exact h.of_dvd (cyclotomic.dvd_X_pow_sub_one n B)
+  · have h : aeval (AdjoinRoot.root (cyclotomic n B)) (cyclotomic n B) = 0 := by
+      rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
+    have hpow := TauCeti.aeval_pow_cyclotomic_div_gcd_eq_zero h v.asIdeal.absNorm
+    rw [hcop.gcd_eq_one, Nat.div_one] at hpow
+    exact ⟨AdjoinRoot.liftAlgHom _ (Algebra.ofId B A) _ hpow, AdjoinRoot.liftAlgHom_root ..⟩
+
+private theorem sec6b_cyclotomic_good {g : Ground ℚ ℚ} {c : CoherentGenerators g}
+    {M : IntegralModel c} {I : (Ideal (𝓞 ℚ))⁰} {places : DivisionPlaces ℚ I Set.univ}
+    (hI : I.val = Ideal.span {(n : 𝓞 ℚ)})
+    (label : (Cyc →ₐ[ℚ] AlgebraicClosure ℚ) ≃ DivisionOrbit M places)
+    (hv : ¬ v.asIdeal ∣ I.val)
+    (h : ∀ P, label.symm (orbitIdealMap M places (primeIdeal v)
+      (primeIdeal_isCoprime_of_not_dvd v hv) (label P)) (AdjoinRoot.root (cyclotomic n ℚ)) =
+        P (AdjoinRoot.root (cyclotomic n ℚ)) ^ v.asIdeal.absNorm) :
+    IsFrobeniusRealizedAt label v hv := by
+  have hn : (n : 𝓞 ℚ) ∉ v.asIdeal := by
+    rwa [Ideal.dvd_iff_le, hI, Ideal.span_singleton_le_iff_mem] at hv
+  obtain ⟨het, ψ, hψ⟩ := sec6b_cyclotomic_lift v hn
+  obtain ⟨e, he⟩ := sec6b_generic_cyclotomic (n := n) v
+  let f := Algebra.TensorProduct.map (AlgHom.id ℚ ℚ) (ψ.restrictScalars (𝓞 ℚ))
+  let φ := e.toAlgHom.comp (f.comp e.symm.toAlgHom)
+  have hc (x : A) : e (1 ⊗ₜ ψ x) = φ (e (1 ⊗ₜ x)) := by
+    simp only [φ, f, AlgHom.comp_apply, AlgEquiv.coe_toAlgHom, AlgEquiv.symm_apply_apply,
+      Algebra.TensorProduct.map_tmul, AlgHom.id_apply, AlgHom.restrictScalars_apply]
+  have hz : φ (AdjoinRoot.root (cyclotomic n ℚ)) =
+      AdjoinRoot.root (cyclotomic n ℚ) ^ v.asIdeal.absNorm := by
+    rw [← he, ← hc, hψ, ← map_pow, Algebra.TensorProduct.tmul_pow, one_pow]
+  refine ⟨φ, fun P ↦ ?_, A, inferInstance, inferInstance, inferInstance, inferInstance,
+    (cyclotomic.monic n B).finite_adjoinRoot, het, ψ, e, hc, sec6b_cyclotomic_reduction v ψ hψ⟩
+  apply label.symm.injective
+  rw [Equiv.symm_apply_apply]
+  apply AdjoinRoot.algHom_ext
+  rw [AlgHom.comp_apply, hz, map_pow, h]
+
+end Sec6bCyclotomicModel
+
+section Sec6bCyclotomicPoints
+
+open Polynomial
+
+variable {n : ℕ} [NeZero n]
+local notation "Cyc" => AdjoinRoot (cyclotomic n ℚ)
+local notation "z₀" => AdjoinRoot.root (cyclotomic n ℚ)
+local notation "Ω₀" => AlgebraicClosure ℚ
+
+private theorem sec6b_root_iff (ζ : Ω₀) :
+    aeval ζ (cyclotomic n ℚ) = 0 ↔ IsPrimitiveRoot ζ n := by
+  rw [aeval_def, eval₂_eq_eval_map, map_cyclotomic]
+  exact isRoot_cyclotomic_iff_charZero (NeZero.pos n)
+
+private theorem sec6b_primitive (P : Cyc →ₐ[ℚ] Ω₀) : IsPrimitiveRoot (P z₀) n :=
+  (sec6b_root_iff _).mp (AdjoinRoot.aeval_algHom_eq_zero _ P)
+
+private theorem sec6b_points_equiv {ζ : Ω₀} (hζ : IsPrimitiveRoot ζ n) :
+    ∃ e : (ZMod n)ˣ ≃ (Cyc →ₐ[ℚ] Ω₀), ∀ u, e u z₀ = ζ ^ u.val.val := by
+  have hp (u : (ZMod n)ˣ) : IsPrimitiveRoot (ζ ^ u.val.val) n := by
+    apply hζ.pow_of_coprime
+    rw [← ZMod.isUnit_iff_coprime, ZMod.natCast_zmod_val]
+    exact u.isUnit
+  let f (u : (ZMod n)ˣ) := (AdjoinRoot.algHomEquiv Ω₀ (cyclotomic n ℚ)).symm
+    ⟨ζ ^ u.val.val, (sec6b_root_iff _).mpr (hp u)⟩
+  have hf (u : (ZMod n)ˣ) : f u z₀ = ζ ^ u.val.val :=
+    AdjoinRoot.algHomEquiv_symm_apply_root _
+  have hb : Function.Bijective f := by
+    constructor
+    · intro u w h
+      apply Units.ext
+      apply ZMod.val_injective n
+      apply hζ.pow_inj u.val.val_lt w.val.val_lt
+      rw [← hf, ← hf, h]
+    · intro P
+      obtain ⟨i, hi, he⟩ := hζ.eq_pow_of_pow_eq_one (sec6b_primitive P).pow_eq_one
+      have hu : IsUnit (i : ZMod n) := by
+        rw [ZMod.isUnit_iff_coprime, ← hζ.pow_iff_coprime (NeZero.pos n), he]
+        exact sec6b_primitive P
+      refine ⟨hu.unit, AdjoinRoot.algHom_ext ?_⟩
+      rw [hf, hu.unit_spec, ZMod.val_natCast_of_lt hi, he]
+  exact ⟨Equiv.ofBijective f hb, hf⟩
+
+private theorem sec6b_cyclotomic_field {ζ : Ω₀} (hζ : IsPrimitiveRoot ζ n) :
+    allPointField ℚ Cyc Ω₀ = IntermediateField.adjoin ℚ {ζ} := by
+  apply le_antisymm
+  · rw [sec6b_allPointField_eq_adjoin]
+    apply IntermediateField.adjoin_le_iff.mpr
+    intro y hy
+    obtain ⟨P, x, rfl⟩ := Set.mem_iUnion.mp hy
+    obtain ⟨i, _, he⟩ := hζ.eq_pow_of_pow_eq_one (sec6b_primitive P).pow_eq_one
+    have hm : P z₀ ∈ IntermediateField.adjoin ℚ {ζ} :=
+      he ▸ pow_mem (IntermediateField.subset_adjoin ℚ {ζ} (Set.mem_singleton ζ)) i
+    induction x using AdjoinRoot.induction_on with
+    | _ p =>
+      rw [← AdjoinRoot.aeval_eq, ← aeval_algHom_apply]
+      exact (Algebra.adjoin_le (S := (IntermediateField.adjoin ℚ {ζ}).toSubalgebra)
+        (Set.singleton_subset_iff.mpr hm)) (aeval_mem_adjoin_singleton ℚ (P z₀))
+  · apply IntermediateField.adjoin_simple_le_iff.mpr
+    let P := (AdjoinRoot.algHomEquiv Ω₀ (cyclotomic n ℚ)).symm
+      ⟨ζ, (sec6b_root_iff _).mpr hζ⟩
+    have he : P z₀ = ζ := AdjoinRoot.algHomEquiv_symm_apply_root _
+    exact he ▸ sec6b_mem_allPointField P z₀
+
+end Sec6bCyclotomicPoints
+
+section Sec6bCyclotomicLabels
+
+private theorem sec6b_signedUnitHom_neg_one {F : Type*} [Field F] [NumberField F]
+    (I : (Ideal (𝓞 F))⁰) (S : Set {τ : InfinitePlace F // τ.IsReal}) :
+    signedUnitHom I S (-1) = (-1, fun _ ↦ -1) := by
+  apply Prod.ext
+  · apply Units.ext
+    exact (map_neg (Ideal.Quotient.mk I.val) 1).trans (congrArg Neg.neg (map_one _))
+  · funext τ
+    apply Units.ext
+    have h : InfinitePlace.embedding_of_isReal τ.val.property (algebraMap (𝓞 F) F (-1)) < 0 := by
+      rw [map_neg, map_one, map_neg, map_one]
+      exact neg_one_lt_zero
+    exact sign_neg h
+
+private theorem sec6b_rat_unit_eq_one_or_neg_one (u : (𝓞 ℚ)ˣ) : u = 1 ∨ u = -1 := by
+  let e := Units.mapEquiv Rat.ringOfIntegersEquiv.toMulEquiv
+  rcases Int.units_eq_one_or (e u) with h | h
+  · exact Or.inl (e.injective (h.trans (map_one e).symm))
+  · have he : e (-1) = -1 := Units.ext Rat.ringOfIntegersEquiv.map_neg_one
+    exact Or.inr (e.injective (h.trans he.symm))
+
+private theorem sec6b_signTypeUnit_cases (u : SignTypeˣ) : u = 1 ∨ u = -1 := by
+  rcases h : (u : SignType) with _ | _ | _
+  · exact absurd h u.ne_zero
+  · exact Or.inr (Units.ext h)
+  · exact Or.inl (Units.ext h)
+
+private theorem sec6b_ratLaw {g : Ground ℚ ℚ} {c : CoherentGenerators g} (M : IntegralModel c)
+    (hgroup : groupSeries c = MvPowerSeries.X 0 + MvPowerSeries.X 1 -
+      MvPowerSeries.X 0 * MvPowerSeries.X 1) :
+    M.law.toPowerSeries = MvPowerSeries.X 0 + MvPowerSeries.X 1 -
+      MvPowerSeries.X 0 * MvPowerSeries.X 1 := by
+  have hT : MvPowerSeries.map (algebraMap (𝓞 ℚ) ℚ)
+      (MvPowerSeries.X 0 + MvPowerSeries.X 1 - MvPowerSeries.X 0 * MvPowerSeries.X 1 :
+        MvPowerSeries (Fin 2) (𝓞 ℚ)) =
+      MvPowerSeries.X 0 + MvPowerSeries.X 1 - MvPowerSeries.X 0 * MvPowerSeries.X 1 := by
+    simp only [map_add, map_sub, map_mul, MvPowerSeries.map_X]
+  ext m
+  have h := congrArg (MvPowerSeries.coeff m) (M.law_map.trans (hgroup.trans hT.symm))
+  rw [MvPowerSeries.coeff_map, MvPowerSeries.coeff_map] at h
+  exact h
+
+private theorem sec6b_ratAct_natCast {g : Ground ℚ ℚ} {c : CoherentGenerators g} (M : IntegralModel c)
+    (hlaw : M.law.toPowerSeries = MvPowerSeries.X 0 + MvPowerSeries.X 1 -
+      MvPowerSeries.X 0 * MvPowerSeries.X 1) (n : ℕ) :
+    (M.action.act ((n + 1 : ℕ) : 𝓞 ℚ)).toPowerSeries = 1 - (1 - PowerSeries.X) ^ (n + 1) := by
+  induction n with
+  | zero =>
+    rw [zero_add, Nat.cast_one, M.action.act_one, TauCeti.FormalGroupHom.id_toPowerSeries]
+    ring
+  | succ n ih =>
+    have hcast : ((n + 1 + 1 : ℕ) : 𝓞 ℚ) = ((n + 1 : ℕ) : 𝓞 ℚ) + 1 := by push_cast; ring
+    have hA : PowerSeries.HasSubst (M.action.act ((n + 1 : ℕ) : 𝓞 ℚ)).toPowerSeries :=
+      .of_constantCoeff_zero' (M.action.act _).zero_constantCoeff
+    have hf := MvPowerSeries.hasSubst_finTwo hA PowerSeries.HasSubst.X'
+    rw [hcast, M.action.act_add, M.action.act_one, TauCeti.FormalGroupHom.id_toPowerSeries, hlaw]
+    rw [MvPowerSeries.subst_sub hf, MvPowerSeries.subst_add hf, MvPowerSeries.subst_mul hf,
+      MvPowerSeries.subst_X hf, MvPowerSeries.subst_X hf]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
+    rw [ih]
+    ring
+
+local notation "Sℚ" => (Set.univ : Set {τ : InfinitePlace ℚ // τ.IsReal})
+
+/-- Every signed residue class over ℚ has exactly one representative with positive sign. -/
+private theorem sec6b_positive_bijective (I : (Ideal (𝓞 ℚ))⁰) :
+    Function.Bijective (fun u : (𝓞 ℚ ⧸ I.val)ˣ ↦
+      (QuotientGroup.mk (u, 1) : SignedResidueClass I Sℚ)) := by
+  let τ : Sℚ := ⟨⟨Rat.infinitePlace, IsTotallyReal.isReal _⟩, Set.mem_univ _⟩
+  have hn := sec6b_signedUnitHom_neg_one I Sℚ
+  constructor
+  · intro u w h
+    obtain ⟨e, he⟩ := (signedResidueClass_eq_iff I Sℚ (u, 1) (w, 1)).mp h
+    rcases sec6b_rat_unit_eq_one_or_neg_one e with rfl | rfl
+    · rw [map_one, one_mul] at he
+      exact congrArg Prod.fst he
+    · have he' := congrArg (fun z ↦ z.2 τ) he
+      exact ((by decide : (-1 : SignTypeˣ) ≠ 1)
+        (by simpa only [hn, Prod.snd_mul, mul_one, Pi.one_apply] using he')).elim
+  · intro x
+    obtain ⟨⟨u, s⟩, rfl⟩ := QuotientGroup.mk_surjective x
+    rcases sec6b_signTypeUnit_cases (s τ) with h | h
+    · have hs : s = 1 := funext fun t ↦ (congrArg s (Subsingleton.elim t τ)).trans h
+      exact ⟨u, by rw [hs]⟩
+    · refine ⟨-u, (signedResidueClass_eq_iff I Sℚ (-u, 1) (u, s)).mpr ⟨-1, ?_⟩⟩
+      rw [hn, Prod.mk_mul_mk, mul_one, neg_mul_neg, one_mul]
+      exact congrArg (Prod.mk u) (funext fun t ↦
+        h.symm.trans (congrArg s (Subsingleton.elim τ t)))
+
+variable {g : Ground ℚ ℚ} {c : CoherentGenerators g} (M : IntegralModel c)
+  {I : (Ideal (𝓞 ℚ))⁰} (places : DivisionPlaces ℚ I Sℚ)
+
+local notation "U" => (𝓞 ℚ ⧸ I.val)ˣ
+
+private theorem sec6b_orbit_equiv :
+    ∃ e : U ≃ DivisionOrbit M places, ∀ (u w : U), e (u * w) =
+      residueOrbitAction M places (QuotientGroup.mk (u, 1)) (e w) := by
+  obtain ⟨T, -⟩ := DivisionOrbit.component_surjective M places 1
+  let f := fun κ : SignedResidueClass I Sℚ ↦ residueOrbitAction M places κ T
+  have hb : Function.Bijective f := by
+    constructor
+    · intro a b hab
+      obtain ⟨_, _, hu⟩ := residueOrbitAction_torsor M places T (f b) (Subsingleton.elim _ _)
+      exact (hu a hab).trans (hu b rfl).symm
+    · intro V
+      obtain ⟨a, ha, -⟩ := residueOrbitAction_torsor M places T V (Subsingleton.elim _ _)
+      exact ⟨a, ha⟩
+  refine ⟨(Equiv.ofBijective _ (sec6b_positive_bijective I)).trans
+    (Equiv.ofBijective f hb), fun u w ↦ ?_⟩
+  have he : (QuotientGroup.mk (u * w, 1) : SignedResidueClass I Sℚ) =
+      QuotientGroup.mk (u, 1) * QuotientGroup.mk (w, 1) := by
+    rw [← QuotientGroup.mk_mul, Prod.mk_mul_mk, one_mul]
+  exact (congrArg f he).trans
+    (DFunLike.congr_fun (map_mul (residueOrbitAction M places) _ _) T)
+
+private theorem sec6b_rat_action (a : (Ideal (𝓞 ℚ))⁰) (ha : IsCoprime a.val I.val) :
+    ∃ u : U, u.val = (a.val.absNorm : 𝓞 ℚ ⧸ I.val) ∧
+      orbitIdealMap M places a ha =
+        ⇑(residueOrbitAction M places (QuotientGroup.mk (u, 1))) := by
+  have hspan := (Rat.RingOfIntegers.ideal_span_absNorm_eq_self a.val).symm
+  have h0 : ((a.val.absNorm : 𝓞 ℚ) : ℚ) ≠ 0 := by
+    rw [RingOfIntegers.coe_eq_algebraMap, map_natCast]
+    exact Nat.cast_ne_zero.mpr (Ideal.absNorm_ne_zero_of_nonZeroDivisors a)
+  have hu := sec6b_isUnit_of_isCoprime_span (hspan ▸ ha : IsCoprime
+    (Ideal.span {(a.val.absNorm : 𝓞 ℚ)}) I.val)
+  have hs : modulusSigns Sℚ (Units.mk0 _ h0) = 1 := by
+    funext τ
+    apply Units.ext
+    have hpos : 0 < InfinitePlace.embedding_of_isReal τ.val.property
+        (algebraMap (𝓞 ℚ) ℚ (a.val.absNorm : 𝓞 ℚ)) := by
+      rw [map_natCast, map_natCast]
+      exact Nat.cast_pos.mpr (Nat.pos_of_ne_zero (Ideal.absNorm_ne_zero_of_nonZeroDivisors a))
+    exact sign_pos hpos
+  refine ⟨hu.unit, hu.unit_spec.trans (map_natCast _ _), ?_⟩
+  rw [sec6b_orbitIdealMap_principal M places a ha _ hspan h0 hu, hs]
+
+/-- Use the same unit modulo n to index a primitive root and the translate of a fixed
+orbit. Multiplication of indices then corresponds to exponentiation of roots. -/
+private theorem sec6b_cyclotomic_label {n : ℕ} [NeZero n]
+    (hI : I.val = Ideal.span {(n : 𝓞 ℚ)}) :
+    ∃ label : (AdjoinRoot (Polynomial.cyclotomic n ℚ) →ₐ[ℚ] AlgebraicClosure ℚ) ≃
+        DivisionOrbit M places,
+      ∀ (a : (Ideal (𝓞 ℚ))⁰) (ha : IsCoprime a.val I.val) P,
+        label.symm (orbitIdealMap M places a ha (label P))
+          (AdjoinRoot.root (Polynomial.cyclotomic n ℚ)) =
+        P (AdjoinRoot.root (Polynomial.cyclotomic n ℚ)) ^ a.val.absNorm := by
+  let e : (𝓞 ℚ ⧸ I.val) ≃+* ZMod n :=
+    (Ideal.quotientEquiv I.val (Ideal.span {(n : ℤ)}) Rat.ringOfIntegersEquiv
+      (by rw [hI, Ideal.map_span, Set.image_singleton, map_natCast])).trans
+      (Int.quotientSpanNatEquivZMod n)
+  let E := Units.mapEquiv e.toMulEquiv
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot (AlgebraicClosure ℚ) n
+  obtain ⟨f, hf⟩ := sec6b_points_equiv hζ
+  obtain ⟨o, ho⟩ := sec6b_orbit_equiv M places
+  let p := E.toEquiv.trans f
+  refine ⟨p.symm.trans o, fun a ha P ↦ ?_⟩
+  obtain ⟨u, hu, hact⟩ := sec6b_rat_action M places a ha
+  obtain ⟨w, rfl⟩ := p.surjective P
+  have hp (x : U) : p x (AdjoinRoot.root (Polynomial.cyclotomic n ℚ)) =
+      ζ ^ (e x.val).val := hf (E x)
+  simp only [Equiv.trans_apply, Equiv.symm_trans_apply, Equiv.symm_symm_apply, Equiv.symm_apply_apply, hact,
+    ← ho]
+  rw [hp, hp, Units.val_mul, map_mul, hu, map_natCast, ← pow_mul]
+  have he : (a.val.absNorm : ZMod n) * e w.val =
+      (((e w.val).val * a.val.absNorm : ℕ) : ZMod n) := by
+    rw [Nat.cast_mul, ZMod.natCast_zmod_val, mul_comm]
+  rw [he, ZMod.val_natCast, ← pow_eq_pow_mod _ hζ.pow_eq_one]
+
+end Sec6bCyclotomicLabels
+
 /-- Paper: Complete Example III.2.4.2.3, p. 265. Over ℚ with positive prime generators π_(p) = p, in the
 parameter z = 1 − T the isogeny Φ_(a) is z ↦ z^a. For n ≥ 2, I = (n) and the real place,
 the scheme Z of primitive n-th roots of unity (the spectrum of ℚ[X]/(Φ_n)) carries an
@@ -1261,7 +2093,27 @@ theorem cyclotomicFrobeniusExample (n : ℕ) (hn : 2 ≤ n) :
                 P z ^ Ideal.absNorm a.val) ∧
             ∀ ζ : AlgebraicClosure ℚ, IsPrimitiveRoot ζ n →
               allPointField ℚ Z (AlgebraicClosure ℚ) = IntermediateField.adjoin ℚ {ζ} := by
-  sorry
+  have : NeZero n := ⟨by omega⟩
+  obtain ⟨g, c, hc, _, hπ, _, _, hgroup⟩ := rationalExample
+  obtain ⟨M⟩ := globalRelativeFormalModule c
+  refine ⟨g, c, M, hc, fun a ↦ ?_, fun I hI places ↦ ?_⟩
+  · have ha : idealPrincipalizer c a = algebraMap (𝓞 ℚ) (𝓞 ℚ) (a.val.absNorm : 𝓞 ℚ) := by
+      rw [hπ, map_natCast]
+    rw [sec6b_idealHom_principal M a _ (Subsingleton.elim _ _) ha]
+    obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (Ideal.absNorm_ne_zero_of_nonZeroDivisors a)
+    rw [hm]
+    exact sec6b_ratAct_natCast M (sec6b_ratLaw M hgroup) m
+  · obtain ⟨label, hlabel⟩ := sec6b_cyclotomic_label M places hI
+    have hfin : {v : HeightOneSpectrum (𝓞 ℚ) | v.asIdeal ∣ I.val}.Finite :=
+      Ideal.finite_factors (nonZeroDivisors.ne_zero I.property)
+    let R : IndependentRealization M places (AdjoinRoot (Polynomial.cyclotomic n ℚ))
+        (AlgebraicClosure ℚ) :=
+      { label := label
+        bad := hfin.toFinset
+        level_bad := fun v hv ↦ hfin.mem_toFinset.mpr hv
+        good := fun v hv ↦ sec6b_cyclotomic_good v hI label
+          (fun h ↦ hv (hfin.mem_toFinset.mpr h)) (hlabel (primeIdeal v) _) }
+    exact ⟨R, fun v ↦ hfin.mem_toFinset, hlabel, fun _ hζ ↦ sec6b_cyclotomic_field hζ⟩
 
 end RationalExamples
 

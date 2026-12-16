@@ -568,24 +568,6 @@ sections compute the limit of the finite-precision crystalline sections. -/
 
 end CrystallineSite
 
-/-- Paper: Complete Theorem II.3.8.2.1, p. 208. For arbitrary smooth X the specialization
-of Kₚ to S computes the crystalline cohomology of the ordinary fibre Xₖ.
-The divided powers on pS are the canonical ones. The prismatic residue
-square above records the Frobenius pullback on the intermediate scheme. -/
-theorem crystalline_comparison {X : Scheme.{u}} (f : X ⟶ Spec (CommRingCat.of (A ⧸ G.I)))
-    [Smooth f] (N : Normalization G) :
-    let ρ : A₀ →+* S := Ideal.quotientMap IB (toCompletedBase G p) Ideal.le_comap_map
-    let k := S ⧸ pIdeal S
-    let κ : A₀ →+* k := (Ideal.Quotient.mk (pIdeal S)).comp ρ
-    let fibre := CategoryTheory.Limits.pullback.snd f (Spec.map (CommRingCat.ofHom κ))
-    let K := (pComp B).obj ((scalarExtension (toCompletedBase G p)).obj (PrismaticOpen.RGamma f N))
-    ∃ a : Algebra (DividedPowers.IntegersAtPrime p.val) S, letI := a
-    ∃ γ : DividedPowers (pIdeal S),
-      (∀ (n : ℕ) (x : S), (n.factorial : S) * γ.dpow n (p.val * x) = (p.val * x) ^ n) ∧
-      Nonempty ((ModuleCat.uliftFunctor.{u+1,u} S).mapDerivedCategory.obj
-        ((scalarExtension (Ideal.Quotient.mk IB)).obj K) ≅
-        crystallineSections p γ fibre (Ideal.mem_span_singleton_self _)) := by sorry
-
 section RelativeCharts
 
 variable (p : Nat.Primes) [Fact p.val.Prime]
@@ -746,33 +728,6 @@ derived Frobenius fixed points. -/
   let t := m • 𝟙 K
   let f := CochainComplex.mappingCone.map t t φ φ (by simp [t])
   (CochainComplex.mappingCone (𝟙 _ - f))⟦(-1 : ℤ)⟧
-
-/-- Paper: Complete Theorem II.3.8.4.1, p. 211. On the indicated formal affine, the
-étale cohomology of Spec(T[1/p]) is computed by the Laurent fixed-point
-complex. Flat localization allows the cone for derived reduction to be
-computed on the localized terms. Both the generator and Frobenius on
-those terms are specified by the prism morphism. -/
-theorem affine_etale (hD : D.IsCechAlexander) (L : LaurentChart T D) (r : ℕ+) :
-    let C₁ := B' ⧸ (@Prism.ideal p.val _ B' _ T.delta T.prism)
-    let C₀ := CompletedBase G p ⧸ Ideal.map (algebraMap A (CompletedBase G p)) (G.J p)
-    let Y : CommAlgCat.{u} C₀ := @adamsPullback A _ G R rRing rAlgebra p
-    letI : Algebra C₀ C₁ := T.residue.toAlgebra
-    let base := TensorProduct C₀ C₁ Y
-    let T₁ := AdicCompletion (Ideal.span {(p.val : base)}) base
-    let η := Spec (CommRingCat.of (Localization.Away (p.val : T₁)))
-    let F := (constantSheaf η.smallEtaleTopology AddCommGrpCat.{u+1}).obj
-      (AddCommGrpCat.of (ULift.{u+1} (ZMod (p.val ^ r.val))))
-    let U := forget₂ CommRingCat.{u} RingCat.{u} ⋙ forget₂ RingCat.{u} AddCommGrpCat.{u}
-    let total := AlgebraicTopology.alternatingCofaceMapComplex AddCommGrpCat.{u}
-    let K := (total.obj (L.laurent ⋙ U)).extend ComplexShape.embeddingUpNat
-    let φ := HomologicalComplex.extendMap (total.map (Functor.whiskerRight L.frob U)) ComplexShape.embeddingUpNat
-    let fixed := finiteFixedPoints K φ (p.val ^ r.val)
-    ∃ (I : InjectiveResolution F) (O : η.Etale), Nonempty (CategoryTheory.Limits.IsTerminal O) ∧
-      let sections := sheafToPresheaf η.smallEtaleTopology AddCommGrpCat.{u+1} ⋙
-        (evaluation _ _).obj (Opposite.op O)
-      Nonempty (DerivedCategory.Q.obj (((sections.mapHomologicalComplex _).obj I.cocomplex).extend
-          ComplexShape.embeddingUpNat) ≅ DerivedCategory.Q.obj
-          ((AddCommGrpCat.uliftFunctor.{u+1,u}.mapHomologicalComplex _).obj fixed)) := by sorry
 
 end Perfect
 

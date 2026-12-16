@@ -557,6 +557,905 @@ Its scalar map and transitions are prescribed on each finite quotient. -/
         ∀ (x : F.limit) (n : ℕ), (e (V.scalar x)).val n =
           algebraMap _ (Localization.Away (s.val n)) (x.val n) }
 
+section Reduction
+
+private theorem tower_unit {R : ℕ → Type u} [∀ n, CommRing (R n)]
+    (step : ∀ n, R (n+1) →+* R n) (x : TauCeti.ringTowerLimit step)
+    (h : ∀ n, IsUnit (x.val n)) : IsUnit x := by
+  let y : TauCeti.ringTowerLimit step :=
+    ⟨fun i => ↑(h i).unit⁻¹, TauCeti.mem_ringTowerLimit.mpr fun i => by
+      refine (Units.inv_eq_of_mul_eq_one_left ?_).symm
+      have hw : step i (x.val (i+1)) = x.val i := TauCeti.mem_ringTowerLimit.mp x.property i
+      rw [IsUnit.unit_spec, ← hw, ← map_mul, IsUnit.val_inv_mul, map_one]⟩
+  exact isUnit_iff_exists_inv.mpr ⟨y, Subtype.ext (funext fun i => (h i).mul_val_inv)⟩
+
+private theorem basic_scalar_unit {B : CommRingCat.{u}} {F : System B} {s : F.limit}
+    (V : CompletedBasic F s) (z : F.limit) (h : ∀ n, (z.val n) ^ (n+1) = 0)
+    (y : V.1.ring) : IsUnit (V.1.scalar z * y + 1) := by
+  obtain ⟨step, e, -, he⟩ := V.property
+  apply isUnit_of_map_unit e
+  rw [map_add, map_mul, map_one]
+  apply tower_unit
+  intro n
+  refine (IsNilpotent.isUnit_add_one (r := (e (V.1.scalar z)).val n * (e y).val n)) ?_
+  refine ⟨n+1, ?_⟩
+  rw [mul_pow, he, ← map_pow, h, map_zero, zero_mul]
+
+private theorem completedBasic_jacobson (s : B₀ C a)
+    (V : CompletedBasic (R := CommRingCat.of (C.envelope a.len N))
+      (C.precisionSystem a.len N) s) :
+    (G.I.map (algebraMap A (B₀ C a))).map V.1.scalar ≤ Ring.jacobson V.1.ring := by
+  apply Ideal.map_le_iff_le_comap.mpr
+  apply Ideal.map_le_iff_le_comap.mpr
+  intro x hx
+  refine (Ring.mem_jacobson_iff (x := V.1.scalar (algebraMap A (B₀ C a) x))).mpr ?_
+  intro y
+  refine basic_scalar_unit V (algebraMap A (B₀ C a) x) (fun n => ?_) y
+  let q := Ideal.Quotient.mk ((C.precisionSystem a.len N).level n)
+  change (q (algebraMap A (C.envelope a.len N) x)) ^ (n+1) = 0
+  rw [← map_pow, ← map_pow, Ideal.Quotient.eq_zero_iff_mem]
+  exact Ideal.mem_sup_left (Ideal.mem_map_of_mem _ (Ideal.pow_mem_pow hx _))
+
+variable {R : Type u} [CommRing R] (I : Ideal R)
+
+private theorem lift_reduced_map {M L : ModuleCat.{u} R} [Projective M]
+    (w : (ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)).obj M ⟶ (ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)).obj L) : ∃ t : M ⟶ L, (ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)).map t = w := by
+  let adj := ModuleCat.extendRestrictScalarsAdj.{u} (Ideal.Quotient.mk I)
+  have : Epi (adj.unit.app L) := by
+    rw [ModuleCat.epi_iff_surjective]
+    let e := TensorProduct.quotTensorEquivQuotSMul L I
+    intro z
+    obtain ⟨x, hx⟩ := (I • (⊤ : Submodule R L)).mkQ_surjective (e z)
+    exact ⟨x, e.injective ((TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul I x).trans hx)⟩
+  let t := Projective.factorThru (adj.homEquiv _ _ w) (adj.unit.app L)
+  refine ⟨t, (adj.homEquiv _ _).injective ?_⟩
+  rw [adj.homEquiv_unit]
+  exact (adj.unit.naturality t).symm.trans (Projective.factorThru_comp _ _)
+
+private theorem iso_of_reduced_id (hI : I ≤ Ring.jacobson R)
+    {M : ModuleCat.{u} R} [Module.Finite R M] (t : M ⟶ M) (ht : (ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)).map t = 𝟙 _) :
+    IsIso t := by
+  apply (ConcreteCategory.isIso_iff_bijective t).mpr
+  apply OrzechProperty.bijective_of_surjective_endomorphism t.hom
+  apply LinearMap.surjective_of_surjective_comp_mkQ _ I hI
+  intro z
+  obtain ⟨x, rfl⟩ := (I • (⊤ : Submodule R M)).mkQ_surjective z
+  refine ⟨x, ?_⟩
+  let e := TensorProduct.quotTensorEquivQuotSMul M I
+  have h := congrArg (fun b : (ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)).obj M ⟶ (ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)).obj M =>
+    e (b ((ModuleCat.extendRestrictScalarsAdj (Ideal.Quotient.mk I)).unit.app M x))) ht
+  exact (TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul I (t x)).symm.trans
+    (h.trans (TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul I x))
+
+end Reduction
+
+section Splittings
+
+variable {R : Type u} [CommRing R] (P : CochainComplex (ModuleCat.{u} R) ℤ)
+
+-- Projectivity splits cycles modulo boundaries. Together with the given partial
+-- inverse of the outgoing differential this splits the incoming differential.
+private theorem split_step (i j : ℤ) (hij : i + 1 = j)
+    [Projective (P.X j)] [Projective (P.homology j)]
+    (t : P.X (j+1) ⟶ P.X j) (ht : P.d j (j+1) ≫ t ≫ P.d j (j+1) = P.d j (j+1)) :
+    ∃ b : P.X j ⟶ P.X i, P.d i j ≫ b ≫ P.d i j = P.d i j ∧
+      (IsZero (P.homology j) → P.d j (j+1) ≫ t + b ≫ P.d i j = 𝟙 _) := by
+  let p := 𝟙 (P.X j) - P.d j (j+1) ≫ t
+  have hp : p ≫ P.d j (j+1) = 0 := by
+    rw [Preadditive.sub_comp, Category.id_comp, Category.assoc, ht, sub_self]
+  let r := P.liftCycles' p (j+1) rfl hp
+  let s := Projective.factorThru (𝟙 _) (P.homologyπ j)
+  let w := r - r ≫ P.homologyπ j ≫ s
+  have hw : w ≫ P.homologyπ j = 0 := by
+    simp only [w, s, Preadditive.sub_comp, Category.assoc, Projective.factorThru_comp,
+      Category.comp_id, sub_self]
+  let S := ShortComplex.mk (P.toCycles i j) (P.homologyπ j) (P.toCycles_comp_homologyπ i j)
+  have hS : S.Exact :=
+    S.exact_of_g_is_cokernel (P.homologyIsCokernel i j
+      (ComplexShape.prev_eq' (c := ComplexShape.up ℤ) hij))
+  let b := hS.liftFromProjective w hw
+  have hb : b ≫ P.d i j = w ≫ P.iCycles j := by
+    rw [← P.toCycles_i i j, ← Category.assoc, show b ≫ P.toCycles i j = w from
+      hS.liftFromProjective_comp w hw]
+  have hr : P.d i j ≫ r = P.toCycles i j := by
+    apply (cancel_mono (P.iCycles j)).mp
+    simp only [r, P.toCycles_i, Category.assoc, P.liftCycles_i, p, Preadditive.comp_sub,
+      Category.comp_id, P.d_comp_d_assoc, zero_comp, sub_zero]
+  refine ⟨b, ?_, fun h => ?_⟩
+  · rw [hb, ← Category.assoc]
+    simp only [w, Preadditive.comp_sub, hr, ← Category.assoc, P.toCycles_comp_homologyπ,
+      zero_comp, sub_zero, P.toCycles_i]
+  · rw [hb, show w = r by simp only [w,
+        h.eq_of_tgt (P.homologyπ j) 0, zero_comp, comp_zero, sub_zero]]
+    simp only [r, HomologicalComplex.liftCycles', P.liftCycles_i, p, add_sub_cancel]
+
+private theorem split_differentials (m : ℤ) [P.IsStrictlyLE m]
+    [∀ j, Projective (P.X j)] [∀ j, Projective (P.homology j)] (i : ℤ) :
+    ∃ t : P.X (i+1) ⟶ P.X i, P.d i (i+1) ≫ t ≫ P.d i (i+1) = P.d i (i+1) := by
+  suffices h : ∀ n : ℕ, ∀ j : ℤ, m - n ≤ j →
+      ∃ t : P.X (j+1) ⟶ P.X j, P.d j (j+1) ≫ t ≫ P.d j (j+1) = P.d j (j+1) from
+    h (m-i).toNat i (by omega)
+  intro n
+  induction n with
+  | zero =>
+    intro j hj
+    exact ⟨0, (P.isZero_of_isStrictlyLE m (j+1) (by omega)).eq_of_tgt _ _⟩
+  | succ n ih =>
+    intro j hj
+    obtain ⟨t, ht⟩ := ih (j+1) (by omega)
+    obtain ⟨b, hb, -⟩ := split_step P j (j+1) rfl t ht
+    exact ⟨b, hb⟩
+
+-- The induced surjection on the image of d is injective by finiteness.
+private theorem inverse_preserves_cycles {L M T : ModuleCat.{u} R} [Module.Finite R M]
+    (d : M ⟶ T) (t : T ⟶ M) (e : M ⟶ M) [IsIso e] (he : e ≫ d = d ≫ t ≫ d)
+    (k : L ⟶ M) (hk : k ≫ d = 0) : k ≫ inv e ≫ d = 0 := by
+  let p := d.hom.rangeRestrict
+  let a := p.comp (t.hom.comp (LinearMap.range d.hom).subtype)
+  have ha (x : M) : a (p x) = p (e x) :=
+    Subtype.ext (congrArg (fun g : M ⟶ T => g x) he.symm)
+  have hs : Function.Surjective a := by
+    intro z
+    obtain ⟨x, rfl⟩ := LinearMap.surjective_rangeRestrict d.hom z
+    refine ⟨p (inv e x), (ha _).trans ?_⟩
+    exact congrArg p (congrArg (fun g : M ⟶ M => g x) (IsIso.inv_hom_id e))
+  have : Module.Finite R (LinearMap.range d.hom) :=
+    Module.Finite.of_surjective p (LinearMap.surjective_rangeRestrict d.hom)
+  have hi := OrzechProperty.injective_of_surjective_endomorphism a hs
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro x
+  have h : p (inv e (k x)) = 0 := by
+    apply hi
+    rw [ha, map_zero]
+    have h' : e (inv e (k x)) = k x :=
+      congrArg (fun g : M ⟶ M => g (k x)) (IsIso.inv_hom_id e)
+    rw [h']
+    exact Subtype.ext (congrArg (fun g : L ⟶ T => g x) hk)
+  exact congrArg Subtype.val h
+
+-- Lift the two homotopy components at an odd degree. Their sum with the
+-- differentials reduces to the identity, so Nakayama makes it invertible.
+private theorem odd_contraction {L M T : ModuleCat.{u} R}
+    [Module.Finite R M] [Projective M] [Projective T] (I : Ideal R)
+    (hI : I ≤ Ring.jacobson R) (d : L ⟶ M) (g' : M ⟶ T) (h : d ≫ g' = 0)
+    (t : (ModuleCat.extendScalars (Ideal.Quotient.mk I)).obj T ⟶
+      (ModuleCat.extendScalars (Ideal.Quotient.mk I)).obj M)
+    (b : (ModuleCat.extendScalars (Ideal.Quotient.mk I)).obj M ⟶
+      (ModuleCat.extendScalars (Ideal.Quotient.mk I)).obj L)
+    (he : (ModuleCat.extendScalars (Ideal.Quotient.mk I)).map g' ≫ t +
+      b ≫ (ModuleCat.extendScalars (Ideal.Quotient.mk I)).map d = 𝟙 _) :
+    (∃ v : M ⟶ L, d ≫ v ≫ d = d) ∧ (∃ v : T ⟶ M, g' ≫ v ≫ g' = g') := by
+  obtain ⟨u, rfl⟩ := lift_reduced_map I t
+  obtain ⟨v, rfl⟩ := lift_reduced_map I b
+  let : (ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)).IsLeftAdjoint :=
+    (ModuleCat.extendRestrictScalarsAdj (Ideal.Quotient.mk I)).isLeftAdjoint
+  let : (ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)).Additive :=
+    preservesFiniteColimits_le_additiveFunctor _ _ _
+      (by change PreservesFiniteColimits _; infer_instance)
+  let e := g' ≫ u + v ≫ d
+  have : IsIso e := iso_of_reduced_id I hI e (by
+    let F := ModuleCat.extendScalars.{u,u,u} (Ideal.Quotient.mk I)
+    exact (F.map_add (f := g' ≫ u) (g := v ≫ d)).trans
+      ((congrArg₂ (· + ·) (F.map_comp g' u) (F.map_comp v d)).trans he))
+  have he' : e ≫ g' = g' ≫ u ≫ g' := by
+    simp only [e, Preadditive.add_comp, Category.assoc, h, comp_zero, add_zero]
+  have hd := inverse_preserves_cycles g' u e he' d h
+  refine ⟨⟨inv e ≫ v, ?_⟩, ⟨u ≫ inv e, ?_⟩⟩
+  · have hh : d ≫ inv e ≫ (g' ≫ u + v ≫ d) = d := by
+      exact (congrArg (d ≫ ·) (IsIso.inv_hom_id e)).trans (Category.comp_id d)
+    rw [Preadditive.comp_add, Preadditive.comp_add, ← Category.assoc (inv e) g',
+      ← Category.assoc d, hd, zero_comp, zero_add] at hh
+    rwa [Category.assoc]
+  · have hh : (g' ≫ u + v ≫ d) ≫ inv e ≫ g' = g' := IsIso.hom_inv_id_assoc e g'
+    rw [Preadditive.add_comp, Category.assoc, Category.assoc v, hd, comp_zero, add_zero] at hh
+    rwa [Category.assoc]
+
+end Splittings
+
+section Representatives
+
+variable {R : Type u} [CommRing R]
+
+private theorem class_representative (j : ℤ) (L : CochainComplex (ModuleCat.{u} R) ℤ)
+    (z : (DerivedCategory.singleFunctor _ j).obj (ModuleCat.of R R) ⟶ DerivedCategory.Q.obj L) :
+    ∃ x : (CochainComplex.singleFunctor _ j).obj (ModuleCat.of R R) ⟶ L,
+      DerivedCategory.Q.map x = z := by
+  let M := ModuleCat.of R R
+  let P := (CochainComplex.singleFunctor _ j).obj M
+  let F := HomotopyCategory.quotient (ModuleCat.{u} R) (ComplexShape.up ℤ)
+  let α := DerivedCategory.quotientCompQhIso (ModuleCat.{u} R)
+  have (i : ℤ) : Projective (P.X i) :=
+    inferInstanceAs (Projective (((HomologicalComplex.single _ (.up ℤ) j).obj M).X i))
+  have : P.IsKProjective := CochainComplex.isKProjective_of_projective P j
+  obtain ⟨w, hw⟩ := (CochainComplex.IsKProjective.Qh_map_bijective P (F.obj L)).surjective
+    (α.hom.app P ≫ z ≫ α.inv.app L)
+  obtain ⟨x, rfl⟩ := F.map_surjective w
+  refine ⟨x, ?_⟩
+  apply (cancel_epi (α.hom.app P)).mp
+  have hn : DerivedCategory.Qh.map (F.map x) ≫ α.hom.app L = α.hom.app P ≫ DerivedCategory.Q.map x :=
+    α.hom.naturality x
+  rw [← hn, hw, Category.assoc, Category.assoc, α.inv_hom_id_app, Category.comp_id]
+
+end Representatives
+
+section Classes
+
+variable {R : Type u} [CommRing R] (I : Ideal R)
+    (P : CochainComplex (ModuleCat.{u} R) ℤ)
+
+private theorem lift_single_map (j : ℤ)
+    (v : P.X (j+1) ⟶ P.X j) (hv : P.d j (j+1) ≫ v ≫ P.d j (j+1) = P.d j (j+1)) :
+    let F := ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)
+    let E := F.mapHomologicalComplex (.up ℤ)
+    let M := (CochainComplex.singleFunctor _ j).obj (ModuleCat.of R R)
+    ∀ w : E.obj M ⟶ E.obj P, ∃ x : M ⟶ P, E.map x = w := by
+  intro F E M w
+  let : F.IsLeftAdjoint := (ModuleCat.extendRestrictScalarsAdj (Ideal.Quotient.mk I)).isLeftAdjoint
+  let : F.Additive := preservesFiniteColimits_le_additiveFunctor _ _ _
+    (by change PreservesFiniteColimits _; infer_instance)
+  have : Projective (M.X j) := inferInstanceAs
+    (Projective (((HomologicalComplex.single _ (.up ℤ) j).obj (ModuleCat.of R R)).X j))
+  obtain ⟨a, ha⟩ := lift_reduced_map I (M := M.X j) (L := P.X j) (w.f j)
+  let d := P.d j (j+1)
+  let b := a - a ≫ d ≫ v
+  have hb : b ≫ d = 0 := by
+    simp only [b, d, Preadditive.sub_comp, Category.assoc, hv, sub_self]
+  let e := HomologicalComplex.singleObjXSelf (.up ℤ) j (ModuleCat.of R R)
+  have hc (k : ℤ) (h : (ComplexShape.up ℤ).Rel j k) : (e.inv ≫ b) ≫ P.d j k = 0 := by
+    rw [← (show j + 1 = k from h), Category.assoc, hb, comp_zero]
+  refine ⟨HomologicalComplex.mkHomFromSingle (e.inv ≫ b) hc, ?_⟩
+  apply HomologicalComplex.Hom.ext
+  funext k
+  by_cases h : k = j
+  · subst k
+    have hw : w.f j ≫ F.map d = 0 := by
+      refine (w.comm j (j+1)).trans ?_
+      have hz : M.d j (j+1) = 0 := HomologicalComplex.single_obj_d _ _ _ _ _
+      exact (congrArg (· ≫ w.f (j+1)) ((congrArg F.map hz).trans (F.map_zero _ _))).trans
+        zero_comp
+    change F.map ((HomologicalComplex.mkHomFromSingle (e.inv ≫ b) hc).f j) = _
+    rw [HomologicalComplex.mkHomFromSingle_f, show _ ≫ e.inv ≫ b = b from e.hom_inv_id_assoc b]
+    have ha' : F.map a = w.f j := ha
+    simp only [b, Functor.map_sub, Functor.map_comp, ha', ← Category.assoc, hw, zero_comp, sub_zero]
+  · exact (F.map_isZero (HomologicalComplex.isZero_single_obj_X (.up ℤ) j (ModuleCat.of R R) k h)).eq_of_src _ _
+
+end Classes
+
+section ReductionClasses
+
+variable {R : Type u} [CommRing R] (I : Ideal R)
+
+private theorem cancel_class_unit {D : Type*} [Category* D] {U V W X Y : D}
+    (a : U ⟶ V) (b : V ⟶ W) (c : W ⟶ X) (t : X ⟶ U) (z : U ⟶ Y)
+    (h : a ≫ b ≫ c ≫ t = 𝟙 _) : a ≫ b ≫ c ≫ t ≫ z = z := by
+  simpa only [Category.assoc, Category.id_comp] using congrArg (· ≫ z) h
+
+private theorem surj_of_split (P : CochainComplex (ModuleCat.{u} R) ℤ) (m : ℤ)
+    [P.IsStrictlyLE m] [∀ j, Projective (P.X j)] (j : ℤ)
+    (v : P.X (j+1) ⟶ P.X j) (hv : P.d j (j+1) ≫ v ≫ P.d j (j+1) = P.d j (j+1)) :
+    Function.Surjective (pullClass (Ideal.Quotient.mk I) j (K := DerivedCategory.Q.obj P)) := by
+  let q := Ideal.Quotient.mk I
+  let F := ModuleCat.extendScalars.{u} q
+  let E := F.mapHomologicalComplex (.up ℤ)
+  let D := totalDerivedExtensionScalars.{u,u,0} q
+  let M := ModuleCat.of R R
+  let A := (CochainComplex.singleFunctor _ j).obj M
+  let c := (HomologicalComplex.singleMapHomologicalComplex F (.up ℤ) j).hom.app M
+  let η := (classUnit_exists q j).exists.choose
+  obtain ⟨μ, -, hμ⟩ := (classUnit_exists q j).exists.choose_spec
+  let t := (CochainComplex.singleFunctor _ j).map μ
+  have hη : η ≫ D.comparison.app A ≫ DerivedCategory.Q.map c ≫ DerivedCategory.Q.map t = 𝟙 _ := hμ
+  have : IsIso (D.comparison.app P) := D.comparison_isIso_of_projective P m
+  intro y
+  obtain ⟨z, hz⟩ := class_representative j (E.obj P) (y ≫ D.comparison.app P)
+  obtain ⟨x, hx⟩ := lift_single_map I P j v hv (c ≫ t ≫ z)
+  refine ⟨DerivedCategory.Q.map x, ?_⟩
+  apply (cancel_mono (D.comparison.app P)).mp
+  have hn : D.functor.map (DerivedCategory.Q.map x) ≫ D.comparison.app P =
+      D.comparison.app A ≫ DerivedCategory.Q.map (E.map x) := D.comparison.naturality x
+  change (η ≫ D.functor.map (DerivedCategory.Q.map x)) ≫ D.comparison.app P = _
+  have hx' : E.map x = c ≫ t ≫ z := hx
+  rw [Category.assoc, hn, hx', Functor.map_comp, Functor.map_comp]
+  exact (cancel_class_unit η (D.comparison.app A) (DerivedCategory.Q.map c)
+    (DerivedCategory.Q.map t) (DerivedCategory.Q.map z) hη).trans hz
+
+private theorem split_of_even (P : CochainComplex (ModuleCat.{u} R) ℤ) (m : ℤ)
+    [P.IsStrictlyLE m] [∀ j, Module.Finite R (P.X j)] [∀ j, Module.Projective R (P.X j)]
+    (hI : I ≤ Ring.jacobson R) :
+    let F := ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)
+    let B := (F.mapHomologicalComplex (.up ℤ)).obj P
+    (∀ j, Projective (B.homology j)) → (∀ j, Odd j → IsZero (B.homology j)) →
+    ∀ j, ∃ v : P.X (j+1) ⟶ P.X j, P.d j (j+1) ≫ v ≫ P.d j (j+1) = P.d j (j+1) := by
+  intro F B hH hZ j
+  have : ∀ i, Projective (B.X i) := fun i =>
+    (ModuleCat.extendRestrictScalarsAdj (Ideal.Quotient.mk I)).map_projective _ (inferInstanceAs
+      (Projective (P.X i)))
+  have : CochainComplex.IsStrictlyLE B m :=
+    (CochainComplex.isStrictlyLE_iff _ _).mpr fun i hi =>
+      F.map_isZero (P.isZero_of_isStrictlyLE m i hi)
+  have pair (i k : ℤ) (hik : i + 1 = k) (hk : Odd k) :
+      (∃ v : P.X k ⟶ P.X i, P.d i k ≫ v ≫ P.d i k = P.d i k) ∧
+      ∃ v : P.X (k+1) ⟶ P.X k, P.d k (k+1) ≫ v ≫ P.d k (k+1) = P.d k (k+1) := by
+    obtain ⟨t, ht⟩ := split_differentials B m k
+    obtain ⟨b, -, hb⟩ := split_step B i k hik t ht
+    exact odd_contraction I hI (P.d i k) (P.d k (k+1)) (P.d_comp_d _ _ _)
+      t b (hb (hZ k hk))
+  by_cases hj : Odd j
+  · exact (pair (j-1) j (sub_add_cancel _ _) hj).2
+  · obtain ⟨k, hk⟩ := Int.not_odd_iff_even.mp hj
+    exact (pair j (j+1) rfl ⟨k, by omega⟩).1
+
+end ReductionClasses
+
+section EvenPerfect
+
+variable {R : Type u} [CommRing R] (I : Ideal R)
+
+private theorem even_perfect_surj (hI : I ≤ Ring.jacobson R)
+    (K : DerivedCategory (ModuleCat.{u} R)) (hK : StacksDraft.Perfect.IsPerfect K) :
+    let D := totalDerivedExtensionScalars.{u,u,0} (Ideal.Quotient.mk I)
+    let H := fun j => (DerivedCategory.homologyFunctor _ j).obj (D.functor.obj K)
+    (∀ j, Module.Finite (R ⧸ I) (H j) ∧ Module.Projective (R ⧸ I) (H j)) →
+    (∀ j, Odd j → IsZero (H j)) →
+    ∀ j, Function.Surjective (pullClass (Ideal.Quotient.mk I) j (K := K)) := by
+  intro D H hH hZ j
+  obtain ⟨P, _, m, -, hle, hf, hp, ⟨e⟩⟩ := hK
+  let F := ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)
+  let B := (F.mapHomologicalComplex (.up ℤ)).obj P
+  have : IsIso (D.comparison.app P) := D.comparison_isIso_of_projective P m
+  let w (i : ℤ) : H i ≅ B.homology i :=
+    (DerivedCategory.homologyFunctor _ i).mapIso (D.functor.mapIso e ≪≫ asIso (D.comparison.app P)) ≪≫
+      (DerivedCategory.homologyFunctorFactors _ i).app B
+  have hB (i : ℤ) : Projective (B.homology i) := by
+    have := (hH i).2
+    exact Projective.of_iso (w i) (ModuleCat.projective_of_categoryTheory_projective (H i))
+  obtain ⟨v, hv⟩ := split_of_even I P m hI hB (fun i hi => (hZ i hi).of_iso (w i).symm) j
+  intro y
+  obtain ⟨x, hx⟩ := surj_of_split I P m j v hv (y ≫ D.functor.map e.hom)
+  refine ⟨x ≫ e.inv, ?_⟩
+  let η := (classUnit_exists (Ideal.Quotient.mk I) j).exists.choose
+  have h : η ≫ D.functor.map x = y ≫ D.functor.map e.hom := hx
+  change η ≫ D.functor.map (x ≫ e.inv) = y
+  rw [Functor.map_comp, ← Category.assoc, h, Category.assoc, ← Functor.map_comp, e.hom_inv_id,
+    D.functor.map_id, Category.comp_id]
+
+end EvenPerfect
+
+section Evaluate
+
+open HomologicalComplex
+
+variable {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S) (j : ℤ)
+
+private theorem eval_cycles (P : CochainComplex (ModuleCat.{u} R) ℤ)
+    (x : (CochainComplex.singleFunctor _ j).obj (ModuleCat.of R R) ⟶ P) :
+    let H := DerivedCategory.homologyFunctor (ModuleCat.{u} R) j
+    let M := ModuleCat.of R R
+    let U := (DerivedCategory.singleFunctorCompHomologyFunctorIso _ j).inv.app M
+    let w := (DerivedCategory.homologyFunctorFactors _ j).hom.app P
+    (U ≫ H.map (DerivedCategory.Q.map x)) ≫ w ≫ P.homologyι j =
+      ((singleObjXSelf (.up ℤ) j M).inv ≫ x.f j) ≫ P.pOpcycles j := by
+  intro H M U w
+  let A := (CochainComplex.singleFunctor _ j).obj M
+  let α := DerivedCategory.homologyFunctorFactors (ModuleCat.{u} R) j
+  have h : U ≫ α.hom.app A = (singleObjHomologySelfIso (.up ℤ) j M).inv := by
+    change ((singleObjHomologySelfIso (.up ℤ) j M).inv ≫ α.inv.app A ≫ 𝟙 _ ≫ H.map (𝟙 _)) ≫ α.hom.app A = _
+    erw [Category.id_comp, H.map_id, Category.comp_id, Category.assoc, α.inv_hom_id_app, Category.comp_id]
+  have hn : H.map (DerivedCategory.Q.map x) ≫ w = α.hom.app A ≫ homologyMap x j :=
+    α.hom.naturality x
+  erw [Category.assoc, ← Category.assoc (H.map _), hn, Category.assoc (α.hom.app A),
+    ← Category.assoc U, h, homologyι_naturality, ← Category.assoc,
+    singleObjHomologySelfIso_inv_homologyι, singleObjOpcyclesSelfIso_hom,
+    Category.assoc, p_opcyclesMap, Category.assoc]
+  rfl
+
+private theorem scalar_unit :
+    let M := ModuleCat.of R R
+    let T := ModuleCat.of S S
+    let F := ModuleCat.extendScalars.{u} φ
+    let D := totalDerivedExtensionScalars.{u,u,0} φ
+    let A := (CochainComplex.singleFunctor _ j).obj M
+    let c := (singleMapHomologicalComplex F (.up ℤ) j).hom.app M
+    ∃ μ : T ⟶ F.obj M, μ (1 : S) = (ModuleCat.extendRestrictScalarsAdj φ).unit.app M (1 : R) ∧
+      (classUnit_exists φ j).exists.choose ≫ D.comparison.app A ≫ DerivedCategory.Q.map c =
+        (DerivedCategory.singleFunctor _ j).map μ := by
+  intro M T F D A c
+  let := φ.toAlgebra
+  let e : F.obj M ≅ T := (TensorProduct.AlgebraTensorModule.rid R S S).toModuleIso
+  obtain ⟨ν, hν, h⟩ := (classUnit_exists φ j).exists.choose_spec
+  have hn : ν = e.hom := by
+    apply ((ModuleCat.extendRestrictScalarsAdj φ).homEquiv M T).injective
+    apply ModuleCat.hom_ext
+    exact LinearMap.ext fun r => (hν r).trans (mul_one (φ r)).symm
+  refine ⟨e.inv, rfl, ?_⟩
+  apply (cancel_mono ((DerivedCategory.singleFunctor _ j).map e.hom)).mp
+  erw [← Functor.map_comp, e.inv_hom_id, (DerivedCategory.singleFunctor _ j).map_id,
+    Category.assoc, Category.assoc, ← hn]
+  exact h
+
+private theorem eval_extension (P : CochainComplex (ModuleCat.{u} R) ℤ)
+    (x : (CochainComplex.singleFunctor _ j).obj (ModuleCat.of R R) ⟶ P) :
+    let F := ModuleCat.extendScalars.{u} φ
+    let D := totalDerivedExtensionScalars.{u,u,0} φ
+    let B := (F.mapHomologicalComplex (.up ℤ)).obj P
+    let H := DerivedCategory.homologyFunctor (ModuleCat.{u} S) j
+    let T := ModuleCat.of S S
+    let U := (DerivedCategory.singleFunctorCompHomologyFunctorIso _ j).inv.app T
+    let w := (DerivedCategory.homologyFunctorFactors _ j).hom.app B
+    let z := ((singleObjXSelf (.up ℤ) j (ModuleCat.of R R)).inv ≫ x.f j) (1 : R)
+    ((U ≫ H.map (pullClass φ j (DerivedCategory.Q.map x) ≫ D.comparison.app P)) ≫
+        w ≫ B.homologyι j) (1 : S) =
+      B.pOpcycles j ((ModuleCat.extendRestrictScalarsAdj φ).unit.app (P.X j) z) := by
+  intro F D B H T U w z
+  let A := (CochainComplex.singleFunctor _ j).obj (ModuleCat.of R R)
+  let c := (singleMapHomologicalComplex F (.up ℤ) j).app (ModuleCat.of R R)
+  let E := F.mapHomologicalComplex (.up ℤ)
+  obtain ⟨μ, hμ, hη⟩ := scalar_unit φ j
+  let t := (single _ (.up ℤ) j).map μ
+  let y : (CochainComplex.singleFunctor _ j).obj T ⟶ B := t ≫ c.inv ≫ E.map x
+  have hy : pullClass φ j (DerivedCategory.Q.map x) ≫ D.comparison.app P =
+      DerivedCategory.Q.map y := by
+    let η := (classUnit_exists φ j).exists.choose
+    have hn : D.functor.map (DerivedCategory.Q.map x) ≫ D.comparison.app P =
+        D.comparison.app A ≫ DerivedCategory.Q.map (E.map x) := D.comparison.naturality x
+    have hu : η ≫ D.comparison.app A = DerivedCategory.Q.map t ≫ DerivedCategory.Q.map c.inv := by
+      apply (cancel_mono (DerivedCategory.Q.map c.hom)).mp
+      erw [Category.assoc, Category.assoc, ← Functor.map_comp, c.inv_hom_id,
+        DerivedCategory.Q.map_id, Category.comp_id]
+      exact hη
+    change (η ≫ D.functor.map (DerivedCategory.Q.map x)) ≫ D.comparison.app P = _
+    erw [Category.assoc, hn, ← Category.assoc, hu, Category.assoc, ← Functor.map_comp,
+      ← Functor.map_comp]
+  rw [hy]
+  refine (congrArg (fun a : T ⟶ B.opcycles j => a (1 : S)) (eval_cycles j B y)).trans ?_
+  have he : (singleObjXSelf (.up ℤ) j T).inv ≫ y.f j =
+      μ ≫ F.map ((singleObjXSelf (.up ℤ) j (ModuleCat.of R R)).inv ≫ x.f j) := by
+    have hc : c.inv.f j = (singleObjXSelf (.up ℤ) j (F.obj (ModuleCat.of R R))).hom ≫
+        F.map (singleObjXSelf (.up ℤ) j (ModuleCat.of R R)).inv :=
+      singleMapHomologicalComplex_inv_app_self F (.up ℤ) j (ModuleCat.of R R)
+    simp only [y, t, E, T, comp_f, single_map_f_self, hc, Functor.mapHomologicalComplex_map_f,
+      Functor.map_comp, Category.assoc]
+    erw [Iso.inv_hom_id_assoc, Iso.inv_hom_id_assoc]
+  rw [he, ModuleCat.comp_apply, ModuleCat.comp_apply, hμ]
+  rfl
+
+end Evaluate
+
+section LiftCycles
+
+open HomologicalComplex
+
+variable {R : Type u} [CommRing R] (I : Ideal R) (P : CochainComplex (ModuleCat.{u} R) ℤ)
+
+private theorem lifted_representative (m : ℤ) [P.IsStrictlyLE m] [∀ j, Projective (P.X j)]
+    (j : ℤ) (hs : Function.Surjective (pullClass (Ideal.Quotient.mk I) j
+      (K := DerivedCategory.Q.obj P))) :
+    let φ := Ideal.Quotient.mk I
+    let B := ((ModuleCat.extendScalars.{u} φ).mapHomologicalComplex (.up ℤ)).obj P
+    let u := (ModuleCat.extendRestrictScalarsAdj φ).unit
+    ∀ y : ModuleCat.of (R ⧸ I) (R ⧸ I) ⟶ B.X j, y ≫ B.d j (j+1) = 0 →
+      ∃ z : P.cycles j, B.pOpcycles j (u.app (P.X j) (P.iCycles j z)) =
+        B.pOpcycles j (y (1 : R ⧸ I)) := by
+  intro φ B u y hy
+  let D := totalDerivedExtensionScalars.{u,u,0} φ
+  have : IsIso (D.comparison.app P) := D.comparison_isIso_of_projective P m
+  have hy' (k : ℤ) (hk : (ComplexShape.up ℤ).Rel j k) : y ≫ B.d j k = 0 := by
+    rw [← (show j + 1 = k from hk)]
+    exact hy
+  let a := mkHomFromSingle y hy'
+  let c := asIso (D.comparison.app P)
+  obtain ⟨w, hw⟩ := hs (DerivedCategory.Q.map a ≫ c.inv)
+  obtain ⟨x, rfl⟩ := class_representative j P w
+  let e := singleObjXSelf (.up ℤ) j (ModuleCat.of R R)
+  have hx : (e.inv ≫ x.f j) ≫ P.d j (j+1) = 0 := by
+    rw [Category.assoc, x.comm]
+    erw [single_obj_d, zero_comp, comp_zero]
+  let z := P.liftCycles' (e.inv ≫ x.f j) (j+1) rfl hx
+  refine ⟨z (1 : R), ?_⟩
+  have hz : P.iCycles j (z (1 : R)) = (e.inv ≫ x.f j) (1 : R) :=
+    congrArg (fun k : ModuleCat.of R R ⟶ P.X j => k (1 : R)) (P.liftCycles_i _ _ _ hx)
+  have he := eval_extension φ j P x
+  have h : pullClass φ j (DerivedCategory.Q.map x) ≫ D.comparison.app P =
+      DerivedCategory.Q.map a := by
+    rw [hw]
+    exact (Category.assoc _ _ _).trans ((congrArg (DerivedCategory.Q.map a ≫ ·) c.inv_hom_id).trans
+      (Category.comp_id _))
+  dsimp only at he
+  erw [h, eval_cycles j B a] at he
+  rw [hz]
+  refine he.symm.trans ?_
+  simp only [a, mkHomFromSingle_f, Iso.inv_hom_id_assoc, ModuleCat.comp_apply]
+
+private theorem generator_map {A : Type u} [CommRing A] (M : ModuleCat.{u} A) (x : M) :
+    ∃ t : ModuleCat.of A A ⟶ M, t (1 : A) = x :=
+  ⟨ModuleCat.ofHom ((LinearMap.id : A →ₗ[A] A).smulRight x), one_smul A x⟩
+
+private theorem lift_all_cycles (m : ℤ) [P.IsStrictlyLE m] [∀ j, Projective (P.X j)]
+    (j : ℤ) (hs : Function.Surjective (pullClass (Ideal.Quotient.mk I) j
+      (K := DerivedCategory.Q.obj P))) :
+    let φ := Ideal.Quotient.mk I
+    let B := ((ModuleCat.extendScalars.{u} φ).mapHomologicalComplex (.up ℤ)).obj P
+    let u := (ModuleCat.extendRestrictScalarsAdj φ).unit
+    ∀ y : B.cycles j, ∃ z : P.cycles j, u.app (P.X j) (P.iCycles j z) = B.iCycles j y := by
+  intro φ B u y
+  let M := ModuleCat.of (R ⧸ I) (R ⧸ I)
+  let t : M ⟶ B.cycles j := ModuleCat.ofHom ((LinearMap.id : (R ⧸ I) →ₗ[R ⧸ I] (R ⧸ I)).smulRight y)
+  have ht : t (1 : R ⧸ I) = y := one_smul _ _
+  obtain ⟨z, hz⟩ := lifted_representative I P m j hs (t ≫ B.iCycles j)
+    (by rw [Category.assoc, iCycles_d, comp_zero])
+  let i := j-1
+  let S := ShortComplex.mk (B.d i j) (B.pOpcycles j) (B.d_pOpcycles i j)
+  have hS : S.Exact := S.exact_of_g_is_cokernel (B.opcyclesIsCokernel i j (by simp [i]))
+  obtain ⟨b, hb⟩ := generator_map (B.X j) (u.app (P.X j) (P.iCycles j z))
+  have hk : (b - t ≫ B.iCycles j) ≫ B.pOpcycles j = 0 := by
+    rw [Preadditive.sub_comp, sub_eq_zero]
+    apply ModuleCat.hom_ext
+    apply LinearMap.ext_ring
+    exact (congrArg (B.pOpcycles j) hb).trans hz
+  let l := hS.liftFromProjective _ hk
+  have hl : l ≫ B.d i j = b - t ≫ B.iCycles j := hS.liftFromProjective_comp _ hk
+  let e := TensorProduct.quotTensorEquivQuotSMul (P.X i) I
+  obtain ⟨r, hr⟩ := (I • (⊤ : Submodule R (P.X i))).mkQ_surjective (e (l (1 : R ⧸ I)))
+  have hru : u.app (P.X i) r = l (1 : R ⧸ I) :=
+    e.injective ((TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul I r).trans hr)
+  refine ⟨z - P.toCycles i j r, ?_⟩
+  have hcomp : P.iCycles j (P.toCycles i j r) = P.d i j r :=
+    congrArg (fun k : P.X i ⟶ P.X j => k r) (P.toCycles_i i j)
+  have he : u.app (P.X j) (P.d i j r) = B.d i j (u.app (P.X i) r) := rfl
+  rw [map_sub, map_sub, hcomp, he, hru]
+  have hl' : B.d i j (l (1 : R ⧸ I)) = b (1 : R ⧸ I) - B.iCycles j (t (1 : R ⧸ I)) :=
+    congrArg (fun k : M ⟶ B.X j => k (1 : R ⧸ I)) hl
+  rw [ht] at hl'
+  rw [hb] at hl'
+  exact (congrArg (fun x : B.X j => (show B.X j from u.app (P.X j) (P.iCycles j z)) - x) hl').trans
+    (sub_sub_cancel _ _)
+
+end LiftCycles
+
+section Ascend
+open HomologicalComplex
+variable {R : Type u} [CommRing R] (I : Ideal R) (P : CochainComplex (ModuleCat.{u} R) ℤ)
+
+private theorem cycles_endomorphism (m : ℤ) [P.IsStrictlyLE m] [∀ j, Projective (P.X j)]
+    (j : ℤ) (hs : Function.Surjective (pullClass (Ideal.Quotient.mk I) j
+      (K := DerivedCategory.Q.obj P))) :
+    let φ := Ideal.Quotient.mk I
+    let F := ModuleCat.extendScalars.{u} φ
+    let B := (F.mapHomologicalComplex (.up ℤ)).obj P
+    ∀ b : B.X j ⟶ B.X j, b ≫ B.d j (j+1) = 0 →
+      ∃ z : P.X j ⟶ P.X j, z ≫ P.d j (j+1) = 0 ∧ F.map z = b := by
+  intro φ F B b hb
+  let D := ModuleCat.restrictScalars.{u} φ
+  let a := ModuleCat.extendRestrictScalarsAdj.{u} φ
+  let W := (D.mapHomologicalComplex (.up ℤ)).obj B
+  let h := P.iCycles j ≫ a.unit.app (P.X j)
+  have hh : h ≫ W.d j (j+1) = 0 := by
+    have hn : a.unit.app (P.X j) ≫ W.d j (j+1) =
+        P.d j (j+1) ≫ a.unit.app (P.X (j+1)) := (a.unit.naturality _).symm
+    rw [Category.assoc, hn, ← Category.assoc, iCycles_d, zero_comp]
+  let t := W.liftCycles' h (j+1) rfl hh
+  have ht : t ≫ W.iCycles j = h := W.liftCycles_i _ _ _ _
+  have : Epi t := by
+    rw [ModuleCat.epi_iff_surjective]
+    intro y
+    let v : B.X j := W.iCycles j y
+    have hv : B.d j (j+1) v = 0 :=
+      congrArg (fun k : W.cycles j ⟶ W.X (j+1) => k y) (W.iCycles_d j (j+1))
+    obtain ⟨l,hl⟩ := generator_map (B.X j) v
+    have hl' : l ≫ B.d j (j+1) = 0 := by
+      apply ModuleCat.hom_ext
+      apply LinearMap.ext_ring
+      exact (congrArg (B.d j (j+1)) hl).trans hv
+    let b' := B.liftCycles' l (j+1) rfl hl'
+    obtain ⟨z,hz⟩ := lift_all_cycles I P m j hs (b' (1 : R ⧸ I))
+    have hy : B.iCycles j (b' (1 : R ⧸ I)) = v :=
+      (congrArg (fun k : ModuleCat.of (R ⧸ I) (R ⧸ I) ⟶ B.X j =>
+        k (1 : R ⧸ I)) (B.liftCycles_i _ _ _ hl')).trans hl
+    refine ⟨z, (ModuleCat.mono_iff_injective (W.iCycles j)).mp inferInstance ?_⟩
+    exact (congrArg (fun k : P.cycles j ⟶ W.X j => k z) ht).trans (hz.trans hy)
+  let k := a.homEquiv (P.X j) (B.X j) b
+  have hk : k ≫ W.d j (j+1) = 0 := by
+    change k ≫ D.map (B.d j (j+1)) = 0
+    dsimp only [k, D]
+    erw [a.homEquiv_unit, Category.assoc, ← Functor.map_comp, hb, Functor.map_zero, comp_zero]
+  let s := W.liftCycles' k (j+1) rfl hk
+  let l := Projective.factorThru s t
+  refine ⟨l ≫ P.iCycles j, by rw [Category.assoc, iCycles_d, comp_zero], (a.homEquiv _ _).injective ?_⟩
+  rw [a.homEquiv_unit]
+  refine (a.unit.naturality _).symm.trans ?_
+  change (l ≫ P.iCycles j) ≫ a.unit.app (P.X j) = k
+  rw [Category.assoc]
+  change l ≫ h = k
+  rw [← ht, ← Category.assoc, show l ≫ t = s from Projective.factorThru_comp _ _]
+  exact W.liftCycles_i _ _ _ _
+
+private theorem split_of_lift (m : ℤ) [P.IsStrictlyLE m] [∀ j, Projective (P.X j)]
+    [∀ j, Module.Finite R (P.X j)] (hI : I ≤ Ring.jacobson R) (j : ℤ)
+    (hs : Function.Surjective (pullClass (Ideal.Quotient.mk I) j (K := DerivedCategory.Q.obj P))) :
+    let F := ModuleCat.extendScalars.{u} (Ideal.Quotient.mk I)
+    let d := P.d j (j+1)
+    (∃ b, F.map d ≫ b ≫ F.map d = F.map d) → ∃ v, d ≫ v ≫ d = d := by
+  intro F d h
+  obtain ⟨b, hb⟩ := h
+  let : F.IsLeftAdjoint := (ModuleCat.extendRestrictScalarsAdj (Ideal.Quotient.mk I)).isLeftAdjoint
+  let : F.Additive := preservesFiniteColimits_le_additiveFunctor _ _ _
+    (by change PreservesFiniteColimits _; infer_instance)
+  have hw : (𝟙 _ - F.map d ≫ b) ≫ F.map d = 0 := by
+    rw [Preadditive.sub_comp, Category.id_comp, Category.assoc, hb, sub_self]
+  obtain ⟨z, hz, hz'⟩ := cycles_endomorphism I P m j hs _ hw
+  obtain ⟨t, ht⟩ := lift_reduced_map I b
+  let e := d ≫ t + z
+  have hh : F.map t = b := ht
+  have hz'' : F.map z = 𝟙 _ - F.map d ≫ b := hz'
+  have : IsIso e := iso_of_reduced_id I hI e (by
+    change F.map (d ≫ t + z) = _
+    rw [Functor.map_add, Functor.map_comp, hh, hz'', add_sub_cancel])
+  have he : e ≫ d = d ≫ t ≫ d := by
+    rw [show e = d ≫ t + z from rfl, Preadditive.add_comp, Category.assoc, hz, add_zero]
+  have hd := inverse_preserves_cycles d t e he z hz
+  have hr : (d ≫ t + z) ≫ inv e ≫ d = d := IsIso.hom_inv_id_assoc e d
+  rw [Preadditive.add_comp, Category.assoc, hd, add_zero] at hr
+  exact ⟨t ≫ inv e, by rwa [Category.assoc]⟩
+
+end Ascend
+
+section SplitModel
+open HomologicalComplex
+variable {R : Type u} [CommRing R] (P : CochainComplex (ModuleCat.{u} R) ℤ)
+
+private theorem finite_projective_homology [∀ j, Projective (P.X j)]
+    [∀ j, Module.Finite R (P.X j)]
+    (hs : ∀ j, ∃ v, P.d j (j+1) ≫ v ≫ P.d j (j+1) = P.d j (j+1)) (j : ℤ) :
+    Module.Finite R (P.homology j) ∧ Projective (P.homology j) := by
+  obtain ⟨t, ht⟩ := hs j
+  have hg : ∃ v, P.d (j-1) j ≫ v ≫ P.d (j-1) j = P.d (j-1) j := by
+    have h := hs (j-1)
+    rw [show j - 1 + 1 = j by omega] at h
+    exact h
+  obtain ⟨b, hb⟩ := hg
+  let p := 𝟙 (P.X j) - P.d j (j+1) ≫ t
+  have hp : p ≫ P.d j (j+1) = 0 := by
+    rw [Preadditive.sub_comp, Category.id_comp, Category.assoc, ht, sub_self]
+  let r := P.liftCycles' p (j+1) rfl hp
+  have hr : P.iCycles j ≫ r = 𝟙 _ := by
+    apply (cancel_mono (P.iCycles j)).mp
+    rw [Category.assoc, show r ≫ P.iCycles j = p from P.liftCycles_i _ _ _ hp, Category.id_comp]
+    simp only [p, Preadditive.comp_sub, Category.comp_id, iCycles_d_assoc, zero_comp, sub_zero]
+  let z := 𝟙 (P.cycles j) - P.iCycles j ≫ b ≫ P.toCycles (j-1) j
+  have hz : P.toCycles (j-1) j ≫ z = 0 := by
+    apply (cancel_mono (P.iCycles j)).mp
+    simp only [z, Category.assoc, Preadditive.sub_comp, Category.id_comp, toCycles_i,
+      Preadditive.comp_sub, ← Category.assoc (P.toCycles (j-1) j) (P.iCycles j), hb, sub_self,
+      zero_comp]
+  let c := P.homologyIsCokernel (j-1) j (by simp)
+  let s : P.homology j ⟶ P.cycles j := c.desc (CokernelCofork.ofπ z hz)
+  have hsz : P.homologyπ j ≫ s = z := c.fac _ WalkingParallelPair.one
+  have hsp : s ≫ P.homologyπ j = 𝟙 _ := by
+    apply (cancel_epi (P.homologyπ j)).mp
+    rw [← Category.assoc, hsz]
+    simp only [z, Preadditive.sub_comp, Category.assoc, toCycles_comp_homologyπ,
+      comp_zero, sub_zero, Category.id_comp, Category.comp_id]
+  let a : Retract (P.homology j) (P.X j) :=
+    ⟨s ≫ P.iCycles j, r ≫ P.homologyπ j, by
+      rw [Category.assoc, ← Category.assoc (P.iCycles j), hr, Category.id_comp, hsp]⟩
+  have : Epi a.r := epi_of_epi_fac a.retract
+  exact ⟨Module.Finite.of_surjective a.r.hom ((ModuleCat.epi_iff_surjective _).mp inferInstance),
+    a.projective⟩
+
+private theorem zero_model (m : ℤ) [P.IsStrictlyLE m]
+    (hp : ∀ j, Module.Finite R (P.homology j) ∧ Projective (P.homology j)) :
+    ∃ Z : CochainComplex (ModuleCat.{u} R) ℤ, Z.IsStrictlyLE m ∧
+      (∀ j, Module.Finite R (Z.X j)) ∧ (∀ j, Projective (Z.X j)) ∧ (∀ j k, Z.d j k = 0) ∧
+      Nonempty (DerivedCategory.Q.obj Z ≅ DerivedCategory.Q.obj P) := by
+  let Z : CochainComplex (ModuleCat.{u} R) ℤ :=
+    { X := fun i => P.homology i
+      d := fun _ _ => 0 }
+  have : ∀ j, Projective (P.homology j) := fun j => (hp j).2
+  let s := fun j => Projective.factorThru (𝟙 _) (P.homologyπ j)
+  let u : Z ⟶ P :=
+    { f := fun j => s j ≫ P.iCycles j
+      comm' := fun i j _ => by
+        rw [Category.assoc, iCycles_d, comp_zero]
+        exact (zero_comp).symm }
+  have : QuasiIso u := by
+    rw [quasiIso_iff]
+    intro j
+    rw [quasiIsoAt_iff_isIso_homologyMap]
+    have : IsIso (Z.homologyπ j) := Z.isIso_homologyπ (j-1) j (by simp) rfl
+    have : IsIso (Z.iCycles j) := Z.isIso_iCycles j (j+1) (by simp) rfl
+    have hc : cyclesMap u j = Z.iCycles j ≫ s j := by
+      rw [← cancel_mono (P.iCycles j), cyclesMap_i, Category.assoc]
+    have hk : Z.homologyπ j ≫ homologyMap u j = Z.iCycles j := by
+      rw [homologyπ_naturality, hc, Category.assoc]
+      exact (congrArg (Z.iCycles j ≫ ·) (Projective.factorThru_comp (𝟙 _) (P.homologyπ j))).trans (Category.comp_id _)
+    have : IsIso (Z.homologyπ j ≫ homologyMap u j) := by rw [hk]; infer_instance
+    exact IsIso.of_isIso_comp_left (Z.homologyπ j) _
+  exact ⟨Z, (Z.isStrictlyLE_iff m).mpr (fun j hj =>
+    ShortComplex.isZero_homology_of_isZero_X₂ (P.sc j) (P.isZero_of_isStrictlyLE m j hj)),
+    fun j => (hp j).1, fun j => (hp j).2, fun _ _ => rfl, ⟨asIso (DerivedCategory.Q.map u)⟩⟩
+
+end SplitModel
+
+section FlatModel
+variable {R : Type u} [CommRing R] (I : Ideal R)
+
+private theorem model_of_surjective (hI : I ≤ Ring.jacobson R)
+    (K : DerivedCategory (ModuleCat.{u} R)) (hK : StacksDraft.Perfect.IsPerfect K) :
+    let q := Ideal.Quotient.mk I
+    let D := totalDerivedExtensionScalars.{u,u,0} q
+    let H := fun j => (DerivedCategory.homologyFunctor _ j).obj (D.functor.obj K)
+    (∀ j, Module.Finite (R ⧸ I) (H j) ∧ Module.Projective (R ⧸ I) (H j)) →
+    (∀ j, Function.Surjective (pullClass q j (K := K))) →
+    ∃ (Z : CochainComplex (ModuleCat.{u} R) ℤ) (m : ℤ), Z.IsStrictlyLE m ∧
+      (∀ j, Module.Finite R (Z.X j)) ∧ (∀ j, Projective (Z.X j)) ∧ (∀ j k, Z.d j k = 0) ∧
+      Nonempty (DerivedCategory.Q.obj Z ≅ K) := by
+  intro q D H hH hs
+  obtain ⟨P, _, m, -, hle, hf, hp, ⟨e⟩⟩ := hK
+  let F := ModuleCat.extendScalars.{u} q
+  let B := (F.mapHomologicalComplex (.up ℤ)).obj P
+  have : IsIso (D.comparison.app P) := D.comparison_isIso_of_projective P m
+  let w (i : ℤ) : H i ≅ B.homology i :=
+    (DerivedCategory.homologyFunctor _ i).mapIso (D.functor.mapIso e ≪≫ asIso (D.comparison.app P)) ≪≫
+      (DerivedCategory.homologyFunctorFactors _ i).app B
+  have hB (i : ℤ) : Projective (B.homology i) := by
+    have := (hH i).2
+    exact Projective.of_iso (w i) (ModuleCat.projective_of_categoryTheory_projective (H i))
+  have : ∀ i, Projective (B.X i) := fun i =>
+    (ModuleCat.extendRestrictScalarsAdj q).map_projective _ (inferInstanceAs (Projective (P.X i)))
+  have : CochainComplex.IsStrictlyLE B m :=
+    (CochainComplex.isStrictlyLE_iff _ _).mpr fun i hi =>
+      F.map_isZero (P.isZero_of_isStrictlyLE m i hi)
+  have hs' (j : ℤ) : Function.Surjective (pullClass q j (K := DerivedCategory.Q.obj P)) := by
+    intro y
+    obtain ⟨x,hx⟩ := hs j (y ≫ D.functor.map e.inv)
+    refine ⟨x ≫ e.hom, ?_⟩
+    let η := (classUnit_exists q j).exists.choose
+    have h : η ≫ D.functor.map x = y ≫ D.functor.map e.inv := hx
+    change η ≫ D.functor.map (x ≫ e.hom) = y
+    rw [Functor.map_comp, ← Category.assoc, h, Category.assoc, ← Functor.map_comp, e.inv_hom_id,
+      D.functor.map_id, Category.comp_id]
+  have hproj := finite_projective_homology P fun j =>
+    split_of_lift I P m hI j (hs' j) (split_differentials B m j)
+  obtain ⟨Z,h1,h2,h3,h4,⟨a⟩⟩ := zero_model P m hproj
+  exact ⟨Z,m,h1,h2,h3,h4,⟨a ≪≫ e.symm⟩⟩
+
+end FlatModel
+
+section ZeroChange
+
+variable {R S : Type u} [CommRing R] [CommRing S] (φ : R →+* S) (j : ℤ)
+
+private def termIso (P : CochainComplex (ModuleCat.{u} R) ℤ) (hd : ∀ i k, P.d i k = 0) :
+    (DerivedCategory.homologyFunctor _ j).obj (DerivedCategory.Q.obj P) ≅ P.X j :=
+  (DerivedCategory.homologyFunctorFactors _ j).app P ≪≫ P.isoHomologyι j _ rfl (hd _ _) ≪≫
+    (P.pOpcyclesIso _ j rfl (hd _ _)).symm
+
+private theorem termIso_eval (P : CochainComplex (ModuleCat.{u} R) ℤ) (hd : ∀ i k, P.d i k = 0)
+    (x : (DerivedCategory.singleFunctor _ j).obj (ModuleCat.of R R) ⟶ DerivedCategory.Q.obj P) :
+    let F := ModuleCat.extendScalars.{u} φ
+    let B := (F.mapHomologicalComplex (.up ℤ)).obj P
+    let D := totalDerivedExtensionScalars.{u,u,0} φ
+    let U := (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} R) j).inv.app (ModuleCat.of R R)
+    let V := (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} S) j).inv.app (ModuleCat.of S S)
+    let a := (U ≫ (DerivedCategory.homologyFunctor _ j).map x) (1 : R)
+    let b := (V ≫ (DerivedCategory.homologyFunctor _ j).map (pullClass φ j x)) (1 : S)
+    ∀ hd' : ∀ i k, B.d i k = 0,
+      (termIso j B hd').hom ((DerivedCategory.homologyFunctor _ j).map (D.comparison.app P) b) =
+        (ModuleCat.extendRestrictScalarsAdj φ).unit.app (P.X j) ((termIso j P hd).hom a) := by
+  obtain ⟨y, rfl⟩ := class_representative j P x
+  intro F B D U V a b hd'
+  let z := ((HomologicalComplex.singleObjXSelf (.up ℤ) j (ModuleCat.of R R)).inv ≫ y.f j) (1 : R)
+  have hz : (termIso j P hd).hom a = z := by
+    let e := P.pOpcyclesIso _ j rfl (hd _ _)
+    apply (ModuleCat.mono_iff_injective e.hom).mp inferInstance
+    have h := congrArg (fun t : ModuleCat.of R R ⟶ P.opcycles j => t (1 : R)) (eval_cycles j P y)
+    change e.hom (e.inv _) = _
+    rw [← ModuleCat.comp_apply, e.inv_hom_id]
+    exact h
+  rw [hz]
+  let e := B.pOpcyclesIso _ j rfl (hd' _ _)
+  apply (ModuleCat.mono_iff_injective e.hom).mp inferInstance
+  have h := eval_extension φ j P y
+  dsimp only at h
+  rw [Functor.map_comp] at h
+  change e.hom (e.inv _) = _
+  rw [← ModuleCat.comp_apply, e.inv_hom_id]
+  exact h
+
+end ZeroChange
+
+section Finish
+
+private theorem basic_nonempty {R : CommRingCat.{u}} (F : System R) (s : F.limit) :
+    Nonempty (CompletedBasic F s) := by
+  let B := fun n => Localization.Away (s.val n)
+  let p (n : ℕ) := algebraMap (R ⧸ F.level n) (B n)
+  have hu (n : ℕ) : IsUnit (((p n).comp (F.step n)) (s.val (n+1))) := by
+    rw [RingHom.comp_apply, show F.step n (s.val (n+1)) = s.val n from
+      TauCeti.mem_ringTowerLimit.mp s.property n]
+    exact IsLocalization.Away.algebraMap_isUnit _
+  let d : ∀ n, B (n+1) →+* B n := fun n => IsLocalization.Away.lift _ (hu n)
+  have hd (n : ℕ) (x : R ⧸ F.level (n+1)) :
+      d n (p (n+1) x) = p n (F.step n x) := IsLocalization.Away.lift_eq _ (hu n) x
+  let f := RingHom.pi fun n => (p n).comp
+    ((Pi.evalRingHom (fun i => R ⧸ F.level i) n).comp F.limit.subtype)
+  let a := f.codRestrict (TauCeti.ringTowerLimit d) fun x =>
+    TauCeti.mem_ringTowerLimit.mpr fun n =>
+      (hd n (x.val (n+1))).trans (congrArg (p n) (TauCeti.mem_ringTowerLimit.mp x.property n))
+  exact ⟨⟨⟨CommRingCat.of _, a⟩, d, RingEquiv.refl _, hd, fun _ _ => rfl⟩⟩
+
+variable {R : Type u} [CommRing R] (I : Ideal R)
+
+private theorem free_perfect (hI : I ≤ Ring.jacobson R)
+    (K : DerivedCategory (ModuleCat.{u} R)) (hK : StacksDraft.Perfect.IsPerfect K) :
+    let q := Ideal.Quotient.mk I
+    let H := fun j => (DerivedCategory.homologyFunctor _ j).obj
+      ((totalDerivedExtensionScalars.{u,u,0} q).functor.obj K)
+    (∀ j, Module.Finite (R ⧸ I) (H j) ∧ Module.Projective (R ⧸ I) (H j)) →
+    (∀ j, Function.Surjective (pullClass q j (K := K))) →
+    ∀ j, let M := (DerivedCategory.homologyFunctor _ j).obj K
+      Module.Finite R M ∧ Module.Projective R M ∧
+      ∀ (T : CommRingCat.{u}) (φ : R →+* T),
+        let Hφ := (DerivedCategory.homologyFunctor (ModuleCat.{u} T) j).obj
+          ((totalDerivedExtensionScalars.{u,u,0} φ).functor.obj K)
+        ∃ e : (ModuleCat.extendScalars φ).obj M ≅ Hφ,
+          ∀ x : (DerivedCategory.singleFunctor _ j).obj (ModuleCat.of R R) ⟶ K,
+            let unitB := (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} R) j).inv.app (ModuleCat.of R R)
+            let unitT := (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} T) j).inv.app (ModuleCat.of T T)
+            ((ModuleCat.extendRestrictScalarsAdj φ).homEquiv _ _ e.hom)
+              ((unitB ≫ (DerivedCategory.homologyFunctor _ j).map x) (1 : R)) =
+                (unitT ≫ (DerivedCategory.homologyFunctor _ j).map (pullClass φ j x)) (1 : T) := by
+  intro q H hH hs j M
+  obtain ⟨Z,m,hle,hf,hp,hd,⟨e⟩⟩ := model_of_surjective I hI K hK hH hs
+  let A := DerivedCategory.homologyFunctor (ModuleCat.{u} R) j
+  let a : M ≅ Z.X j := A.mapIso e.symm ≪≫ termIso j Z hd
+  have := hf j
+  have := hp j
+  refine ⟨Module.Finite.equiv a.symm.toLinearEquiv,
+    Module.Projective.of_equiv a.symm.toLinearEquiv, ?_⟩
+  intro T φ Hφ
+  let F := ModuleCat.extendScalars.{u} φ
+  let D := totalDerivedExtensionScalars.{u,u,0} φ
+  let B := (F.mapHomologicalComplex (.up ℤ)).obj Z
+  let J := DerivedCategory.homologyFunctor (ModuleCat.{u} T) j
+  have hd' (i k) : B.d i k = 0 := (congrArg F.map (hd i k)).trans (F.map_zero _ _)
+  have : IsIso (D.comparison.app Z) := D.comparison_isIso_of_projective Z m
+  let b : Hφ ≅ F.obj (Z.X j) :=
+    J.mapIso (D.functor.mapIso e.symm ≪≫ asIso (D.comparison.app Z)) ≪≫ termIso j B hd'
+  refine ⟨F.mapIso a ≪≫ b.symm, ?_⟩
+  intro x U V
+  let u := (U ≫ A.map x) (1 : R)
+  let v := (V ≫ J.map (pullClass φ j x)) (1 : T)
+  have h := termIso_eval φ j Z hd (x ≫ e.inv) hd'
+  have hx : pullClass φ j (x ≫ e.inv) = pullClass φ j x ≫ D.functor.map e.inv := by
+    simp only [pullClass, D, Functor.map_comp, Category.assoc]
+  have hh : b.hom v = F.map a.hom ((ModuleCat.extendRestrictScalarsAdj φ).unit.app M u) := by
+    dsimp only at h
+    rw [hx, Functor.map_comp, Functor.map_comp] at h
+    have hb : b.hom = J.map (D.functor.map e.inv ≫ D.comparison.app Z) ≫
+        (termIso j B hd').hom := rfl
+    rw [hb, J.map_comp]
+    simp only [v, u, ModuleCat.comp_apply]
+    simp only [ModuleCat.comp_apply] at h
+    exact h
+  exact (congrArg (fun z => b.inv z) hh.symm).trans
+    (congrArg (fun t : Hφ ⟶ Hφ => t v) b.hom_inv_id)
+
+end Finish
+
+section OpenPerfect
+
+private theorem completedBasic_perfect [Smooth g] [Smooth f] [IsProper f] (hc : G.IsICrystalline)
+    (s : B₀ C a)
+    (V : CompletedBasic (R := CommRingCat.of (C.envelope a.len N)) (C.precisionSystem a.len N) s) :
+    StacksDraft.Perfect.IsPerfect
+      ((totalDerivedExtensionScalars.{u,u,0} V.1.scalar).functor.obj (relativeComplex f N C a)) :=
+  StacksDraft.Perfect.isPerfect_derivedExtensionScalars.{u,u,0} V.1.scalar _
+    (relative_perfect f N C a hc)
+
+end OpenPerfect
+
 /-- Paper: Complete Corollary II.3.5.2.4, p. 191. On each completed basic open where reduced cohomology is
 finite projective and every class lifts, the integral cohomology is finite
 projective and commutes with scalar extension (also to finite precision).
@@ -584,7 +1483,15 @@ theorem locallyFree_directImages [Smooth g] [Smooth f] [IsProper f] (_hc : G.IsI
                 let unitT := (DerivedCategory.singleFunctorCompHomologyFunctorIso (ModuleCat.{u} T) j).inv.app (ModuleCat.of T T)
                 ((ModuleCat.extendRestrictScalarsAdj φ).homEquiv _ _ e.hom)
                   ((unitB ≫ (DerivedCategory.homologyFunctor _ j).map x) (1 : B)) =
-                    (unitT ≫ (DerivedCategory.homologyFunctor _ j).map (pullClass φ j x)) (1 : T) := by sorry
+                    (unitT ≫ (DerivedCategory.homologyFunctor _ j).map (pullClass φ j x)) (1 : T) := by
+  refine ⟨basic_nonempty (R := CommRingCat.of (C.envelope a.len N)) (C.precisionSystem a.len N) s, ?_⟩
+  intro V
+  have hp := completedBasic_perfect f N C a _hc s V
+  have hj := completedBasic_jacobson N C a s V
+  -- Keep the localization tower out of the comparison of derived functors.
+  generalize V.1 = T at hp hj ⊢
+  intro B K I q H
+  exact free_perfect I hj K hp
 
 /-- Paper: Complete Corollary II.3.5.2.4, p. 191. If the reduced cohomology is finite
 projective and concentrated in even degrees, every reduction map on classes
@@ -599,7 +1506,12 @@ theorem even_classes_lift [Smooth g] [Smooth f] [IsProper f] (_hc : G.IsICrystal
           ((totalDerivedExtensionScalars.{u,u,0} q).functor.obj K)
         (∀ j, Module.Finite (B ⧸ I) (H j) ∧
           Module.Projective (B ⧸ I) (H j)) →
-        (∀ j, Odd j → IsZero (H j)) → ∀ j, Function.Surjective (pullClass q j (K := K)) := by sorry
+        (∀ j, Odd j → IsZero (H j)) → ∀ j, Function.Surjective (pullClass q j (K := K)) := by
+  have hp := completedBasic_perfect f N C a _hc s V
+  have hj := completedBasic_jacobson N C a s V
+  generalize V.1 = T at hp hj ⊢
+  intro B K I q H
+  exact even_perfect_surj I hj K hp
 
 end Cohomology
 

@@ -68,6 +68,12 @@ MAIN_CLAIM_OPEN = {
 ROW_RE = re.compile(r'^\| (?:<a id="(r-[a-z0-9-]+)"></a>)?(\S+) \| (\d+|—)? ?\| (.*) \| (.*) \|\s*$')
 LINK_RE = re.compile(r'\[([^\]]+)\]\(([A-Za-z]+)\.md#(r-[a-z0-9-]+)\)')
 DECL_RE = re.compile(r'^\| \[`([^`]+)`\]\(\.\./\.\./([^#)]+)(?:#L(\d+))?\) \| ([^|]+?) \|\s*$')
+KNOWN_STATUS = {"No gap found", "Open here", "Depends on a gap", "Literature assumption", "Uses literature assumption"}
+WARNINGS: list[str] = []
+
+
+def warn(msg: str) -> None:
+    WARNINGS.append(msg)
 
 
 def read(p: Path) -> list[str]:
@@ -106,7 +112,11 @@ def parse_decl_tables(lines, anchor_prefix):
         if ln.startswith("Complete · "):
             meta[cur]["complete"] = re.findall(r'\[([^\]]+)\]\(', ln)
         d = DECL_RE.match(ln)
+        if ln.startswith("| [`") and not d and "Source" not in ln:
+            warn(f"unparsed declaration row: {ln[:100]}")
         if d:
+            if d.group(4).strip() not in KNOWN_STATUS:
+                warn(f"unknown scan status {d.group(4).strip()!r} for {d.group(1)}")
             blocks[cur].append({"name": d.group(1), "file": d.group(2),
                                 "line": int(d.group(3)) if d.group(3) else None,
                                 "status": d.group(4).strip()})
@@ -391,8 +401,10 @@ def area_of(rel: str) -> str:
             "PartI": "Part I · Global q-crystalline cohomology",
             "PartII": "Part II · Global prismatic cohomology",
             "PartIII": "Part III · Global Lubin–Tate structures",
+            "PartIV": "Part IV · Arithmetic crystals",
             "AppendixA": "Appendix A · Global q-de Rham cohomology",
-            "Supplement": "Supplement",
+            "AppendixB": "Appendix B · Borger–de Smit Jugendtraum",
+            "Supplement": "Supplement (earlier material outside the printed results)",
             "Foundations": "Foundations",
             "ForMathlib": "ForMathlib (upstreamable)",
             "Bridges": "Bridges (Stacks project)",
@@ -557,11 +569,30 @@ def main():
 
     res_items = [i for i in items if i["result"]]
     summary = collections.Counter(i["status"] for i in res_items)
+
+    # Sanity checks: these catch most breakage after a reorganisation.
+    for f in files:
+        if not (ROOT / f).exists():
+            warn(f"linked Lean file does not exist: {f}")
+    known = {i["number"] for i in items if i["number"]}
+    for n in list(AUDITED) + list(MAIN_CLAIM_OPEN):
+        if n not in known:
+            warn(f"AUDITED/MAIN_CLAIM_OPEN refers to unknown result {n}")
+    if len(res_items) != len(tsv_rows):
+        warn(f"{len(res_items)} numbered results in the chapter guides but {len(tsv_rows)} in complete.tsv")
+    if tex["mismatches"]:
+        warn(f"{len(tex['mismatches'])} TeX numbering mismatches, e.g. {tex['mismatches'][:3]}")
+    lean = lean_stats()
+    if "Other" in lean["areas"]:
+        warn(f"{lean['areas']['Other']['files']} Lean files fall in area 'Other'; extend area_of()")
+    gi = git_info()
+    if gi["hash_bad"]:
+        warn(f"{gi['hash_bad']} files differ from LEAN_SOURCE_SHA256; gap statuses may be stale")
     nonres = collections.Counter(i["kind"] for i in items if not i["result"])
     decl_status = collections.Counter(all_decls.values())
     data = {
         "generated": dt.datetime.now().astimezone().isoformat(timespec="minutes"),
-        "repo": REPO_URL, "git": git_info(),
+        "repo": REPO_URL, "git": gi,
         "summary": {"results": len(res_items), **summary,
                     "audited": len(AUDITED), "items": len(items),
                     "with_earlier": sum(1 for i in res_items if i["earlier"]),
@@ -569,7 +600,7 @@ def main():
                     "nonresult_linked": sum(1 for i in items if not i["result"] and i["n_decls"])},
         "decl_status": dict(decl_status), "n_cited_decls": len(all_decls),
         "chapters": chapters, "sections": sections, "edges": edges,
-        "items": items, "files": files, "lean": lean_stats(),
+        "items": items, "files": files, "lean": lean,
         "overrides": MAIN_CLAIM_OPEN, "audited": AUDITED,
         "tex_check": {"mismatches": tex["mismatches"][:20], "n_mismatch": len(tex["mismatches"]),
                       "n_refs": tex["n_refs"]},
@@ -584,6 +615,10 @@ def main():
     print("results:", dict(summary), "of", len(res_items))
     print("tex numbering mismatches:", len(tex["mismatches"]), tex["mismatches"][:8])
     print("sections:", len(sections), "edges:", len(edges))
+    for w in WARNINGS:
+        print("WARNING:", w)
+    if not WARNINGS:
+        print("all consistency checks passed")
 
 
 if __name__ == "__main__":

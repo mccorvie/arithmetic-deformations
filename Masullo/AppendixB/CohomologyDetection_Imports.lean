@@ -1,0 +1,30 @@
+module
+
+public import Masullo.PartIII.Chapter2.GaloisRealization.GlobalCharacter
+public import Mathlib.Algebra.Field.Shrink
+public import Mathlib.AlgebraicGeometry.Morphisms.Etale
+public import Mathlib.Analysis.Complex.Cardinality
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.FieldTheory.IsAlgClosed.Classification
+public import Mathlib.LinearAlgebra.Charpoly.ToMatrix
+public import Mathlib.NumberTheory.NumberField.Cyclotomic.Basic
+public import Mathlib.NumberTheory.Padics.RingHoms
+public import Mathlib.RingTheory.Algebraic.Cardinality
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+public import Mathlib.Topology.Algebra.Module.Cardinality
+public import StacksFrontier.AlgebraicGeometry.Morphisms.Proper.LocallyProjective
+public import TauCeti.Algebra.Squarefree
+public import TauCeti.FieldTheory.Galois.Abelian.Equiv
+public import TauCeti.FieldTheory.IntermediateField.Quadratic
+public import TauCeti.NumberTheory.Chebotarev.Density.Chebotarev
+public import TauCeti.NumberTheory.ClassFieldTheory.ClassFields.KroneckerWeber
+public import TauCeti.NumberTheory.ClassFieldTheory.ClassFields.Splitting
+public import TauCeti.NumberTheory.NumberField.AlgEquiv
+public import TauCeti.NumberTheory.NumberField.Frobenius.DecompositionGroup
+public import TauCeti.NumberTheory.NumberField.Frobenius.Restriction
+public import TauCeti.NumberTheory.NumberField.IntegralSqrt
+public import TauCeti.NumberTheory.NumberField.Quadratic.InfinitePlace
+public import TauCeti.NumberTheory.NumberField.Quadratic.RingOfIntegers
+public import TauCeti.NumberTheory.NumberField.TotallyPositive
+public import TauCeti.NumberTheory.NumberField.Unramified.LocalizationAway

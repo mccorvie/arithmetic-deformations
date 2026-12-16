@@ -321,4 +321,117 @@ public theorem universal {K L : CochainComplex (ModuleCat.{0} R) ℕ} (f : K ⟶
 
 end
 
+section Joint
+
+-- Here the source of the comparison need not already be complete for
+-- the first parameter. Test the cone first modulo t, then modulo a.
+open DerivedCategory (Q)
+local notation "iUp" => ComplexShape.embeddingUpNat
+local notation "E(" r ")" => Functor.mapHomologicalComplex (reduce r) (ComplexShape.up ℤ)
+
+private theorem orthogonal_pair {K : CochainComplex (ModuleCat.{0} R) ℤ}
+    (hK : ∀ n, IsSMulRegular (K.X n) t)
+    (hi : IsIso (a • 𝟙 (Q.obj ((E(t)).obj K))))
+    {X : DerivedCategory (ModuleCat.{0} R)} (hX : IsDerivedComplete (Ideal.span {t,a}) X)
+    (u : Q.obj K ⟶ X) : u = 0 := by
+  let π : K ⟶ (E(t)).obj K := {
+    f := fun n => ModuleCat.ofHom (proj t (K.X n))
+    comm' := fun i j _ => ModuleCat.hom_ext (LinearMap.ext fun x =>
+      (proj_map t (K.d i j) x).symm) }
+  have w : (t • 𝟙 K) ≫ π = 0 := by
+    apply HomologicalComplex.Hom.ext
+    exact funext fun n => ModuleCat.hom_ext (LinearMap.ext fun x =>
+      (proj_zero t (K.X n) _).mpr ⟨x, rfl⟩)
+  have hs : (ShortComplex.mk (t • 𝟙 K) π w).ShortExact := by
+    refine shortExact_of_degreewise_shortExact _ fun n => ?_
+    let s := (ShortComplex.mk (t • 𝟙 K) π w).map (HomologicalComplex.eval _ _ n)
+    refine ShortComplex.ShortExact.mk' ?_ ((ModuleCat.mono_iff_injective s.f).mpr (hK n)) ?_
+    · rw [ShortComplex.moduleCat_exact_iff]
+      intro x hx
+      obtain ⟨y, hy⟩ := (proj_zero t (K.X n) x).mp hx
+      exact ⟨y, hy.symm⟩
+    · exact (ModuleCat.epi_iff_surjective s.g).mpr (proj_surj t (K.X n))
+  have ht : IsDerivedCompleteAt X t := hX t (Ideal.subset_span (Set.mem_insert _ _))
+  have ha : IsDerivedCompleteAt X a := hX a (Ideal.subset_span (Set.mem_insert_of_mem _ rfl))
+  have hT := DerivedCategory.triangleOfSES_distinguished hs
+  have he : Q.map (t • 𝟙 K) = t • 𝟙 (Q.obj K) := by rw [Q.map_smul, Q.map_id]
+  apply DerivedComplete.eq_zero_of_isDerivedCompleteAt_of_bijective ht _ u
+  constructor
+  · intro φ ψ h
+    obtain ⟨χ, hχ⟩ := Triangle.yoneda_exact₂ _ hT (φ - ψ) (by
+      change Q.map (t • 𝟙 K) ≫ (φ - ψ) = 0
+      rw [he, Preadditive.comp_sub]
+      exact sub_eq_zero.mpr h)
+    exact sub_eq_zero.mp (hχ.trans (by rw [vanish a hi ha χ, comp_zero]))
+  · intro ψ
+    have hj := (CategoryTheory.shiftFunctor _ (-1 : ℤ)).map_isIso (a • 𝟙 (Q.obj ((E(t)).obj K)))
+    rw [Functor.map_smul, CategoryTheory.Functor.map_id] at hj
+    obtain ⟨χ, hχ⟩ := Triangle.yoneda_exact₂ _ (inv_rot_of_distTriang _ hT) ψ (vanish a hj ha _)
+    exact ⟨χ, (congrArg (· ≫ χ) he.symm).trans hχ.symm⟩
+
+private theorem pair_cone {K L : CochainComplex (ModuleCat.{0} R) ℤ} (f : K ⟶ L)
+    (hK : ∀ n, IsSMulRegular (K.X n) t) (hL : ∀ n, IsSMulRegular (L.X n) t)
+    (hk : ∀ n, IsSMulRegular (((E(t)).obj K).X n) a)
+    (hl : ∀ n, IsSMulRegular (((E(t)).obj L).X n) a)
+    (hred : QuasiIso ((E(a)).map ((E(t)).map f)))
+    {X : DerivedCategory (ModuleCat.{0} R)} (hX : IsDerivedComplete (Ideal.span {t,a}) X)
+    (u : Q.obj (mappingCone f) ⟶ X) : u = 0 := by
+  let g := (E(t)).map f
+  let e := mappingCone.mapHomologicalComplexIso f (reduce t)
+  have hz : IsZero (Q.obj ((E(a)).obj (mappingCone g))) :=
+    ((cone_zero_iff _).mpr hred).of_iso (Q.mapIso (mappingCone.mapHomologicalComplexIso g (reduce a)))
+  have hi := iso_of_reduce_zero (K := (E(t)).obj (mappingCone f)) a (fun n =>
+      IsSMulRegular.of_injective (e.hom.f n).hom
+      ((ModuleCat.mono_iff_injective _).mp inferInstance) (cone_regular g hk hl n))
+      (hz.of_iso (Q.mapIso ((E(a)).mapIso e)))
+  rw [Q.map_smul, Q.map_id] at hi
+  exact orthogonal_pair t a (cone_regular f hK hL) hi hX u
+
+/-- Paper: Complete I.3.5.3.1, p. 102. For two parameters, comparison on
+regular terms modulo both generators suffices for the universal property of
+joint derived completion. No completeness of the source is required. -/
+public theorem universal_joint {K L : CochainComplex (ModuleCat.{0} R) ℕ} (f : K ⟶ L)
+    (hf : ∀ n, PairComparison t a (f.f n))
+    (X : DerivedCategory (ModuleCat.{0} R)) (hX : IsDerivedComplete (Ideal.span {t,a}) X) :
+    Function.Bijective (fun g : Q.obj (L.extend iUp) ⟶ X => Q.map (extendMap f iUp) ≫ g) := by
+  let G := reduce t ⋙ reduce a
+  have h (n : ℤ) : IsIso (G.map ((extendMap f iUp).f n)) := by
+    by_cases hn : ∃ i, (iUp).f i = n
+    · obtain ⟨i, hi⟩ := hn
+      have : IsIso (G.map (f.f i)) := both_iso t a _ (hf i)
+      rw [extendMap_f _ _ hi, G.map_comp, G.map_comp]
+      infer_instance
+    · exact (G.map_isZero (K.isZero_extend_X iUp n (fun i hi => hn ⟨i, hi⟩))).isIso
+        (G.map_isZero (L.isZero_extend_X iUp n (fun i hi => hn ⟨i, hi⟩))) _
+  let u := ((reduce a).mapHomologicalComplex (.up ℤ)).map
+    (((reduce t).mapHomologicalComplex (.up ℤ)).map (extendMap f iUp))
+  have : ∀ n, IsIso (u.f n) := h
+  have : IsIso u := HomologicalComplex.Hom.isIso_of_components _
+  have hu : QuasiIso u := inferInstance
+  let M := Q.obj (mappingCone (extendMap f iUp))
+  have hv {Y : DerivedCategory (ModuleCat.{0} R)} (hY : IsDerivedComplete (Ideal.span {t,a}) Y)
+      (g : M ⟶ Y) : g = 0 :=
+    pair_cone t a _ (extend_regular K (fun n => (hf n).source.regular))
+      (extend_regular L (fun n => (hf n).target.regular))
+      (extend_reduce_regular t a K (fun n => (hf n).source))
+      (extend_reduce_regular t a L (fun n => (hf n).target)) hu hY g
+  have hs (g : M⟦(-1 : ℤ)⟧ ⟶ X) : g = 0 := by
+    let e := (shiftEquiv _ (-1 : ℤ)).toAdjunction.homEquiv M X
+    apply e.injective
+    exact (hv (isDerivedComplete_shift _ hX _ ) (e g)).trans
+      (hv (isDerivedComplete_shift _ hX _ ) (e 0)).symm
+  have hT := DerivedCategory.mappingCone_triangle_distinguished (extendMap f iUp)
+  constructor
+  · intro φ ψ he
+    obtain ⟨χ, hχ⟩ := Triangle.yoneda_exact₂ _ hT (φ - ψ) (by
+      change Q.map (extendMap f iUp) ≫ (φ - ψ) = 0
+      rw [Preadditive.comp_sub]
+      exact sub_eq_zero.mpr he)
+    exact sub_eq_zero.mp (hχ.trans (by rw [hv hX χ, comp_zero]))
+  · intro ψ
+    obtain ⟨χ, hχ⟩ := Triangle.yoneda_exact₂ _ (inv_rot_of_distTriang _ hT) ψ (hs _)
+    exact ⟨χ, hχ.symm⟩
+
+end Joint
+
 end Masullo.ADII.Scholze.PrimeAction

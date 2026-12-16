@@ -1,5 +1,7 @@
 module
 
+public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
+
 public import Masullo.PartII.Chapter3.Comparisons.Classical.CrystallineTower.Sections
 public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusResolution
 import StacksFrontier.Algebra.Homology.Resolution.InjectiveResolution
@@ -177,5 +179,104 @@ theorem crystallineSections_isDerivedLimit (hp : (p.val : D) ∈ P) :
   refine ⟨Pi.lift (leg p γ g), δ, ?_⟩
   simp only [tower_step]
   exact hδ
+
+section
+
+variable {A A' : Type*} [Category* A] [Abelian A] [Category* A'] [Abelian A']
+
+/-- Termwise transport of an injective resolution by an exact functor preserving injectives. -/
+@[expose] def transportResolution (U : A ⥤ A') [U.Additive] [PreservesFiniteLimits U]
+    [PreservesFiniteColimits U] (hU : ∀ N, Injective N → Injective (U.obj N))
+    {M : A} (I₀ : CochainComplex.InjectiveResolution ((CochainComplex.singleFunctor A 0).obj M)) :
+    CochainComplex.InjectiveResolution ((CochainComplex.singleFunctor A' 0).obj (U.obj M)) where
+  cocomplex := (U.mapHomologicalComplex (ComplexShape.up ℤ)).obj I₀.cocomplex
+  boundedBelow := (U.mapCochainComplexPlus.obj ⟨I₀.cocomplex, I₀.boundedBelow⟩).property
+  injective n := hU _ (I₀.injective n)
+  ι := ((U.mapCochainComplexSingleFunctor 0).app M).inv ≫
+    (U.mapHomologicalComplex (ComplexShape.up ℤ)).map I₀.ι
+
+end
+
+/-- The injective resolution induced by restriction of the common resolution. -/
+@[expose] def restrictedResolution (n : ℕ) : CochainComplex.InjectiveResolution
+    ((CochainComplex.singleFunctor (ModuleSheaf (T n)) 0).obj
+      (uliftUnit.{u+1} (structureSheaf (T n)))) :=
+  have := (exact_restrict p γ g n).1
+  have := (exact_restrict p γ g n).2
+  transportResolution (restrict p γ g n) (fun N _ => injective_finite p γ g n N) I
+
+section
+
+open Stacks.DerivedCategoryComparisons
+
+/-- Restriction of scalars as the composite of two derived restrictions. -/
+@[expose] def scalarRestrictionIso {R S : Type u} [CommRing R] [CommRing S]
+    (f : D →+* R) (a : R →+* S) (b : D →+* S) (h : b = a.comp f) :
+    (ModuleCat.restrictScalars.{u+1} b).mapDerivedCategory ≅
+      (ModuleCat.restrictScalars a).mapDerivedCategory ⋙
+        (ModuleCat.restrictScalars f).mapDerivedCategory :=
+  mapDerivedCategoryIsoOfNatIso _ _ (ModuleCat.restrictScalarsComp' f a b h) ≪≫
+    (Functor.mapDerivedCategoryCompIso (ModuleCat.restrictScalars a)
+      (ModuleCat.restrictScalars f)).symm
+
+private theorem restrictComp_eq {R S : Type u} [CommRing R] [CommRing S]
+    (f : D →+* R) (a : R →+* S) (b : D →+* S) (h : b = a.comp f)
+    (K : DerivedCategory (ModuleCat.{u+1} S)) :
+    restrictComp f a b h K =
+      (mapDerivedCategoryIsoOfNatIso _ _
+        (ModuleCat.restrictScalarsComp' f a b h) ≪≫
+          (Functor.mapDerivedCategoryCompIso (ModuleCat.restrictScalars a)
+            (ModuleCat.restrictScalars f)).symm).app K := by
+  let F := ModuleCat.restrictScalars.{u+1} a
+  let G := ModuleCat.restrictScalars.{u+1} f
+  let H₀ := ModuleCat.restrictScalars.{u+1} b
+  let e := Q.objObjPreimageIso K
+  let r : H₀ ≅ F ⋙ G := ModuleCat.restrictScalarsComp' f a b h
+  let t := mapDerivedCategoryIsoOfNatIso _ _ r
+  have eq : t.hom.app K = H₀.mapDerivedCategory.map e.inv ≫
+      t.hom.app (Q.obj (Q.objPreimage K)) ≫ (F ⋙ G).mapDerivedCategory.map e.hom := by
+    rw [← Category.assoc, t.hom.naturality, Category.assoc, ← Functor.map_comp,
+      e.inv_hom_id, CategoryTheory.Functor.map_id, Category.comp_id]
+  dsimp only [t] at eq
+  rw [mapDerivedCategoryIsoOfNatIso_hom_app_Q] at eq
+  apply Iso.ext
+  simp only [restrictComp, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom,
+    Iso.app_hom, NatTrans.comp_app]
+  erw [eq]
+  simp only [Category.assoc]
+  rfl
+
+
+end
+
+section
+
+variable (n : ℕ)
+local notation "q" => Ideal.Quotient.mk (P ^ (n+1))
+local notation "a" => CommRingCat.Hom.hom
+  (Iso.inv (Scheme.ΓSpecIso (CommRingCat.of (D ⧸ P ^ (n+1)))))
+local notation "b" => finiteScalars p γ g n
+attribute [local instance] comp_preservesFiniteLimits comp_preservesFiniteColimits
+local notation "U" => baseModuleGlobalSections (T n)
+local notation "J" => restrictedResolution p γ g n
+
+/-- The level identification is the natural comparison of derived scalar restrictions. -/
+theorem levelIso_eq :
+    levelIso p γ g n =
+      (scalarRestrictionIso q a b (finiteScalars_eq p γ g n)).app
+            (Plus.ι.obj ((derivedModuleGlobalSections (T n)).obj (uliftUnit.{u+1} (structureSheaf (T n))))) :=
+  restrictComp_eq q a b (finiteScalars_eq p γ g n) _
+
+/-- Compute the inverse of the finite comparison before applying the quotient
+scalar restriction. -/
+theorem finiteIso_inv :
+    (finiteIso p γ g n).inv =
+      (ModuleCat.restrictScalars b).mapDerivedCategoryFactors.inv.app
+        (((U).mapHomologicalComplex (ComplexShape.up ℤ)).obj (J).cocomplex) ≫
+      (ModuleCat.restrictScalars b).mapDerivedCategory.map
+        ((U).rightDerivedFunctorPlusInjectiveResolutionIso (uliftUnit.{u+1} (structureSheaf (T n))) J).inv := by
+  rfl
+
+end
 
 end Masullo.ADIV.PrimeComparison.CrystallineTower

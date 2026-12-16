@@ -361,7 +361,8 @@ section DerivedLimit
 open Opposite CategoryTheory.Pretriangulated
 attribute [local instance] products HasExt.standard
 
-private theorem milnor_of_towerIso {E : Type*} [Category E] [HasZeroObject E] [HasShift E ℤ]
+/-- Transport a Milnor triangle, including its projections, across an isomorphism of towers. -/
+public theorem milnor_of_towerIso {E : Type*} [Category E] [HasZeroObject E] [HasShift E ℤ]
     [Preadditive E] [∀ n : ℤ, (shiftFunctor E n).Additive] [Pretriangulated E]
     [HasProductsOfShape ℕ E] {U : ℕ → E} (s : ∀ n, U (n+1) ⟶ U n)
     {L : E} (a : ∀ n, L ⟶ U n) {T : ℕᵒᵖ ⥤ E} (e : Functor.ofOpSequence s ≅ T)

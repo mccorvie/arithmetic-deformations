@@ -157,6 +157,105 @@ the ordinary product of the series `[u]_G` of the integral formal `A`-module (Th
 @[expose] def torsionInvariant (M : IntegralModel c) : PowerSeries (𝓞 H) :=
   ∏ u : Units.torsion F, (M.action.act ((u : (𝓞 F)ˣ) : 𝓞 F)).toPowerSeries
 
+section InvariantExpansion
+
+open PowerSeries
+
+/-- Iterating division of the nonconstant part by W gives all coefficients. After n
+steps the error is divisible by X^n, so the resulting substitution is exact. -/
+private theorem expansion_of_division {R : Type*} [CommRing R] (S : Set (PowerSeries R))
+    (W : PowerSeries R) (hW : W.constantCoeff = 0)
+    (step : ∀ f : S, ∃ g : S, f.val = W * g.val + C f.val.constantCoeff)
+    (f : S) : ∃ P : PowerSeries R, P.subst W = f.val := by
+  choose next hn using step
+  let P := fun a : S ↦ PowerSeries.mk fun i ↦ (next^[i] a).val.constantCoeff
+  have hP (a : S) : P a = X * P (next a) + C a.val.constantCoeff := by
+    simpa only [P, coeff_mk, constantCoeff_mk, Function.iterate_succ_apply,
+      Function.iterate_zero_apply] using eq_X_mul_shift_add_const (P a)
+  have hs := HasSubst.of_constantCoeff_zero' hW
+  have he (a : S) : (P a).subst W - a.val = W * ((P (next a)).subst W - (next a).val) := by
+    conv_lhs => rhs; rw [hn a]
+    rw [hP a, subst_add hs, subst_mul hs, subst_X hs, subst_C, mul_sub]
+    exact add_sub_add_right_eq_sub _ _ (C a.val.constantCoeff)
+  have hd (n : ℕ) (a : S) : X ^ n ∣ (P a).subst W - a.val := by
+    induction n generalizing a with
+    | zero => rw [pow_zero]; exact one_dvd _
+    | succ n ih =>
+      rw [he, pow_succ']
+      exact mul_dvd_mul (X_dvd_iff.mpr hW) (ih _)
+  refine ⟨P f, sub_eq_zero.mp (PowerSeries.ext fun n ↦ ?_)⟩
+  rw [map_zero]
+  exact X_pow_dvd_iff.mp (hd (n+1) f) n (Nat.lt_succ_self n)
+
+/-- The tangent character rules out positive orders below its order m. -/
+private theorem invariant_X_pow_dvd {R : Type*} [CommRing R] [IsDomain R]
+    {m : ℕ} {U f : PowerSeries R} (hu : IsPrimitiveRoot U.constantCoeff m)
+    (hf : f.constantCoeff = 0) (hi : f.subst (X * U) = f) : X ^ m ∣ f := by
+  have hz : constantCoeff (X * U) = 0 := by rw [map_mul, constantCoeff_X, zero_mul]
+  have hs := HasSubst.of_constantCoeff_zero' hz
+  suffices ∀ n ≤ m, X ^ n ∣ f from this m le_rfl
+  intro n
+  induction n with
+  | zero => intro _; rw [pow_zero]; exact one_dvd _
+  | succ n ih =>
+    intro hn
+    by_cases hn0 : n = 0
+    · rw [hn0, Nat.zero_add, pow_one]; exact X_dvd_iff.mpr hf
+    obtain ⟨p, hp⟩ := ih (Nat.le_of_succ_le hn)
+    rw [hp, pow_succ]
+    refine mul_dvd_mul_left _ (X_dvd_iff.mpr ?_)
+    rw [hp, subst_mul hs, subst_pow hs, subst_X hs, mul_pow, mul_assoc] at hi
+    have he := mul_left_cancel₀ (pow_ne_zero n (X_ne_zero (R := R))) hi
+    have hc : constantCoeff (p.subst (X * U)) = p.constantCoeff :=
+      constantCoeff_subst_of_constantCoeff_zero hz p
+    have he' := congrArg (constantCoeff (R := R)) he
+    rw [map_mul, map_pow, hc] at he'
+    by_contra h
+    have hd := hu.dvd_of_pow_eq_one n (mul_right_cancel₀ h (he'.trans (one_mul _).symm))
+    exact (Nat.not_le_of_lt hn) (Nat.le_of_dvd (Nat.pos_of_ne_zero hn0) hd)
+
+private theorem torsion_product_fixed (M : IntegralModel c) (u : Units.torsion F) :
+    (torsionInvariant M).subst (M.action.act ((u : (𝓞 F)ˣ) : 𝓞 F)).toPowerSeries =
+      torsionInvariant M := by
+  rw [torsionInvariant, ← coe_substAlgHom (M.action.act _).hasSubst, map_prod]
+  apply Fintype.prod_equiv (Equiv.mulRight u)
+  intro v
+  rw [coe_substAlgHom, ← M.action.act_mul_toPowerSeries]
+  rfl
+
+private theorem torsion_product_factor (M : IntegralModel c) :
+    ∃ U : PowerSeries (𝓞 H), IsUnit U ∧
+      torsionInvariant M = X ^ Fintype.card (Units.torsion F) * U := by
+  refine ⟨∏ u : Units.torsion F, M.scalarQuotient ((u : (𝓞 F)ˣ) : 𝓞 F), ?_, ?_⟩
+  · apply IsUnit.prod_univ_iff.mpr
+    intro u
+    rw [PowerSeries.isUnit_iff_constantCoeff, (M.scalarQuotient_spec _).2]
+    exact (u.val.isUnit.map (algebraMap (𝓞 F) (𝓞 H)))
+  · simp only [torsionInvariant, ← (M.scalarQuotient_spec _).1, Finset.prod_mul_distrib,
+      Finset.prod_const, Finset.card_univ]
+
+private theorem torsion_product_dvd (M : IntegralModel c) {f : PowerSeries (𝓞 H)}
+    (hf : ∀ u : Units.torsion F, f.subst (M.action.act ((u : (𝓞 F)ˣ) : 𝓞 F)).toPowerSeries = f) :
+    torsionInvariant M ∣ f - C f.constantCoeff := by
+  obtain ⟨u, hu⟩ : ∃ u : Units.torsion F, orderOf u = Nat.card (Units.torsion F) :=
+    IsCyclic.exists_ofOrder_eq_natCard
+  rw [Nat.card_eq_fintype_card, ← IsPrimitiveRoot.iff_orderOf,
+    ← IsPrimitiveRoot.coe_submonoidClass_iff, ← IsPrimitiveRoot.coe_units_iff] at hu
+  have hp := hu.map_of_injective (RingOfIntegers.algebraMap.injective F H)
+  rw [← (M.scalarQuotient_spec _).2] at hp
+  obtain ⟨U, hU, hfac⟩ := torsion_product_factor M
+  rw [hfac]
+  have hd : X ^ Fintype.card (Units.torsion F) ∣ f - C f.constantCoeff := by
+    apply invariant_X_pow_dvd hp
+    · rw [map_sub, constantCoeff_C, sub_self]
+    · rw [(M.scalarQuotient_spec _).1, subst_sub (M.action.act _).hasSubst, hf u, subst_C]
+      rfl
+  obtain ⟨p, hp'⟩ := hd
+  rw [hp']
+  exact mul_dvd_mul_left _ hU.dvd
+
+end InvariantExpansion
+
 /-- Paper: Complete Lemma III.3.2.1.18, p. 292, (III.3.2.1.14). `B⟦T⟧^C = B⟦W_C(T)⟧`: a series over `B = 𝓞_H` is
 invariant under substitution of every `[u]_G`, `u ∈ C`, exactly when it is a power series in
 `W_C`. -/
@@ -164,7 +263,239 @@ theorem torsionInvariant_invariants (M : IntegralModel c) :
     {f : PowerSeries (𝓞 H) |
         ∀ u : Units.torsion F, f.subst (M.action.act ((u : (𝓞 F)ˣ) : 𝓞 F)).toPowerSeries = f} =
       Set.range fun P : PowerSeries (𝓞 H) ↦ P.subst (torsionInvariant M) := by
-  sorry
+  obtain ⟨U, hU, hfac⟩ := torsion_product_factor M
+  have hn : torsionInvariant M ≠ 0 := by
+    rw [hfac]
+    exact mul_ne_zero (pow_ne_zero _ PowerSeries.X_ne_zero) hU.ne_zero
+  have hz : (torsionInvariant M).constantCoeff = 0 := by
+    rw [hfac, map_mul, map_pow, PowerSeries.constantCoeff_X,
+      zero_pow Fintype.card_pos.ne', zero_mul]
+  ext f
+  constructor
+  · intro hf
+    refine expansion_of_division {p : PowerSeries (𝓞 H) | ∀ u : Units.torsion F,
+      p.subst (M.action.act ((u : (𝓞 F)ˣ) : 𝓞 F)).toPowerSeries = p}
+      _ hz ?_ ⟨f, hf⟩
+    intro a
+    obtain ⟨b, hb⟩ := torsion_product_dvd M a.property
+    refine ⟨⟨b, ?_⟩, sub_eq_iff_eq_add.mp hb⟩
+    intro u
+    apply mul_left_cancel₀ hn
+    have he := congrArg (PowerSeries.subst (M.action.act ((u : (𝓞 F)ˣ) : 𝓞 F)).toPowerSeries) hb
+    rw [PowerSeries.subst_mul (M.action.act _).hasSubst, torsion_product_fixed,
+      PowerSeries.subst_sub (M.action.act _).hasSubst, a.property u, PowerSeries.subst_C] at he
+    exact he.symm.trans hb
+  · rintro ⟨P, rfl⟩ u
+    rw [PowerSeries.subst_comp_subst_apply (.of_constantCoeff_zero' hz)
+      (M.action.act _).hasSubst, torsion_product_fixed]
+
+section AnalyticTorsion
+
+open TauCeti PowerSeries
+
+private theorem weber_log_taylor {C : ℝ} (hC : PrincipalizerBound c C) (τ : H →+* ℂ) :
+    taylorSeries (archLog c τ) 0 = (idealLog c).map τ ∧ archLog c τ 0 = 0 := by
+  let p := FormalMultilinearSeries.ofScalars ℂ (fun n ↦ coeff n (archLogSeries c τ))
+  have hp : HasFPowerSeriesAt (archLog c τ) p 0 := by
+    apply hasFPowerSeriesAt_iff.mpr
+    filter_upwards [Metric.ball_mem_nhds (0 : ℂ) zero_lt_one] with z hz
+    simpa only [p, FormalMultilinearSeries.coeff_ofScalars, zero_add, smul_eq_mul,
+      mul_comm (z ^ _)] using archLog_eq_tsum_coeff c hC τ (mem_ball_zero_iff.mp hz)
+  have ht : taylorSeries (archLog c τ) 0 = (idealLog c).map τ := by
+    ext n
+    rw [hp.coeff_taylorSeries]
+    exact FormalMultilinearSeries.coeff_ofScalars
+  refine ⟨ht, ?_⟩
+  rw [← constantCoeff_taylorSeries (f := archLog c τ) (a := 0), ht,
+    ← coeff_zero_eq_constantCoeff_apply, coeff_map,
+    coeff_zero_eq_constantCoeff_apply, idealLog_constantCoeff, map_zero]
+
+/-- Restrict the inverse on the full product to the diagonal and project to τ. -/
+private theorem weber_exp_germ {C ρ : ℝ} (hC : PrincipalizerBound c C)
+    (hρ : IsInverseRadius c ρ) (τ : H →+* ℂ) :
+    AnalyticAt ℂ (archExp c ρ τ) 0 ∧ archExp c ρ τ 0 = 0 ∧
+      archLog c τ ∘ archExp c ρ τ =ᶠ[𝓝 0] fun z ↦ z := by
+  obtain ⟨hr, -, huniq, hd⟩ := (isInverseRadius_iff c).mp hρ
+  have hr' := half_pos hr
+  let d : ℂ → (H →+* ℂ) → ℂ := fun z _ ↦ z
+  have hm (z : ℂ) (hz : ‖z‖ < ρ / 2) : ‖d z‖ < ρ / 2 :=
+    lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg (norm_nonneg z)).mpr fun _ ↦ le_rfl) hz
+  have hmap : Set.MapsTo d (Metric.ball 0 (ρ / 2)) (Metric.ball 0 (ρ / 2)) :=
+    fun z hz ↦ mem_ball_zero_iff.mpr (hm z (mem_ball_zero_iff.mp hz))
+  have hdiff : Differentiable ℂ d := differentiable_pi.mpr fun _ ↦ differentiable_id
+  have h0 : ‖(0 : (H →+* ℂ) → ℂ)‖ < ρ / 2 := by rwa [norm_zero]
+  have hL0 : archLogVec c 0 = 0 := funext fun v ↦ (weber_log_taylor hC v).2
+  have hz := (huniq 0 h0).unique (archExpVec_spec c hρ h0)
+    ⟨by rw [norm_zero]; exact hr.le, hL0⟩
+  refine ⟨(differentiableOn_pi.mp (hd.comp hdiff.differentiableOn hmap) τ).analyticAt
+    (Metric.ball_mem_nhds _ hr'), congrFun hz τ, ?_⟩
+  filter_upwards [Metric.ball_mem_nhds (0 : ℂ) hr'] with z hz'
+  exact congrFun (archExpVec_spec c hρ (hm z (mem_ball_zero_iff.mp hz'))).2 τ
+
+private theorem weber_taylor_comp {f g : ℂ → ℂ} (hf : AnalyticAt ℂ f 0)
+    (hg : AnalyticAt ℂ g 0) (hg0 : g 0 = 0) :
+    taylorSeries (f ∘ g) 0 = (taylorSeries f 0).subst (taylorSeries g 0) := by
+  rw [taylorSeries_comp (by rwa [hg0]) hg, hg0, map_zero, sub_zero]
+
+private theorem weber_exp_taylor {C ρ : ℝ} (hC : PrincipalizerBound c C)
+    (hρ : IsInverseRadius c ρ) (τ : H →+* ℂ) :
+    taylorSeries (archExp c ρ τ) 0 =
+      ((idealLog c).substInvOfIsUnit ((idealLog_linear c) ▸ isUnit_one)).map τ := by
+  obtain ⟨he, he0, hi⟩ := weber_exp_germ hC hρ τ
+  have hl := (archLog_differentiableOn c hC τ).analyticAt (Metric.ball_mem_nhds 0 zero_lt_one)
+  have ht := taylorSeries_congr hi
+  rw [weber_taylor_comp hl he he0, (weber_log_taylor hC τ).1, taylorSeries_id] at ht
+  let Q := (idealLog c).substInvOfIsUnit ((idealLog_linear c) ▸ isUnit_one)
+  have hs := HasSubst.of_constantCoeff_zero' (idealLog_constantCoeff c)
+  have hq : (Q.map τ).subst ((idealLog c).map τ) = X := by
+    have hmap : (Q.subst (idealLog c)).map τ = (Q.map τ).subst ((idealLog c).map τ) :=
+      PowerSeries.map_subst hs Q
+    have hleft : Q.subst (idealLog c) = X :=
+      subst_substInvOfIsUnit_left _ (idealLog_constantCoeff c) _
+    rw [← hmap, hleft]
+    exact PowerSeries.map_X τ
+  have hl' : HasSubst ((idealLog c).map τ) := HasSubst.of_constantCoeff_zero' (by
+    rw [← (weber_log_taylor hC τ).1, constantCoeff_taylorSeries, (weber_log_taylor hC τ).2])
+  have he' : HasSubst (taylorSeries (archExp c ρ τ) 0) :=
+    HasSubst.of_constantCoeff_zero' (constantCoeff_taylorSeries.trans he0)
+  have h := subst_comp_subst_apply hl' he' (Q.map τ)
+  rw [hq, subst_X he', ht, X_subst] at h
+  exact h
+
+private theorem weber_action_taylor (M : IntegralModel c) {C ρ : ℝ}
+    (hC : PrincipalizerBound c C) (hρ : IsInverseRadius c ρ) (τ : H →+* ℂ) (a : 𝓞 F) :
+    taylorSeries (archExp c ρ τ ∘ (τ (algebraMap F H (a : F)) • archLog c τ)) 0 =
+      (M.action.act a).toPowerSeries.map (τ.comp (algebraMap (𝓞 H) H)) := by
+  have hl := (archLog_differentiableOn c hC τ).analyticAt (Metric.ball_mem_nhds 0 zero_lt_one)
+  have ha : AnalyticAt ℂ (τ (algebraMap F H (a : F)) • archLog c τ) 0 :=
+    analyticAt_const.mul hl
+  have h0 : (τ (algebraMap F H (a : F)) • archLog c τ) 0 = 0 := by
+    rw [Pi.smul_apply, (weber_log_taylor hC τ).2, smul_zero]
+  have hs : HasSubst (algebraMap (𝓞 F) H a • idealLog c) :=
+    HasSubst.of_constantCoeff_zero' (by rw [constantCoeff_smul, idealLog_constantCoeff, smul_zero])
+  let Q := (idealLog c).substInvOfIsUnit ((idealLog_linear c) ▸ isUnit_one)
+  have hm : (scalarSeries c a).map τ =
+      (Q.map τ).subst ((algebraMap (𝓞 F) H a • idealLog c).map τ) := PowerSeries.map_subst hs Q
+  rw [weber_taylor_comp (weber_exp_germ hC hρ τ).1 ha h0, weber_exp_taylor hC hρ τ,
+    taylorSeries_const_smul _ hl, (weber_log_taylor hC τ).1, PowerSeries.map_comp,
+    RingHom.comp_apply, M.action_map, hm, smul_eq_C_mul, map_mul, map_C,
+    IsScalarTower.algebraMap_apply (𝓞 F) F H]
+
+private theorem weber_eval_taylor {f : ℂ → ℂ} (hf : AnalyticAt ℂ f 0) :
+    seriesEval (taylorSeries f 0) =ᶠ[𝓝 0] f := by
+  obtain ⟨p, hp⟩ := hf
+  filter_upwards [hasFPowerSeriesAt_iff.mp hp] with z hz
+  simpa only [seriesEval, hp.coeff_taylorSeries, zero_add, smul_eq_mul, mul_comm (z ^ _)]
+    using hz.tsum_eq
+
+/-- In logarithm parameters the analytic product is the product of the rotated
+inverse logarithms. In particular the evaluation in the statement converges. -/
+private theorem weber_product_germ (M : IntegralModel c) {C ρ : ℝ}
+    (hC : PrincipalizerBound c C) (hρ : IsInverseRadius c ρ) (τ : H →+* ℂ) :
+    (fun z ↦ seriesEval ((torsionInvariant M).map (τ.comp (algebraMap (𝓞 H) H)))
+      (archExp c ρ τ z)) =ᶠ[𝓝 0]
+      (∏ u : Units.torsion F, fun z ↦ archExp c ρ τ
+        (τ (algebraMap F H (((u : (𝓞 F)ˣ) : 𝓞 F) : F)) * z)) := by
+  obtain ⟨he, he0, hi⟩ := weber_exp_germ hC hρ τ
+  have hl := (archLog_differentiableOn c hC τ).analyticAt (Metric.ball_mem_nhds 0 zero_lt_one)
+  let A := fun u : Units.torsion F ↦ archExp c ρ τ ∘
+    (τ (algebraMap F H (((u : (𝓞 F)ˣ) : 𝓞 F) : F)) • archLog c τ)
+  have ha (u : Units.torsion F) (_ : u ∈ Finset.univ) : AnalyticAt ℂ (A u) 0 := by
+    apply he.comp_of_eq
+    · exact analyticAt_const.mul hl
+    · rw [Pi.smul_apply, (weber_log_taylor hC τ).2, smul_zero]
+  have h := weber_eval_taylor (Finset.analyticAt_prod _ ha)
+  rw [taylorSeries_prod _ ha] at h
+  simp only [A, weber_action_taylor M hC hρ τ] at h
+  have ht : Tendsto (archExp c ρ τ) (𝓝 0) (𝓝 0) := by
+    simpa only [he0] using he.continuousAt.tendsto
+  filter_upwards [ht.eventually h, hi] with z hz hzi
+  simp only [Function.comp_apply] at hzi
+  simpa only [torsionInvariant, map_prod, Finset.prod_apply, Function.comp_apply,
+    Pi.smul_apply, smul_eq_mul, hzi] using hz
+
+/-- Descending a rotation-invariant germ of order m through z ↦ z^m gives a
+simple zero, hence a local coordinate. -/
+private theorem weber_descend {m : ℕ} [NeZero m] {P : ℂ → ℂ} (ha : AnalyticAt ℂ P 0)
+    (ho : analyticOrderAt P 0 = m)
+    (hi : ∀ z : ℂ, ∀ ζ : rootsOfUnity m ℂ, P (ζ • z) = P z) :
+    ∃ N ∈ 𝓝 (0 : ℂ), ∀ z ∈ N, ∀ w ∈ N, P z = P w ↔ z ^ m = w ^ m := by
+  have hi' : ∀ᶠ z in 𝓝[≠] (0 : ℂ), ∀ ζ : rootsOfUnity m ℂ, P (ζ • z) = P z :=
+    .of_forall hi
+  have hb := analyticAt_descendPow ha hi'
+  have h := congrArg ENat.toNat ((analyticOrderAt_descendPow_mul ha hi').trans ho)
+  rw [ENat.toNat_mul, ENat.toNat_natCast] at h
+  have h1 : analyticOrderAt (descendPow m P) 0 = 1 := by
+    have h' := (ENat.toNat_eq_iff (one_ne_zero : (1 : ℕ) ≠ 0)).mp
+      (Nat.mul_right_cancel (Nat.pos_of_neZero m) (h.trans (one_mul m).symm))
+    simpa only [Nat.cast_one] using h'
+  have hz := (analyticOrderAt_ne_zero.mp (ne_of_eq_of_ne h1 one_ne_zero :
+    analyticOrderAt (descendPow m P) 0 ≠ 0)).2
+  have hd := hb.analyticOrderAt_sub_eq_one_iff_deriv_ne_zero.mp (by
+    simpa only [hz, sub_zero] using h1)
+  have ht : Tendsto (fun z : ℂ ↦ z ^ m) (𝓝 0) (𝓝 0) := by
+    simpa only [zero_pow (NeZero.ne m)] using (continuous_pow m).tendsto (0 : ℂ)
+  obtain ⟨N, hN, hleft⟩ := (ht.eventually
+    (hb.hasStrictDerivAt.eventually_left_inverse hd)).exists_mem
+  refine ⟨N, hN, fun z hz' w hw ↦ ?_⟩
+  rw [← descendPow_pow (hi z), ← descendPow_pow (hi w)]
+  exact ⟨fun he ↦ (hleft z hz').symm.trans ((congrArg _ he).trans (hleft w hw)),
+    congrArg _⟩
+
+private theorem weber_rotations (σ : F →+* ℂ) (ζ : rootsOfUnity (Units.torsionOrder F) ℂ) :
+    ∃ u : Units.torsion F, ∀ z : ℂ, ζ • z = σ (((u : (𝓞 F)ˣ) : 𝓞 F) : F) * z := by
+  have hm : ζ.val ∈ (Units.torsion F).map (Units.complexEmbedding σ) := by
+    rw [Units.map_complexEmbedding_torsion]
+    exact ζ.property
+  obtain ⟨u, hu, he⟩ := Subgroup.mem_map.mp hm
+  refine ⟨⟨u, hu⟩, fun z ↦ ?_⟩
+  exact congrArg (· * z) ((congrArg Units.val he.symm).trans (Units.complexEmbedding_apply σ u))
+
+private theorem weber_product_separates (σ : F →+* ℂ) {E : ℂ → ℂ}
+    (he : AnalyticAt ℂ E 0) (he0 : E 0 = 0) (hd : deriv E 0 ≠ 0) :
+    ∃ N ∈ 𝓝 (0 : ℂ), ∀ z ∈ N, ∀ w ∈ N,
+      ((∏ u : Units.torsion F, fun t ↦ E (σ (((u : (𝓞 F)ˣ) : 𝓞 F) : F) * t)) z =
+       (∏ u : Units.torsion F, fun t ↦ E (σ (((u : (𝓞 F)ˣ) : 𝓞 F) : F) * t)) w ↔
+       ∃ u : Units.torsion F, w = σ (((u : (𝓞 F)ˣ) : 𝓞 F) : F) * z) := by
+  let s := fun u : Units.torsion F ↦ σ (((u : (𝓞 F)ˣ) : 𝓞 F) : F)
+  let A := fun u : Units.torsion F ↦ E ∘ (fun z ↦ s u * z)
+  let P := ∏ u, A u
+  have ha (u : Units.torsion F) (_ : u ∈ Finset.univ) : AnalyticAt ℂ (A u) 0 :=
+    he.comp_of_eq (analyticAt_const.mul analyticAt_id) (mul_zero _)
+  have ho (u : Units.torsion F) : analyticOrderAt (A u) 0 = 1 := by
+    have hn : s u ≠ 0 := (Units.complexEmbedding σ u.val).ne_zero
+    have hd' : DifferentiableAt ℂ E (s u * 0) := by rw [mul_zero]; exact he.differentiableAt
+    apply (ha u (Finset.mem_univ _)).analyticOrderAt_eq_one_of_zero_deriv_ne_zero
+    · simp only [A, Function.comp_apply, mul_zero, he0]
+    · have h := hd'.hasDerivAt.comp 0 ((hasDerivAt_id' (0 : ℂ)).const_mul (s u))
+      refine ne_of_eq_of_ne h.deriv ?_
+      rw [mul_zero, mul_one]
+      exact mul_ne_zero hd hn
+  have hp : analyticOrderAt P 0 = Units.torsionOrder F := by
+    rw [analyticOrderAt_prod ha]
+    simp only [ho, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ,
+      Units.torsionOrder, Nat.card_eq_fintype_card]
+  have hinv (z : ℂ) (v : Units.torsion F) : P (s v * z) = P z := by
+    simp only [P, Finset.prod_apply]
+    apply Fintype.prod_equiv (Equiv.mulRight v)
+    intro u
+    have hmul : s (u * v) = s u * s v :=
+      (map_mul (Units.complexEmbedding σ) u.val v.val |> congrArg Units.val)
+    exact congrArg E ((mul_assoc _ _ _).symm.trans (congrArg (· * z) hmul.symm))
+  obtain ⟨N, hN, hsep⟩ := weber_descend (Finset.analyticAt_prod _ ha) hp (by
+    intro z ζ
+    obtain ⟨v, hv⟩ := weber_rotations σ ζ
+    rw [hv]
+    exact hinv z v)
+  refine ⟨N, hN, fun z hz w hw ↦ ⟨fun h ↦ ?_, ?_⟩⟩
+  · obtain ⟨ζ, hζ⟩ := (pow_eq_pow_iff_exists_rootsOfUnity_smul
+      (Units.torsionOrder_ne_zero F)).mp ((hsep z hz w hw).mp h)
+    obtain ⟨u, hu⟩ := weber_rotations σ ζ
+    exact ⟨u, hζ.symm.trans (hu z)⟩
+  · rintro ⟨u, rfl⟩
+    exact (hinv z u).symm
+
+end AnalyticTorsion
 
 /-- Paper: Complete Lemma III.3.2.1.18, p. 292, second assertion. Under the bound (III.3.2.1.2), at each complex
 embedding `τ` the analytic germ of `W_C` separates the `C`-orbits near zero. In the logarithm
@@ -176,7 +507,20 @@ theorem torsionInvariant_separates (M : IntegralModel c) {C ρ : ℝ}
           seriesEval ((torsionInvariant M).map (τ.comp (algebraMap (𝓞 H) H)))
             (archExp c ρ τ w) ↔
         ∃ u : Units.torsion F, w = τ (algebraMap F H (((u : (𝓞 F)ˣ) : 𝓞 F) : F)) * z) := by
-  sorry
+  obtain ⟨he, he0, hi⟩ := weber_exp_germ hC hρ τ
+  have hl := (archLog_differentiableOn c hC τ).analyticAt (Metric.ball_mem_nhds 0 zero_lt_one)
+  have hd : deriv (archExp c ρ τ) 0 ≠ 0 := by
+    have hd' : DifferentiableAt ℂ (archLog c τ) (archExp c ρ τ 0) := by
+      rw [he0]; exact hl.differentiableAt
+    have h := hi.deriv_eq
+    rw [deriv_comp _ hd' he.differentiableAt, deriv_id''] at h
+    exact right_ne_zero_of_mul (ne_of_eq_of_ne h one_ne_zero)
+  obtain ⟨N, hN, hs⟩ := weber_product_separates (τ.comp (algebraMap F H)) he he0 hd
+  obtain ⟨V, hV, hv⟩ := (weber_product_germ M hC hρ τ).exists_mem
+  refine ⟨N ∩ V, inter_mem hN hV, fun z hz w hw ↦ ?_⟩
+  have hsep := hs z hz.1 w hw.1
+  exact ⟨fun h ↦ hsep.mp ((hv hz.2).symm.trans (h.trans (hv hw.2))),
+    fun h ↦ (hv hz.2).trans ((hsep.mpr h).trans (hv hw.2).symm)⟩
 
 end TorsionInvariant
 
@@ -1497,6 +1841,53 @@ theorem punctured_inv {q : ℝ} (L : PeriodPair) (hL₁ : L.ω₁ = Real.pi * I)
   exact ⟨(L.weierstrassP_add_coe _ ⟨l, hl⟩).trans (L.weierstrassP_neg _),
     (L.derivWeierstrassP_add_coe _ ⟨l, hl⟩).trans (L.derivWeierstrassP_neg _)⟩
 
+section PuncturedOrbitHelpers
+
+open Classical in
+/-- Tau Ceti's affine coordinate is ℘'/2. Cancelling the factor 2 identifies
+the fibres of the pair with those of the uniformization, also at infinity. -/
+private theorem punct_coordinates_eq_iff (L : PeriodPair) (w w' : ℂ) :
+    ((if w ∈ L.lattice then none else some (℘[L] w, ℘'[L] w)) =
+      (if w' ∈ L.lattice then none else some (℘[L] w', ℘'[L] w'))) ↔
+      w' - w ∈ L.lattice := by
+  conv_rhs => rw [← L.weierstrassPoint_eq_weierstrassPoint_iff, eq_comm]
+  by_cases hw : w ∈ L.lattice
+  · rw [ite_eq_left hw, L.weierstrassPoint_of_mem hw]
+    conv_rhs => rw [eq_comm, L.weierstrassPoint_eq_zero_iff]
+    split_ifs with h
+    · exact iff_of_true rfl h
+    · exact iff_of_false (fun he ↦ by cases he) h
+  by_cases hw' : w' ∈ L.lattice
+  · rw [ite_eq_right hw, ite_eq_left hw', L.weierstrassPoint_of_mem hw', L.weierstrassPoint_eq_zero_iff]
+    simp only [hw, reduceCtorEq]
+  rw [ite_eq_right hw, ite_eq_right hw', Option.some.injEq, Prod.mk.injEq,
+    L.weierstrassPoint_of_notMem hw, L.weierstrassPoint_of_notMem hw',
+    WeierstrassCurve.Affine.Point.some.injEq, div_left_inj₀ two_ne_zero]
+
+private theorem punct_period_iff {q : ℝ} (hq0 : 0 < q) (L : PeriodPair)
+    (hL₁ : L.ω₁ = Real.pi * I) (hL₂ : L.ω₂ = (Real.log q : ℂ)) (w : ℂ) :
+    w ∈ L.lattice ↔ ∃ n : ℤ, exp w = (q : ℂ) ^ n ∨ exp w = -(q : ℂ) ^ n := by
+  have he (m n : ℤ) :
+      exp (m * (Real.pi * I) + n * (Real.log q : ℂ)) = (-1 : ℂ) ^ m * (q : ℂ) ^ n := by
+    rw [exp_add, exp_intCast_mul, exp_intCast_mul, exp_pi_mul_I, punct_exp_log_real hq0]
+  constructor
+  · intro hw
+    obtain ⟨m, n, rfl⟩ := mem_lattice.mp hw
+    refine ⟨n, ?_⟩
+    rw [hL₁, hL₂, he, neg_one_zpow_eq_ite]
+    split_ifs
+    · exact Or.inl (one_mul _)
+    · exact Or.inr (neg_one_mul _)
+  · rintro ⟨n, hn⟩
+    obtain ⟨m, hm⟩ : ∃ m : ℤ, exp w = exp (m * (Real.pi * I) + n * (Real.log q : ℂ)) := by
+      rcases hn with hn | hn
+      · exact ⟨0, by rw [he, zpow_zero, one_mul, hn]⟩
+      · exact ⟨1, by rw [he, zpow_one, neg_one_mul, hn]⟩
+    obtain ⟨l, hl, rfl⟩ := punct_shift hL₁ hL₂ hm
+    exact add_mem (punct_mem_of_int hL₁ hL₂ m n) hl
+
+end PuncturedOrbitHelpers
+
 open Classical in
 /-- Paper: Complete Example III.3.2.1.25, p. 294. The map to the elliptic curve `ℂ/Λ`, `z ↦ (℘_Λ(log z),
 ℘'_Λ(log z))` with poles sent to the identity (`none`), separates the unit orbits on `ℂ^×`. -/
@@ -1511,7 +1902,14 @@ theorem punctured_orbitMap_separates (hF : Module.finrank ℚ F = 2) [IsTotallyR
       (if Complex.log z' ∈ L.lattice then none
         else some (℘[L] (Complex.log z'), ℘'[L] (Complex.log z')))) ↔
       ∃ u : (𝓞 F)ˣ, z' = σ ((u : 𝓞 F) : F) * z := by
-  sorry
+  rw [punct_coordinates_eq_iff, punct_period_iff hq0 L hL₁ hL₂, Complex.exp_sub,
+    Complex.exp_log hz', Complex.exp_log hz]
+  have hmem : z' / z ∈ Set.range (fun u : (𝓞 F)ˣ ↦ σ ((u : 𝓞 F) : F)) ↔
+      ∃ n : ℤ, z' / z = (q : ℂ) ^ n ∨ z' / z = -(q : ℂ) ^ n := by
+    rw [hq]
+    rfl
+  rw [← hmem]
+  exact exists_congr fun u ↦ eq_comm.trans (div_eq_iff hz)
 
 /-- Paper: Complete Example III.3.2.1.25, p. 294. Squaring identifies the curve with `ℂ^×/(q²)^ℤ`: the class of
 `exp(2w)` in `ℂ^×/(q²)^ℤ` is trivial exactly when `w ∈ Λ`. -/

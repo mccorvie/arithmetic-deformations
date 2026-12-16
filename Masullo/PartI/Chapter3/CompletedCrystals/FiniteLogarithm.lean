@@ -455,6 +455,13 @@ private theorem sec9g_prec_direction (F : ZFrame d R) (m : ℕ) (v : Fin d → B
 
 end Sec9gPrecPartial
 
+/-- The values of an ordinary derivation killing h can be prescribed
+freely on an étale frame, including the empty frame. -/
+theorem exists_precDirection (F : ZFrame d R) (m : ℕ) (v : Fin d → Bm(R, m)) :
+    ∃! δ : Derivation ℤ Bm(R, m) Bm(R, m), δ (precH R m) = 0 ∧
+      ∀ j, δ (precMap R m (F.lift.t j)) = v j :=
+  sec9g_prec_direction F m v
+
 /-- Paper: Complete Lemma I.3.4.1.1, p. 91. The ordinary partial derivative `∂ᵢ` in the frame:
 the unique derivation of the precision ring killing `h` with `∂ᵢ xⱼ = δᵢⱼ`. -/
 theorem exists_precPartial (F : ZFrame d R) (m : ℕ) (i : Fin d) :

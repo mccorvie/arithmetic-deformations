@@ -71,6 +71,14 @@ private def flatExtensionIso (f : R →+* B) (hf : f.Flat) :
     (totalDerivedExtensionScalars.{0,0,0} f).comparison) ≪≫
       Functor.isoWhiskerRight (extendIso f) DerivedCategory.Q
 
+/-- A flat extension of scalars on any nonnegative complex is computed
+term by term after extending the complex by zero in negative degrees. -/
+def nonnegativeExtensionIso (f : R →+* B) (hf : f.Flat) :
+    ((emb).extendFunctor (ModuleCat.{0} R) ⋙ DerivedCategory.Q) ⋙ (totalDerivedExtensionScalars.{0,0,0} f).functor ≅
+      (ModuleCat.extendScalars f).mapHomologicalComplex (.up ℕ) ⋙
+        (emb).extendFunctor _ ⋙ DerivedCategory.Q :=
+  flatExtensionIso f hf
+
 end Flat
 
 section Taylor

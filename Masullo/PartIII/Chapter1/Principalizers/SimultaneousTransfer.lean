@@ -2112,7 +2112,8 @@ universe u
 with its arithmetic Artin isomorphism, before choosing principalizers. -/
 private theorem exists_ordinaryGround (K : Type u) [Field K] [NumberField K] :
     ∃ (L : Type u) (_ : Field L) (_ : NumberField L) (_ : Algebra K L), Nonempty (Ground K L) := by
-  sorry
+  obtain ⟨L, hL, g⟩ := exists_hilbertLayer K (AlgebraicClosure K)
+  exact ⟨L, inferInstance, hL, inferInstance, g⟩
 
 open scoped IsMulCommutative
 
@@ -2127,6 +2128,161 @@ private def towerCyclicFactors (q : CyclicFactors (Gal(H/F)) r)
     (e : Group.Abelianization (Gal(L/F)) ≃* Gal(H/F)) :
     CyclicFactors (Group.Abelianization (Gal(L/F))) r :=
   ⟨q.order, q.positive, e.trans q.coord⟩
+
+section CoordinateTransfer
+
+local notation "Ab" => Group.Abelianization
+local notation "pr" => Group.Abelianization.of
+
+-- Transport both the source of transfer and its commutative target.
+private theorem transfer_transport {G V P D : Type*} [Group G] [Finite G] [Group V]
+    [Group P] [Finite P] [CommGroup D] (f : V →* G) (hf : Function.Injective f)
+    (e : G ≃* P) (W : Subgroup P) (φ : W →* D) (ψ : Ab V →* D)
+    (hr : f.range.map e.toMonoidHom = W)
+    (hc : ∀ (v : V) (w : W), e (f v) = w.val → φ w = ψ (pr v)) (a : Ab G) :
+    Group.Abelianization.lift (MonoidHom.transfer φ) (e.abelianizationCongr a) =
+      ψ (transferAlong f hf a) := by
+  obtain ⟨s, rfl⟩ := Group.Abelianization.surjective_of G a
+  rw [Group.abelianizationCongr_of, Group.Abelianization.lift_apply_of, transferAlong,
+    Group.Abelianization.lift_apply_of, ← MonoidHom.comp_apply ψ, ← MonoidHom.transfer_comp]
+  refine MonoidHom.transfer_apply_of_mulEquiv _ e hr φ (fun v ↦ ?_) s
+  refine hc ((MonoidHom.ofInjective hf).symm v) _ ?_
+  exact congrArg e (congrArg Subtype.val ((MonoidHom.ofInjective hf).apply_symm_apply v))
+
+private theorem transfer_lower {G V : Type*} [Group G] [Finite G] [Group V]
+    (f : V →* G) (hf : Function.Injective f) (U : Subgroup G) (d : V ≃* U)
+    (hd : ∀ v, (d v).val = f v) (a : Ab G) :
+    transferAlong U.subtype U.subtype_injective a =
+      d.abelianizationCongr (transferAlong f hf a) := by
+  have hr : f.range.map (MulEquiv.refl G).toMonoidHom = U := by
+    ext x
+    constructor
+    · rintro ⟨_, ⟨v, rfl⟩, rfl⟩
+      exact hd v ▸ (d v).property
+    · intro hx
+      obtain ⟨v, hv⟩ := d.surjective ⟨x, hx⟩
+      exact ⟨f v, ⟨v, rfl⟩, (hd v).symm.trans (congrArg Subtype.val hv)⟩
+  have ht := transfer_transport f hf (MulEquiv.refl G) U pr d.abelianizationCongr.toMonoidHom
+    hr (fun v w h ↦ congrArg pr (Subtype.ext (h.symm.trans (hd v).symm))) a
+  rw [Group.abelianizationCongr_refl, MulEquiv.refl_apply] at ht
+  refine Eq.trans ?_ ht
+  obtain ⟨s, rfl⟩ := Group.Abelianization.surjective_of G a
+  rw [transferAlong, Group.Abelianization.lift_apply_of, Group.Abelianization.lift_apply_of,
+    ← Group.Abelianization.transferOfInjective_of, Group.Abelianization.transferOfInjective_subtype,
+    Group.Abelianization.transfer_of]
+
+private theorem transfer_upper {P V B : Type*} [Group P] [Finite P] [Group V] [Finite V]
+    [Group B] [IsMulCommutative (commutator P)] (U : Subgroup P) (hU : commutator P ≤ U)
+    (d : V ≃* U) (b : B ≃* commutator P) (f : B →* V) (hf : Function.Injective f)
+    (hd : ∀ y, (d (f y)).val = (b y).val)
+    (a : Ab V) (z : B) (hz : pr z = transferAlong f hf a) :
+    b z = transferToDerived U hU (d.abelianizationCongr a) := by
+  let W := (commutator P).subgroupOf U
+  have hr : f.range.map d.toMonoidHom = W := by
+    ext w
+    constructor
+    · rintro ⟨_, ⟨y, rfl⟩, rfl⟩
+      change (d (f y)).val ∈ commutator P
+      rw [hd]
+      exact (b y).property
+    · intro hw
+      obtain ⟨y, hy⟩ := b.surjective ⟨w.val, hw⟩
+      exact ⟨f y, ⟨y, rfl⟩, Subtype.ext ((hd y).trans (congrArg Subtype.val hy))⟩
+  have ht := transfer_transport f hf d W (Subgroup.subgroupOfEquivOfLe hU).toMonoidHom
+    (Group.Abelianization.lift b.toMonoidHom) hr
+    (fun y w hw ↦ Subtype.ext ((congrArg Subtype.val hw.symm).trans (hd y))) a
+  rw [← hz, Group.Abelianization.lift_apply_of] at ht
+  exact ht.symm
+
+private theorem extended_class (I : FI F) :
+    ClassGroup.mk H (mapFractionalUnits (algebraMap F H) I) =
+      ClassGroup.extendedHom (𝓞 F) (𝓞 H) (ClassGroup.mk F I) :=
+  (ClassGroup.extendedHom_mk_of_isFractionRing (B := 𝓞 H) (L := H) I).symm
+
+private theorem conjugate_class (σ : F ≃+* F) (I : FI F) :
+    ClassGroup.mk F (mapFractionalUnits σ.toRingHom I) =
+      ClassGroup.mulEquiv (RingOfIntegers.mapRingEquiv σ) (ClassGroup.mk F I) := by
+  obtain ⟨J, hJ⟩ := ClassGroup.mk0_surjective (ClassGroup.mk F I)
+  obtain ⟨t, ht⟩ := exists_principal_factor (FractionalIdeal.mk0 F J) I
+    ((ClassGroup.mk_mk0 F J).trans hJ)
+  let f := RingOfIntegers.mapRingHom σ.toRingHom
+  have hf : Function.Injective f := (RingOfIntegers.mapRingEquiv σ).injective
+  let m := nonZeroDivisors_le_comap_nonZeroDivisors_of_injective f hf
+  have hp : ClassGroup.mk F (mapFractionalUnits σ.toRingHom (toPrincipalIdeal (𝓞 F) F t)) = 1 := by
+    apply ClassGroup.mk_eq_one_iff_exists.mpr
+    refine ⟨Units.map (IsLocalization.map F f m).toMonoidHom t, Units.ext ?_⟩
+    change _ = FractionalIdeal.extended F m (toPrincipalIdeal (𝓞 F) F t).val
+    rw [coe_toPrincipalIdeal, coe_toPrincipalIdeal, FractionalIdeal.extended_spanSingleton]
+    rfl
+  rw [← hJ, ← ht, map_mul, map_mul, hp, one_mul, ClassGroup.mulEquiv_mk0,
+    ← ClassGroup.mk_mk0 F]
+  apply congrArg (ClassGroup.mk F)
+  apply Units.ext
+  change FractionalIdeal.extended F m (FractionalIdeal.mk0 F J).val = _
+  rw [FractionalIdeal.coe_mk0, FractionalIdeal.extended_coeIdeal_eq_map, FractionalIdeal.coe_mk0]
+  rfl
+
+private theorem artin_conjugate {K : Type*} [Field K] [NumberField K] [Algebra K L]
+    (a : ClassGroup (𝓞 K) ≃* Ab (Gal(L/K)))
+    (ha : ∀ (v : HeightOneSpectrum (𝓞 K)) (w : HeightOneSpectrum (𝓞 L)),
+      w.asIdeal.LiesOver v.asIdeal →
+      (∃ s : Gal(L/K), IsArithFrobAt (𝓞 K) s w.asIdeal) ∧
+      ∀ s : Gal(L/K), IsArithFrobAt (𝓞 K) s w.asIdeal → a (ClassGroup.mk0 (primeIdeal v)) = pr s)
+    (σ : K ≃+* K) (τ : L ≃+* L) (hτ : ∀ z, τ (algebraMap K L z) = algebraMap K L (σ z))
+    (c : ClassGroup (𝓞 K)) :
+    a (ClassGroup.mulEquiv (RingOfIntegers.mapRingEquiv σ) c) =
+      (RingEquiv.algAutCongr σ τ hτ).abelianizationCongr (a c) := by
+  obtain ⟨T, -, hT⟩ := ClassGroup.exists_finite_closure_classGroupMk_image_eq_top (R := 𝓞 K)
+  refine DFunLike.congr_fun (MonoidHom.eq_of_eqOn_dense hT
+    (f := a.toMonoidHom.comp (ClassGroup.mulEquiv (RingOfIntegers.mapRingEquiv σ)).toMonoidHom)
+    (g := (RingEquiv.algAutCongr σ τ hτ).abelianizationCongr.toMonoidHom.comp a.toMonoidHom)
+    ?_) c
+  rintro _ ⟨v, -, rfl⟩
+  have := v.isMaximal
+  obtain ⟨Q, hQ, hQv⟩ := (inferInstance : Nonempty (v.asIdeal.primesOver (𝓞 L)))
+  let w : HeightOneSpectrum (𝓞 L) := ⟨Q, hQ, Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot Q⟩
+  obtain ⟨s, hs⟩ := (ha v w hQv).1
+  let v' : HeightOneSpectrum (𝓞 K) := ⟨v.asIdeal.map (RingOfIntegers.mapRingEquiv σ),
+    Ideal.map_isPrime_of_equiv (I := v.asIdeal) (RingOfIntegers.mapRingEquiv σ),
+    (Ideal.map_eq_bot_iff_of_injective (RingEquiv.injective _)).not.mpr v.ne_bot⟩
+  let w' := HeightOneSpectrum.equivOfRingEquiv (RingOfIntegers.mapRingEquiv τ) w
+  have h' : w'.asIdeal.LiesOver v'.asIdeal := by
+    refine ⟨?_⟩
+    exact (congrArg (Ideal.map (RingOfIntegers.mapRingEquiv σ)) hQv.over).trans
+      (RingEquiv.under_comap_mapRingEquiv_symm σ τ hτ Q).symm
+  have he : ClassGroup.mulEquiv (RingOfIntegers.mapRingEquiv σ) v.classGroupMk =
+      ClassGroup.mk0 (primeIdeal v') := by
+    rw [v.classGroupMk_eq_mk0, ClassGroup.mulEquiv_mk0]
+    rfl
+  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
+  have hv : v.classGroupMk = ClassGroup.mk0 (primeIdeal v) := v.classGroupMk_eq_mk0
+  rw [he, hv, (ha v w hQv).2 s hs, Group.abelianizationCongr_of]
+  exact (ha v' w' h').2 _ (RingEquiv.isArithFrobAt_algAutCongr σ τ hτ hs)
+
+private theorem coordinate_range (q : CyclicFactors (Gal(H/F)) r)
+    (e : Group.Abelianization (Gal(L/F)) ≃* Gal(H/F))
+    (he : ∀ (s : Gal(L/F)) (z : H),
+      algebraMap H L (e (Group.Abelianization.of s) z) = s (algebraMap H L z))
+    (i : Fin r) :
+    (AlgEquiv.restrictScalarsHom F : Gal(L/q.coordinateField i) →* Gal(L/F)).range =
+      (towerCyclicFactors q e).transferSubgroup i := by
+  let K := q.coordinateField i
+  let Q := towerCyclicFactors q e
+  let U := Q.transferSubgroup i
+  ext s
+  rw [TauCeti.range_restrictScalarsHom_eq_embeddingSubgroup, TauCeti.mem_embeddingSubgroup_iff]
+  have hmem : s ∈ U ↔ e (Group.Abelianization.of s) ∈ K.fixingSubgroup := by
+    rw [show K.fixingSubgroup = q.complement i from
+      IntermediateField.fixingSubgroup_fixedField (q.complement i)]
+    rfl
+  rw [hmem, IntermediateField.mem_fixingSubgroup_iff]
+  constructor
+  · intro hs z hz
+    exact (algebraMap H L).injective ((he s z).trans (hs ⟨z, hz⟩))
+  · intro hs z
+    exact (he s z.val).symm.trans (congrArg (algebraMap H L) (hs _ z.property))
+
+end CoordinateTransfer
 
 /-- Paper: Complete Lemma III.1.3.1.5, p. 240. At a single cyclic coordinate, the arithmetic Artin
 identification carries both extension maps to transfer and intertwines conjugation
@@ -2152,7 +2308,47 @@ private theorem coordinateArtin_transfer (g : Ground F H) (h : Ground H L)
       (∀ I : FI K, (towerDerivedEquiv g h) (h.artin (ClassGroup.mk H
         (mapFractionalUnits (algebraMap K H) I))) =
         transferToDerived U (Q.commutator_le i) (θ.symm (ClassGroup.mk K I))) := by
-  sorry
+  let K := q.coordinateField i
+  let Q := towerCyclicFactors q e
+  let U := Q.transferSubgroup i
+  obtain ⟨aF, aK, hF, hK, hlo, hup⟩ := classGroup_transferDiagram g h K
+  let f : Gal(L/K) →* Gal(L/F) := AlgEquiv.restrictScalarsHom F
+  have hr : f.range = U := coordinate_range q e he i
+  let d : Gal(L/K) ≃* U := (MonoidHom.ofInjective
+    (show Function.Injective f from AlgEquiv.restrictScalarsHom_injective F)).trans
+      (MulEquiv.subgroupCongr hr)
+  let θ := aK.trans d.abelianizationCongr
+  refine ⟨θ.symm, ?_, ?_, ?_⟩
+  · intro I
+    let c := ClassGroup.mk F I
+    obtain ⟨s, hs⟩ := Group.Abelianization.surjective_of (Gal(L/F)) (e.symm (g.artin c))
+    have hc := hF s (g.artin c) (fun z ↦ by
+      rw [← he, hs, e.apply_symm_apply])
+    rw [g.artin.symm_apply_apply, hs] at hc
+    rw [extended_class, θ.symm_apply_eq]
+    dsimp only [θ, MulEquiv.trans_apply]
+    rw [hlo, hc]
+    exact transfer_lower f (AlgEquiv.restrictScalarsHom_injective F) U d (fun _ ↦ rfl) _
+  · intro I
+    have hτ (z : K) : x.toRingEquiv (algebraMap K L z) =
+        algebraMap K L (γ.toRingEquiv z) := by
+      have h' := he x z.val
+      rw [hx, ← hγ z] at h'
+      exact h'.symm
+    rw [MulEquiv.symm_symm, θ.symm_apply_eq]
+    dsimp only [θ, MulEquiv.trans_apply]
+    rw [conjugate_class γ.toRingEquiv, artin_conjugate aK hK γ.toRingEquiv x.toRingEquiv hτ]
+    obtain ⟨s, hs⟩ := Group.Abelianization.surjective_of (Gal(L/K)) (aK (ClassGroup.mk K I))
+    rw [← hs, Group.abelianizationCongr_of, Group.Abelianization.map_of,
+      Group.abelianizationCongr_of, Group.abelianizationCongr_of]
+    refine congrArg Group.Abelianization.of (Subtype.ext (AlgEquiv.ext fun y ↦ ?_))
+    exact (RingEquiv.algAutCongr_apply γ.toRingEquiv x.toRingEquiv hτ s y).symm
+  · intro I
+    rw [MulEquiv.symm_symm, extended_class]
+    dsimp only [θ, MulEquiv.trans_apply]
+    exact transfer_upper U (Q.commutator_le i) d (towerDerivedEquiv g h)
+      (AlgEquiv.restrictScalarsHom K) (AlgEquiv.restrictScalarsHom_injective K)
+      (fun _ ↦ rfl) _ _ (hup _)
 
 end HilbertTransfer
 
@@ -2740,6 +2936,221 @@ theorem rationalPrincipalizerTower :
 
 section QuadraticExample
 
+section FortyArithmetic
+
+open Polynomial TauCeti.Multiquadratic TauCeti.ClassFieldTheory
+
+private theorem forty_squarefree : Squarefree (10 : ℤ) := by
+  rw [← Int.squarefree_natAbs]
+  exact (Nat.squarefree_mul (by decide : Nat.Coprime 2 5)).mpr
+    ⟨Nat.prime_two.squarefree, (by decide : Nat.Prime 5).squarefree⟩
+
+-- The prime discriminants 8 and 5 give a real square root of 2 in the genus field.
+open scoped ComplexOrder in
+private theorem forty_real_root (hd : Squarefree (10 : ℤ)) :
+    ∃ b : candidateGenusFieldReal hd, b ^ 2 = 2 := by
+  have hset : genusPrimeDiscriminants hd = {8, 5} := by
+    apply genusPrimeDiscriminants_eq
+    · intro p hp
+      rcases Finset.mem_insert.mp hp with rfl | hp
+      · exact isPrimeDiscriminant_eight
+      · rw [Finset.mem_singleton.mp hp]
+        simpa [oddPrimeDiscriminant_of_mod_four_eq_one (by decide : 5 % 4 = 1)] using
+          isPrimeDiscriminant_oddPrimeDiscriminant (p := 5) (by decide) (by decide)
+    · rw [Finset.prod_pair (by decide : (8 : ℤ) ≠ 5),
+        fundamentalDiscriminant_of_mod_four_ne_one (by decide : (10 : ℤ) % 4 ≠ 1)]
+      norm_num
+  let p : {p // p ∈ genusPrimeDiscriminants hd} := ⟨8, hset.symm ▸ Finset.mem_insert_self _ _⟩
+  let b := candidateGenusFieldGen hd p
+  have hb : b ^ 2 = 2 := by
+    rw [candidateGenusFieldGen_sq, show p.val = 8 from rfl, primeDiscriminantRadicand_eight]
+    norm_num
+  have hm : b ∈ candidateGenusFieldReal hd := by
+    rw [mem_candidateGenusFieldReal_iff]
+    intro φ
+    apply Complex.conj_eq_iff_im.mpr
+    apply Complex.sq_nonneg_iff.mp
+    rw [← map_pow, hb, map_ofNat]
+    exact zero_le_two
+  exact ⟨⟨b, hm⟩, Subtype.ext hb⟩
+
+private theorem forty_model :
+    ∃ (K E : Type) (_ : Field K) (_ : NumberField K) (_ : Field E) (_ : NumberField E)
+      (_ : Algebra K E) (_ : IsAbelianGalois K E) (z : 𝓞 K) (b : E),
+      minpoly ℤ z = X ^ 2 - C 10 ∧ Algebra.adjoin ℚ {(z : K)} = ⊤ ∧ b ^ 2 = 2 ∧
+      (∀ w : HeightOneSpectrum (𝓞 E), Algebra.IsUnramifiedAt (𝓞 K) w.asIdeal) ∧
+      IsUnramifiedAtInfinitePlaces K E := by
+  let E := candidateGenusFieldReal forty_squarefree
+  let x := candidateGenusFieldRealBaseRoot forty_squarefree (by decide)
+  let K := IntermediateField.adjoin ℚ ({x} : Set E)
+  have hns := not_isSquare_intCast_of_squarefree_of_ne_one forty_squarefree (by decide)
+  have : Algebra.IsQuadraticExtension ℚ K :=
+    ⟨finrank_adjoin_candidateGenusFieldRealBaseRoot forty_squarefree hns (by decide)⟩
+  let y : K := ⟨x, IntermediateField.subset_adjoin ℚ _ (Set.mem_singleton x)⟩
+  have hy : y ^ 2 = algebraMap ℚ K ((10 : ℤ) : ℚ) :=
+    Subtype.ext (candidateGenusFieldRealBaseRoot_sq forty_squarefree (by decide))
+  have hirr : y ∉ Set.range (algebraMap ℚ K) := by
+    rintro ⟨r, hr⟩
+    apply hns
+    refine ⟨r, (algebraMap ℚ K).injective ?_⟩
+    rw [map_mul, hr, ← pow_two, hy]
+  obtain ⟨z, hz, hgen⟩ := exists_gen_of_sq_eq_intCast (n := 10) (z := y)
+    (by rw [hy]; norm_num) hirr
+  obtain ⟨b, hb⟩ := forty_real_root forty_squarefree
+  refine ⟨K, E, inferInstance, inferInstance, inferInstance, inferInstance,
+    inferInstance, IsAbelianGalois.tower_top ℚ K E, z, b, hz, hgen, hb,
+    fun w ↦ ?_, IsTotallyReal.isUnramifiedAtInfinitePlaces⟩
+  exact isUnramifiedIn_candidateGenusFieldReal forty_squarefree (by decide)
+    (w.asIdeal.under (𝓞 K)) w.asIdeal w.isPrime ⟨rfl⟩
+
+private theorem forty_integral_root {K : Type} [Field K] (x : K) (hx : x ^ 2 = 2) :
+    ∃ t : 𝓞 K, t ^ 2 = 2 := by
+  have he : x ^ 2 = algebraMap ℤ K (2 : ℤ) := by rw [hx, map_ofNat]
+  exact ⟨integralSqrt he, by rw [integralSqrt_sq, map_ofNat]⟩
+
+-- The universal property of the ordinary Hilbert field places the root in that field.
+private theorem forty_hilbert {K E : Type} [Field K] [NumberField K] [Field E] [NumberField E]
+    [Algebra K E] [IsAbelianGalois K E] (b : E) (hb : b ^ 2 = 2)
+    (hu : ∀ w : HeightOneSpectrum (𝓞 E), Algebra.IsUnramifiedAt (𝓞 K) w.asIdeal)
+    (hi : IsUnramifiedAtInfinitePlaces K E) :
+    ∃ (L : Type) (_ : Field L) (_ : NumberField L) (_ : Algebra K L) (_ : Ground K L)
+      (t : 𝓞 L), t ^ 2 = 2 := by
+  let j : E →ₐ[K] SeparableClosure K := IsSepClosed.lift
+  have hj := (fieldRange_le_hilbertClassField_iff j).mpr ⟨hu, hi⟩
+  let t : hilbertClassField K := ⟨j b, hj ⟨b, rfl⟩⟩
+  have ht : t ^ 2 = 2 := by
+    apply (hilbertClassField K).val.injective
+    rw [map_pow, map_ofNat]
+    exact (map_pow j b 2).symm.trans ((congrArg j hb).trans (by rw [map_ofNat]))
+  obtain ⟨u, hu'⟩ := forty_integral_root t ht
+  refine ⟨hilbertClassField K, inferInstance, inferInstance, inferInstance,
+    ⟨inferInstance, isUnramifiedAt_hilbertClassField K, inferInstance,
+      hilbertClassArtinEquiv K, ?_⟩, u, hu'⟩
+  intro v w hw
+  have : w.asIdeal.LiesOver (primeIdeal v).val := hw
+  exact isArithFrobAt_hilbertClassArtinEquiv_mk0 (primeIdeal v) w.asIdeal
+
+private theorem forty_nonprincipal {z : 𝓞 F} (hz : minpoly ℤ z = X ^ 2 - C 10)
+    (hgen : Algebra.adjoin ℚ {(z : F)} = ⊤) (P : Ideal (𝓞 F)) (hp : P.absNorm = 2) :
+    ¬ P.IsPrincipal := by
+  intro h
+  let y := Submodule.IsPrincipal.generator P
+  have hy : (Algebra.norm ℤ y).natAbs = 2 := by
+    have hy : Ideal.span {y} = P := Submodule.IsPrincipal.span_singleton_generator P
+    rw [← Ideal.absNorm_span_singleton, hy, hp]
+  obtain ⟨r, s, he⟩ := exists_sq_sub_mul_sq_eq_norm_of_mod_four_ne_one hz hgen
+    forty_squarefree (by decide) y
+  have hn : ∀ t : ZMod 5, t ^ 2 ≠ 2 ∧ t ^ 2 ≠ -2 := by decide
+  rw [← he, Int.natAbs_eq_iff] at hy
+  rcases hy with h | h
+  · have hm := congrArg (fun n : ℤ ↦ (n : ZMod 5)) h
+    norm_num at hm
+    rw [show (10 : ZMod 5) = 0 by decide, zero_mul, sub_zero] at hm
+    exact (hn r).1 hm
+  · have hm := congrArg (fun n : ℤ ↦ (n : ZMod 5)) h
+    norm_num at hm
+    rw [show (10 : ZMod 5) = 0 by decide, zero_mul, sub_zero] at hm
+    exact (hn r).2 hm
+
+-- A norm-three ideal divides one of the two conjugates of norm minus six.
+private theorem forty_three {z : 𝓞 F} (hz : minpoly ℤ z = X ^ 2 - C 10)
+    (hgen : Algebra.adjoin ℚ {(z : F)} = ⊤) (I : Ideal (𝓞 F)) (hi : I.absNorm = 3) :
+    ∃ J : Ideal (𝓞 F), J.absNorm = 2 ∧ (I * J).IsPrincipal := by
+  have hpr := Ideal.isPrime_of_irreducible_absNorm (I := I) (by rw [hi]; exact Nat.prime_three)
+  have h3 : (3 : 𝓞 F) ∈ I := by simpa only [hi, Nat.cast_ofNat] using I.absNorm_mem
+  have hprod : (2 + z) * (2 - z) ∈ I := by
+    rw [← sq_sub_sq, gen_sq hz, map_ofNat]
+    convert I.mul_mem_left (-2) h3 using 1
+    ring
+  obtain ⟨a, ha, hn⟩ : ∃ a : 𝓞 F, a ∈ I ∧ Algebra.norm ℤ a = -6 := by
+    rcases hpr.mem_or_mem hprod with h | h
+    · refine ⟨_, h, ?_⟩
+      simpa using TauCeti.NumberField.norm_int_add_mul_gen hz hgen 1 2
+    · refine ⟨_, h, ?_⟩
+      simpa [sub_eq_add_neg] using TauCeti.NumberField.norm_int_add_mul_gen hz hgen (-1) 2
+  obtain ⟨J, hJ⟩ := Ideal.dvd_iff_le.mpr (I.span_singleton_le_iff_mem.mpr ha)
+  refine ⟨J, ?_, ⟨a, hJ.symm⟩⟩
+  have he := congrArg Ideal.absNorm hJ
+  rw [Ideal.absNorm_span_singleton, hn, map_mul, hi] at he
+  change 6 = 3 * J.absNorm at he
+  omega
+
+private theorem forty_classes {z : 𝓞 F} (hz : minpoly ℤ z = X ^ 2 - C 10)
+    (hgen : Algebra.adjoin ℚ {(z : F)} = ⊤) (hd : discr F = 40)
+    (hr : 2 ∈ ramifiedPrimes F) (P : Ideal (𝓞 F)) [P.IsPrime]
+    [P.LiesOver (Ideal.span {(2 : ℤ)})] (c : ClassGroup (𝓞 F)) :
+    c = 1 ∨ c = ClassGroup.mk0 ⟨P, mem_nonZeroDivisors_of_prime_of_liesOver Nat.prime_two P⟩ := by
+  have hf := finrank_rat_eq_two hz hgen
+  have hc := InfinitePlace.nrComplexPlaces_eq_zero_of_zero_lt_discr
+    (K := F) (by omega) (by omega)
+  obtain ⟨I, rfl, hI⟩ := exists_ideal_in_class_of_norm_le c
+  have hlt : (I.val.absNorm : ℝ) < 4 := by
+    refine hI.trans_lt ?_
+    rw [minkowskiNormBound, hc, hf, hd]
+    have hs : Real.sqrt 40 < 8 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
+    norm_num
+    linarith
+  have hlt' : I.val.absNorm < 4 := by exact_mod_cast hlt
+  have hpos := Ideal.absNorm_pos_of_nonZeroDivisors I
+  rcases (by omega : I.val.absNorm = 1 ∨ I.val.absNorm = 2 ∨ I.val.absNorm = 3) with h | h | h
+  · left
+    apply (ClassGroup.mk0_eq_one_iff I.property).mpr
+    rw [Ideal.absNorm_eq_one_iff.mp h]
+    infer_instance
+  · exact Or.inr (congrArg ClassGroup.mk0 (Subtype.ext
+      (TauCeti.NumberField.eq_of_absNorm_eq_of_mem_ramifiedPrimes hf hr P I.val h)))
+  · obtain ⟨J, hJ, hIJ⟩ := forty_three hz hgen I.val h
+    rw [TauCeti.NumberField.eq_of_absNorm_eq_of_mem_ramifiedPrimes hf hr P J hJ] at hIJ
+    right
+    let p := (⟨P, mem_nonZeroDivisors_of_prime_of_liesOver Nat.prime_two P⟩ : (Ideal (𝓞 F))⁰)
+    have hp : ClassGroup.mk0 p ^ 2 = 1 := classGroupMk0_sq_eq_one_of_mem_ramifiedPrimes hf hr P
+    have hm : ClassGroup.mk0 I * ClassGroup.mk0 p = 1 := by
+      rw [← map_mul]
+      exact (ClassGroup.mk0_eq_one_iff (I * p).property).mpr hIJ
+    exact mul_right_cancel (hm.trans ((pow_two _).symm.trans hp).symm)
+
+private theorem forty_frobenius (g : Ground F H) (v : HeightOneSpectrum (𝓞 F))
+    (hn : ¬ v.asIdeal.IsPrincipal)
+    (hc : ∀ c : ClassGroup (𝓞 F), c = 1 ∨ c = ClassGroup.mk0 (primeIdeal v))
+    (b : 𝓞 H) (hb : b ^ 2 = 2)
+    (hs : Ideal.span {b} = v.asIdeal.map (algebraMap (𝓞 F) (𝓞 H))) :
+    ∃ e : Gal(H/F) ≃* Multiplicative (ZMod 2),
+      e (g.sigma (primeIdeal v)) = Multiplicative.ofAdd 1 ∧
+      RingOfIntegers.mapAlgEquiv (g.sigma (primeIdeal v)) b = -b := by
+  let := g.abelian
+  let σ := g.sigma (primeIdeal v)
+  have hσ : σ ≠ 1 := fun h ↦ hn ((ClassGroup.mk0_eq_one_iff (primeIdeal v).property).mp
+    (g.artin.injective (h.trans g.artin.map_one.symm)))
+  have hcases (τ : Gal(H/F)) : τ = 1 ∨ τ = σ := by
+    obtain ⟨c, rfl⟩ := g.artin.surjective τ
+    rcases hc c with rfl | rfl
+    · exact Or.inl g.artin.map_one
+    · exact Or.inr rfl
+  have hcard : Nat.card Gal(H/F) = 2 := by
+    refine Nat.card_eq_two_iff.mpr ⟨1, σ, hσ.symm, Set.eq_univ_of_forall fun τ ↦ ?_⟩
+    exact hcases τ
+  let e : Gal(H/F) ≃* Multiplicative (ZMod 2) :=
+    mulEquivOfPrimeCardEq hcard (by rw [Nat.card_eq_fintype_card]; decide)
+  refine ⟨e, ?_, ?_⟩
+  · have he : e σ ≠ 1 := fun h ↦ hσ (e.injective (h.trans e.map_one.symm))
+    exact (by decide : ∀ t : Multiplicative (ZMod 2), t ≠ 1 → t = Multiplicative.ofAdd 1) _ he
+  · have he : RingOfIntegers.mapAlgEquiv σ b ^ 2 = b ^ 2 := by
+      rw [← map_pow, hb, map_ofNat]
+    refine (sq_eq_sq_iff_eq_or_eq_neg.mp he).resolve_left fun h ↦ ?_
+    have hfix (τ : Gal(H/F)) : τ (b : H) = b := by
+      rcases hcases τ with rfl | rfl
+      · rfl
+      · exact congrArg (algebraMap (𝓞 H) H) h
+    obtain ⟨t, ht⟩ := (IsGalois.mem_range_algebraMap_iff_fixed _).mpr hfix
+    let u : 𝓞 F := ⟨t, (isIntegral_algebraMap_iff (R := ℤ) (A := F) (B := H)).mp
+      (ht.symm ▸ b.property)⟩
+    have hu : algebraMap (𝓞 F) (𝓞 H) u = b := RingOfIntegers.coe_injective ht
+    apply hn
+    refine ⟨u, Ideal.map_injective_of_faithfullyFlat (B := 𝓞 H) ?_⟩
+    rw [Ideal.map_span, Set.image_singleton, hu, hs]
+
+end FortyArithmetic
+
 /-- Paper: ADIII Lemma B.34 and the dyadic calculation, p. 65. In the discriminant-forty
 field the prime above two represents the nontrivial class. Its extension has the
 single generator √2, on which arithmetic Frobenius acts by negation. -/
@@ -2751,7 +3162,29 @@ private theorem discriminantForty_ground :
       e (g.sigma (primeIdeal v)) = Multiplicative.ofAdd 1 ∧
       Ideal.span {b} = v.asIdeal.map (algebraMap (𝓞 F) (𝓞 H)) ∧ b ^ 2 = 2 ∧
       RingOfIntegers.mapAlgEquiv (g.sigma (primeIdeal v)) b = -b := by
-  sorry
+  obtain ⟨K, E, _, _, _, _, _, _, z, b, hz, hgen, hb, hu, hi⟩ := forty_model
+  obtain ⟨L, _, _, _, g, t, ht⟩ := forty_hilbert b hb hu hi
+  have hf := finrank_rat_eq_two hz hgen
+  have hd : discr K = 40 := by
+    rw [discr_eq_four_mul_of_mod_four_ne_one hz hgen forty_squarefree (by decide)]
+    norm_num
+  have hr : 2 ∈ ramifiedPrimes K := by
+    rw [mem_ramifiedPrimes_iff_dvd_discr Nat.prime_two, hd]
+    norm_num
+  let _ : (Ideal.span {(2 : ℤ)} : Ideal ℤ).IsPrime :=
+    (Ideal.span_singleton_prime (by decide : (2 : ℤ) ≠ 0)).mpr Int.prime_two
+  obtain ⟨P, hP, hp⟩ :=
+    (inferInstance : Nonempty ((Ideal.span {(2 : ℤ)} : Ideal ℤ).primesOver (𝓞 K)))
+  let v : HeightOneSpectrum (𝓞 K) :=
+    ⟨P, hP, Ideal.ne_bot_of_liesOver_of_ne_bot (p := Ideal.span {(2 : ℤ)}) (by norm_num) P⟩
+  have hv := absNorm_eq_of_mem_ramifiedPrimes hf hr P
+  have hs : Ideal.span {t} = v.asIdeal.map (algebraMap (𝓞 K) (𝓞 L)) :=
+    (TauCeti.NumberField.map_eq_span_singleton_of_mem_ramifiedPrimes hf hr P _
+      (b := t) (by rw [ht, Nat.cast_ofNat])).symm
+  obtain ⟨e, he, hσ⟩ := forty_frobenius g v (forty_nonprincipal hz hgen P hv)
+    (forty_classes hz hgen hd hr P) t ht hs
+  exact ⟨K, L, _, _, _, _, _, g, v, e, z, t, (coe_gen_sq hz).trans (by norm_num), hgen,
+    hv, he, hs, ht, hσ⟩
 
 open scoped IsMulCommutative in
 private theorem coherent_with_cyclic_generator (g : Ground F H) (q : CyclicFactors (Gal(H/F)) 1)

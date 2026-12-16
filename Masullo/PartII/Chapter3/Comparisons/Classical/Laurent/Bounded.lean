@@ -3,6 +3,8 @@ module
 public import Masullo.PartII.Chapter3.PrimewiseComparison.Complete
 public import Mathlib.RingTheory.Flat.Basic
 import Mathlib.RingTheory.Flat.EquationalCriterion
+import Mathlib.RingTheory.LocalProperties.Basic
+import Mathlib.RingTheory.RingHom.Flat
 import TauCeti.RingTheory.AdicCompletion.Algebra
 import TauCeti.RingTheory.Prismatic.Rigidity
 
@@ -151,7 +153,7 @@ end Division
 
 section Prism
 
-variable {B U : Type*} [CommRing B] [CommRing U] [Algebra B U] [Module.Flat B U]
+variable {B U : Type*} [CommRing B] [CommRing U] [Algebra B U]
     {p : ℕ} [Fact p.Prime] [DeltaRing p B] [DeltaRing p U]
     (P : Prism p B) (e : B)
 
@@ -161,10 +163,11 @@ local notation "W" => AdicCompletion H U
 
 -- Apply flatness to the single relation p^k x = e y. Each scalar
 -- relation over B satisfies the bound on the original Cartier quotient.
-private theorem transfer_bound (hb : P.IsBounded) (hP : P.ideal = Ideal.span {e}) :
-    ∃ c : ℕ, ∀ (x : U) (k : ℕ), d ∣ (p : U)^k * x → d ∣ (p : U)^c * x := by
-  obtain ⟨c, hc⟩ := P.isBounded_iff.mp hb
-  refine ⟨c, ?_⟩
+omit [DeltaRing p U] in
+private theorem transfer_bound [Module.Flat B U] (hP : P.ideal = Ideal.span {e}) (c : ℕ)
+    (hc : ∀ x : B ⧸ P.ideal, (∃ m : ℕ, (p : B ⧸ P.ideal)^m * x = 0) →
+      (p : B ⧸ P.ideal)^c * x = 0) :
+    ∀ (x : U) (k : ℕ), d ∣ (p : U)^k * x → d ∣ (p : U)^c * x := by
   rintro x k ⟨y, hy⟩
   let r : Bool → B := fun i => if i then (p : B)^k else -e
   let z : Bool → U := fun i => if i then x else y
@@ -185,10 +188,46 @@ private theorem transfer_bound (hb : P.IsBounded) (hP : P.ideal = Ideal.span {e}
   rw [Algebra.smul_def, ← mul_assoc, ← map_natCast (algebraMap B U), ← map_pow,
     ← map_mul, hw, map_mul, mul_assoc]
 
-/-- Paper: Complete Theorem II.3.8.4.1, p. 211. For a flat δ-algebra over a bounded
-oriented prism, joint completion gives a bounded prism with the indicated
-extended Cartier ideal. The completed algebra need not be assumed flat. -/
-theorem boundedPrism_completedFlat (hb : P.IsBounded) (hP : P.ideal = Ideal.span {e})
+-- Outside the joint closed fibre, p is a unit or the quotient by d vanishes.
+-- On the fibre the exponent is the same at all primes because it comes from B.
+omit [DeltaRing p U] in
+private theorem transfer_bound_local (hb : P.IsBounded) (hP : P.ideal = Ideal.span {e})
+    (hl : ∀ (q : Ideal U) [q.IsPrime], (p : B) ∈ q.comap (algebraMap B U) →
+      e ∈ q.comap (algebraMap B U) →
+      ((algebraMap U (Localization.AtPrime q)).comp (algebraMap B U)).Flat) :
+    ∃ c : ℕ, ∀ (x : U) (k : ℕ), d ∣ (p : U)^k * x → d ∣ (p : U)^c * x := by
+  obtain ⟨c, hc⟩ := P.isBounded_iff.mp hb
+  refine ⟨c, ?_⟩
+  intro x k hx
+  apply Ideal.mem_span_singleton.mp
+  apply Ideal.mem_of_localization_maximal
+  intro q hq
+  let L := Localization.AtPrime q
+  let l := algebraMap U L
+  rw [Ideal.map_span, Set.image_singleton, Ideal.mem_span_singleton, map_mul, map_pow,
+    map_natCast]
+  have hx' := map_dvd l hx
+  rw [map_mul, map_pow, map_natCast] at hx'
+  by_cases hd : d ∈ q
+  · by_cases hp : (p : U) ∈ q
+    · have hf := hl q (Ideal.mem_comap.mpr (by rwa [map_natCast])) hd
+      rw [← IsScalarTower.algebraMap_eq B U L, RingHom.flat_algebraMap_iff] at hf
+      rw [← IsScalarTower.algebraMap_apply B U L] at hx' ⊢
+      exact transfer_bound P e hP c hc _ k hx'
+    · have hu : IsUnit (p : L) := by
+        rw [← map_natCast l]
+        exact IsLocalization.map_units L (⟨(p : U), hp⟩ : q.primeCompl)
+      exact dvd_mul_of_dvd_right ((hu.pow k).dvd_mul_left.mp hx') _
+  · exact (IsLocalization.map_units L (⟨d, hd⟩ : q.primeCompl)).dvd
+
+/-- Paper: Complete Theorem II.3.8.4.1, p. 211. It suffices to check flatness
+on the joint closed fibre if the generator is already regular. This applies
+to saturated division algebras before completion. -/
+theorem boundedPrism_completedFlatAt (hb : P.IsBounded) (hP : P.ideal = Ideal.span {e})
+    (hr : IsLeftRegular d)
+    (hl : ∀ (q : Ideal U) [q.IsPrime], (p : B) ∈ q.comap (algebraMap B U) →
+      e ∈ q.comap (algebraMap B U) →
+      ((algebraMap U (Localization.AtPrime q)).comp (algebraMap B U)).Flat)
     (hf : DeltaRing.IsDeltaMap p (algebraMap B U)) :
     letI := DeltaRing.adicCompletion (show (p : U) ∈ H from
       Ideal.mem_sup_left (Ideal.mem_span_singleton_self _))
@@ -209,8 +248,7 @@ theorem boundedPrism_completedFlat (hb : P.IsBounded) (hP : P.ideal = Ideal.span
       Set.image_singleton, map_natCast, ← IsScalarTower.algebraMap_apply B U W, ← hmap] at h
     exact h
   let o : P.Orientation := ⟨e, hP⟩
-  have hr : IsLeftRegular d := o.isRegular.isSMulRegular.of_flat
-  obtain ⟨c, hc⟩ := transfer_bound (U := U) P e hb hP
+  obtain ⟨c, hc⟩ := transfer_bound_local P e hb hP hl
   obtain ⟨he, ht⟩ := bounded_complete p d hr hc
   rw [← IsScalarTower.algebraMap_apply B U W] at he ht
   obtain ⟨Q, hQ⟩ := (P.exists_ideal_eq_map_iff hδ IsDerivedComplete.of_isAdicComplete).mpr
@@ -222,6 +260,32 @@ theorem boundedPrism_completedFlat (hb : P.IsBounded) (hP : P.ideal = Ideal.span
   rw [← map_natCast (Ideal.Quotient.mk Q.ideal), ← map_pow, ← map_mul,
     Ideal.Quotient.eq_zero_iff_mem, hgen, Ideal.mem_span_singleton] at hx ⊢
   exact ht u k hx
+
+end Prism
+
+section Prism
+
+variable {B U : Type*} [CommRing B] [CommRing U] [Algebra B U] [Module.Flat B U]
+    {p : ℕ} [Fact p.Prime] [DeltaRing p B] [DeltaRing p U]
+    (P : Prism p B) (e : B)
+
+local notation "d" => algebraMap B U e
+local notation "H" => Ideal.span {(p : U)} ⊔ Ideal.span {d}
+local notation "W" => AdicCompletion H U
+
+/-- Paper: Complete Theorem II.3.8.4.1, p. 211. For a flat δ-algebra over a bounded
+oriented prism, joint completion gives a bounded prism with the indicated
+extended Cartier ideal. The completed algebra need not be assumed flat. -/
+theorem boundedPrism_completedFlat (hb : P.IsBounded) (hP : P.ideal = Ideal.span {e})
+    (hf : DeltaRing.IsDeltaMap p (algebraMap B U)) :
+    letI := DeltaRing.adicCompletion (show (p : U) ∈ H from
+      Ideal.mem_sup_left (Ideal.mem_span_singleton_self _))
+    ∃ Q : Prism p W, Q.IsBounded ∧ Q.ideal = Ideal.span {algebraMap B W e} := by
+  let o : P.Orientation := ⟨e, hP⟩
+  refine boundedPrism_completedFlatAt P e hb hP o.isRegular.isSMulRegular.of_flat ?_ hf
+  intro q _ _ _
+  exact (RingHom.flat_algebraMap_iff.mpr inferInstance).comp
+    (RingHom.flat_algebraMap_iff.mpr (IsLocalization.flat (Localization.AtPrime q) q.primeCompl))
 
 end Prism
 

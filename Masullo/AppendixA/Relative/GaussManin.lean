@@ -2,6 +2,7 @@ module
 
 public import Masullo.AppendixA.Relative.Projectivity
 import Masullo.AppendixA.Relative.GaussManin_Imports
+import Masullo.PartI.Chapter3.Relative.ProperCohomology.Results
 
 /-! Complete, Appendix A.
 

@@ -125,6 +125,23 @@ private def twice {U V W : GlobalCrystallineSituation.{u}}
   · change 𝟙 _ ≫ (X.obj.toX ≫ g) ≫ g' = X.obj.toX ≫ g''
     rw [Category.id_comp, Category.assoc, hg]
 
+private theorem twice_natural {U V W : GlobalCrystallineSituation.{u}}
+    {f : U.S ⟶ V.S} {g : U.X ⟶ V.X}
+    {f' : V.S ⟶ W.S} {g' : V.X ⟶ W.X}
+    {f'' : U.S ⟶ W.S} {g'' : U.X ⟶ W.X}
+    [IsOpenImmersion g] [IsOpenImmersion g'] [IsOpenImmersion g'']
+    (h : U.toClosedFiber ≫ DividedPowerScheme.closedFiberMap f = g ≫ V.toClosedFiber)
+    (h' : V.toClosedFiber ≫ DividedPowerScheme.closedFiberMap f' = g' ≫ W.toClosedFiber)
+    (h'' : U.toClosedFiber ≫ DividedPowerScheme.closedFiberMap f'' = g'' ≫ W.toClosedFiber)
+    (hf : f ≫ f' = f'') (hg : g ≫ g' = g'')
+    {X Y : CrystallineThickening U} (k : X ⟶ Y) :
+    (smallChangeBase U W f'' g'' h'').map k ≫ twice h h' h'' hf hg Y =
+      twice h h' h'' hf hg X ≫ (smallChangeBase V W f' g' h').map
+        ((smallChangeBase U V f g h).map k) := by
+  apply ObjectProperty.hom_ext
+  apply GlobalCrystallineSituation.Thickening.Hom.ext <;>
+    exact (Category.comp_id _).trans (Category.id_comp _).symm
+
 end
 
 /-- The Stacks transition functor from precision `n+1` to precision `n+2`. -/
@@ -148,6 +165,32 @@ def stepComparison (n : ℕ) (V : CrystallineThickening (T n)) :
     (pAdicLevelSituation_changeBase_condition P γ p.val (valid p γ (n+1)) Y cf nilp)
     (pAdicLevelSituation_changeBase_condition P γ p.val (valid p γ n) Y cf nilp)
     (pAdicLevelTransitionScheme_comp_proj P γ p.val _ _ _) (Category.id_comp _) V
+
+/-- The comparison for successive restrictions varies naturally with the thickening. -/
+theorem stepComparison_natural (n : ℕ) {U V : CrystallineThickening (T n)} (k : U ⟶ V) :
+    (ι n).map k ≫ stepComparison p γ g n V =
+      stepComparison p γ g n U ≫ (ι (n+1)).map ((stepInclusion p γ g n).map k) :=
+  twice_natural (U := pAdicLevelSituation P γ p.val (valid p γ n) Y cf nilp)
+    (V := pAdicLevelSituation P γ p.val (valid p γ (n+1)) Y cf nilp)
+    (W := specSituation P γ p.val Y cf nilp)
+    (f := pAdicLevelTransitionScheme P γ p.val (valid p γ n) (valid p γ (n+1)) (Nat.le_succ _))
+    (g := 𝟙 Y) (g' := 𝟙 Y) (g'' := 𝟙 Y)
+    (f' := pAdicLevelSchemeProj P γ p.val (valid p γ (n+1)))
+    (f'' := pAdicLevelSchemeProj P γ p.val (valid p γ n))
+    (pAdicLevelStep_changeBase_condition P γ p.val (valid p γ n)
+      (valid p γ (n+1)) (Nat.le_succ _) Y cf nilp)
+    (pAdicLevelSituation_changeBase_condition P γ p.val (valid p γ (n+1)) Y cf nilp)
+    (pAdicLevelSituation_changeBase_condition P γ p.val (valid p γ n) Y cf nilp)
+    (pAdicLevelTransitionScheme_comp_proj P γ p.val _ _ _) (Category.id_comp _) k
+
+/-- The underlying map on the target scheme of a thickening is the identity. -/
+private theorem stepComparison_target_aux (n : ℕ) (U : CrystallineThickening (T n)) :
+    (stepComparison p γ g n U).hom.targetHom = 𝟙 U.obj.thickening.target := rfl
+
+/-- The transition induces the identity on the target scheme. -/
+theorem stepComparison_target (n : ℕ) (U : CrystallineThickening (T n)) :
+    (stepComparison p γ g n U).hom.targetHom = 𝟙 U.obj.thickening.target :=
+  stepComparison_target_aux p γ g n U
 
 /-- Every level embeds in the next, by the transition on the actual PD sites. -/
 theorem nested (n : ℕ) (V : CrystallineThickening (T n)) :

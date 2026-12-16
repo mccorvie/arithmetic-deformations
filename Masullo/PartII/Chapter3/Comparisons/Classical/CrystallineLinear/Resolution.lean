@@ -128,4 +128,9 @@ theorem resolutionIso_inv_forget :
     augmentation_square, Category.assoc]
   rfl
 
+/-- The augmentation is obtained by applying derived crystalline sections
+to the image of the actual degree-zero truncation in the localization. -/
+theorem augmentation_eq_map_truncation :
+    augmentation S = (RF).map (Plus.Qh.map τ) := by rfl
+
 end Masullo.ADIV.PrimeComparison.CrystallineTower.Linear

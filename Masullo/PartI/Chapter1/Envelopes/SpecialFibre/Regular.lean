@@ -270,7 +270,9 @@ private theorem jetLow_delta_affine (B : Subring A) (hB : ∀ a ∈ B, delta p a
     simp only [delta_mul, map_add, map_mul, map_pow, map_natCast, hpL, zero_mul, add_zero, e, f]
     ring
 
-private theorem jet_relation_monic (B : Subring A) (hB : ∀ a ∈ B, delta p a ∈ B)
+/-- Successive relations of a free δ-generator are monic with affine
+tail in the preceding symbol after reduction modulo p. -/
+theorem jet_relation_monic (B : Subring A) (hB : ∀ a ∈ B, delta p a ∈ B)
     (u : ℕ → A) (hu : ∀ n, delta p (u n) = u (n+1)) {c : A} (hc : c ∈ B)
     (g : A →+* L) (hpL : (p:L) = 0) (n : ℕ) (K : Subring L)
     (hB' : ∀ a ∈ B, g a ∈ K) (hx : ∀ i < n, g (u i) ∈ K) :
@@ -538,6 +540,28 @@ private theorem probe_variable {A B : Type*} [CommRing A] [CommRing B] {ι : Typ
 private theorem probe_self {A B : Type*} [CommRing A] [CommRing B] {ι : Type*} [DecidableEq ι]
     (q : MvPolynomial ι A →+* B) (k : ι) : variableProbe q k (X k) = Polynomial.X :=
   by simp only [variableProbe, eval₂Hom_X', ↓reduceIte]
+
+/-- For a polynomial presentation, move one variable to an indeterminate
+over the quotient. If this preserves the relations and the tested element
+becomes regular, the element was regular in the quotient. -/
+theorem isRegular_of_variable_probe {A ι : Type*} [CommRing A]
+    (I : Ideal (MvPolynomial ι A)) (k : ι) (r : MvPolynomial ι A)
+    (h :
+      let T := MvPolynomial ι A ⧸ I
+      let q := Ideal.Quotient.mk I
+      ∀ g : MvPolynomial ι A →+* Polynomial T,
+        (∀ a, g (C a) = Polynomial.C (q (C a))) →
+        (∀ i, i ≠ k → g (X i) ∈ (Polynomial.C : T →+* _).range) →
+        g (X k) = Polynomial.X →
+        (∀ z, Polynomial.eval (q (X k)) (g z) = q z) →
+        I ≤ RingHom.ker g ∧ IsRegular (g r)) :
+    IsRegular (Ideal.Quotient.mk I r) := by
+  classical
+  let q := Ideal.Quotient.mk I
+  obtain ⟨hk, hr⟩ := h (variableProbe q k)
+    (fun a => by rw [variableProbe, eval₂Hom_C]; rfl)
+    (fun _ hi => probe_variable q hi) (probe_self q k) (RingHom.congr_fun (probe_eval q k))
+  exact regular_quotient_of_probe I k r (fun _ hz => hk hz) hr
 
 private theorem previous_probe_constant {A B : Type*} [CommRing A] [CommRing B]
     (U : Setup P R) (a : P →+* A) (ha : a (algebraMap S P h) = 0)

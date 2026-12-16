@@ -219,6 +219,224 @@ theorem coe_signedTower [IsAlgClosure H Ω] {g : Ground F H}
   rw [signedTower_eq_iSup hρ]
   exact IntermediateField.coe_iSup_of_directed (directed_realizationField hρ)
 
+section Conductor
+
+open TauCeti.ClassFieldTheory TauCeti.GlobalNumberFields
+
+-- As in RayClassAction, transport both the splitting test and its generators.
+-- Here the comparison must preserve the actual inclusions of fields as well.
+variable {K L F E : Type*} [Field K] [NumberField K] [Field L] [NumberField L]
+  [Field F] [NumberField F] [Field E] [NumberField E]
+
+/-- The splitting test, stated independently of an ambient algebraic closure. -/
+private def sec10a_signedGenerator (I : (Ideal (𝓞 K))⁰) (S : Set {τ : InfinitePlace K // τ.IsReal})
+    (p : Ideal (𝓞 K)) : Prop :=
+  ∃ a : 𝓞 K, Ideal.span {a} = p ∧ a - 1 ∈ I.val ∧
+    ∀ τ ∈ S, 0 < InfinitePlace.embedding_of_isReal τ.property a
+
+private def sec10a_rayLaw (I : (Ideal (𝓞 K))⁰)
+    (S : Set {τ : InfinitePlace K // τ.IsReal}) (L : Type*) [Field L] [Algebra K L] : Prop :=
+  ∀ v : HeightOneSpectrum (𝓞 K), ¬ v.asIdeal ∣ I.val →
+    ((v.asIdeal.primesOver (𝓞 L)).ncard = Module.finrank K L ↔ sec10a_signedGenerator I S v.asIdeal)
+
+private def sec10a_modulus {k : Type} [Field k] [NumberField k] (I : (Ideal (𝓞 k))⁰)
+    (S : Set {τ : InfinitePlace k // τ.IsReal}) : Modulus k :=
+  ⟨I.val, nonZeroDivisors.ne_zero I.property, S.toFinite.toFinset⟩
+
+/-- Tau Ceti constructs its class fields over number fields in universe zero. -/
+private theorem sec10a_small_rayLaw {k : Type} [Field k] [NumberField k] (I : (Ideal (𝓞 k))⁰)
+    (S : Set {τ : InfinitePlace k // τ.IsReal}) :
+    sec10a_rayLaw I S (rayClassField (sec10a_modulus I S)) := by
+  classical
+  let m := sec10a_modulus I S
+  intro v hv
+  let p : integralIdealsPrimeTo m := ⟨v.asIdeal, Modulus.mem_integralIdealsPrimeTo.mpr
+    (Modulus.isCoprimeTo_iff_sup_eq_top.mpr ⟨v.ne_bot, (primeIdeal_isCoprime_of_not_dvd v hv).sup_eq⟩)⟩
+  have hp : p.val.IsMaximal := v.isMaximal
+  refine (ncard_primesOver_rayClassField_eq_finrank_iff m p).trans ?_
+  have hmS (w) : w ∈ m.infinitePart ↔ w ∈ S := Set.Finite.mem_toFinset _
+  simp only [hmS]
+  exact ⟨fun ⟨a, ha, hs, e⟩ ↦ ⟨a, e.symm, ha, hs⟩, fun ⟨a, e, ha, hs⟩ ↦ ⟨a, ha, hs, e.symm⟩⟩
+
+private theorem sec10a_comap_ne_bot {R T : Type*} [CommRing R] [CommRing T] (f : R ≃+* T)
+    {P : Ideal T} (hP : P ≠ ⊥) : P.comap f ≠ ⊥ := by
+  intro h
+  apply hP
+  rw [← Ideal.map_comap_of_surjective f f.surjective P, h, Ideal.map_bot]
+
+private def sec10a_pullIdeal (f : K ≃+* F) (I : (Ideal (𝓞 F))⁰) : (Ideal (𝓞 K))⁰ :=
+  ⟨I.val.comap (RingOfIntegers.mapRingEquiv f), mem_nonZeroDivisors_of_ne_zero
+    (sec10a_comap_ne_bot _ (nonZeroDivisors.ne_zero I.property))⟩
+
+private def sec10a_pullReal (f : K ≃+* F) (τ : {τ : InfinitePlace F // τ.IsReal}) :
+    {τ : InfinitePlace K // τ.IsReal} :=
+  ⟨τ.val.comap (f : K →+* F), (InfinitePlace.isReal_comap_iff f).mpr τ.property⟩
+
+private theorem sec10a_signedGenerator_comap (f : K ≃+* F) (I : (Ideal (𝓞 F))⁰)
+    (S : Set {τ : InfinitePlace F // τ.IsReal}) (p : Ideal (𝓞 F)) :
+    sec10a_signedGenerator (sec10a_pullIdeal f I)
+      (sec10a_pullReal f '' S) (p.comap (RingOfIntegers.mapRingEquiv f)) ↔ sec10a_signedGenerator I S p := by
+  let e := RingOfIntegers.mapRingEquiv f
+  have span (a : 𝓞 K) : Ideal.span {a} = p.comap e ↔ Ideal.span {e a} = p := by
+    have h : Ideal.map e (Ideal.span {a}) = Ideal.span {e a} := by
+      rw [Ideal.map_span, Set.image_singleton]
+    rw [← h]
+    exact ⟨fun he ↦ he.symm ▸ Ideal.map_comap_of_surjective e e.surjective p, fun he ↦
+      (Ideal.comap_map_of_bijective e e.bijective).symm.trans (congrArg (Ideal.comap e) he)⟩
+  have sign (a : 𝓞 K) (τ : {τ : InfinitePlace F // τ.IsReal}) :
+      InfinitePlace.embedding_of_isReal (sec10a_pullReal f τ).property a =
+        InfinitePlace.embedding_of_isReal τ.property (e a) := by
+    dsimp only [sec10a_pullReal]
+    rw [InfinitePlace.embedding_of_isReal_comap (f : K →+* F) τ.property]
+    rfl
+  have mem (a : 𝓞 K) : a - 1 ∈ I.val.comap e ↔ e a - 1 ∈ I.val := by
+    rw [Ideal.mem_comap, map_sub, map_one]
+  constructor
+  · rintro ⟨a, ha, hI, hs⟩
+    exact ⟨e a, (span a).mp ha, (mem a).mp hI, fun τ hτ ↦
+      (sign a τ) ▸ hs _ (Set.mem_image_of_mem _ hτ)⟩
+  · rintro ⟨b, hb, hI, hs⟩
+    obtain ⟨a, rfl⟩ := e.surjective b
+    refine ⟨a, (span a).mpr hb, (mem a).mpr hI, ?_⟩
+    rintro _ ⟨τ, hτ, rfl⟩
+    rw [sign]
+    exact hs τ hτ
+
+variable [Algebra K L] [Algebra F E]
+
+private theorem sec10a_comap_over_iff (f : K ≃+* F) (g : L ≃+* E)
+    (he : ∀ c, g (algebraMap K L c) = algebraMap F E (f c)) (p : Ideal (𝓞 F)) (Q : Ideal (𝓞 E)) :
+    (Q.comap (RingOfIntegers.mapRingEquiv g)).LiesOver (p.comap (RingOfIntegers.mapRingEquiv f)) ↔
+      Q.LiesOver p := by
+  have hu : (Q.comap (RingOfIntegers.mapRingEquiv g)).under (𝓞 K) =
+      (Q.under (𝓞 F)).comap (RingOfIntegers.mapRingEquiv f) := by
+    ext a
+    exact Iff.of_eq (congrArg (fun x ↦ x ∈ Q)
+      (RingHom.congr_fun (RingEquiv.algebraMap_comp_mapRingEquiv f g he) a).symm)
+  exact ⟨fun h ↦ ⟨Ideal.comap_injective_of_surjective _ (RingOfIntegers.mapRingEquiv f).surjective
+    (h.over.trans hu)⟩, fun h ↦ ⟨(congrArg _ h.over).trans hu.symm⟩⟩
+
+private theorem sec10a_ncard_comap_primesOver (f : K ≃+* F) (g : L ≃+* E)
+    (he : ∀ c, g (algebraMap K L c) = algebraMap F E (f c)) (p : Ideal (𝓞 F)) :
+    (p.primesOver (𝓞 E)).ncard =
+      ((p.comap (RingOfIntegers.mapRingEquiv f)).primesOver (𝓞 L)).ncard := by
+  let e := RingOfIntegers.mapRingEquiv g
+  refine Set.ncard_congr (fun Q _ ↦ Q.comap e)
+    (fun Q hQ ↦ ⟨hQ.1.comap e, (sec10a_comap_over_iff f g he p Q).mpr hQ.2⟩)
+    (fun _ _ _ _ h ↦ Ideal.comap_injective_of_surjective e e.surjective h) ?_
+  rintro q ⟨hq, hover⟩
+  have h := Ideal.comap_map_of_bijective e e.bijective (I := q)
+  exact ⟨q.map e, ⟨Ideal.map_isPrime_of_equiv e, (sec10a_comap_over_iff f g he p _).mp
+    (h.symm ▸ hover)⟩, h⟩
+
+private theorem sec10a_rayLaw_transport (f : K ≃+* F) (g : L ≃+* E)
+    (he : ∀ c, g (algebraMap K L c) = algebraMap F E (f c))
+    [IsAbelianGalois K L] [IsAbelianGalois F E] (I : (Ideal (𝓞 F))⁰)
+    (S : Set {τ : InfinitePlace F // τ.IsReal})
+    (h : sec10a_rayLaw (sec10a_pullIdeal f I)
+      (sec10a_pullReal f '' S) L) : sec10a_rayLaw I S E := by
+  intro v hv
+  let e := RingOfIntegers.mapRingEquiv f
+  let p : HeightOneSpectrum (𝓞 K) := ⟨v.asIdeal.comap e, v.isPrime.comap e, sec10a_comap_ne_bot e v.ne_bot⟩
+  have hp : ¬ p.asIdeal ∣ I.val.comap e := by
+    intro hd
+    apply hv
+    have hh := Ideal.map_mono (f := e) (Ideal.le_of_dvd hd)
+    rw [Ideal.map_comap_of_surjective e e.surjective] at hh
+    exact Ideal.dvd_iff_le.mpr (hh.trans_eq (Ideal.map_comap_of_surjective e e.surjective _))
+  have hd : Module.finrank F E = Module.finrank K L := by
+    rw [← IsGalois.card_aut_eq_finrank, ← IsGalois.card_aut_eq_finrank]
+    exact Nat.card_congr (RingEquiv.algAutCongr f g he).toEquiv.symm
+  rw [sec10a_ncard_comap_primesOver f g he, hd]
+  exact (h p hp).trans (sec10a_signedGenerator_comap f I S _)
+
+/-- Bauer's criterion applied outside the finite set of primes dividing I. -/
+private theorem sec10a_ray_unique {Ω : Type*} [Field Ω] [Algebra F Ω] [IsAlgClosure F Ω]
+    {I : (Ideal (𝓞 F))⁰} {S : Set {τ : InfinitePlace F // τ.IsReal}}
+    {A B : IntermediateField F Ω} (ha : IsSignedRayField I S A) (hb : IsSignedRayField I S B) :
+    A = B := by
+  have := ha.1
+  have := hb.1
+  have := ha.2.1
+  have := hb.2.1
+  have : NumberField A := NumberField.of_module_finite F _
+  have : NumberField B := NumberField.of_module_finite F _
+  have hf : {v : HeightOneSpectrum (𝓞 F) | v.asIdeal ∣ I.val}.Finite :=
+    Ideal.finite_factors (nonZeroDivisors.ne_zero I.property)
+  apply le_antisymm <;>
+    apply (IntermediateField.le_iff_eventually_splitCompletely_imp_splitCompletely _ _).mpr
+  · exact Filter.mem_of_superset hf.compl_mem_cofinite fun v hv h ↦
+      (ha.2.2 v hv).mpr ((hb.2.2 v hv).mp h)
+  · exact Filter.mem_of_superset hf.compl_mem_cofinite fun v hv h ↦
+      (hb.2.2 v hv).mpr ((ha.2.2 v hv).mp h)
+
+end Conductor
+
+section SmallConductor
+
+open TauCeti.ClassFieldTheory TauCeti.GlobalNumberFields
+
+variable {k : Type} [Field k] [NumberField k] [Algebra F Ω] [IsAlgClosure F Ω]
+  (f : k ≃+* F) (e : SeparableClosure k ≃+* Ω)
+
+/-- Realize the small ray field inside Ω, retaining the membership test under the chosen
+equivalence of closures. This lets us compare all levels using the same embedding of L. -/
+private theorem sec10a_ray_image
+    (he : ∀ x, e (algebraMap k _ x) = algebraMap F Ω (f x))
+    (I : (Ideal (𝓞 F))⁰) (S : Set {τ : InfinitePlace F // τ.IsReal}) :
+    ∃ D : IntermediateField F Ω, IsSignedRayField I S D ∧
+      ∀ x, e x ∈ D ↔ x ∈ rayClassField (sec10a_modulus (sec10a_pullIdeal f I)
+        (sec10a_pullReal f '' S)) := by
+  let R := rayClassField (sec10a_modulus (sec10a_pullIdeal f I) (sec10a_pullReal f '' S))
+  let : Algebra F R := ((algebraMap k R).comp f.symm.toRingHom).toAlgebra
+  let j : R →ₐ[F] Ω :=
+    { e.toRingHom.comp R.val.toRingHom with
+      commutes' := fun a ↦ (he (f.symm a)).trans (congrArg (algebraMap F Ω) (f.apply_symm_apply a)) }
+  let g := j.equivFieldRange.toRingEquiv
+  have : NumberField j.fieldRange := NumberField.of_ringEquiv R _ g
+  have hg (c : k) : g (algebraMap k R c) = algebraMap F j.fieldRange (f c) :=
+    Subtype.ext (he c)
+  have hab := IsAbelianGalois.of_equiv_equiv f g (RingHom.ext fun c ↦ (hg c).symm)
+  have law := sec10a_rayLaw_transport f g hg I S
+    (sec10a_small_rayLaw (sec10a_pullIdeal f I) (sec10a_pullReal f '' S))
+  refine ⟨j.fieldRange, ⟨inferInstance, hab, law⟩, fun x ↦ ⟨?_, fun hx ↦ ⟨⟨x, hx⟩, rfl⟩⟩⟩
+  rintro ⟨y, hy⟩
+  exact (e.injective (show e y = e x from hy)) ▸ y.property
+
+/-- Ramification at real places is preserved under the change of universes. -/
+private theorem sec10a_conductor_infinite {L : IntermediateField F Ω}
+    {M : IntermediateField k (SeparableClosure k)} [NumberField M] [IsAbelianGalois k M]
+    (g : M ≃+* L) (hg : ∀ x, g (algebraMap k M x) = algebraMap F L (f x))
+    (hL : ∀ τ ∉ S, τ.val.IsUnramifiedIn L) :
+    (abelianConductor k M).infinitePart ⊆ (sec10a_pullReal f '' S).toFinite.toFinset := by
+  intro w hw
+  rw [Set.Finite.mem_toFinset]
+  have heq : (sec10a_pullReal f (sec10a_pullReal f.symm w)) = w := by
+    apply Subtype.ext
+    dsimp only [sec10a_pullReal]
+    rw [← InfinitePlace.comap_comp, RingEquiv.symm_comp, InfinitePlace.comap_id]
+  refine ⟨sec10a_pullReal f.symm w, ?_, heq⟩
+  by_contra h
+  apply (mem_infinitePart_abelianConductor_iff w).mp hw
+  intro v hv
+  have hc : (v.comap (g.symm : L →+* M)).comap (algebraMap F L) =
+      (sec10a_pullReal f.symm w).val := by
+    have hcomp : (g.symm : L →+* M).comp (algebraMap F L) =
+        (algebraMap k M).comp (f.symm : F →+* k) := by
+      apply RingHom.ext
+      intro a
+      exact g.symm_apply_eq.mpr ((hg (f.symm a)).trans
+        (congrArg (algebraMap F L) (f.apply_symm_apply a))).symm
+    rw [← InfinitePlace.comap_comp, hcomp, InfinitePlace.comap_comp, hv]
+    rfl
+  have hu := hL _ h _ hc
+  rw [InfinitePlace.isUnramified_iff, hc, InfinitePlace.isReal_comap_iff g.symm] at hu
+  exact InfinitePlace.isUnramified_iff.mpr (.inl (hu.resolve_right
+    (InfinitePlace.not_isComplex_iff_isReal.mpr (sec10a_pullReal f.symm w).property)))
+
+end SmallConductor
+
+open TauCeti.ClassFieldTheory TauCeti.GlobalNumberFields in
 /-- Paper: Complete Lemma III.3.1.1.2, p. 284, and field generation, p. 35. The finite conductor
 is the least finite level for the given allowed real places. Project formulation
 using the split-prime recognition of Lemma 7.3. -/
@@ -229,7 +447,53 @@ theorem exists_le_rayField_of_isUnramifiedIn [Algebra F Ω] [IsAlgClosure F Ω]
       (∃ K : IntermediateField F Ω, IsSignedRayField I S K ∧ L ≤ K) ∧
       ∀ (J : (Ideal (𝓞 F))⁰) (K : IntermediateField F Ω),
         IsSignedRayField J S K → (L ≤ K ↔ I.val ∣ J.val) := by
-  sorry
+  -- Compute the conductor for the image M of L in the separable closure of a small copy of F.
+  have : Small.{0} F := Module.Finite.small ℚ F
+  let k := Shrink.{0} F
+  let f : k ≃+* F := Shrink.ringEquiv F
+  have : NumberField k := NumberField.of_ringEquiv F k f.symm
+  let e := IsAlgClosure.equivOfEquiv (SeparableClosure k) Ω f
+  have he (x : k) := IsAlgClosure.equivOfEquiv_algebraMap (SeparableClosure k) Ω f x
+  let : Algebra k L := ((algebraMap F L).comp f.toRingHom).toAlgebra
+  let i : L →ₐ[k] SeparableClosure k :=
+    { e.symm.toRingHom.comp L.val.toRingHom with
+      commutes' := fun a ↦ e.symm_apply_eq.mpr (he a).symm }
+  let M := i.fieldRange
+  let g : M ≃+* L := i.equivFieldRange.symm.toRingEquiv
+  have hg (x : k) : g (algebraMap k M x) = algebraMap F L (f x) :=
+    i.equivFieldRange.symm.commutes x
+  have : NumberField L := NumberField.of_module_finite F L
+  have : NumberField M := NumberField.of_ringEquiv L M g.symm
+  have : IsAbelianGalois k M := IsAbelianGalois.of_equiv_equiv f.symm g.symm
+    (RingHom.ext fun x ↦ g.injective (by
+      exact (hg (f.symm x)).trans ((congrArg (algebraMap F L) (f.apply_symm_apply x)).trans
+        (g.apply_symm_apply _).symm)))
+  have hinf := sec10a_conductor_infinite f g hg hL
+  let d := RingOfIntegers.mapRingEquiv f
+  let C := abelianConductor k M
+  let I : (Ideal (𝓞 F))⁰ := ⟨C.finitePart.map d, mem_nonZeroDivisors_of_ne_zero
+    (mt (Ideal.map_eq_bot_iff_of_injective d.injective).mp C.finitePart_ne_bot)⟩
+  have hiff (J : (Ideal (𝓞 F))⁰) (K : IntermediateField F Ω) (hK : IsSignedRayField J S K) :
+      L ≤ K ↔ I.val ∣ J.val := by
+    obtain ⟨D, hD, hmem⟩ := sec10a_ray_image f e he J S
+    rw [sec10a_ray_unique hK hD]
+    let m := sec10a_modulus (sec10a_pullIdeal f J) (sec10a_pullReal f '' S)
+    have hle : L ≤ D ↔ M ≤ rayClassField m := by
+      refine ⟨fun h _ ⟨x, hx⟩ ↦ hx ▸ (hmem _).mp ?_, fun h x hx ↦ ?_⟩
+      · rw [show e (i.toRingHom x) = x from e.apply_symm_apply _]
+        exact h x.property
+      · rw [← e.apply_symm_apply x, hmem]
+        exact h ⟨⟨x, hx⟩, rfl⟩
+    -- The infinite part is already allowed, so only finite divisibility remains.
+    have hadm := isAdmissibleModulus_iff_le_rayClassField m M.val
+    rw [IntermediateField.fieldRange_val, isAdmissibleModulus_iff_abelianConductor_dvd,
+      Modulus.dvd_iff] at hadm
+    have hsub : (abelianConductor k M).infinitePart ⊆ m.infinitePart := hinf
+    rw [hle, ← hadm, and_iff_left hsub, Ideal.dvd_iff_le, Ideal.dvd_iff_le]
+    exact ⟨fun h ↦ (Ideal.map_comap_of_surjective d d.surjective J.val).ge.trans
+      (Ideal.map_mono h), fun h ↦ (Ideal.comap_mono h).trans_eq (Ideal.comap_map_of_bijective d d.bijective)⟩
+  obtain ⟨K, hK, -⟩ := sec10a_ray_image f e he I S
+  exact ⟨I, ⟨K, hK, (hiff _ _ hK).mpr dvd_rfl⟩, hiff⟩
 
 section UnramifiedHelpers
 
@@ -854,6 +1118,83 @@ theorem signedTower_le_maxAbelian {g : Ground F H}
   rw [signedTower_eq_iSup_splitting hρ]
   exact iSup_le fun L ↦ @le_maxAbelian _ _ _ _ _ _ L.val L.property.1 L.property.2.1
 
+section FixedFields
+
+private theorem sec10a_maxAbelian_abelian : IsAbelianGalois F (maxAbelian F Ω) := by
+  have := maxAbelian_isGalois (F := F) (Ω := Ω)
+  have : IsMulCommutative Gal(maxAbelian F Ω/F) := .of_comm maxAbelian_mul_comm
+  exact { }
+
+/-- A prolongation to a Galois subfield is real exactly when conjugation fixes the subfield. -/
+private theorem sec10a_unramified_iff_fixed {L : IntermediateField F Ω} [IsGalois F L]
+    {τ : {τ : InfinitePlace F // τ.IsReal}} {c : Gal(maxAbelian F Ω/F)}
+    (hc : IsRealConjugation τ c) (hle : L ≤ maxAbelian F Ω) :
+    τ.val.IsUnramifiedIn L ↔ ∀ y : maxAbelian F Ω, (y : Ω) ∈ L → c y = y := by
+  obtain ⟨ι, hι, h⟩ := hc
+  let j := ι.comp L.val.toRingHom
+  have hj : (InfinitePlace.mk j).comap (algebraMap F L) = τ.val := hι
+  have hr : τ.val.IsUnramifiedIn L ↔ ComplexEmbedding.IsReal j := by
+    rw [← hj, InfinitePlace.isUnramifiedIn_comap, InfinitePlace.isUnramified_iff,
+      hj, or_iff_left (InfinitePlace.not_isComplex_iff_isReal.mpr τ.property),
+      InfinitePlace.isReal_mk_iff]
+  rw [hr, ComplexEmbedding.isReal_iff, RingHom.ext_iff]
+  constructor
+  · intro hreal y hy
+    refine Subtype.ext (ι.injective ?_)
+    rw [h]
+    exact hreal ⟨_, hy⟩
+  · intro hfix x
+    let y : maxAbelian F Ω := ⟨x, hle x.property⟩
+    exact (h y).symm.trans (congrArg (fun z : maxAbelian F Ω ↦ ι z) (hfix y x.property))
+
+/-- Test fixed elements on their finite simple subextensions and tower elements at one level. -/
+private theorem sec10a_fixedField {g : Ground F H}
+    {ρ : ∀ I : (Ideal (𝓞 F))⁰, Gal(Ω/H) →* SignedResidueClass I S}
+    (hρ : ∀ I, IsSignedRealization I S g (ρ I)) :
+    ((signedTower ρ).restrictScalars F).comap (maxAbelian F Ω).val =
+      IntermediateField.fixedField (conjugationSubgroup Ω Sᶜ) := by
+  refine le_antisymm ?_ ?_
+  · rw [IntermediateField.le_fixedField_iff_le_fixingSubgroup, conjugationSubgroup_def,
+      Subgroup.closure_le]
+    rintro c ⟨τ, hτ, hc⟩
+    rw [SetLike.mem_coe, IntermediateField.mem_fixingSubgroup_iff]
+    intro y hy
+    have hm : (y : Ω) ∈ (signedTower ρ : Set Ω) := hy
+    rw [coe_signedTower hρ, Set.mem_iUnion] at hm
+    obtain ⟨I, hI⟩ := hm
+    have hray := (hρ I).isSignedRayField
+    have := hray.1
+    have := hray.2.1
+    exact (sec10a_unramified_iff_fixed hc
+      (le_maxAbelian ((realizationField (ρ I)).restrictScalars F))).mp
+        ((hρ I).isUnramifiedIn_of_not_mem τ hτ) y hI
+  · intro y hy
+    let L := IntermediateField.adjoin F {(y : Ω)}
+    have hle : L ≤ maxAbelian F Ω := IntermediateField.adjoin_simple_le_iff.mpr y.property
+    have : Algebra.IsAlgebraic F Ω := IsAlgClosure.isAlgebraic
+    have : FiniteDimensional F L := IntermediateField.adjoin.finiteDimensional
+      (Algebra.IsIntegral.isIntegral (y : Ω))
+    have := sec10a_maxAbelian_abelian (F := F) (Ω := Ω)
+    have : IsAbelianGalois F L := IsAbelianGalois.of_algHom (IntermediateField.inclusion hle)
+    have hfix : L ≤ (IntermediateField.fixedField (conjugationSubgroup Ω Sᶜ)).map
+        (maxAbelian F Ω).val := IntermediateField.adjoin_simple_le_iff.mpr
+      ((IntermediateField.mem_map _ (f := (maxAbelian F Ω).val)).mpr ⟨y, hy, rfl⟩)
+    refine (le_signedTower_iff hρ L).mpr ?_ (IntermediateField.mem_adjoin_simple_self _ _)
+    intro τ hτ
+    obtain ⟨c, hc, -⟩ := existsUnique_isRealConjugation (Ω := Ω) τ
+    refine (sec10a_unramified_iff_fixed hc hle).mpr fun z hz ↦ ?_
+    obtain ⟨x, hx, he⟩ := (IntermediateField.mem_map _).mp (hfix hz)
+    rw [← (Subtype.ext he : x = z)]
+    exact (IntermediateField.mem_fixedField_iff _ _).mp hx c
+      (Subgroup.subset_closure ⟨τ, hτ, hc⟩)
+
+private theorem sec10a_conjugation_finite (T : Set {τ : InfinitePlace F // τ.IsReal}) :
+    Finite (conjugationSubgroup Ω T) := by
+  obtain ⟨e, -⟩ := conjugationSubgroup_mulEquiv (Ω := Ω) T
+  exact Finite.of_equiv _ e.toEquiv
+
+end FixedFields
+
 /-- Paper: Complete Theorem III.3.1.1.4, (III.3.1.1.3), p. 285. [F^ab : M_S] = 2^{r_1 − |S|}. The subtraction is exact
 by `ncard_le_nrRealPlaces`, and r_1 − |S| = |R_F ∖ S| by `ncard_compl_eq`. -/
 theorem relfinrank_signedTower_maxAbelian {g : Ground F H}
@@ -861,7 +1202,16 @@ theorem relfinrank_signedTower_maxAbelian {g : Ground F H}
     (hρ : ∀ I, IsSignedRealization I S g (ρ I)) :
     IntermediateField.relfinrank ((signedTower ρ).restrictScalars F) (maxAbelian F Ω) =
       2 ^ (InfinitePlace.nrRealPlaces F - S.ncard) := by
-  sorry
+  classical
+  obtain ⟨e, -⟩ := conjugationSubgroup_mulEquiv (Ω := Ω) (Sᶜ)
+  have := sec10a_conjugation_finite (Ω := Ω) (Sᶜ)
+  let := Fintype.ofFinite (conjugationSubgroup Ω Sᶜ)
+  have h := ((signedTower ρ).restrictScalars F).finrank_comap (maxAbelian F Ω).val
+  rw [IntermediateField.fieldRange_val, sec10a_fixedField hρ] at h
+  rw [← h, ← ncard_compl_eq S]
+  refine (FixedPoints.finrank_eq_card (conjugationSubgroup Ω Sᶜ) (maxAbelian F Ω)).trans ?_
+  rw [← Nat.card_eq_fintype_card, ← Nat.card_congr e.toEquiv, Nat.card_fun,
+    Nat.card_congr (Multiplicative.toAdd (α := ZMod 2)), Nat.card_zmod, Nat.card_coe_set_eq]
 
 /-- Paper: Complete Theorem III.3.1.1.4, proof, (III.3.1.1.5), p. 285. Gal(F^ab/M_S) = C_T for T = R_F ∖ S: an
 automorphism of F^ab over F lies in C_T if and only if it fixes M_S. -/
@@ -869,7 +1219,13 @@ theorem mem_conjugationSubgroup_compl_iff {g : Ground F H}
     {ρ : ∀ I : (Ideal (𝓞 F))⁰, Gal(Ω/H) →* SignedResidueClass I S}
     (hρ : ∀ I, IsSignedRealization I S g (ρ I)) (σ : maxAbelian F Ω ≃ₐ[F] maxAbelian F Ω) :
     σ ∈ conjugationSubgroup Ω Sᶜ ↔ ∀ y : maxAbelian F Ω, (y : Ω) ∈ signedTower ρ → σ y = y := by
-  sorry
+  have := maxAbelian_isGalois (F := F) (Ω := Ω)
+  have := sec10a_conjugation_finite (Ω := Ω) (Sᶜ)
+  let C : ClosedSubgroup Gal(maxAbelian F Ω/F) :=
+    ⟨conjugationSubgroup Ω Sᶜ, (Set.toFinite _).isClosed⟩
+  have he := InfiniteGalois.fixingSubgroup_fixedField C
+  rw [← sec10a_fixedField hρ] at he
+  exact (SetLike.ext_iff.mp he σ).symm.trans (IntermediateField.mem_fixingSubgroup_iff _ _)
 
 /-- Paper: Complete Theorem III.3.1.1.4, proof, (III.3.1.1.5), p. 285. Gal(F^ab/M_S) ≃ (ℤ/2ℤ)^T for T = R_F ∖ S. -/
 theorem signedTower_galEquiv {g : Ground F H}
@@ -879,7 +1235,51 @@ theorem signedTower_galEquiv {g : Ground F H}
     Nonempty ((IntermediateField.extendScalars h ≃ₐ[(signedTower ρ).restrictScalars F]
         IntermediateField.extendScalars h) ≃* ((Sᶜ : Set {τ : InfinitePlace F // τ.IsReal}) →
           Multiplicative (ZMod 2))) := by
-  sorry
+  classical
+  let h := signedTower_le_maxAbelian hρ
+  have he : (IntermediateField.extendScalarsAlgEquivHom h).range =
+      conjugationSubgroup Ω Sᶜ := by
+    ext σ
+    rw [IntermediateField.mem_range_extendScalarsAlgEquivHom_iff,
+      mem_conjugationSubgroup_compl_iff hρ]
+    exact ⟨fun hf y hy ↦ Subtype.ext (hf ⟨y, hy⟩),
+      fun hf x ↦ congrArg Subtype.val (hf ⟨x, h x.property⟩ x.property)⟩
+  obtain ⟨e, -⟩ := conjugationSubgroup_mulEquiv (Ω := Ω) (Sᶜ)
+  exact ⟨(MonoidHom.ofInjective (IntermediateField.extendScalarsAlgEquivHom_injective h)).trans
+    ((MulEquiv.subgroupCongr he).trans e.symm)⟩
+
+section SignCoordinates
+
+/-- If the generator at i alone moves x, every group element fixing x has trivial i-coordinate. -/
+private theorem sec10a_coordinate {T K E : Type*} [Finite T] [DecidableEq T]
+    [Field K] [Field E] [Algebra K E]
+    (φ : (T → Multiplicative (ZMod 2)) →* Gal(E/K)) (x : E) (i : T)
+    (h : ∀ j, φ (Pi.mulSingle j (Multiplicative.ofAdd 1)) x = x ↔ j ≠ i)
+    (f : T → Multiplicative (ZMod 2)) (hf : φ f x = x) : f i = 1 := by
+  cases nonempty_fintype T
+  have hzero (g : T → Multiplicative (ZMod 2)) (hg : g i = 1) : φ g x = x := by
+    rw [← Finset.univ_prod_mulSingle g]
+    refine Finset.prod_induction _ (fun u ↦ φ u x = x) ?_ ?_ ?_
+    · intro a b ha hb
+      rw [map_mul, AlgEquiv.mul_apply, hb, ha]
+    · rw [map_one, AlgEquiv.one_apply]
+    · intro j _
+      rcases sec10a_zmod2_cases (g j) with hj | hj
+      · rw [hj, Pi.mulSingle_one, map_one, AlgEquiv.one_apply]
+      · rw [hj]
+        exact (h j).mpr fun hji ↦ by
+          subst j
+          rw [hg] at hj
+          exact absurd hj (by decide)
+  rcases sec10a_zmod2_cases (f i) with hi | hi
+  · exact hi
+  · have he := hzero (Pi.mulSingle i (Multiplicative.ofAdd 1) * f) (by
+      rw [Pi.mul_apply, Pi.mulSingle_eq_same, hi]
+      decide)
+    rw [map_mul, AlgEquiv.mul_apply, hf] at he
+    exact False.elim ((h i).mp he rfl)
+
+end SignCoordinates
 
 /-- Paper: Complete Theorem III.3.1.1.4, proof, (III.3.1.1.4)–(III.3.1.1.5), p. 285. For any a_τ ∈ F (τ ∈ T = R_F ∖ S) with
 τ(a_τ) < 0 and τ'(a_τ) > 0 for every other real place τ', and any square roots r_τ = √a_τ in Ω,
@@ -894,7 +1294,46 @@ theorem maxAbelian_eq_sup_adjoin_sqrt {g : Ground F H}
     (r : (Sᶜ : Set {τ : InfinitePlace F // τ.IsReal}) → Ω)
     (hr : ∀ τ, r τ ^ 2 = algebraMap F Ω (a τ)) :
     maxAbelian F Ω = (signedTower ρ).restrictScalars F ⊔ IntermediateField.adjoin F (Set.range r) := by
-  sorry
+  classical
+  have ha0 : ∀ τ, a τ ≠ 0 := fun τ h ↦ by
+    have ht := (ha τ).1
+    rw [h, map_zero] at ht
+    exact lt_irrefl _ ht
+  have hm (τ) := sec10a_sqrt_mem_maxAbelian (ha0 τ) (hr τ)
+  let D := (signedTower ρ).restrictScalars F ⊔ IntermediateField.adjoin F (Set.range r)
+  have hle : D ≤ maxAbelian F Ω := sup_le (signedTower_le_maxAbelian hρ)
+    (IntermediateField.adjoin_le_iff.mpr (by rintro _ ⟨τ, rfl⟩; exact hm τ))
+  let B := D.comap (maxAbelian F Ω).val
+  have hgal := maxAbelian_isGalois (F := F) (Ω := Ω)
+  obtain ⟨e, he⟩ := conjugationSubgroup_mulEquiv (Ω := Ω) (Sᶜ)
+  let φ := (conjugationSubgroup Ω Sᶜ).subtype.comp e.toMonoidHom
+  have hb : B.fixingSubgroup = ⊥ := by
+    apply eq_bot_iff.mpr
+    intro σ hσ
+    have hs := (IntermediateField.mem_fixingSubgroup_iff B σ).mp hσ
+    have hc := (mem_conjugationSubgroup_compl_iff hρ σ).mpr fun y hy ↦
+      hs y (show (y : Ω) ∈ D from (le_sup_left : (signedTower ρ).restrictScalars F ≤ D) hy)
+    obtain ⟨f, hf⟩ := e.surjective ⟨σ, hc⟩
+    have hφ : φ f = σ := congrArg Subtype.val hf
+    have h1 : f = 1 := by
+      funext τ
+      let x : maxAbelian F Ω := ⟨r τ, hm τ⟩
+      refine sec10a_coordinate φ x τ ?_ f ?_
+      · intro τ'
+        obtain ⟨c, hconj, -⟩ := existsUnique_isRealConjugation (Ω := Ω) τ'.val
+        have hgen : φ (Pi.mulSingle τ' (Multiplicative.ofAdd 1)) = c := he τ' c hconj
+        rw [hgen, hconj.apply_sqrt_eq_self_iff (ha0 τ) x (hr τ)]
+        exact ⟨fun hp heq ↦ by subst τ'; exact (ha τ).1.not_gt hp,
+          fun hne ↦ (ha τ).2 τ'.val fun h ↦ hne (Subtype.ext h)⟩
+      · rw [hφ]
+        exact hs x (show r τ ∈ D from (le_sup_right : IntermediateField.adjoin F (Set.range r) ≤ D)
+          (IntermediateField.subset_adjoin F _ (Set.mem_range_self τ)))
+    exact Subgroup.mem_bot.mpr (hφ.symm.trans ((congrArg φ h1).trans (map_one φ)))
+  have htop := InfiniteGalois.fixedField_fixingSubgroup B
+  rw [hb, IntermediateField.fixedField_bot] at htop
+  refine le_antisymm (fun y hy ↦ ?_) hle
+  have hmem : (⟨y, hy⟩ : maxAbelian F Ω) ∈ B := htop.le trivial
+  exact hmem
 
 /-- Paper: Complete Theorem III.3.1.1.4, (III.3.1.1.3), p. 285. With every real place in the modulus,
 H(X_{I,R_F}(F̄) : 0 ≠ I ⊆ A) = F^ab. -/
@@ -914,6 +1353,139 @@ section Witnesses
 local notation "Qbar" => AlgebraicClosure ℚ
 local notation "RealPlacesQ" => {τ : InfinitePlace ℚ // τ.IsReal}
 
+section RationalRadicals
+
+open Polynomial in
+/-- A rational prime has valuation one, so it cannot be an n-th power for prime n. -/
+private theorem sec10a_radical_minpoly {p n : ℕ} (hp : p.Prime) (hn : n.Prime)
+    {x : Qbar} (hx : x ^ n = p) :
+    X ^ n - C (p : ℚ) = minpoly ℚ x := by
+  have : Fact p.Prime := ⟨hp⟩
+  refine minpoly.eq_of_irreducible_of_monic (irreducible_X_pow_sub_C_of_prime hn ?_)
+    ?_ (monic_X_pow_sub_C _ hn.ne_zero)
+  · intro b hb
+    have h := congrArg (padicValRat p) hb
+    rw [padicValRat.pow, padicValRat.self hp.one_lt] at h
+    have hd : (n : ℤ) ∣ ((1 : ℕ) : ℤ) := ⟨_, h.symm⟩
+    exact hn.ne_one (Nat.eq_one_of_dvd_one (Int.natCast_dvd_natCast.mp hd))
+  · rw [map_sub, map_pow, aeval_X, aeval_C, hx, map_natCast, sub_self]
+
+private theorem sec10a_radical_degree {p n : ℕ} (hp : p.Prime) (hn : n.Prime)
+    {x : Qbar} (hx : x ^ n = p) : Module.finrank ℚ (IntermediateField.adjoin ℚ {x}) = n := by
+  rw [IntermediateField.adjoin.finrank (Algebra.IsIntegral.isIntegral x),
+    ← sec10a_radical_minpoly hp hn hx, Polynomial.natDegree_X_pow_sub_C]
+
+end RationalRadicals
+
+section Five
+
+open TauCeti.ClassFieldTheory TauCeti.GlobalNumberFields
+
+/-- Transfer the splitting test from the ray class field in the separable closure. -/
+private theorem sec10a_rat_ray {I : (Ideal (𝓞 ℚ))⁰} {S : Set RealPlacesQ}
+    {K : IntermediateField ℚ Qbar} [NumberField K] [IsAbelianGalois ℚ K]
+    (j : K →ₐ[ℚ] SeparableClosure ℚ)
+    (hj : j.fieldRange = rayClassField (sec10a_modulus I S)) : IsSignedRayField I S K := by
+  refine ⟨inferInstance, inferInstance, fun v hv ↦ ?_⟩
+  have h := sec10a_small_rayLaw I S v hv
+  rw [← hj, Ideal.ncard_primesOver_congr (RingOfIntegers.mapAlgEquiv j.equivFieldRange),
+    ← j.equivFieldRange.toLinearEquiv.finrank_eq] at h
+  exact h
+
+private theorem sec10a_five_signed {I : (Ideal (𝓞 ℚ))⁰}
+    (hI : I.val = Ideal.span {(5 : 𝓞 ℚ)}) {ζ : Qbar} (hζ : IsPrimitiveRoot ζ 5) :
+    IsSignedRayField I Set.univ (IntermediateField.adjoin ℚ {ζ}) := by
+  let K := IntermediateField.adjoin ℚ {ζ}
+  have : IsCyclotomicExtension {5} ℚ K := hζ.intermediateField_adjoin_isCyclotomicExtension ℚ
+  have : FiniteDimensional ℚ K := IsCyclotomicExtension.finiteDimensional {5} ℚ _
+  have : NumberField K := NumberField.of_module_finite ℚ _
+  have := IsCyclotomicExtension.isAbelianGalois {5} ℚ K
+  have hm : sec10a_modulus I Set.univ = ratModulus 5 (NeZero.ne _) := by
+    refine Modulus.ext (by rw [ratModulus_finitePart]; exact hI) ?_
+    ext w
+    rw [ratModulus_infinitePart, Finset.mem_singleton]
+    exact iff_of_true ((Set.Finite.mem_toFinset (Set.univ : Set RealPlacesQ).toFinite).mpr (Set.mem_univ w))
+      (Subtype.ext (Subsingleton.elim _ _))
+  apply sec10a_rat_ray (K := K) IsSepClosed.lift
+  rw [hm, fieldRange_eq_rayClassField_iff]
+  exact range_ideleClassNormMap_eq_raySubgroup_ratModulus 5 K
+
+/-- At level five, twice the sum of a root and its inverse, plus one, squares to five. -/
+private theorem sec10a_five_le {ζ x : Qbar} (hζ : IsPrimitiveRoot ζ 5) (hx : x ^ 2 = 5) :
+    IntermediateField.adjoin ℚ {x} ≤ IntermediateField.adjoin ℚ {ζ} := by
+  have hsum := hζ.geom_sum_eq_zero (by decide)
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero] at hsum
+  have hs : (2 * (ζ + ζ ^ 4) + 1) ^ 2 = (5 : Qbar) := by
+    linear_combination 4 * hsum + 4 * (ζ ^ 3 + 2) * hζ.pow_eq_one
+  let K := IntermediateField.adjoin ℚ {ζ}
+  have hz : ζ ∈ K := IntermediateField.mem_adjoin_simple_self _ _
+  have hm : 2 * (ζ + ζ ^ 4) + 1 ∈ K :=
+    K.add_mem (K.mul_mem (K.natCast_mem 2) (K.add_mem hz (pow_mem hz 4))) K.one_mem
+  apply IntermediateField.adjoin_simple_le_iff.mpr
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp (hx.trans hs.symm) with h | h
+  · exact h.symm ▸ hm
+  · exact h.symm ▸ K.neg_mem hm
+
+private theorem sec10a_five_real {x : Qbar} (hx : x ^ 2 = 5)
+    (w : RealPlacesQ) : w.val.IsUnramifiedIn (IntermediateField.adjoin ℚ {x}) := by
+  let K := IntermediateField.adjoin ℚ {x}
+  have hsq : x ^ 2 = algebraMap ℚ Qbar 5 := by rw [hx, map_ofNat]
+  have hxM := sec10a_sqrt_mem_maxAbelian (by norm_num : (5 : ℚ) ≠ 0) hsq
+  have hle : K ≤ maxAbelian ℚ Qbar := IntermediateField.adjoin_simple_le_iff.mpr hxM
+  let j := IntermediateField.inclusion hle
+  have := sec10a_maxAbelian_abelian (F := ℚ) (Ω := Qbar)
+  have : IsAbelianGalois ℚ K := IsAbelianGalois.of_algHom j
+  obtain ⟨c, hc, -⟩ := existsUnique_isRealConjugation (Ω := Qbar) w
+  have he : c.toAlgHom.comp j = j := by
+    apply IntermediateField.algHom_ext_of_eq_adjoin ℚ (show K = IntermediateField.adjoin ℚ {x} from rfl)
+    intro z hz
+    have hz' : z = x := Set.mem_singleton_iff.mp hz
+    subst z
+    exact (hc.apply_sqrt_eq_self_iff (by norm_num : (5 : ℚ) ≠ 0) ⟨x, hxM⟩ hsq).mpr
+      (by rw [map_ofNat]; norm_num)
+  exact (sec10a_unramified_iff_fixed hc hle).mpr fun y hy ↦ DFunLike.congr_fun he ⟨y, hy⟩
+
+private theorem sec10a_five_unsigned {I : (Ideal (𝓞 ℚ))⁰}
+    (hI : I.val = Ideal.span {(5 : 𝓞 ℚ)}) {x : Qbar} (hx : x ^ 2 = 5) :
+    IsSignedRayField I ∅ (IntermediateField.adjoin ℚ {x}) := by
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot Qbar 5
+  let K := IntermediateField.adjoin ℚ {x}
+  let L := IntermediateField.adjoin ℚ {ζ}
+  have : IsCyclotomicExtension {5} ℚ L := hζ.intermediateField_adjoin_isCyclotomicExtension ℚ
+  have : FiniteDimensional ℚ L := IsCyclotomicExtension.finiteDimensional {5} ℚ _
+  have : NumberField L := NumberField.of_module_finite ℚ _
+  have := IsCyclotomicExtension.isAbelianGalois {5} ℚ L
+  let j : K →ₐ[ℚ] L := IntermediateField.inclusion (sec10a_five_le hζ hx)
+  have : IsAbelianGalois ℚ K := IsAbelianGalois.of_algHom j
+  have : FiniteDimensional ℚ K := IntermediateField.adjoin.finiteDimensional
+    (Algebra.IsIntegral.isIntegral x)
+  have : NumberField K := NumberField.of_module_finite ℚ _
+  let : Algebra K L := j.toRingHom.toAlgebra
+  have : IsScalarTower ℚ K L := IsScalarTower.of_algebraMap_eq' j.comp_algebraMap.symm
+  have hadm : IsAdmissibleModulus ℚ K (ratModulus 5 (NeZero.ne _)) :=
+    (isAdmissibleModulus_ratModulus 5 L).tower_bot
+  -- The quadratic subfield is real, so we may remove the infinite part of the modulus.
+  have h0 : IsAdmissibleModulus ℚ K (Modulus.spanNat ℚ 5) := by
+    rw [isAdmissibleModulus_iff_abelianConductor_dvd, Modulus.dvd_iff] at hadm ⊢
+    rw [ratModulus_finitePart] at hadm
+    rw [Modulus.spanNat_finitePart]
+    exact ⟨hadm.1, fun w hw ↦ False.elim
+      ((mem_infinitePart_abelianConductor_iff w).mp hw (sec10a_five_real hx w))⟩
+  have hm : sec10a_modulus I ∅ = Modulus.spanNat ℚ 5 := by
+    refine Modulus.ext hI ?_
+    ext w
+    rw [Modulus.spanNat_infinitePart]
+    simp only [sec10a_modulus, Set.Finite.mem_toFinset, Set.notMem_empty, Finset.notMem_empty]
+  apply sec10a_rat_ray (K := K) IsSepClosed.lift
+  rw [hm]
+  apply AlgHom.fieldRange_eq_rayClassField_of_isAdmissibleModulus_of_finrank_eq_card _ h0
+  have hcard := two_mul_card_rayClassGroup_spanNat_rat (n := 5) (by decide)
+  rw [Nat.totient_prime Nat.prime_five] at hcard
+  have hdeg : Module.finrank ℚ K = 2 := sec10a_radical_degree Nat.prime_five Nat.prime_two hx
+  omega
+
+end Five
+
 /-- Paper: ADIII §10.1, "What generates the field", p. 35 (the example over ℚ at level 5). For the
 rational ground at I = (5), the point field with the real place in the modulus is ℚ(ζ_5), and
 with the real place omitted it is ℚ(√5). -/
@@ -924,13 +1496,46 @@ theorem rationalLevelFiveExample (g : Ground ℚ ℚ) (I : (Ideal (𝓞 ℚ))⁰
     (hρ₀ : IsSignedRealization I ∅ g ρ₀) (hρ₁ : IsSignedRealization I Set.univ g ρ₁) :
     (∀ ζ : Qbar, IsPrimitiveRoot ζ 5 → realizationField ρ₁ = IntermediateField.adjoin ℚ {ζ}) ∧
       ∀ x : Qbar, x ^ 2 = 5 → realizationField ρ₀ = IntermediateField.adjoin ℚ {x} := by
-  sorry
+  constructor
+  · intro ζ hζ
+    exact sec10a_ray_unique hρ₁.isSignedRayField (sec10a_five_signed hI hζ)
+  · intro x hx
+    exact sec10a_ray_unique hρ₀.isSignedRayField (sec10a_five_unsigned hI hx)
 
 /-- Paper: Complete Definition III.3.1.1.3, p. 284. Non-triviality of `maxAbelian`: over ℚ, F^ab contains a
 square root of −1 and is not all of ℚ̄ (it omits a cube root of 2). -/
 theorem rationalMaxAbelianWitness :
     (∃ i ∈ maxAbelian ℚ Qbar, i ^ 2 = -1) ∧ ∃ x : Qbar, x ^ 3 = 2 ∧ x ∉ maxAbelian ℚ Qbar := by
-  sorry
+  obtain ⟨i, hi⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : Qbar) (n := 2) (by decide)
+  have hi' : i ^ 2 = algebraMap ℚ Qbar (-1) := by rw [hi, map_neg, map_one]
+  obtain ⟨x, hx⟩ := IsAlgClosed.exists_pow_nat_eq (2 : Qbar) (n := 3) (by decide)
+  refine ⟨⟨i, sec10a_sqrt_mem_maxAbelian (by norm_num) hi', hi⟩, x, hx, fun hmem ↦ ?_⟩
+  let K := IntermediateField.adjoin ℚ {x}
+  have hle : K ≤ maxAbelian ℚ Qbar := IntermediateField.adjoin_simple_le_iff.mpr hmem
+  have := sec10a_maxAbelian_abelian (F := ℚ) (Ω := Qbar)
+  have : IsAbelianGalois ℚ K := IsAbelianGalois.of_algHom (IntermediateField.inclusion hle)
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot Qbar 3
+  -- Normality would put the conjugate xζ in K and hence force a quadratic subfield.
+  have hprod : (x * ζ) ^ 3 = 2 := by rw [mul_pow, hx, hζ.pow_eq_one, mul_one]
+  have he : minpoly ℚ (x * ζ) = minpoly ℚ x :=
+    (sec10a_radical_minpoly Nat.prime_two Nat.prime_three hprod).symm.trans
+      (sec10a_radical_minpoly Nat.prime_two Nat.prime_three hx)
+  obtain ⟨σ, hσ⟩ := (Normal.minpoly_eq_iff_mem_orbit Qbar).mp he
+  have hxK : x ∈ K := IntermediateField.mem_adjoin_simple_self _ _
+  have hm : x * ζ ∈ K := by
+    have heq : (σ.restrictNormal K ⟨x, hxK⟩ : Qbar) = x * ζ :=
+      (σ.restrictNormal_commutes K ⟨x, hxK⟩).trans hσ
+    exact heq ▸ (σ.restrictNormal K ⟨x, hxK⟩).property
+  have hx0 : x ≠ 0 := fun h ↦ by rw [h] at hx; norm_num at hx
+  have hz : ζ ∈ K := (mul_div_cancel_left₀ ζ hx0) ▸ K.div_mem hm hxK
+  have hd := IntermediateField.finrank_dvd_of_le_right
+    (IntermediateField.adjoin_simple_le_iff.mpr hz)
+  have : IsCyclotomicExtension {3} ℚ (IntermediateField.adjoin ℚ {ζ}) :=
+    hζ.intermediateField_adjoin_isCyclotomicExtension ℚ
+  have hk : Module.finrank ℚ K = 3 := sec10a_radical_degree Nat.prime_two Nat.prime_three hx
+  rw [hk, IsCyclotomicExtension.finrank (n := 3) _
+    (Polynomial.cyclotomic.irreducible_rat (n := 3) (by decide)), Nat.totient_prime Nat.prime_three] at hd
+  exact absurd hd (by decide)
 
 /-- Paper: Complete Definition III.3.1.1.3, p. 284. Joint non-vacuity and non-triviality of `IsRealConjugation`
 and `conjugationSubgroup`: over ℚ the complex conjugation of the real place is a nontrivial

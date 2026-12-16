@@ -7,6 +7,7 @@ public import Mathlib.Algebra.Polynomial.Monic
 public import Mathlib.RingTheory.Regular.RegularSequence
 public import Mathlib.RingTheory.RingHom.Flat
 import Masullo.PartII.Chapter3.PrimewiseComparison.SourceJets_Imports
+import Masullo.PartII.Chapter3.PrimewiseComparison.SourceJets.Approximation
 
 /-!
 # Raw source equations on the closed fibre
@@ -843,40 +844,6 @@ theorem boxedSourceJets_regularAt (es : List E) (hes : es.Nodup)
 end
 
 section
-
-/-- The local criterion is used only on a Noetherian ambient algebra. -/
-private theorem jets_flat_local_criterion {B R : Type*} [CommRing B] [CommRing R] [Algebra B R]
-    [IsNoetherianRing B] [IsNoetherianRing R] [Module.Flat B R] (z : Ideal R) [z.IsPrime]
-    (xs : List R) :
-    let W := Localization.AtPrime z
-    let l := algebraMap R W
-    let a := z.comap (algebraMap B R)
-    let I := (a.map (algebraMap B R)).map l
-    RingTheory.Sequence.IsRegular (W ⧸ I) (xs.map ((Ideal.Quotient.mk I).comp l)) →
-      ((Ideal.Quotient.mk ((Ideal.ofList xs).map l)).comp (l.comp (algebraMap B R))).Flat := by
-  intro W l a I hreg
-  have : a.IsPrime := Ideal.comap_isPrime _ _
-  have : z.LiesOver a := ⟨rfl⟩
-  let V := Localization.AtPrime a
-  let : Algebra V W := Localization.AtPrime.algebraOfLiesOver a z
-  have : IsLocalHom (algebraMap V W) := Localization.isLocalHom_localRingHom a z _ rfl
-  have : Module.Flat V W := (Module.flat_iff_of_isLocalization V a.primeCompl W).mpr inferInstance
-  have hmax : (IsLocalRing.maximalIdeal V).map (algebraMap V W) = I := by
-    rw [← IsLocalization.AtPrime.map_eq_maximalIdeal a V, Ideal.map_map, ← IsScalarTower.algebraMap_eq]
-    exact ((Ideal.map_map _ _).trans (congrArg (Ideal.map · a)
-      (IsScalarTower.algebraMap_eq B R W).symm)).symm
-  have hreg' : RingTheory.Sequence.IsRegular (W ⧸ (IsLocalRing.maximalIdeal V).map (algebraMap V W))
-      ((xs.map l).map (Ideal.Quotient.mk ((IsLocalRing.maximalIdeal V).map (algebraMap V W)))) := by
-    rw [hmax, List.map_map]
-    exact hreg
-  have hh := (Module.Flat.isRegular_and_flat_quotient_ofList_take_of_isRegular_maximalIdeal
-    (R := V) (S := W) hreg').2 (xs.map l).length
-  rw [List.take_length, ← Ideal.map_ofList] at hh
-  exact RingHom.flat_algebraMap_iff.mpr (Module.Flat.trans B V _)
-
-end
-
-section
 open MvPolynomial
 variable (p : ℕ) [Fact p.Prime] {B : Type u} [CommRing B] [DeltaRing p B]
     {V E : Type*} (d : B) (g : E → MvPolynomial V B) (n : ℕ)
@@ -884,6 +851,21 @@ local notation "S" => (V ⊕ E) × Fin (n+1)
 local notation "R" => MvPolynomial S B
 local notation "P" => FreeDeltaAlgebra p B (V ⊕ E)
 local notation "y₀" => fun i : V => ((Sum.inl i, 0) : S)
+
+/-- Flatness over B at a point of a finite stage above V(p,d). The initial
+regularity assumption is on the polynomial ring in the y₀ coordinates alone. -/
+theorem boxedSourceJets_flatAt_of_regularFibre [Finite V] [Finite E]
+    (es : List E) (hes : es.Nodup) (z : Ideal R) [z.IsPrime] :
+    let a := z.comap C
+    let xs := (sourceJetIndices es n).map (boxedSourceJet p d g n)
+    let l := algebraMap R (Localization.AtPrime z)
+    (p : B) ∈ a → d ∈ a → IsUnit (Ideal.Quotient.mk a (delta p d)) →
+    sourceFibreRegularAt (a.map C) (z.comap (rename y₀).toRingHom) (es.map g) →
+    (∀ x ∈ xs, x ∈ z) →
+      ((Ideal.Quotient.mk ((Ideal.ofList xs).map l)).comp (l.comp C)).Flat := by
+  intro a xs l ha hd hu h₀ hx
+  exact FibreCriterion.flat_polynomial_of_regular (B := B) z xs
+    (boxedSourceJets_regularAt p d g n es hes z a Ideal.map_comap_le ha hd hu h₀ hx)
 
 /-- Flatness over B at a point of a finite stage above V(p,d). The initial
 regularity assumption is on the polynomial ring in the y₀ coordinates alone. -/
@@ -895,10 +877,8 @@ theorem boxedSourceJets_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
     (p : B) ∈ a → d ∈ a → IsUnit (Ideal.Quotient.mk a (delta p d)) →
     sourceFibreRegularAt (a.map C) (z.comap (rename y₀).toRingHom) (es.map g) →
     (∀ x ∈ xs, x ∈ z) →
-      ((Ideal.Quotient.mk ((Ideal.ofList xs).map l)).comp (l.comp C)).Flat := by
-  intro a xs l ha hd hu h₀ hx
-  exact jets_flat_local_criterion (B := B) z xs
-    (boxedSourceJets_regularAt p d g n es hes z a Ideal.map_comap_le ha hd hu h₀ hx)
+      ((Ideal.Quotient.mk ((Ideal.ofList xs).map l)).comp (l.comp C)).Flat :=
+  boxedSourceJets_flatAt_of_regularFibre p d g n es hes z
 
 /-- Inclusion of a polynomial box into the free δ-algebra. -/
 def sourceJetBoxInclusion (p : ℕ) (B : Type u) [CommRing B] (W : Type*) (n : ℕ) :
@@ -974,7 +954,7 @@ local notation "r" => fun j : E × ℕ => sourceJet p d g (Prod.fst j) (Prod.snd
 
 /-- Extend the finite-stage flatness result along the inclusion of the polynomial
 box. The infinitely many unused coordinates are free. -/
-theorem sourceJets_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
+theorem sourceJets_flatAt_of_regularFibre [Finite V] [Finite E]
     (es : List E) (hes : es.Nodup) (n : ℕ) (z : Ideal P) [z.IsPrime] :
     let a := z.comap (algebraMap B P)
     let l := algebraMap P (Localization.AtPrime z)
@@ -1002,7 +982,7 @@ theorem sourceJets_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
     rw [Ideal.comap_comap]
     exact congrArg (fun f : MvPolynomial V B →ₐ[B] P => z.comap f.toRingHom)
       (sourceJetBoxInclusion_initial p (B := B) (V := V) (E := E) n)
-  have hf := boxedSourceJets_flatAt p d g n es hes y
+  have hf := boxedSourceJets_flatAt_of_regularFibre p d g n es hes y
   dsimp only at hf
   rw [hb] at hf
   simp only [hY] at hf
@@ -1010,6 +990,19 @@ theorem sourceJets_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
     (hf ha hd hu h₀ hy)
   rw [he, hc] at result
   exact result
+
+/-- Extend the finite-stage flatness result along the inclusion of the polynomial
+box. The infinitely many unused coordinates are free. -/
+theorem sourceJets_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
+    (es : List E) (hes : es.Nodup) (n : ℕ) (z : Ideal P) [z.IsPrime] :
+    let a := z.comap (algebraMap B P)
+    let l := algebraMap P (Localization.AtPrime z)
+    let xs := (sourceJetIndices es n).map r
+    (p : B) ∈ a → d ∈ a → IsUnit (Ideal.Quotient.mk a (delta p d)) →
+    sourceFibreRegularAt (a.map C) (z.comap (aeval Y).toRingHom) (es.map g) →
+    (∀ x ∈ xs, x ∈ z) →
+      ((Ideal.Quotient.mk ((Ideal.ofList xs).map l)).comp (l.comp (algebraMap B P))).Flat :=
+  sourceJets_flatAt_of_regularFibre p d g es hes n z
 
 end
 
@@ -1128,7 +1121,7 @@ private theorem jets_stages (es : List E) (hall : ∀ e, e ∈ es) :
 
 /-- Local flatness of the full raw quotient on a regular chart over V(p,d).
 The presentation is a directed union of finite lists of relations. -/
-theorem rawSourceJets_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
+theorem rawSourceJets_flatAt_of_regularFibre [Finite V] [Finite E]
     (es : List E) (hes : es.Nodup) (hall : ∀ e, e ∈ es) (z : Ideal P) [z.IsPrime]
     (hz : raw ≤ z) :
     let a := z.comap (algebraMap B P)
@@ -1142,8 +1135,40 @@ theorem rawSourceJets_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
   rw [he, Ideal.map_iSup]
   apply jets_flat_quotient_iSup _ _ (fun _ _ h => Ideal.map_mono (hm h))
   intro n
-  apply sourceJets_flatAt p d g es hes n z ha hd hu h₀
+  apply sourceJets_flatAt_of_regularFibre p d g es hes n z ha hd hu h₀
   exact fun _ hx => hz (he.symm ▸ (le_iSup F n) (Ideal.subset_span hx))
+
+/-- Local flatness of the full raw quotient on a regular chart over V(p,d).
+The presentation is a directed union of finite lists of relations. -/
+theorem rawSourceJets_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
+    (es : List E) (hes : es.Nodup) (hall : ∀ e, e ∈ es) (z : Ideal P) [z.IsPrime]
+    (hz : raw ≤ z) :
+    let a := z.comap (algebraMap B P)
+    let l := algebraMap P (Localization.AtPrime z)
+    (p : B) ∈ a → d ∈ a → IsUnit (Ideal.Quotient.mk a (delta p d)) →
+    sourceFibreRegularAt (a.map C) (z.comap (aeval Y).toRingHom) (es.map g) →
+      ((Ideal.Quotient.mk ((raw).map l)).comp (l.comp (algebraMap B P))).Flat :=
+  rawSourceJets_flatAt_of_regularFibre p d g es hes hall z hz
+
+/-- For a regular orientation and a regular list, saturation changes nothing
+locally above (p,d). Consequently the saturated presentation is flat there. -/
+theorem sourceJets_saturation_flatAt_of_regularFibre [Finite V] [Finite E]
+    (hdreg : IsLeftRegular d) (es : List E) (hes : es.Nodup) (hall : ∀ e, e ∈ es)
+    (z : Ideal P) [z.IsPrime] (hz : raw ≤ z) :
+    let a := z.comap (algebraMap B P)
+    let l := algebraMap P (Localization.AtPrime z)
+    (p : B) ∈ a → d ∈ a → IsUnit (Ideal.Quotient.mk a (delta p d)) →
+    sourceFibreRegularAt (a.map C) (z.comap (aeval Y).toRingHom) (es.map g) →
+      (sat).map l = (raw).map l ∧
+      ((Ideal.Quotient.mk ((sat).map l)).comp (l.comp (algebraMap B P))).Flat := by
+  intro a l ha hd hu h₀
+  have hf := rawSourceJets_flatAt_of_regularFibre p d g es hes hall z hz ha hd hu h₀
+  have hreg := jets_flat_push_regular _ hf d (isLeftRegular_iff_isRegular.mp hdreg)
+  have h : (p : P) ∈ z := by
+    change algebraMap B P (p : B) ∈ z at ha
+    rwa [map_natCast] at ha
+  have he := deltaSaturation_map_atPrime p (algebraMap B P d) J z h hreg.left
+  exact ⟨he, by rw [he]; exact hf⟩
 
 /-- For a regular orientation and a regular list, saturation changes nothing
 locally above (p,d). Consequently the saturated presentation is flat there. -/
@@ -1155,15 +1180,8 @@ theorem sourceJets_saturation_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
     (p : B) ∈ a → d ∈ a → IsUnit (Ideal.Quotient.mk a (delta p d)) →
     sourceFibreRegularAt (a.map C) (z.comap (aeval Y).toRingHom) (es.map g) →
       (sat).map l = (raw).map l ∧
-      ((Ideal.Quotient.mk ((sat).map l)).comp (l.comp (algebraMap B P))).Flat := by
-  intro a l ha hd hu h₀
-  have hf := rawSourceJets_flatAt p d g es hes hall z hz ha hd hu h₀
-  have hreg := jets_flat_push_regular _ hf d (isLeftRegular_iff_isRegular.mp hdreg)
-  have h : (p : P) ∈ z := by
-    change algebraMap B P (p : B) ∈ z at ha
-    rwa [map_natCast] at ha
-  have he := deltaSaturation_map_atPrime p (algebraMap B P d) J z h hreg.left
-  exact ⟨he, by rw [he]; exact hf⟩
+      ((Ideal.Quotient.mk ((sat).map l)).comp (l.comp (algebraMap B P))).Flat :=
+  sourceJets_saturation_flatAt_of_regularFibre p d g hdreg es hes hall z hz
 
 end
 
@@ -1200,7 +1218,7 @@ local notation "U" => P ⧸ I
 /-- On a regular chart the actual saturated quotient of `Sec5_Division` is flat
 at primes above (p,d). The orientation supplies both regularity of d and the
 unit leading coefficient. No boundedness or flatness of the quotient is assumed. -/
-theorem orientedSourceJets_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
+theorem orientedSourceJets_flatAt_of_regularFibre [Finite V] [Finite E]
     (es : List E) (hes : es.Nodup) (hall : ∀ e, e ∈ es) (q : Ideal U) [q.IsPrime] :
     let a := q.comap (algebraMap B U)
     let z := q.comap (Ideal.Quotient.mk I)
@@ -1211,9 +1229,21 @@ theorem orientedSourceJets_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
   have hu := (isDistinguished_iff.mp o.isDistinguished).map (Ideal.Quotient.mk a)
   have hz : I ≤ z := fun _ hx =>
     Ideal.mem_comap.mpr ((Ideal.Quotient.eq_zero_iff_mem.mpr hx).symm ▸ q.zero_mem)
-  have hf := sourceJets_saturation_flatAt p o.gen g o.isRegular.left es hes hall z
+  have hf := sourceJets_saturation_flatAt_of_regularFibre p o.gen g o.isRegular.left es hes hall z
     ((sourceJet_le_saturation p o.gen g).trans hz) ha hd hu h₀
   exact jets_quotient_flat_atPrime (algebraMap B P) I q hf.2
+
+/-- On a regular chart the actual saturated quotient of `Sec5_Division` is flat
+at primes above (p,d). The orientation supplies both regularity of d and the
+unit leading coefficient. No boundedness or flatness of the quotient is assumed. -/
+theorem orientedSourceJets_flatAt [IsNoetherianRing B] [Finite V] [Finite E]
+    (es : List E) (hes : es.Nodup) (hall : ∀ e, e ∈ es) (q : Ideal U) [q.IsPrime] :
+    let a := q.comap (algebraMap B U)
+    let z := q.comap (Ideal.Quotient.mk I)
+    (p : B) ∈ a → o.gen ∈ a →
+    sourceFibreRegularAt (a.map C) (z.comap (aeval Y).toRingHom) (es.map g) →
+      ((algebraMap U (Localization.AtPrime q)).comp (algebraMap B U)).Flat :=
+  orientedSourceJets_flatAt_of_regularFibre o g es hes hall q
 
 end
 

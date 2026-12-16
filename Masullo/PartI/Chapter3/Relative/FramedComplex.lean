@@ -14,7 +14,8 @@ parameters, the relative Aomoto–Jackson complex, Theorem 9.3.1 (Conjectures 7.
 Model: the coefficient ring `R⟦h⟧` of the manuscript is the completed constant lift
 `hat(S ⊗ R) = R[q]^∧_h`, as in §9.1 (`Sec9b`). The global assertions of Theorem 9.3.1
 (proper smooth `X/R`) and Corollary 9.3.2, which take derived global sections on the small
-étale site of `X`, are stated in `Sec9e2`. -/
+étale site of `X`, use the definitions in `ProperCohomology`. The existence results are proved in
+`ProperCohomology.Results`. -/
 
 public section
 noncomputable section
@@ -813,18 +814,6 @@ E∞-algebras, §7.2) over `R⟦h⟧` such that
             (DerivedCategory.Q.obj ((ChainAlgebra.evaluation _).obj (K.obj E))))
           (ratPrecRed_comp_ratPrecMap R m)) ≫
         (e m).hom.app E
-
-/-- Paper: ADII Theorem 9.3.1 (Conjectures 7.1 and 7.2), p. 26, with (9.3.1), p. 27. With an
-étale framing `F` of `R` fixed, there is a functor `K` from smooth `R`-algebras to
-commutative ℐ-chain algebras over `R⟦h⟧` with derived special fibre `Ω^•_{E/R}`, computed
-by the relative Aomoto–Jackson complex of every étale system of parameters over `F`, and
-satisfying (9.3.1) compatibly in `m` (`IsRelativeComplex`). This is also the
-non-vacuity witness for `IsRelativeComplex`. The global part of Theorem 9.3.1 is
-`exists_relativeComplex_proper` (`Sec9e2`). -/
-theorem exists_relativeComplex {d : ℕ} {R : Type} [CommRing R] (F : ZFrame d R) :
-    ∃ K : (smoothAlgebras R).FullSubcategory ⥤ ChainAlgebra (CommRingCat.of hat(S ⊗[ℤ] R)),
-      IsRelativeComplex F K := by
-  sorry
 
 /-- Paper: Complete proof of Theorem I.3.5.5.1, p. 107. Rational order at least `m + ℓ` dies in
 `(P⁰_ℚ/(J⁰_ℚ)^ℓ)[h]/h^m`, since `(h, J)^{m+ℓ} ⊆ (h^m, J^ℓ)`. -/

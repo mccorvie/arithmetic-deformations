@@ -1,5 +1,7 @@
 module
 
+import Masullo.PartII.Chapter3.Comparisons.Classical.CrystallineLinearTransition.Coefficient.Resolution
+public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlusResolution
 public import Masullo.PartII.Chapter3.Comparisons.Classical.CrystallineLinear.Complex
 public import Masullo.PartII.Chapter3.Comparisons.Classical.CrystallineLinear.Derived
 import StacksFrontier.Algebra.Homology.DerivedCategory.CompositionOfRightDerivedFunctors
@@ -213,6 +215,80 @@ def sourceIso (E : SheafOfModules.{u} (SmallSite.structureSheaf S)) :
       (acyclic_coefficients S)).app _ ≪≫
     (F).rightDerivedFunctorPlus.mapIso
       (coefficientsSingle S ((moduleULift S).obj E) ≪≫ singleIso E)
+
+/-- The comparison of compatible families with sections of the coefficient sheaf. -/
+def coefficientSectionsIso : baseModuleGlobalSections S ≅ coefficients S ⋙ F :=
+  sectionsIso S
+
+section Resolution
+
+open Transition.Coefficient
+open CochainComplex.InjectiveResolution
+
+variable (E : SheafOfModules.{u} (SmallSite.structureSheaf S))
+local notation "C" => coefficients S
+local notation "M" => Functor.obj (moduleULift S) E
+local notation "U" => baseModuleGlobalSections S
+variable (I : CochainComplex.InjectiveResolution ((CochainComplex.singleFunctor (ModuleSheaf S) 0).obj ((moduleULift S).obj E)))
+local notation "K" => (ObjectProperty.FullSubcategory.mk (CochainComplex.InjectiveResolution.cocomplex I) (CochainComplex.InjectiveResolution.boundedBelow I) :
+  CochainComplex.Plus (ModuleSheaf S))
+local notation:max "q" X:arg => Functor.obj (HomotopyCategory.Plus.quotient _) X
+local notation "L" => Functor.obj (Functor.mapCochainComplexPlus C) K
+local notation:max "rf" H:arg => Functor.rightDerivedFunctorPlus H
+local notation:max "un" H:arg => Functor.rightDerivedFunctorPlusUnith H
+
+/-- Evaluation of the sections comparison on compatible families. -/
+theorem sectionsIso_eval (N : ModuleSheaf S) (X : (CrystallineThickening S)ᵒᵖ) (s : N.sections) :
+    Sheaf.ΓRes ((toAbelianSheaf S).obj N) X ((coefficientSectionsIso S).hom.app N s) = s.eval X :=
+  ConcreteCategory.congr_hom (IsLimit.conePointUniqueUpToIso_hom_comp
+    (evaluationLimit S N) (Sheaf.isLimitConeΓ _) X) s
+
+/-- The linear single complex identified with the resolution of its coefficients. -/
+def singleResolved :
+    Plus.Qh.obj (q (single E)) ≅ Plus.Qh.obj (q L) := by
+  have := limitsCoefficients S
+  have := colimitsCoefficients S
+  exact (singleIso E).symm ≪≫ localizedResolution C M I
+
+/-- The actual map of complexes into the base-linear resolution. -/
+@[expose] def singleResolvedChain : single E ⟶ L :=
+  ObjectProperty.homMk ((singleExtension E).hom ≫
+    ((C).mapCochainComplexSingleFunctor 0).inv.app M ≫
+      ((C).mapHomologicalComplex (ComplexShape.up ℤ)).map I.ι)
+
+/-- The derived comparison with the resolution localizes the chain map. -/
+theorem singleResolved_hom : (singleResolved S E I).hom =
+    Plus.Qh.map ((HomotopyCategory.Plus.quotient _).map (singleResolvedChain S E I)) := by
+  change (singleIso E).inv ≫ Plus.qhHomMk ((C).obj M) (L).property
+    (((C).mapCochainComplexSingleFunctor 0).inv.app M ≫
+      ((C).mapHomologicalComplex (ComplexShape.up ℤ)).map I.ι) = _
+  erw [singleIso_inv, Plus.qhHomMk, Category.assoc, ← Category.assoc
+    ((Functor.singleFunctorPlusIsoCompQh 0).inv.app _), single_inv_hom, Category.id_comp,
+    ← Plus.Qh.map_comp, HomotopyCategory.Plus.quotientHomMk_comp]
+  rfl
+
+/-- The comparison in degree zero is the inclusion of the lifted crystal. -/
+theorem singleResolvedChain_zero :
+    (singleResolvedChain S E I).hom.f 0 =
+      (singleExtension E).hom.f 0 ≫ (C).map (I.ι.f 0) := by
+  change _ ≫ (((C).mapCochainComplexSingleFunctor 0).inv.app M).f 0 ≫
+    (C).map (I.ι.f 0) = _
+  erw [HomologicalComplex.singleMapHomologicalComplex_inv_app_self]
+  change (singleExtension E).hom.f 0 ≫ (𝟙 _ ≫ (C).map (𝟙 M)) ≫ (C).map (I.ι.f 0) = _
+  erw [(C).map_id, Category.id_comp]
+
+/-- The localized comparison on an injective resolution of the lifted crystal
+computes the very same map as the one defined by derived sections. -/
+theorem sourceIso_resolution :
+    (un U).app (q K) ≫ (rf U).map (qhIso M I).inv ≫ (sourceIso S E).hom ≫
+        (rf F).map (singleResolved S E I).hom =
+      Plus.Qh.map ((Functor.mapHomotopyCategoryPlusNatIso (coefficientSectionsIso S)).hom.app (q K)) ≫
+        (un F).app (q L) := by
+  have := limitsCoefficients S
+  have := colimitsCoefficients S
+  exact compare_presentation C U F (coefficientSectionsIso S) (acyclic_coefficients S) M I (singleIso E)
+
+end Resolution
 
 end Single
 

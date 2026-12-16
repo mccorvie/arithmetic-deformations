@@ -2,7 +2,7 @@
 
 [All chapters](README.md) · [Priorities](PRIORITIES.md)
 
-Source revision `b95c4a5355b3`. The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
+Source revision `dd216358e65f`. The declaration index groups theorems by the paper, kind and number in their citation. Earlier lists keep the original citations of [relocated declarations](../Concordance/relocated.tsv). The index includes supporting lemmas and can miss a proof cited under a different name. “No gap found” means the local dependency scan found no admission in that declaration or its dependencies. A separate kernel and axiom check is needed for an audit. A cited declaration can address only one clause of a result.
 
 <a id="r-adi-2-1-3"></a>
 
@@ -1831,9 +1831,9 @@ Complete · [A.7.3.6](A.md#r-a-7-3-6)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADI.Scholze.relTowerWitness`](../../Masullo/AppendixA/Connections/RationalLogarithm.lean#L2542) | Depends on a gap |
-| [`ADI.Scholze.scholze_relative_construction`](../../Masullo/AppendixA/Relative/Projectivity.lean#L162) | Open here |
-| [`ADI.Scholze.factPrec_nontrivial`](../../Masullo/AppendixA/Relative/Projectivity.lean#L168) | No gap found |
+| [`ADI.Scholze.relTowerWitness`](../../Masullo/AppendixA/Connections/RationalLogarithm.lean#L2542) | No gap found |
+| [`ADI.Scholze.scholze_relative_construction`](../../Masullo/AppendixA/Relative/Projectivity.lean#L39) | No gap found |
+| [`ADI.Scholze.factPrec_nontrivial`](../../Masullo/AppendixA/Relative/Projectivity.lean#L45) | No gap found |
 
 <a id="r-adi-7-3-7"></a>
 
@@ -1843,8 +1843,8 @@ Complete · [A.7.3.7](A.md#r-a-7-3-7)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADI.Scholze.relTowerWitness`](../../Masullo/AppendixA/Connections/RationalLogarithm.lean#L2542) | Depends on a gap |
-| [`ADI.Scholze.scholze_relative_projectivity`](../../Masullo/AppendixA/Relative/Projectivity.lean#L242) | Open here |
+| [`ADI.Scholze.relTowerWitness`](../../Masullo/AppendixA/Connections/RationalLogarithm.lean#L2542) | No gap found |
+| [`ADI.Scholze.scholze_relative_projectivity`](../../Masullo/AppendixA/Relative/Projectivity.lean#L69) | No gap found |
 
 <a id="r-adi-7-3-8"></a>
 
@@ -1854,8 +1854,8 @@ Complete · [A.7.3.8](A.md#r-a-7-3-8)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADI.Scholze.relTowerWitness`](../../Masullo/AppendixA/Connections/RationalLogarithm.lean#L2542) | Depends on a gap |
-| [`ADI.Scholze.scholze_relative_projectivity`](../../Masullo/AppendixA/Relative/Projectivity.lean#L242) | Open here |
+| [`ADI.Scholze.relTowerWitness`](../../Masullo/AppendixA/Connections/RationalLogarithm.lean#L2542) | No gap found |
+| [`ADI.Scholze.scholze_relative_projectivity`](../../Masullo/AppendixA/Relative/Projectivity.lean#L69) | No gap found |
 
 <a id="r-adi-7-3-10"></a>
 
@@ -1865,8 +1865,8 @@ Complete · [A.7.3.10](A.md#r-a-7-3-10)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADI.Scholze.graph_derivative_monomial`](../../Masullo/AppendixA/Relative/GaussManin.lean#L95) | No gap found |
-| [`ADI.Scholze.exists_graphDerivative`](../../Masullo/AppendixA/Relative/GaussManin.lean#L1624) | No gap found |
+| [`ADI.Scholze.graph_derivative_monomial`](../../Masullo/AppendixA/Relative/GaussManin.lean#L96) | No gap found |
+| [`ADI.Scholze.exists_graphDerivative`](../../Masullo/AppendixA/Relative/GaussManin.lean#L1625) | No gap found |
 
 <a id="r-adi-7-3-11"></a>
 
@@ -1876,10 +1876,10 @@ Complete · [A.7.3.11](A.md#r-a-7-3-11)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADI.Scholze.finiteTaylor_two`](../../Masullo/AppendixA/Relative/GaussManin.lean#L64) | No gap found |
-| [`ADI.Scholze.exists_relBaseOp`](../../Masullo/AppendixA/Relative/GaussManin.lean#L1706) | No gap found |
-| [`ADI.Scholze.relBaseOp_spec`](../../Masullo/AppendixA/Relative/GaussManin.lean#L1727) | No gap found |
-| [`ADI.Scholze.relBaseOp_natural`](../../Masullo/AppendixA/Relative/GaussManin.lean#L1734) | No gap found |
+| [`ADI.Scholze.finiteTaylor_two`](../../Masullo/AppendixA/Relative/GaussManin.lean#L65) | No gap found |
+| [`ADI.Scholze.exists_relBaseOp`](../../Masullo/AppendixA/Relative/GaussManin.lean#L1707) | No gap found |
+| [`ADI.Scholze.relBaseOp_spec`](../../Masullo/AppendixA/Relative/GaussManin.lean#L1728) | No gap found |
+| [`ADI.Scholze.relBaseOp_natural`](../../Masullo/AppendixA/Relative/GaussManin.lean#L1735) | No gap found |
 
 <a id="r-adi-7-3-12"></a>
 
@@ -1889,9 +1889,9 @@ Complete · [A.7.3.12](A.md#r-a-7-3-12)
 
 | Lean declaration | Dependency scan |
 |---|---|
-| [`ADI.Scholze.scholze_gauss_manin`](../../Masullo/AppendixA/Relative/GaussManin.lean#L2182) | Depends on a gap |
-| [`ADI.Scholze.scholze_gauss_manin_witness`](../../Masullo/AppendixA/Relative/GaussManin.lean#L2214) | Depends on a gap |
-| [`ADI.Scholze.baseDerivative_polynomial`](../../Masullo/AppendixA/Relative/GaussManin.lean#L2260) | No gap found |
+| [`ADI.Scholze.scholze_gauss_manin`](../../Masullo/AppendixA/Relative/GaussManin.lean#L2183) | No gap found |
+| [`ADI.Scholze.scholze_gauss_manin_witness`](../../Masullo/AppendixA/Relative/GaussManin.lean#L2215) | No gap found |
+| [`ADI.Scholze.baseDerivative_polynomial`](../../Masullo/AppendixA/Relative/GaussManin.lean#L2261) | No gap found |
 
 <a id="r-adi-7-4-2"></a>
 

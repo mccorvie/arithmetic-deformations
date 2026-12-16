@@ -333,6 +333,399 @@ private theorem sec9b_mul_classTwist_continuous {G : Type*} [CommGroup G]
 
 end Sec9bTwistHelpers2
 
+section TwistRestriction
+
+open scoped Pointwise
+
+variable {H Ω : Type*} [Field H] [NumberField H] [Field Ω] [Algebra H Ω]
+  {L : IntermediateField H Ω} [NumberField L]
+
+private theorem sec9b_ground_real (g : Ground H L) :
+    IsTrivialAtRealPlaces (classGroupRestriction g) := by
+  have : IsGalois H L := g.abelian.toIsGalois
+  intro ι _ σ hσ
+  have hc : ComplexEmbedding.IsConj (ι.comp (algebraMap L Ω))
+      (AlgEquiv.restrictNormalHom L σ) := by
+    refine RingHom.ext fun x ↦ ?_
+    exact (hσ (algebraMap L Ω x)).symm.trans
+      (congrArg ι (AlgEquiv.restrictNormal_commutes σ L x).symm)
+  have he := hc.isUnramified_mk_iff.mp (g.infinitePlaces.isUnramified _)
+  exact (congrArg g.artin.symm he).trans (map_one _)
+
+private theorem sec9b_ground_decomp (g : Ground H L) {w : HeightOneSpectrum (𝓞 H)}
+    {σ : Gal(Ω/H)} (hd : IsDecompositionElement σ w) :
+    classGroupRestriction g σ ∈ Subgroup.zpowers (ClassGroup.mk0 (primeIdeal w)) := by
+  have : IsGalois H L := g.abelian.toIsGalois
+  obtain ⟨Q, hQ, hw, hs⟩ := hd
+  let P := Q.comap (sec9b_incl L)
+  have hp : P.LiesOver w.asIdeal := ⟨hw.over.trans (sec9b_comap_under L Q).symm⟩
+  let u : HeightOneSpectrum (𝓞 L) := ⟨P, inferInstance, Ideal.ne_bot_of_liesOver_of_ne_bot w.ne_bot P⟩
+  have : Algebra.IsUnramifiedAt (𝓞 H) P := g.unramified u
+  have hf : IsArithFrobAt (𝓞 H) (g.artin (ClassGroup.mk0 (primeIdeal w))) P :=
+    g.arithmetic w u hp
+  have hm : AlgEquiv.restrictNormalHom L σ ∈ Subgroup.zpowers
+      (g.artin (ClassGroup.mk0 (primeIdeal w))) := by
+    rw [Ideal.zpowers_eq_stabilizer_of_isArithFrobAt P hf, MulAction.mem_stabilizer_iff]
+    ext x
+    rw [Ideal.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv]
+    have he : sec9b_incl L (AlgEquiv.restrictNormalHom L σ⁻¹ • x) = σ⁻¹ • sec9b_incl L x :=
+      Subtype.ext (AlgEquiv.restrictNormal_commutes σ⁻¹ L (x : L))
+    rw [Ideal.mem_comap, he]
+    exact (hs _).symm.trans (by rw [smul_inv_smul]; rfl)
+  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hm
+  exact Subgroup.mem_zpowers_iff.mpr ⟨n, g.artin.eq_symm_apply.mpr
+    (by rw [map_zpow]; exact hn)⟩
+
+end TwistRestriction
+
+section TwistInertia
+
+variable {H Ω : Type*} [Field H] [NumberField H] [Field Ω] [Algebra H Ω] [IsAlgClosure H Ω]
+
+private theorem sec9b_pointField {G : Type*} [Group G] {ρ : Gal(Ω/H) →* G}
+    (hc : @Continuous _ _ _ ⊥ ρ) :
+    (realizationField ρ).fixingSubgroup = ρ.ker ∧
+      FiniteDimensional H (realizationField ρ) ∧ IsGalois H (realizationField ρ) := by
+  let _ : TopologicalSpace G := ⊥
+  have : DiscreteTopology G := ⟨rfl⟩
+  have hop : IsOpen (ρ.ker : Set Gal(Ω/H)) := by
+    convert hc.isOpen_preimage {1} (isOpen_discrete _) using 1
+    exact Set.ext fun _ ↦ MonoidHom.mem_ker
+  have hf : (realizationField ρ).fixingSubgroup = ρ.ker :=
+    InfiniteGalois.fixingSubgroup_fixedField
+      (⟨ρ.ker, Subgroup.isClosed_of_isOpen _ hop⟩ : ClosedSubgroup Gal(Ω/H))
+  exact ⟨hf, (InfiniteGalois.isOpen_iff_finite _).mp (by rw [hf]; exact hop),
+    (InfiniteGalois.normal_iff_isGalois _).mp (by rw [hf]; exact ρ.normal_ker)⟩
+
+/-- Restrict absolute inertia onto finite inertia, for any chosen algebraic closure. -/
+private theorem sec9b_map_inertia (L : IntermediateField H Ω) [NumberField L] [IsGalois H L]
+    (Q : Ideal (integralClosure (𝓞 H) Ω)) [Q.IsPrime] :
+    (Q.inertia Gal(Ω/H)).map (AlgEquiv.restrictNormalHom L) =
+      (Q.comap (sec9b_incl L)).inertia Gal(L/H) := by
+  let _ : Algebra (𝓞 L) (integralClosure (𝓞 H) Ω) := (sec9b_incl L).toAlgebra
+  let _ : TopologicalSpace (integralClosure (𝓞 H) Ω) := ⊥
+  have : DiscreteTopology (integralClosure (𝓞 H) Ω) := ⟨rfl⟩
+  have := TauCeti.InfiniteGalois.continuousSMul_integralClosure (𝓞 H) H Ω
+  have : CompactSpace L.fixingSubgroup :=
+    isCompact_iff_compactSpace.mp (InfiniteGalois.fixingSubgroup_isClosed L).isCompact
+  have : Algebra.IsInvariant (𝓞 L) (integralClosure (𝓞 H) Ω) L.fixingSubgroup := by
+    refine ⟨fun x hx ↦ ?_⟩
+    have hxL : (x : Ω) ∈ L := by
+      rw [← InfiniteGalois.fixedField_fixingSubgroup L]
+      exact fun σ ↦ congrArg Subtype.val (hx σ)
+    have hi : IsIntegral ℤ (x : Ω) :=
+      isIntegral_trans (R := ℤ) (A := 𝓞 H) _ x.property
+    refine ⟨⟨⟨_, hxL⟩, ?_⟩, rfl⟩
+    exact (isIntegral_algHom_iff (L.val.restrictScalars ℤ) L.val.injective).mp hi
+  have : Q.LiesOver (Q.comap (sec9b_incl L)) := ⟨rfl⟩
+  refine Ideal.map_inertia_of_surjective_of_profinite (AlgEquiv.restrictNormalHom L)
+    L.fixingSubgroup _ Q (AlgEquiv.restrictNormalHom_surjective Ω)
+    L.restrictNormalHom_ker.ge fun σ x ↦ ?_
+  exact Subtype.ext (AlgEquiv.restrictNormal_commutes σ L (x : L))
+
+end TwistInertia
+
+section TwistLocal
+
+/-- Two integral points on a model étale at p which agree modulo Q agree generically. -/
+private theorem sec9b_etale_ext {R X B : Type*} [CommRing R] [CommRing X] [CommRing B]
+    [IsDomain B] [Algebra R B] [Algebra R X] (p : Ideal R) [p.IsPrime]
+    (Q : Ideal B) [Q.IsPrime] [Q.LiesOver p]
+    [Algebra.Etale (Localization.AtPrime p) (Localization.AtPrime p ⊗[R] X)]
+    (f g : X →ₐ[R] B) (h : ∀ x, f x - g x ∈ Q) : f = g := by
+  let A := Localization.AtPrime p
+  let T := Localization.AtPrime Q
+  let _ : Algebra A T := Localization.AtPrime.algebraOfLiesOver p Q
+  let j := IsScalarTower.toAlgHom R B T
+  let e := AlgHom.liftEquiv R A X T
+  have he : e (j.comp f) = e (j.comp g) := by
+    apply TauCeti.Algebra.FormallyUnramified.ext_of_quotient_eq A _ (IsLocalRing.maximalIdeal T)
+      (IsLocalRing.ringJacobson_eq_maximalIdeal T).ge
+    apply Algebra.TensorProduct.ext_ring
+    apply AlgHom.ext
+    intro x
+    have hm := (IsLocalization.AtPrime.to_map_mem_maximal_iff T Q (f x - g x)).mpr (h x)
+    rw [map_sub] at hm
+    have hr : ∀ u : X →ₐ[R] B, e (j.comp u) (1 ⊗ₜ[R] x) = algebraMap B T (u x) :=
+      fun u ↦ (AlgHom.liftEquiv_tmul (j.comp u) (1 : A) x).trans (one_smul _ _)
+    exact (congrArg (Ideal.Quotient.mk _) (hr f)).trans
+      ((Ideal.Quotient.eq.mpr hm).trans (congrArg (Ideal.Quotient.mk _) (hr g).symm))
+  exact AlgHom.ext fun x ↦ IsLocalization.injective T Q.primeCompl_le_nonZeroDivisors
+    (AlgHom.congr_fun (e.injective he) x)
+
+variable {H Ω : Type*} [Field H] [NumberField H] [Field Ω] [Algebra H Ω]
+
+private theorem sec9b_inertia_fixes_points {X : Type*} [CommRing X] [Algebra (𝓞 H) X]
+    [Module.Finite (𝓞 H) X] {w : HeightOneSpectrum (𝓞 H)}
+    [Algebra.Etale (Localization.AtPrime w.asIdeal) (Localization.AtPrime w.asIdeal ⊗[𝓞 H] X)]
+    {σ : Gal(Ω/H)} (hσ : IsInertiaElement σ w) (P : (H ⊗[𝓞 H] X) →ₐ[H] Ω) :
+    σ.toAlgHom.comp P = P := by
+  obtain ⟨Q, hQ, hw, hi⟩ := hσ
+  let e := (AlgHom.liftEquiv (𝓞 H) H X Ω).symm
+  let f (p : (H ⊗[𝓞 H] X) →ₐ[H] Ω) := (e p).codRestrict (integralClosure (𝓞 H) Ω)
+    fun x ↦ (Algebra.IsIntegral.isIntegral (R := 𝓞 H) x).map (e p)
+  have he : f (σ.toAlgHom.comp P) = f P :=
+    sec9b_etale_ext w.asIdeal Q _ _ fun x ↦ hi (f P x)
+  exact e.injective (AlgHom.ext fun x ↦ congrArg Subtype.val (AlgHom.congr_fun he x))
+
+variable {F : Type*} [Field F] [NumberField F] [Algebra F H] [IsAlgClosure H Ω]
+  {I : (Ideal (𝓞 F))⁰} {S : Set {τ : InfinitePlace F // τ.IsReal}} {g : Ground F H}
+
+private theorem sec9b_primitive_eval (ρ : Gal(Ω/H) →* SignedResidueClass I S) :
+    ∃ f : SignedGenericAlgebra ρ →ₐ[H] realizationField ρ, Function.Surjective f := by
+  let D : {D : (Ideal (𝓞 F))⁰ // I.val ≤ D.val} := ⟨I, le_rfl⟩
+  let L := fun d : {D : (Ideal (𝓞 F))⁰ // I.val ≤ D.val} ↦
+    realizationField ((signedResidueReduction S I d.val d.property).comp ρ)
+  have hL : L D = realizationField ρ := by
+    have h : (signedResidueReduction S I I le_rfl).comp ρ = ρ := by
+      ext σ
+      rw [MonoidHom.comp_apply]
+      obtain ⟨x, hx⟩ := QuotientGroup.mk_surjective (ρ σ)
+      rw [← hx, signedResidueReduction_mk, Ideal.Quotient.factor_eq]
+      rfl
+    exact congrArg realizationField h
+  rw [← hL]
+  exact ⟨Pi.evalAlgHom H (fun d ↦ ↥(L d)) D, Function.surjective_eval D⟩
+
+/-- Away from the level the integral model is étale. Inertia fixes its points,
+including the one obtained by projecting to the primitive factor. -/
+private theorem sec9b_unramified {ρ : Gal(Ω/H) →* SignedResidueClass I S}
+    (hρ : IsSignedRealization I S g ρ) (w : HeightOneSpectrum (𝓞 H))
+    (hw : ¬ w.asIdeal ∣ (extendedLevel H I).val) : IsUnramifiedCharAt ρ w := by
+  obtain ⟨c⟩ := coherentGenerators_nonempty g
+  obtain ⟨M⟩ := globalRelativeFormalModule c
+  obtain ⟨X, _, _, hfin, _, ⟨e⟩, het, _⟩ := signedIntegralModel_exists M I S hρ
+  let v := w.under (𝓞 F)
+  have hv : ¬ v.asIdeal ∣ I.val := fun hd ↦ hw
+    (Ideal.dvd_iff_le.mpr (Ideal.map_le_iff_le_comap.mpr (Ideal.dvd_iff_le.mp hd)))
+  have := het v w ⟨rfl⟩ hv
+  obtain ⟨f, hf⟩ := sec9b_primitive_eval ρ
+  intro σ hσ
+  have he := sec9b_inertia_fixes_points hσ
+    ((realizationField ρ).val.comp (f.comp e.toAlgHom))
+  apply MonoidHom.mem_ker.mp
+  rw [← (sec9b_pointField hρ.1).1, IntermediateField.mem_fixingSubgroup_iff]
+  intro x hx
+  obtain ⟨a, ha⟩ := hf ⟨x, hx⟩
+  have hax : σ (f (e (e.symm a))) = (f (e (e.symm a)) : Ω) :=
+    AlgHom.congr_fun he (e.symm a)
+  rw [e.apply_symm_apply, ha] at hax
+  exact hax
+
+private theorem sec9b_real {ρ : Gal(Ω/H) →* SignedResidueClass I ∅}
+    (hρ : IsSignedRealization I ∅ g ρ) : IsTrivialAtRealPlaces ρ := by
+  let _ : Algebra F Ω := ((algebraMap H Ω).comp (algebraMap F H)).toAlgebra
+  have : IsScalarTower F H Ω := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  intro ι hr σ hσ
+  let K := (realizationField ρ).restrictScalars F
+  let φ := ι.comp (algebraMap K Ω)
+  have ht : (InfinitePlace.mk φ).comap (algebraMap F K) =
+      InfinitePlace.mk (ι.comp (algebraMap F Ω)) := by
+    rw [InfinitePlace.comap_mk, RingHom.comp_assoc, ← IsScalarTower.algebraMap_eq]
+  have hr' : (InfinitePlace.mk (ι.comp (algebraMap F Ω))).IsReal :=
+    InfinitePlace.isReal_mk_iff.mpr ((InfinitePlace.isReal_mk_iff.mp hr).comp (algebraMap F H))
+  have hu := hρ.isUnramifiedIn_of_not_mem ⟨_, hr'⟩ (Set.notMem_empty _) _ ht
+  have hφ := (InfinitePlace.isUnramified_iff.mp hu).resolve_right
+    (InfinitePlace.not_isReal_iff_isComplex.not.mp (not_not.mpr (ht.symm ▸ hr')))
+  apply MonoidHom.mem_ker.mp
+  rw [← (sec9b_pointField hρ.1).1, IntermediateField.mem_fixingSubgroup_iff]
+  intro x hx
+  apply ι.injective
+  rw [hσ]
+  exact DFunLike.congr_fun (InfinitePlace.isReal_mk_iff.mp hφ) (⟨x, hx⟩ : K)
+
+end TwistLocal
+
+section TwistDescent
+
+open scoped Pointwise
+open TauCeti.ClassFieldTheory
+
+private theorem sec9b_small_bound (H L : Type) [Field H] [NumberField H] [Field L]
+    [NumberField L] [Algebra H L] [IsAbelianGalois H L]
+    (hf : ∀ w : HeightOneSpectrum (𝓞 L), Algebra.IsUnramifiedAt (𝓞 H) w.asIdeal)
+    (hi : IsUnramifiedAtInfinitePlaces H L) :
+    Module.finrank H L ≤ Nat.card (ClassGroup (𝓞 H)) := by
+  let i : L →ₐ[H] SeparableClosure H := IsSepClosed.lift
+  have hle := (fieldRange_le_hilbertClassField_iff i).mpr ⟨hf, hi⟩
+  have h := IntermediateField.finrank_le_of_le_right hle
+  rw [← i.equivFieldRange.toLinearEquiv.finrank_eq, finrank_hilbertClassField] at h
+  rw [Nat.card_eq_fintype_card]
+  exact h
+
+/-- Transport the Hilbert class field degree bound to arbitrary universes. -/
+private theorem sec9b_degree_bound (H L : Type*) [Field H] [NumberField H] [Field L]
+    [NumberField L] [Algebra H L] [IsAbelianGalois H L]
+    (hf : ∀ w : HeightOneSpectrum (𝓞 L), Algebra.IsUnramifiedAt (𝓞 H) w.asIdeal)
+    (hi : IsUnramifiedAtInfinitePlaces H L) :
+    Module.finrank H L ≤ Nat.card (ClassGroup (𝓞 H)) := by
+  have : Small.{0} H := Module.Finite.small ℚ H
+  have : Small.{0} L := Module.Finite.small ℚ L
+  let K := Shrink.{0} H
+  let E := Shrink.{0} L
+  let f : H ≃+* K := (Shrink.ringEquiv H).symm
+  let g : L ≃+* E := (Shrink.ringEquiv L).symm
+  have : NumberField K := NumberField.of_ringEquiv H K f
+  have : NumberField E := NumberField.of_ringEquiv L E g
+  let _ : Algebra K E := (g.toRingHom.comp ((algebraMap H L).comp f.symm.toRingHom)).toAlgebra
+  have hc : (algebraMap K E).comp (f : H →+* K) = (g : L →+* E).comp (algebraMap H L) := by
+    refine RingHom.ext fun x ↦ ?_
+    exact congrArg (fun y ↦ g (algebraMap H L y)) (f.symm_apply_apply x)
+  have := IsAbelianGalois.of_equiv_equiv f g hc
+  rw [Algebra.finrank_eq_of_equiv_equiv f g hc,
+    Nat.card_congr (ClassGroup.mulEquiv (RingOfIntegers.mapRingEquiv f)).toEquiv]
+  refine sec9b_small_bound K E
+    ((RingEquiv.forall_heightOneSpectrum_ringOfIntegers_isUnramifiedAt_iff f g hc).mp hf)
+    ⟨fun w ↦ ?_⟩
+  have hw := hi.isUnramified (w.comap (g : L →+* E))
+  rw [InfinitePlace.isUnramified_iff, ← InfinitePlace.comap_comp, ← hc,
+    InfinitePlace.comap_comp, InfinitePlace.isReal_comap_iff] at hw
+  exact InfinitePlace.isUnramified_iff.mpr (hw.imp_right (InfinitePlace.IsComplex.of_comap _))
+
+variable {H Ω : Type*} [Field H] [NumberField H] [Field Ω] [Algebra H Ω] [IsAlgClosure H Ω]
+  {G : Type*} [CommGroup G] {φ : Gal(Ω/H) →* G}
+
+private theorem sec9b_finite_places (L : IntermediateField H Ω) [NumberField L] [IsGalois H L]
+    (hfix : L.fixingSubgroup = φ.ker) (hf : ∀ w, IsUnramifiedCharAt φ w)
+    (P : HeightOneSpectrum (𝓞 L)) : Algebra.IsUnramifiedAt (𝓞 H) P.asIdeal := by
+  let _ : Algebra (𝓞 L) (integralClosure (𝓞 H) Ω) := (sec9b_incl L).toAlgebra
+  have : IsScalarTower (𝓞 H) (𝓞 L) (integralClosure (𝓞 H) Ω) :=
+    IsScalarTower.of_algebraMap_eq fun a ↦ (sec9b_incl_algebraMap L a).symm
+  have : Algebra.IsIntegral (𝓞 L) (integralClosure (𝓞 H) Ω) :=
+    Algebra.IsIntegral.tower_top (𝓞 H)
+  have : FaithfulSMul (𝓞 L) (integralClosure (𝓞 H) Ω) := by
+    refine (faithfulSMul_iff_algebraMap_injective _ _).mpr fun x y h ↦ ?_
+    have he := congrArg (fun z : integralClosure (𝓞 H) Ω ↦ (z : Ω)) h
+    have hxy : algebraMap L Ω (x : L) = algebraMap L Ω (y : L) := he
+    exact RingOfIntegers.coe_injective ((algebraMap L Ω).injective hxy)
+  have : P.asIdeal.IsMaximal := P.isMaximal
+  obtain ⟨Q, hQ, hP⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral
+    (S := integralClosure (𝓞 H) Ω) P.asIdeal
+  have : Q.IsPrime := hQ.isPrime
+  have he : P.asIdeal = Q.comap (sec9b_incl L) := hP.over
+  have hw : Q.LiesOver (P.under (𝓞 H)).asIdeal := by
+    refine ⟨?_⟩
+    rw [HeightOneSpectrum.under_asIdeal, he, sec9b_comap_under]
+  rw [Ideal.isUnramifiedAt_iff_inertia_eq_bot, he, ← sec9b_map_inertia]
+  refine le_bot_iff.mp ?_
+  rintro _ ⟨σ, hσ, rfl⟩
+  apply Subgroup.mem_bot.mpr
+  rw [← MonoidHom.mem_ker, L.restrictNormalHom_ker, hfix]
+  exact hf _ σ ⟨Q, inferInstance, hw, hσ⟩
+
+private theorem sec9b_infinite_places (L : IntermediateField H Ω)
+    (hfix : L.fixingSubgroup = φ.ker) (hi : IsTrivialAtRealPlaces φ) :
+    IsUnramifiedAtInfinitePlaces H L := by
+  refine ⟨fun w ↦ InfinitePlace.isUnramified_iff.mpr ?_⟩
+  rw [← InfinitePlace.not_isReal_iff_isComplex]
+  refine or_iff_not_imp_left.mpr fun hn hr ↦ hn ?_
+  let _ := w.embedding.toAlgebra
+  let i : Ω →ₐ[L] ℂ := IsAlgClosed.lift
+  let ι := i.toRingHom
+  have he : ι.comp (algebraMap L Ω) = w.embedding := RingHom.ext fun x ↦ i.commutes x
+  have hr' : (InfinitePlace.mk (ι.comp (algebraMap H Ω))).IsReal := by
+    rw [IsScalarTower.algebraMap_eq H L Ω, ← RingHom.comp_assoc, he,
+      ← InfinitePlace.comap_mk, InfinitePlace.mk_embedding]
+    exact hr
+  obtain ⟨c, hc⟩ := ComplexEmbedding.exists_comp_symm_eq_of_comp_eq (k := H) ι
+    (ComplexEmbedding.conjugate ι)
+    (RingHom.ext fun x ↦ (DFunLike.congr_fun (InfinitePlace.isReal_mk_iff.mp hr') x).symm)
+  have hconj : ComplexEmbedding.IsConj ι c.symm := hc.symm
+  have hmem : c.symm ∈ L.fixingSubgroup := hfix.symm ▸
+    (MonoidHom.mem_ker.mpr (hi ι hr' c.symm hconj.eq))
+  apply InfinitePlace.isReal_iff.mpr
+  rw [← he]
+  refine RingHom.ext fun x ↦ ?_
+  exact (hconj.eq x).symm.trans (congrArg ι ((L.mem_fixingSubgroup_iff _).mp hmem x x.property))
+
+private theorem sec9b_point_bound (hc : @Continuous _ _ _ ⊥ φ)
+    (hf : ∀ w, IsUnramifiedCharAt φ w) (hi : IsTrivialAtRealPlaces φ) :
+    Module.finrank H (realizationField φ) ≤ Nat.card (ClassGroup (𝓞 H)) := by
+  obtain ⟨hfix, hfin, hgal⟩ := sec9b_pointField hc
+  let L := realizationField φ
+  have : NumberField L := NumberField.of_module_finite H L
+  have : IsAbelianGalois H L := by
+    refine { is_comm.comm := ?_ }
+    intro a b
+    obtain ⟨σ, rfl⟩ := AlgEquiv.restrictNormalHom_surjective Ω a
+    obtain ⟨τ, rfl⟩ := AlgEquiv.restrictNormalHom_surjective Ω b
+    rw [← map_mul, ← map_mul, MonoidHom.eq_iff, L.restrictNormalHom_ker, hfix, ← φ.eq_iff,
+      map_mul, map_mul, mul_comm]
+  exact sec9b_degree_bound H L (sec9b_finite_places L hfix hf)
+    (sec9b_infinite_places L hfix hi)
+
+variable {L : IntermediateField H Ω} [NumberField L]
+
+private theorem sec9b_pair_continuous (g : Ground H L) (hc : @Continuous _ _ _ ⊥ φ) :
+    @Continuous _ _ _ ⊥ ((classGroupRestriction g).prod φ) := by
+  have : IsGalois H L := g.abelian.toIsGalois
+  have : FiniteDimensional H L := Module.Finite.right ℚ H L
+  have : DiscreteTopology Gal(L/H) := krullTopology_discreteTopology_of_finiteDimensional H L
+  let _ : TopologicalSpace G := ⊥
+  let _ : TopologicalSpace (ClassGroup (𝓞 H)) := ⊥
+  have : DiscreteTopology G := ⟨rfl⟩
+  have : DiscreteTopology (ClassGroup (𝓞 H)) := ⟨rfl⟩
+  have h : Continuous (classGroupRestriction g) :=
+    (continuous_of_discreteTopology (f := g.artin.symm)).comp
+      (InfiniteGalois.restrictNormalHom_continuous L)
+  have hp : Continuous ((classGroupRestriction g).prod φ) := h.prodMk hc
+  rw [@DiscreteTopology.eq_bot (ClassGroup (𝓞 H) × G) _ _] at hp
+  exact hp
+
+/-- The joint character cuts out an everywhere-unramified abelian field containing L,
+so the class number bound forces equality. -/
+private theorem sec9b_descend (g : Ground H L) (hc : @Continuous _ _ _ ⊥ φ)
+    (hf : ∀ w, IsUnramifiedCharAt φ w) (hi : IsTrivialAtRealPlaces φ) :
+    ∃ f : ClassGroup (𝓞 H) →* G, ∀ σ, f (classGroupRestriction g σ) = φ σ := by
+  have : IsGalois H L := g.abelian.toIsGalois
+  have : FiniteDimensional H L := Module.Finite.right ℚ H L
+  let a := classGroupRestriction g
+  have ha : Function.Surjective a :=
+    g.artin.symm.surjective.comp (AlgEquiv.restrictNormalHom_surjective Ω)
+  have hk : a.ker = L.fixingSubgroup := by
+    rw [← L.restrictNormalHom_ker]
+    ext σ
+    exact g.artin.symm.map_eq_one_iff
+  let ψ := a.prod φ
+  have hψ := sec9b_pair_continuous g hc
+  obtain ⟨hfix, hfin, _⟩ := sec9b_pointField hψ
+  have hle : L ≤ realizationField ψ := by
+    rw [← InfiniteGalois.fixedField_fixingSubgroup L, ← hk]
+    exact IntermediateField.fixedField_le fun _ h ↦ congrArg Prod.fst (MonoidHom.mem_ker.mp h)
+  have hdeg : Module.finrank H L = Nat.card (ClassGroup (𝓞 H)) :=
+    (IsGalois.card_aut_eq_finrank H L).symm.trans (Nat.card_congr g.artin.symm.toEquiv)
+  have he : L = realizationField ψ := by
+    apply IntermediateField.eq_of_le_of_finrank_le hle
+    rw [hdeg]
+    refine sec9b_point_bound hψ (fun w σ hσ ↦ Prod.ext ?_ (hf w σ hσ))
+      fun ι hr σ hσ ↦ Prod.ext (sec9b_ground_real g ι hr σ hσ) (hi ι hr σ hσ)
+    exact (congrArg g.artin.symm (sec9b_restrict_inertia g.unramified hσ)).trans (map_one _)
+  have hker : a.ker ≤ φ.ker := by
+    rw [hk, he, hfix]
+    exact fun _ h ↦ congrArg Prod.snd (MonoidHom.mem_ker.mp h)
+  exact ⟨a.liftOfSurjective ha ⟨φ, hker⟩, a.liftOfRightInverse_comp_apply _
+    (Function.rightInverse_surjInv ha) ⟨φ, hker⟩⟩
+
+private theorem sec9b_decomp_of_stabilizer {σ : Gal(Ω/H)} {w : HeightOneSpectrum (𝓞 H)}
+    {Q : Ideal (integralClosure (𝓞 H) Ω)} [Q.IsPrime] (hw : Q.LiesOver w.asIdeal)
+    (hs : σ ∈ MulAction.stabilizer Gal(Ω/H) Q) : IsDecompositionElement σ w := by
+  refine ⟨Q, inferInstance, hw, fun x ↦ ?_⟩
+  have he := MulAction.mem_stabilizer_iff.mp (Subgroup.inv_mem _ hs)
+  exact (by rw [← inv_inv σ, ← Ideal.mem_pointwise_smul_iff_inv_smul_mem, he])
+
+private theorem sec9b_level_frob (g : Ground H L) (w : HeightOneSpectrum (𝓞 H)) :
+    ∃ σ, IsDecompositionElement σ w ∧ classGroupRestriction g σ = ClassGroup.mk0 (primeIdeal w) := by
+  have : IsGalois H L := g.abelian.toIsGalois
+  obtain ⟨σ, Q, hQ, hw, hf⟩ := exists_isFrobeniusAbove (Ω := Ω) w
+  obtain ⟨hp, hf'⟩ := sec9b_restrict_frob L w σ Q hw hf
+  let P : HeightOneSpectrum (𝓞 L) := ⟨Q.comap (sec9b_incl L), inferInstance,
+    Ideal.ne_bot_of_liesOver_of_ne_bot w.ne_bot _⟩
+  have : Algebra.IsUnramifiedAt (𝓞 H) (Q.comap (sec9b_incl L)) := g.unramified P
+  refine ⟨σ, sec9b_decomp_of_stabilizer hw hf.mem_stabilizer, g.artin.symm_apply_eq.mpr ?_⟩
+  exact NumberField.isArithFrobAt_eq_of_isUnramifiedAt hf' (g.arithmetic w P hp)
+
+end TwistDescent
+
 section Twists
 
 variable {F : Type uF} {H : Type uH} [Field F] [NumberField F] [Field H] [NumberField H]
@@ -358,7 +751,33 @@ theorem IsSignedRealization.exists_classTwist_of_agree [IsAlgClosure H ΩH]
     (hreal : IsTrivialAtRealPlaces ρ') :
     ∃ χ : ClassGroup (𝓞 H) ⧸ levelClassSubgroup H I →* SignedResidueClass I NoReal,
       ρ' = ρ * classTwist I g₂ χ := by
-  sorry
+  let _ : TopologicalSpace (SignedResidueClass I NoReal) := ⊥
+  have : DiscreteTopology (SignedResidueClass I NoReal) := ⟨rfl⟩
+  let φ := ρ' / ρ
+  have hc : Continuous φ := hcont.div' hρ.1
+  have hd : ∀ w : HeightOneSpectrum (𝓞 H), w.asIdeal ∣ (extendedLevel H I).val →
+      ∀ σ, IsDecompositionElement σ w → φ σ = 1 := by
+    intro w hw σ hσ
+    exact div_eq_one.mpr (hdec w hw σ hσ)
+  have hf : ∀ w, IsUnramifiedCharAt φ w := by
+    intro w σ hσ
+    by_cases hw : w.asIdeal ∣ (extendedLevel H I).val
+    · obtain ⟨Q, hQ, hqw, hi⟩ := hσ
+      exact hd w hw σ (sec9b_decomp_of_stabilizer hqw (Q.inertia_le_stabilizer hi))
+    · exact div_eq_one.mpr ((hunr w hw σ hσ).trans (sec9b_unramified hρ w hw σ hσ).symm)
+  have hi : IsTrivialAtRealPlaces φ := fun ι hr σ hσ ↦
+    div_eq_one.mpr ((hreal ι hr σ hσ).trans (sec9b_real hρ ι hr σ hσ).symm)
+  obtain ⟨f, he⟩ := sec9b_descend g₂ hc hf hi
+  have hk : levelClassSubgroup H I ≤ f.ker := by
+    apply (Subgroup.closure_le _).mpr
+    rintro _ ⟨w, hw, rfl⟩
+    obtain ⟨σ, hσ, hfw⟩ := sec9b_level_frob g₂ w
+    rw [SetLike.mem_coe, MonoidHom.mem_ker, ← hfw, he]
+    exact hd w hw σ hσ
+  refine ⟨QuotientGroup.lift _ f hk, ?_⟩
+  have hφ : classTwist I g₂ (QuotientGroup.lift _ f hk) = φ := MonoidHom.ext he
+  rw [hφ, mul_comm]
+  exact (div_mul_cancel ρ' ρ).symm
 
 /-- Paper: Complete Lemma III.2.7.2.1, proof, p. 278 (conversely). Multiplying a realization ρ_I by a twist from
 (9.2.1) leaves every prescribed local action unchanged: ρ · χ is continuous, agrees with ρ on
@@ -374,7 +793,23 @@ theorem IsSignedRealization.classTwist_agree [IsAlgClosure H ΩH] {I : (Ideal (�
       (∀ w : HeightOneSpectrum (𝓞 H), ¬ w.asIdeal ∣ (extendedLevel H I).val →
         IsUnramifiedCharAt (ρ * classTwist I g₂ χ) w) ∧
       IsTrivialAtRealPlaces (ρ * classTwist I g₂ χ) := by
-  sorry
+  refine ⟨sec9b_mul_classTwist_continuous hρ.1 I g₂ χ, ?_, ?_, ?_⟩
+  · intro w hw σ hσ
+    have hw' : ClassGroup.mk0 (primeIdeal w) ∈ levelClassSubgroup H I :=
+      Subgroup.subset_closure ⟨w, hw, rfl⟩
+    have hm : classGroupRestriction g₂ σ ∈ levelClassSubgroup H I :=
+      (Subgroup.zpowers_le.mpr hw') (sec9b_ground_decomp g₂ hσ)
+    have he : classTwist I g₂ χ σ = 1 :=
+      (congrArg χ ((QuotientGroup.eq_one_iff _).mpr hm)).trans (map_one _)
+    rw [MonoidHom.mul_apply, he, mul_one]
+  · intro w hw σ hσ
+    rw [MonoidHom.mul_apply, sec9b_unramified hρ w hw σ hσ,
+      sec9b_classTwist_inertia I g₂ χ hσ, one_mul]
+  · intro ι hr σ hσ
+    have ht : classTwist I g₂ χ σ = 1 :=
+      (congrArg (χ.comp (QuotientGroup.mk' (levelClassSubgroup H I)))
+        (sec9b_ground_real g₂ ι hr σ hσ)).trans (map_one _)
+    rw [MonoidHom.mul_apply, sec9b_real hρ ι hr σ hσ, ht, one_mul]
 
 /-- Paper: Complete Lemma III.2.7.2.1, p. 278 (the twists form the group (III.2.7.2.1)). Distinct characters of
 Cl(H)/⟨[w] : w ∣ I⟩ give distinct twists of Gal(H̄/H), since Gal(H̄/H) → Cl(H) is surjective. -/
@@ -393,7 +828,28 @@ theorem IsSignedRealization.inertia_surjective_primePower [IsAlgClosure H ΩH]
     (w : HeightOneSpectrum (𝓞 H)) (hw : w.asIdeal.LiesOver v.asIdeal)
     (x : SignedResidueClass (primeIdeal v ^ (m : ℕ)) NoReal) :
     ∃ σ : Gal(ΩH/H), IsInertiaElement σ w ∧ ρ σ = x := by
-  sorry
+  obtain ⟨hfix, hfin, hgal⟩ := sec9b_pointField hρ.1
+  let L := realizationField ρ
+  have : NumberField L := NumberField.of_module_finite H L
+  obtain ⟨_, Q, hQ, hQw, _⟩ := exists_isFrobeniusAbove (Ω := ΩH) w
+  let P := Q.comap (sec9b_incl L)
+  have : P.LiesOver w.asIdeal :=
+    ⟨hQw.over.trans (sec9b_comap_under L Q).symm⟩
+  have htop : P.inertia Gal(L/H) = ⊤ := by
+    obtain ⟨e⟩ := inertia_primePower_equiv v w m ∅ hw hρ P
+    obtain ⟨f, _⟩ := signedResidueClass_empty_equiv (primeIdeal v ^ (m : ℕ))
+    apply Subgroup.eq_top_of_card_eq
+    rw [Nat.card_congr e.toEquiv, positiveUnitResidues_empty, IsGalois.card_aut_eq_finrank]
+    exact (Nat.card_congr f.toEquiv).symm.trans hρ.finrank_eq.symm
+  obtain ⟨τ, rfl⟩ := hρ.surjective x
+  have hm : AlgEquiv.restrictNormalHom L τ ∈
+      (Q.inertia Gal(ΩH/H)).map (AlgEquiv.restrictNormalHom L) := by
+    rw [sec9b_map_inertia, htop]
+    exact Subgroup.mem_top _
+  obtain ⟨σ, hσ, he⟩ := hm
+  refine ⟨σ, ⟨Q, hQ, hQw, hσ⟩, (ρ.eq_iff).mpr ?_⟩
+  rw [← hfix, ← IntermediateField.restrictNormalHom_ker]
+  exact (MonoidHom.eq_iff _).mp he
 
 /-- Paper: Complete Lemma III.2.7.2.2, p. 278. For I = 𝔭^m, distinct twists in (III.2.7.2.1) give distinct primitive
 point fields: if ρ_I · χ₁ and ρ_I · χ₂ have the same point field, then χ₁ = χ₂. -/
@@ -458,6 +914,257 @@ theorem IsSignedRealization.unique [IsAlgClosure H ΩH] {I : (Ideal (𝓞 F))⁰
 
 end Twists
 
+section RationalTwist
+
+local notation "AllReal" => (Set.univ : Set {τ : InfinitePlace ℚ // τ.IsReal})
+
+private theorem sec9b_five_sign (I : (Ideal (𝓞 ℚ))⁰) (hI : I.val = Ideal.span {(5 : 𝓞 ℚ)})
+    (τ : AllReal) : (QuotientGroup.mk (1, singleSign AllReal τ) :
+      SignedResidueClass I AllReal) ≠ 1 := by
+  intro h
+  obtain ⟨u, hu, hs⟩ := (singleSign_class_eq_one_iff I AllReal τ).mp h
+  let e := Units.mapEquiv Rat.ringOfIntegersEquiv.toMulEquiv
+  rcases Int.units_eq_one_or (e u) with h | h
+  · have hu1 := e.injective (h.trans (map_one e).symm)
+    rw [hu1, map_one] at hs
+    have he := congrFun hs τ
+    rw [singleSign_self] at he
+    exact absurd he (by decide : (1 : SignTypeˣ) ≠ -1)
+  · rw [hI, Ideal.mem_span_singleton] at hu
+    have hd := map_dvd Rat.ringOfIntegersEquiv hu
+    have hneg : Rat.ringOfIntegersEquiv u = -1 := congrArg Units.val h
+    rw [map_ofNat, map_sub, map_one, hneg] at hd
+    exact absurd hd (by decide)
+
+private theorem sec9b_five_real (I : (Ideal (𝓞 ℚ))⁰) (hI : I.val = Ideal.span {(5 : 𝓞 ℚ)})
+    {g : Ground ℚ ℚ} {ρ : Gal(AlgebraicClosure ℚ/ℚ) →* SignedResidueClass I AllReal}
+    (hρ : IsSignedRealization I AllReal g ρ) : ¬ IsTrivialAtRealPlaces ρ := by
+  let ι : AlgebraicClosure ℚ →ₐ[ℚ] ℂ := IsAlgClosed.lift
+  let τ : AllReal := ⟨⟨Rat.infinitePlace, Rat.isReal_infinitePlace⟩, Set.mem_univ _⟩
+  have he : InfinitePlace.mk (ι.toRingHom.comp (algebraMap ℚ _)) = τ.val.val :=
+    Subsingleton.elim _ _
+  obtain ⟨c, hc⟩ := ComplexEmbedding.exists_comp_symm_eq_of_comp_eq (k := ℚ)
+    ι.toRingHom (ComplexEmbedding.conjugate ι.toRingHom) (Subsingleton.elim _ _)
+  let σ := c.symm
+  have hσ : ComplexEmbedding.IsConj ι.toRingHom σ := hc.symm
+  intro h
+  exact sec9b_five_sign I hI τ ((hρ.complexConj τ _ he σ hσ.eq).symm.trans
+    (h _ (he.symm ▸ τ.val.property) σ hσ.eq))
+
+end RationalTwist
+
+section JointExample
+
+open TauCeti.Multiquadratic TauCeti.ClassFieldTheory
+
+private theorem sec9b_three_classes (K : Type) [Field K] [NumberField K]
+    (hd : Module.finrank ℚ K = 2) (hD : discr K = -23) : Nat.card (ClassGroup (𝓞 K)) = 3 := by
+  rw [Nat.card_eq_fintype_card, ← classNumber,
+    TauCeti.BinaryQuadraticForm.classNumber_eq_card_primitiveReducedForms_of_discr_eq
+      hd (n := 23) hD]
+  decide +kernel
+
+private theorem sec9b_two_classes (F : Type) [Field F] [NumberField F]
+    (hd : Module.finrank ℚ F = 2) (hD : discr F = -115) : classNumber F = 2 := by
+  rw [TauCeti.BinaryQuadraticForm.classNumber_eq_card_primitiveReducedForms_of_discr_eq
+    hd (n := 115) hD]
+  decide +kernel
+
+private theorem sec9b_factors (hd : Squarefree (-115 : ℤ)) :
+    genusPrimeDiscriminants hd = {-23, 5} := by
+  apply genusPrimeDiscriminants_eq
+  · intro P hP
+    fin_cases hP
+    · simpa only [Nat.cast_ofNat, oddPrimeDiscriminant_of_mod_four_eq_three (by decide : 23 % 4 = 3)] using
+        isPrimeDiscriminant_oddPrimeDiscriminant (p := 23) (by decide) (by decide)
+    · simpa only [Nat.cast_ofNat, oddPrimeDiscriminant_of_mod_four_eq_one (by decide : 5 % 4 = 1)] using
+        isPrimeDiscriminant_oddPrimeDiscriminant (p := 5) (by decide) (by decide)
+  · rw [fundamentalDiscriminant_of_mod_four_eq_one (by decide : (-115 : ℤ) % 4 = 1)]
+    decide +kernel
+
+private theorem sec9b_genus_root (hd : Squarefree (-115 : ℤ)) :
+    ∃ x : candidateGenusField hd, x ^ 2 = -23 := by
+  let P : {P // P ∈ genusPrimeDiscriminants hd} := ⟨-23, by rw [sec9b_factors]; simp⟩
+  refine ⟨candidateGenusFieldGen hd P, ?_⟩
+  have hr : primeDiscriminantRadicand P.val = -23 := by
+    exact (by decide +kernel : primeDiscriminantRadicand (-23) = -23)
+  rw [candidateGenusFieldGen_sq, hr]
+  norm_num
+
+private theorem sec9b_hilbert_example (F E : Type) [Field F] [NumberField F]
+    [Field E] [NumberField E] [Algebra F E]
+    (hF : Module.finrank ℚ F = 2) (hD : discr F = -115) (ht : IsTotallyComplex F)
+    (he : ∀ i : E →ₐ[F] SeparableClosure F, i.fieldRange = hilbertClassField F)
+    (hx : ∃ x : E, x ^ 2 = -23) :
+    ∃ (F H : Type) (_ : Field F) (_ : NumberField F) (_ : Field H) (_ : NumberField H)
+      (_ : Algebra F H) (_ : Ground F H), Module.finrank ℚ F = 2 ∧ discr F = -115 ∧
+      IsTotallyComplex F ∧ Module.finrank ℚ H = 4 ∧ ∃ x : H, x ^ 2 = -23 := by
+  let H := hilbertClassField F
+  let g : Ground F H :=
+    ⟨inferInstance, isUnramifiedAt_hilbertClassField F, inferInstance, hilbertClassArtinEquiv F,
+      fun v w hw ↦ by
+        have : w.asIdeal.LiesOver (primeIdeal v).val := hw
+        exact isArithFrobAt_hilbertClassArtinEquiv_mk0 (primeIdeal v) w.asIdeal⟩
+  refine ⟨F, H, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance,
+    g, hF, hD, ht, ?_, ?_⟩
+  · have hrel : Module.finrank F H = 2 :=
+      (finrank_hilbertClassField F).trans (sec9b_two_classes F hF hD)
+    rw [← Module.finrank_mul_finrank ℚ F H, hrel, hF]
+  · let i : E →ₐ[F] SeparableClosure F := IsSepClosed.lift
+    let e := i.equivFieldRange.trans (IntermediateField.equivOfEq (he i))
+    obtain ⟨x, hx⟩ := hx
+    exact ⟨e x, by rw [← map_pow, hx, map_neg, map_ofNat]⟩
+
+/-- The class number of the quadratic field of discriminant −115 equals the relative
+genus field degree, so its Hilbert class field contains a square root of −23. -/
+private theorem sec9b_genus_example :
+    ∃ (F H : Type) (_ : Field F) (_ : NumberField F) (_ : Field H) (_ : NumberField H)
+      (_ : Algebra F H) (_ : Ground F H), Module.finrank ℚ F = 2 ∧ discr F = -115 ∧
+      IsTotallyComplex F ∧ Module.finrank ℚ H = 4 ∧ ∃ x : H, x ^ 2 = -23 := by
+  have hd : Squarefree (-115 : ℤ) := by
+    rw [← Int.squarefree_natAbs]
+    exact (Nat.squarefree_mul (by decide : Nat.Coprime 5 23)).mpr
+      ⟨Nat.prime_five.squarefree, (by decide : Nat.Prime 23).squarefree⟩
+  have hn := not_isSquare_intCast_of_squarefree_of_ne_one hd (by decide)
+  have hF := finrank_candidateGenusFieldBase hd hn
+  have hD : discr (candidateGenusFieldBase hd) = -115 :=
+    (discr_eq_fundamentalDiscriminant (minpoly_candidateGenusFieldBaseGen hd hn)
+      (adjoin_candidateGenusFieldBaseGen_eq_top hd) hd).trans
+        (fundamentalDiscriminant_of_mod_four_eq_one (by decide))
+  have hc := sec9b_two_classes _ hF hD
+  have hclass : classNumber (candidateGenusFieldBase hd) =
+      2 ^ ((genusPrimeDiscriminants hd).card - 1) := by
+    rw [hc, sec9b_factors]
+    decide
+  exact sec9b_hilbert_example _ _ hF hD (isTotallyComplex_candidateGenusFieldBase hd (by decide))
+    (fieldRange_candidateGenusField_eq_hilbertClassField hd (by decide) hclass)
+    (sec9b_genus_root hd)
+
+private theorem sec9b_quadratic_subfield (H : Type) [Field H] [NumberField H]
+    (hd : Module.finrank ℚ H = 4) (x : H) (hx : x ^ 2 = -23) :
+    ∃ K : IntermediateField ℚ H, Module.finrank ℚ K = 2 ∧ discr K = -23 ∧
+      Module.finrank K H = 2 := by
+  have hs : Squarefree (-23 : ℤ) := (Int.prime_iff_natAbs_prime.mpr (by decide)).squarefree
+  have hn := not_isSquare_intCast_of_squarefree_of_ne_one hs (by decide)
+  have he : x ^ 2 = algebraMap ℤ H (-23) := by rw [hx]; norm_num
+  let K := IntermediateField.adjoin ℚ {x}
+  have hK : Module.finrank ℚ K = 2 := by
+    have h2 : x ^ 2 = algebraMap ℚ H ((-23 : ℤ) : ℚ) := by rw [hx]; norm_num
+    exact TauCeti.IntermediateField.finrank_adjoin_simple_eq_two_of_not_isSquare h2 hn
+  refine ⟨K, hK, (discr_adjoin_singleton_eq_fundamentalDiscriminant hs he hn).trans
+    (fundamentalDiscriminant_of_mod_four_eq_one (by decide)), ?_⟩
+  have h := Module.finrank_mul_finrank ℚ K H
+  rw [hK, hd] at h
+  omega
+
+private theorem sec9b_eleven_nonsquare :
+    (∀ z : ZMod 11, ((-23 : ℤ) : ZMod 11) ≠ z * z) ∧
+    (∀ z : ZMod 11, ((-115 : ℤ) : ZMod 11) ≠ z * z) := by
+  constructor <;> intro z <;> fin_cases z <;> decide +kernel
+
+private theorem sec9b_inert (K : Type) [Field K] [NumberField K] (hd : Module.finrank ℚ K = 2)
+    (hD : discr K = -23 ∨ discr K = -115) : (Ideal.span {(11 : 𝓞 K)}).IsPrime := by
+  have : Fact (Nat.Prime 11) := ⟨by decide⟩
+  have h : legendreSym 11 (discr K) = -1 := by
+    rw [legendreSym.eq_neg_one_iff]
+    rcases hD with hD | hD
+    · rw [hD]
+      exact fun ⟨x, hx⟩ ↦ sec9b_eleven_nonsquare.1 x hx
+    · rw [hD]
+      exact fun ⟨x, hx⟩ ↦ sec9b_eleven_nonsquare.2 x hx
+  apply isPrime_span_natCast_of_fundamentalDiscriminantChar_discr_eq_neg_one hd 11
+  simpa only [Int.cast_natCast] using
+    (fundamentalDiscriminantChar_natCast_eq_legendreSym (isFundamentalDiscr_discr hd)
+      (q := 11) (by decide)).trans h
+
+variable {F H K : Type} [Field F] [NumberField F] [Field H] [NumberField H]
+  [Field K] [NumberField K] [Algebra F H] [Algebra K H]
+
+/-- Inertness in K makes the norm of each prime over 11 a power of the principal
+ideal (11), so the norm factors through the level quotient. -/
+private theorem sec9b_level_norm (v : HeightOneSpectrum (𝓞 F))
+    (hv : v.asIdeal = Ideal.span {(11 : 𝓞 F)}) (hp : (Ideal.span {(11 : 𝓞 K)}).IsPrime) :
+    levelClassSubgroup H (primeIdeal v ^ (1 : ℕ)) ≤
+      (ClassGroup.relNorm (𝓞 K) (S := 𝓞 H)).ker := by
+  apply (Subgroup.closure_le _).mpr
+  rintro _ ⟨w, hw, rfl⟩
+  rw [pow_one, extendedLevel_val, Ideal.dvd_iff_le] at hw
+  have hlevel : (primeIdeal v).val = Ideal.span {(11 : 𝓞 F)} := hv
+  rw [hlevel, Ideal.map_span, Set.image_singleton, map_ofNat] at hw
+  let p := Ideal.span {(11 : 𝓞 K)}
+  have hm : p.IsMaximal := Ideal.IsPrime.isMaximal hp
+    (fun he ↦ (OfNat.ofNat_ne_zero 11) (Ideal.span_singleton_eq_bot.mp he))
+  have hle : p ≤ w.asIdeal.under (𝓞 K) := by
+    rw [Ideal.under_def, ← Ideal.map_le_iff_le_comap]
+    simpa only [p, Ideal.map_span, Set.image_singleton, map_ofNat] using hw
+  have : w.asIdeal.LiesOver p :=
+    ⟨hm.eq_of_le (Ideal.IsPrime.under (𝓞 K) w.asIdeal).ne_top hle⟩
+  rw [SetLike.mem_coe, MonoidHom.mem_ker, ClassGroup.relNorm_mk0]
+  have hnorm : (Ideal.relNorm0 (𝓞 K) (primeIdeal w)).val =
+      Ideal.span {((11 : 𝓞 K) ^ w.asIdeal.inertiaDeg (𝓞 K))} :=
+    (Ideal.coe_relNorm0 (R := 𝓞 K) (primeIdeal w)).trans
+      ((Ideal.relNorm_eq_pow_of_isMaximal w.asIdeal p).trans (Ideal.span_singleton_pow _ _))
+  exact (ClassGroup.mk0_eq_one_iff (Ideal.relNorm0 (𝓞 K) (primeIdeal w)).property).mpr
+    ((Submodule.isPrincipal_iff _).mpr ⟨_, hnorm⟩)
+
+/-- Extension followed by norm squares classes, which is injective on a group of order 3. -/
+private theorem sec9b_norm_nontrivial (hK : Nat.card (ClassGroup (𝓞 K)) = 3)
+    (hKH : Module.finrank K H = 2) :
+    ∃ x : ClassGroup (𝓞 H), ClassGroup.relNorm (𝓞 K) x ≠ 1 := by
+  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := ClassGroup (𝓞 K)) 3 (by rw [hK])
+  refine ⟨ClassGroup.extendedHom (𝓞 K) (𝓞 H) y, ?_⟩
+  rw [ClassGroup.relNorm_extendedHom, ← IsFractionRing.finrank_eq (𝓞 K) K (𝓞 H) H, hKH,
+    ne_eq, ← orderOf_dvd_iff_pow_eq_one, hy]
+  decide
+
+/-- The residue units have order 120 and the global units have order 2.
+Cauchy's theorem supplies the subgroup needed for the twist. -/
+private theorem sec9b_level_three [IsTotallyComplex F] (hd : Module.finrank ℚ F = 2)
+    (hD : discr F = -115) (v : HeightOneSpectrum (𝓞 F))
+    (hv : v.asIdeal = Ideal.span {(11 : 𝓞 F)}) :
+    ∃ a : SignedResidueClass (primeIdeal v ^ (1 : ℕ)) ∅, orderOf a = 3 := by
+  rw [pow_one]
+  let I := primeIdeal v
+  have : I.val.IsMaximal := v.isMaximal
+  let _ := Ideal.Quotient.field I.val
+  have hres : Nat.card (𝓞 F ⧸ I.val)ˣ = 120 := by
+    have hI : I.val = Ideal.span {((11 : ℕ) : 𝓞 F)} := hv
+    rw [Nat.card_units, ← Submodule.cardQuot_apply, ← Ideal.absNorm_apply, hI,
+      Ideal.absNorm_span_natCast, RingOfIntegers.rank, hd]
+    decide
+  have hunit : Nat.card (𝓞 F)ˣ = 2 := by
+    rw [TauCeti.NumberField.Units.card_units_of_isTotallyComplex_of_discr hd, hD]
+    decide
+  have he : Nat.card (unitResidueImage I) ∣ 2 := by
+    rw [← hunit]
+    exact Subgroup.card_dvd_of_surjective
+      (Units.map (Ideal.Quotient.mk I.val).toMonoidHom).rangeRestrict_surjective
+  obtain ⟨e, _⟩ := signedResidueClass_empty_equiv I
+  have : Finite (𝓞 F ⧸ I.val) := Ideal.finiteQuotientOfFreeOfNeBot _ v.ne_bot
+  have : Finite (SignedResidueClass I ∅) := Finite.of_injective e e.injective
+  apply exists_prime_orderOf_dvd_card'
+  rw [Nat.card_congr e.toEquiv]
+  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (unitResidueImage I)] at hres
+  exact (Nat.prime_three.dvd_mul.mp (hres.symm ▸ (by decide : 3 ∣ 120))).resolve_right
+    fun h ↦ absurd (h.trans he) (by decide)
+
+private theorem sec9b_nontrivial_twist (v : HeightOneSpectrum (𝓞 F))
+    (hv : v.asIdeal = Ideal.span {(11 : 𝓞 F)}) (hp : (Ideal.span {(11 : 𝓞 K)}).IsPrime)
+    (hK : Nat.card (ClassGroup (𝓞 K)) = 3) (hKH : Module.finrank K H = 2)
+    (a : SignedResidueClass (primeIdeal v ^ (1 : ℕ)) ∅) (ha : orderOf a = 3) :
+    ∃ χ : ClassGroup (𝓞 H) ⧸ levelClassSubgroup H (primeIdeal v ^ (1 : ℕ)) →*
+      SignedResidueClass (primeIdeal v ^ (1 : ℕ)) ∅, χ ≠ 1 := by
+  let e := mulEquivOfPrimeCardEq hK ((Nat.card_zpowers a).trans ha)
+  let f := QuotientGroup.lift _ (ClassGroup.relNorm (𝓞 K) (S := 𝓞 H))
+    (sec9b_level_norm v hv hp)
+  obtain ⟨x, hx⟩ := sec9b_norm_nontrivial hK hKH
+  refine ⟨(Subgroup.zpowers a).subtype.comp (e.toMonoidHom.comp f), fun he ↦ hx ?_⟩
+  apply e.injective
+  rw [map_one]
+  exact Subtype.ext (DFunLike.congr_fun he (QuotientGroup.mk x))
+
+end JointExample
+
 section TwistWitness
 
 variable {H : Type uH} [Field H] [NumberField H] {ΩH : Type*} [Field ΩH] [Algebra H ΩH]
@@ -484,7 +1191,24 @@ theorem twistPredicates_rational_witness :
       I.val = Ideal.span {(5 : 𝓞 ℚ)} ∧ w.asIdeal = Ideal.span {(5 : 𝓞 ℚ)} ∧
       IsSignedRealization I ∅ g ρ ∧ IsSignedRealization I Set.univ g ρ' ∧
       ¬ IsUnramifiedCharAt ρ w ∧ ¬ IsTrivialAtRealPlaces ρ' := by
-  sorry
+  obtain ⟨g, _⟩ := normCharacterRationalWitness
+  obtain ⟨w, hw, _⟩ := unitCongruenceSubgroup_rational_witness
+  let I := primeIdeal w ^ ((1 : ℕ+) : ℕ)
+  have hI : I.val = Ideal.span {(5 : 𝓞 ℚ)} := (pow_one w.asIdeal).trans hw
+  obtain ⟨ρ, hρ⟩ := exists_isSignedRealization (Ω := AlgebraicClosure ℚ) I ∅ g
+  obtain ⟨ρ', hρ'⟩ := exists_isSignedRealization (Ω := AlgebraicClosure ℚ) I Set.univ g
+  refine ⟨g, I, w, ρ, ρ', hI, hw, hρ, hρ', fun hur ↦ ?_, sec9b_five_real I hI hρ'⟩
+  obtain ⟨J, hJ, _, hproper⟩ := unitResidueImage_rational_witness
+  have hJI : J = I := Subtype.ext (hJ.trans hI.symm)
+  subst J
+  obtain ⟨e, _⟩ := signedResidueClass_empty_equiv I
+  apply hproper
+  apply top_unique
+  intro b _
+  obtain ⟨σ, hσ, he⟩ := hρ.inertia_surjective_primePower w 1 w ⟨rfl⟩
+    (e.symm (QuotientGroup.mk b))
+  apply (QuotientGroup.eq_one_iff (N := unitResidueImage I) b).mp
+  rw [← e.apply_symm_apply (QuotientGroup.mk b), ← he, hur σ hσ, map_one]
 
 /-- Paper: ADIII Lemmas 9.4–9.5, (9.2.1), p. 33. Joint non-vacuity of the twist construction: there
 are F, H, a realization ρ = ρ_I at an unsigned prime level I = 𝔭_v, an ordinary Hilbert class
@@ -514,7 +1238,36 @@ theorem twist_joint :
           AgreeOnDecompositionAt ρ ψ u) ∧
         (∀ u : HeightOneSpectrum (𝓞 H), ¬ u.asIdeal ∣ (extendedLevel H I).val →
           IsUnramifiedCharAt ψ u) ∧ IsTrivialAtRealPlaces ψ := by
-  sorry
+  obtain ⟨F, H, _, _, _, _, _, g, hd, hD, hcomplex, hH, x, hx⟩ := sec9b_genus_example
+  obtain ⟨K, hK, hK', hKH⟩ := sec9b_quadratic_subfield H hH x hx
+  let v : HeightOneSpectrum (𝓞 F) :=
+    ⟨Ideal.span {11}, sec9b_inert F hd (.inr hD),
+      fun h ↦ (OfNat.ofNat_ne_zero 11) (Ideal.span_singleton_eq_bot.mp h)⟩
+  obtain ⟨a, ha⟩ := sec9b_level_three hd hD v rfl
+  obtain ⟨χ, hχ⟩ := sec9b_nontrivial_twist v rfl (sec9b_inert K hK (.inl hK'))
+    (sec9b_three_classes K hK hK') hKH a ha
+  have : v.asIdeal.IsMaximal := v.isMaximal
+  obtain ⟨P, hP, hw⟩ := Ideal.exists_maximal_ideal_liesOver_of_isIntegral
+    (S := 𝓞 H) v.asIdeal
+  let w : HeightOneSpectrum (𝓞 H) :=
+    ⟨P, hP.isPrime, Ideal.ne_bot_of_liesOver_of_ne_bot v.ne_bot P⟩
+  obtain ⟨H₂, _, ⟨g₂⟩⟩ := exists_hilbertLayer H (AlgebraicClosure H)
+  let I := primeIdeal v ^ (1 : ℕ)
+  obtain ⟨ρ, hρ⟩ := exists_isSignedRealization (Ω := AlgebraicClosure H) I ∅ g
+  refine ⟨F, H, inferInstance, inferInstance, inferInstance, inferInstance, inferInstance, g,
+    H₂, inferInstance, g₂, v, w, hw, ρ, χ, hρ, hχ, ?_, ?_, hρ.classTwist_agree g₂ χ⟩
+  · obtain ⟨σ, hσ, he⟩ := hρ.inertia_surjective_primePower v 1 w hw a
+    refine ⟨σ, ?_, hσ, fun h ↦ ?_⟩
+    · obtain ⟨Q, hQ, hqw, hi⟩ := hσ
+      exact sec9b_decomp_of_stabilizer hqw (Q.inertia_le_stabilizer hi)
+    · have ha1 : a = 1 := he.symm.trans h
+      rw [ha1, orderOf_one] at ha
+      contradiction
+  · intro h
+    apply hχ
+    apply classTwist_injective I g₂
+    have ht : classTwist I g₂ χ = 1 := mul_left_cancel (h.trans (mul_one ρ).symm)
+    exact ht.trans (MonoidHom.ext fun _ ↦ rfl)
 
 end TwistWitness
 

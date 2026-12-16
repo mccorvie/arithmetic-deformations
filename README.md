@@ -7,7 +7,7 @@ This repository contains Alessandro Maria Masullo’s *Arithmetic Deformations o
 - [See what the proofs cover](docs/Complete/COVERAGE.md) and [compare the Lean statements with the manuscript](docs/Concordance/scope.md).
 - [Inspect the four audited statements](Statements.lean) and [their proofs](Main.lean).
 
-The [Lean modules](docs/Complete/MODULES.md) follow the book’s [Part I](Masullo/PartI), [Part II](Masullo/PartII), [Part III](Masullo/PartIII) and [Appendix A](Masullo/AppendixA). [Supplement](Masullo/Supplement) collects related material outside those chapters. To find a proof by its printed number, open the [chapter guide](docs/Complete/README.md) and follow the **Lean** link or the citation in the last column.
+The [Lean modules](docs/Complete/MODULES.md) follow the book’s [Part I](Masullo/PartI), [Part II](Masullo/PartII), [Part III](Masullo/PartIII), [Part IV](Masullo/PartIV), [Appendix A](Masullo/AppendixA) and [Appendix B](Masullo/AppendixB). [Supplement](Masullo/Supplement) collects related material outside those chapters. To find a proof by its printed number, open the [chapter guide](docs/Complete/README.md) and follow the **Lean** link or the citation in the last column.
 
 The library includes unfinished proofs. [Challenge.lean](Challenge.lean) is a comparison harness with placeholders for the four statements.
 

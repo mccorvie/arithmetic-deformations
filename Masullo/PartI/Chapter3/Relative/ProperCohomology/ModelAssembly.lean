@@ -364,4 +364,56 @@ theorem isRelativeComplexModel_and_properProjective_of_diagrams
       hrat, hcomplete, haug, hfibre, hκ⟩
   exact ⟨hm, properProjective_of_model hm⟩
 
+
+namespace ModelAssembly
+
+section Integral
+
+variable {A R B C : Type} [CommRing A] [CommRing R] [CommRing B] [CommRing C]
+    {P : (smoothAlgebras R).FullSubcategory ⥤ CochainComplex (ModuleCat.{0} A) ℤ}
+    {X : (smoothAlgebras R).FullSubcategory ⥤ CochainComplex (ModuleCat.{0} A) ℕ}
+    (κ : P ⟶ X ⋙ extN(A)) (hκ : ∀ E, QuasiIso (κ.app E))
+    (i : R →+* A) (f : A →+* B)
+    (u : X ⋙ Fℕ(f) ⟶ relDeRham R ⋙ Fℕ(f.comp i))
+    (hx : ∀ E, IsIso ((D(f)).comparison.app ((X.obj E).extend ι)))
+    (hu : ∀ E, QuasiIso (u.app E))
+
+/-- Derive a strict comparison with relative forms. The coefficient
+ring may be an integral precision ring. Smoothness ensures the forms
+side computes derived base change for every coefficient map. -/
+def derivedForms :
+    P ⋙ Q ⋙ (D(f)).functor ≅ relDeRham R ⋙ extN(R) ⋙ Q ⋙ (D(f.comp i)).functor :=
+  pairIso (quasiIsoNat κ hκ) f (f.comp i) u (𝟙 _) hx (forms_comparison _)
+    (fun E => ⟨hu E, by change QuasiIso (𝟙 _); infer_instance⟩)
+
+/-- Characterize the transition of the derived comparison by the
+strict square on generators. The further coefficient change need not
+be flat, nor computed termwise on the intermediate complex. -/
+theorem derivedForms_comp (g : B →+* C) (f' : A →+* C) (hf : g.comp f = f')
+    (u' : X ⋙ Fℕ(f') ⟶ relDeRham R ⋙ Fℕ(f'.comp i))
+    (hx' : ∀ E, IsIso ((D(f')).comparison.app ((X.obj E).extend ι)))
+    (hu' : ∀ E, QuasiIso (u'.app E)) (E : (smoothAlgebras R).FullSubcategory)
+    (t : (relDeRham R ⋙ Fℕ(f.comp i)).obj E ⟶ (Uℕ(g)).obj ((relDeRham R ⋙ Fℕ(f'.comp i)).obj E))
+    (ht : ∀ n,
+      (∀ x : (X.obj E).X n, t.f n ((u.app E).f n ((adj(f)).unit.app _ x)) =
+        (u'.app E).f n ((adj(f')).unit.app _ x)) ∧
+      (∀ x : ((relDeRham R).obj E).X n, t.f n ((adj(f.comp i)).unit.app _ x) =
+        (adj(f'.comp i)).unit.app _ x)) :
+    (D(g)).functor.map ((derivedForms κ hκ i f u hx hu).hom.app E) ≫
+        (compD(f.comp i,g)).hom.app (Q.obj (((relDeRham R).obj E).extend ι)) ≫
+          eqToHom (congrArg (fun a => (D(a)).functor.obj (Q.obj (((relDeRham R).obj E).extend ι)))
+            (show g.comp (f.comp i) = f'.comp i from congrArg (fun a => RingHom.comp a i) hf)) =
+      (compD(f,g)).hom.app (Q.obj (P.obj E)) ≫
+        eqToHom (congrArg (fun a => (D(a)).functor.obj (Q.obj (P.obj E))) hf) ≫
+          (derivedForms κ hκ i f' u' hx' hu').hom.app E := by
+  exact pairIso_comp (quasiIsoNat κ hκ) f (f.comp i) u (𝟙 _) hx (forms_comparison _)
+    (fun U => ⟨hu U, by change QuasiIso (𝟙 _); infer_instance⟩)
+    g f' (f'.comp i) hf (congrArg (fun a => RingHom.comp a i) hf)
+    u' (𝟙 _) hx' (forms_comparison _)
+    (fun U => ⟨hu' U, by change QuasiIso (𝟙 _); infer_instance⟩) E t ht
+
+end Integral
+
+end ModelAssembly
+
 end Masullo.ADII.Scholze

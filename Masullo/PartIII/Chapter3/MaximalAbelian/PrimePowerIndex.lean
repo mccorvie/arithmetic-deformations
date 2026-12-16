@@ -318,6 +318,152 @@ private theorem sec10_signIdele_admissible (P : Finset (HeightOneSpectrum (𝓞 
 
 end Sec10IdeleHelpers
 
+section JointArtin
+
+variable [Algebra F Ω] [IsAlgClosure F Ω]
+
+/-- The principal-symbol comparison forces *every* ray map to kill ray principals. -/
+private theorem sec10_kill_ray {J : (Ideal (𝓞 F))⁰} {K : IntermediateField F Ω}
+    (hK : IsSignedRayField J S K) {art : idealsPrimeToLevel J →* Gal(K/F)}
+    (hart : IsRayArtinMap J K art) (c : idealsPrimeToLevel J)
+    (hc : IsRayPrincipal J S c.val) : art c = 1 := by
+  obtain ⟨H, _, _, _, g, -⟩ := exists_ground_coherent F
+  have : IsAlgClosed Ω := IsAlgClosure.isAlgClosed F
+  let i := IsAlgClosed.lift (R := F) (S := H) (M := Ω)
+  let : Algebra H Ω := i.toRingHom.toAlgebra
+  have : IsScalarTower F H Ω := IsScalarTower.of_algebraMap_eq fun x ↦ (i.commutes x).symm
+  have : IsAlgClosure H Ω := ⟨inferInstance, Algebra.IsAlgebraic.tower_top (K := F) H⟩
+  obtain ⟨ρ, hρ⟩ := exists_isSignedRealization (Ω := Ω) J S g
+  obtain rfl := hρ.restrictScalars_eq K hK
+  obtain ⟨e, -, he⟩ := hρ.exists_artinEquiv
+  obtain ⟨z, hz, hp, n, d, hd, hu, hn, hnd⟩ := hc
+  have h : HasSignedResidue J S z 1 1 := by
+    refine ⟨⟨n, d, hd, hu, hn, ?_⟩, funext fun τ ↦ Units.ext ?_⟩
+    · rwa [Units.val_one, one_mul, Ideal.Quotient.eq]
+    · exact sign_pos (hp τ.val τ.property)
+  rw [← (Subtype.ext hz : (⟨_, h.mem_idealsPrimeToLevel⟩ : idealsPrimeToLevel J) = c)]
+  apply AlgEquiv.ext
+  intro y
+  have hy := he art hart z 1 1 h ⟨y.val, y.property⟩
+  have h1 := congrArg (fun σ : Gal(realizationField ρ/H) ↦
+    (σ ⟨y.val, y.property⟩ : Ω)) (map_one e)
+  exact Subtype.ext (hy.symm.trans h1)
+
+/-- Admissibility at a common multiple descends, and no ideal factors are lost. -/
+private theorem sec10_descend {D J : (Ideal (𝓞 F))⁰} (hd : J.val ∣ D.val)
+    {x : IdeleGroup (𝓞 F) F} {b : Fˣ} {T : Set {τ : InfinitePlace F // τ.IsReal}}
+    (hb : IsIdelicAdmissible D T x b) (hst : S ⊆ T) :
+    IsIdelicAdmissible J S x b ∧ idelicIdeal J x b = idelicIdeal D x b := by
+  refine ⟨⟨fun v hv ↦ ?_, fun τ hτ ↦ hb.2 τ (hst hτ)⟩, ?_⟩
+  · obtain ⟨z, hz, hu⟩ := hb.1 v (hv.trans hd)
+    have hle := (FiniteMultiplicity.of_prime_left (Ideal.prime_of_isPrime v.ne_bot v.isPrime)
+      (nonZeroDivisors.ne_zero D.property)).le_multiplicity_of_pow_dvd
+        ((pow_multiplicity_dvd v.asIdeal J.val).trans hd)
+    exact ⟨z, hz, Ideal.map_mono (Ideal.pow_le_pow_right hle) hu⟩
+  refine (idelicIdeal_existsUnique J x b).unique (idelicIdeal_count J x b)
+    ⟨fun v hv ↦ (idelicIdeal_count D x b).1 v (hv.trans hd), fun v hv ↦ ?_⟩
+  by_cases h : v.asIdeal ∣ D.val
+  · obtain ⟨z, hz, hu⟩ := hb.1 v h
+    have hpos := multiplicity_pos_of_dvd h (FiniteMultiplicity.of_prime_left
+      (Ideal.prime_of_isPrime v.ne_bot v.isPrime) (nonZeroDivisors.ne_zero D.property))
+    have hm : z - 1 ∈ IsLocalRing.maximalIdeal (v.adicCompletionIntegers F) ^
+        multiplicity v.asIdeal D.val := by
+      rw [← HeightOneSpectrum.map_asIdeal_adicCompletionIntegers, ← Ideal.map_pow]
+      exact hu
+    rw [HeightOneSpectrum.mem_maximalIdeal_pow_iff] at hm
+    have hz1 : Valued.v (z : v.adicCompletion F) = 1 := by
+      have hlt : Valued.v ((z : v.adicCompletion F) - 1) < Valued.v (1 : v.adicCompletion F) := by
+        rw [map_one]
+        refine lt_of_le_of_lt hm ?_
+        rw [← WithZero.exp_zero, WithZero.exp_lt_exp]
+        omega
+      rw [← sub_add_cancel (z : v.adicCompletion F) 1, Valuation.map_add_eq_of_lt_right _ hlt,
+        map_one]
+    rw [hz, map_inv₀, map_mul, map_inv₀, ← div_eq_mul_inv, div_eq_one_iff_eq
+      ((Valuation.ne_zero_iff _).mpr ((map_ne_zero _).mpr b.ne_zero))] at hz1
+    rw [(idelicIdeal_count D x b).1 v h, adicOrd, adicOrd, hz1, sub_self]
+  · exact (idelicIdeal_count D x b).2 v h
+
+/-- A single Frobenius in the closure works on every unramified normal subextension. -/
+private theorem sec10_frob (v : HeightOneSpectrum (𝓞 F)) :
+    ∃ σ : Gal(Ω/F), ∀ (K : IntermediateField F Ω) [Normal F K] [NumberField K],
+      v ∉ Chebotarev.ramifiedPrimes F K →
+      ∀ τ : Gal(K/F), (∀ Q : Ideal (𝓞 K), Q.IsPrime → Q.LiesOver v.asIdeal →
+        (RingOfIntegers.mapAlgEquiv τ).toAlgHom.IsArithFrobAt Q) →
+      AlgEquiv.restrictNormalHom K σ = τ := by
+  obtain ⟨σ, P, hP, hPv, hσ⟩ := exists_isFrobeniusAbove (Ω := Ω) v
+  let j : 𝓞 Ω →+* integralClosure (𝓞 F) Ω :=
+    (algebraMap (𝓞 Ω) Ω).codRestrict (integralClosure (𝓞 F) Ω) fun x ↦ x.isIntegral_coe.tower_top
+  let Q := P.comap j
+  have hQ : Q.IsPrime := hP.comap j
+  have hu : Q.under (𝓞 F) = P.under (𝓞 F) := by ext; exact Iff.rfl
+  have hf : IsArithFrobAt (𝓞 F) σ Q := by
+    intro x
+    rw [hu, Ideal.mem_comap, map_sub, map_pow]
+    exact hσ (j x)
+  refine ⟨σ, fun K _ _ hv τ hτ ↦ ?_⟩
+  have ho : (Q.under (𝓞 K)).LiesOver v.asIdeal :=
+    ⟨hPv.over.trans (hu.symm.trans (Ideal.under_under (A := 𝓞 F) (B := 𝓞 K) Q).symm)⟩
+  rw [Chebotarev.mem_ramifiedPrimes_iff, not_not] at hv
+  have := hv (Q.under (𝓞 K))
+  exact isArithFrobAt_eq_of_isUnramifiedAt (IsArithFrobAt.restrictNormal (M := K) hf)
+    (hτ _ inferInstance ho)
+
+/-- Lift an ideal prime to D simultaneously at all levels dividing D whose ramification
+is supported on D. The subgroup argument needs no ordering of Frobenius lifts. -/
+private theorem sec10_common_ideal (D : (Ideal (𝓞 F))⁰) (x : IdeleGroup (𝓞 F) F) (b : Fˣ) :
+    ∃ σ : Gal(Ω/F), ∀ (J : (Ideal (𝓞 F))⁰) (hJ : J.val ∣ D.val)
+      (K : IntermediateField F Ω) [Normal F K] [NumberField K],
+      (∀ v ∈ Chebotarev.ramifiedPrimes F K, v.asIdeal ∣ D.val) →
+      ∀ art : idealsPrimeToLevel J →* Gal(K/F), IsRayArtinMap J K art →
+      AlgEquiv.restrictNormalHom K σ = art ⟨_, idealsPrimeToLevel_mono (Ideal.le_of_dvd hJ)
+        (idelicIdeal_mem D x b)⟩ := by
+  classical
+  let L : Subgroup (idealsPrimeToLevel D) :=
+    { carrier := {c | ∃ σ : Gal(Ω/F), ∀ (J : (Ideal (𝓞 F))⁰) (hJ : J.val ∣ D.val)
+        (K : IntermediateField F Ω) [Normal F K] [NumberField K],
+        (∀ v ∈ Chebotarev.ramifiedPrimes F K, v.asIdeal ∣ D.val) →
+        ∀ art : idealsPrimeToLevel J →* Gal(K/F), IsRayArtinMap J K art →
+        AlgEquiv.restrictNormalHom K σ =
+          art (Subgroup.inclusion (idealsPrimeToLevel_mono (Ideal.le_of_dvd hJ)) c)}
+      one_mem' := ⟨1, fun J hJ K _ _ _ art _ ↦ by rw [map_one, map_one, map_one]⟩
+      mul_mem' := by
+        rintro c d ⟨σ, hσ⟩ ⟨τ, hτ⟩
+        exact ⟨σ * τ, fun J hJ K n k hr art ha ↦ by
+          rw [map_mul, map_mul, map_mul, hσ J hJ K hr art ha, hτ J hJ K hr art ha]⟩
+      inv_mem' := by
+        rintro c ⟨σ, hσ⟩
+        exact ⟨σ⁻¹, fun J hJ K n k hr art ha ↦ by
+          rw [map_inv, map_inv, map_inv, hσ J hJ K hr art ha]⟩ }
+  have hp (v : HeightOneSpectrum (𝓞 F)) (hv : ¬v.asIdeal ∣ D.val) : primeToLevel D v hv ∈ L := by
+    obtain ⟨σ, hσ⟩ := sec10_frob (Ω := Ω) v
+    exact ⟨σ, fun J hJ K n k hr art ha ↦ hσ K (fun h ↦ hv (hr v h)) _
+      (ha v (fun h ↦ hv (h.trans hJ)))⟩
+  let c := idelicIdealPrimeTo D x b
+  have t : {v | FractionalIdeal.count F v c.val.val ≠ 0}.Finite :=
+    FractionalIdeal.finite_factors (K := F) c.val.val
+  have hv (v : t.toFinset) : ¬v.val.asIdeal ∣ D.val := fun h ↦
+    (t.mem_toFinset.mp v.property) ((idelicIdeal_count D x b).1 v h)
+  let f (v : t.toFinset) := primeToLevel D v (hv v) ^ FractionalIdeal.count F v c.val.val
+  have eq : c = ∏ v : t.toFinset, f v := by
+    apply Subtype.ext
+    refine Eq.trans ?_ (map_prod (idealsPrimeToLevel D).subtype f Finset.univ).symm
+    apply Units.ext
+    rw [Units.coe_prod]
+    refine (FractionalIdeal.finprod_heightOneSpectrum_factorization' F c.val.ne_zero).symm.trans ?_
+    refine (finprod_eq_prod_of_mulSupport_subset _ (s := t.toFinset) ?_).trans ?_
+    · intro v h
+      exact t.mem_toFinset.mpr fun he ↦ h ((congrArg
+        (fun n : ℤ ↦ (v.asIdeal : FractionalIdeal (𝓞 F)⁰ F) ^ n) he).trans (zpow_zero _))
+    rw [← Finset.prod_coe_sort]
+    refine Finset.prod_congr rfl fun v _ ↦ ?_
+    exact (Units.val_zpow_eq_zpow_val (FractionalIdeal.mk0 F (primeIdeal v.val))
+      (FractionalIdeal.count F v.val c.val.val)).symm
+  have hc : c ∈ L := eq.symm ▸ L.prod_mem fun v _ ↦ zpow_mem (hp v (hv v)) _
+  exact hc
+
+end JointArtin
+
 /-- Paper: Complete Lemma III.3.1.2.2, proof, p. 286. Project compatibility lemma.
 Lift the idelic Artin action to the closure and identify each restriction
 using (6.3.2), arithmetic Frobenius and Lemma 7.5. -/
@@ -327,7 +473,48 @@ theorem exists_idelicArtinLift [Algebra F Ω] [IsAlgClosure F Ω] (x : IdeleGrou
       ∀ (art : idealsPrimeToLevel J →* (K ≃ₐ[F] K)), IsRayArtinMap J K art →
       ∀ a : Fˣ, IsIdelicAdmissible J S x a →
       ∀ y : K, σ (y : Ω) = (art (idelicIdealPrimeTo J x a) y : Ω) := by
-  sorry
+  -- At D impose the restrictions for all levels dividing D whose ramified primes
+  -- also divide D. Each ray field eventually occurs, by finiteness of ramification.
+  let T (D : (Ideal (𝓞 F))⁰) : Set Gal(Ω/F) :=
+    {σ | ∀ (J : (Ideal (𝓞 F))⁰), J.val ∣ D.val →
+      ∀ (S : Set {τ : InfinitePlace F // τ.IsReal}) (K : IntermediateField F Ω)
+        [Normal F K] [NumberField K], IsSignedRayField J S K →
+        (∀ v ∈ Chebotarev.ramifiedPrimes F K, v.asIdeal ∣ D.val) →
+        ∀ art : idealsPrimeToLevel J →* Gal(K/F), IsRayArtinMap J K art →
+        ∀ a : Fˣ, IsIdelicAdmissible J S x a →
+          AlgEquiv.restrictNormalHom K σ = art (idelicIdealPrimeTo J x a)}
+  have mono {D E : (Ideal (𝓞 F))⁰} (h : D.val ∣ E.val) : T E ⊆ T D :=
+    fun _ hσ J hJ S K n k hK hr ↦ hσ J (hJ.trans h) S K hK fun v hv ↦ (hr v hv).trans h
+  have hd : Directed (· ⊇ ·) T := fun D E ↦
+    ⟨D * E, mono (dvd_mul_right _ _), mono (dvd_mul_left _ _)⟩
+  have hc (D) : IsClosed (T D) := by
+    simp only [T, Set.ofPred_forall]
+    repeat' apply isClosed_iInter; intro
+    exact isClosed_eq (InfiniteGalois.restrictNormalHom_continuous _) continuous_const
+  -- A common admissible b gives an ideal away from D. Changing back to a at a
+  -- particular level affects it only by a ray principal ideal.
+  have hn (D) : (T D).Nonempty := by
+    obtain ⟨b, hb⟩ := exists_isIdelicAdmissible D Set.univ x
+    obtain ⟨σ, hσ⟩ := sec10_common_ideal (Ω := Ω) D x b
+    refine ⟨σ, fun J hJ S K n k hK hr art hart a ha ↦ ?_⟩
+    obtain ⟨hb', he⟩ := sec10_descend (S := S) hJ hb (Set.subset_univ _)
+    obtain ⟨heq, hp⟩ := idelicIdeal_div J S x a b ha hb'
+    have h := sec10_kill_ray hK hart (idelicIdealPrimeTo J x b * (idelicIdealPrimeTo J x a)⁻¹)
+      (heq.symm ▸ hp : IsRayPrincipal J S (idelicIdeal J x b * (idelicIdeal J x a)⁻¹))
+    rw [map_mul, map_inv, mul_inv_eq_one] at h
+    exact (hσ J hJ K hr art hart).trans ((congrArg art (Subtype.ext he.symm)).trans h)
+  obtain ⟨σ, hσ⟩ := IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
+    T hd hn (fun D ↦ (hc D).isCompact) hc
+  refine ⟨σ, fun J S K hK art hart a ha y ↦ ?_⟩
+  have := hK.1
+  have := hK.2.1
+  have : NumberField K := NumberField.of_module_finite F K
+  let D := J * ∏ v ∈ Chebotarev.ramifiedPrimes F K, primeIdeal v
+  have hr (v) (hv : v ∈ Chebotarev.ramifiedPrimes F K) : v.asIdeal ∣ D.val := by
+    exact dvd_mul_of_dvd_right (map_dvd (Submonoid.subtype _)
+      (Finset.dvd_prod_of_mem primeIdeal hv)) _
+  rw [← Set.mem_iInter.mp hσ D J (dvd_mul_right _ _) S K hK hr art hart a ha]
+  exact (AlgEquiv.restrictNormal_apply K σ y).symm
 
 /-- Paper: Complete Lemma III.3.1.2.2, proof, p. 286. Every idèle admits an Artin lift on the tower of a family of
 realizations, by global idelic reciprocity (`exists_idelicArtinLift`) and the ray-field
@@ -380,29 +567,6 @@ theorem IsTowerArtinLift.signIdele_fixes_primaryTower [Algebra F Ω] [IsScalarTo
     rw [hvp]
     exact hε
   exact hle hy
-
-/-- Paper: Complete Lemma III.3.1.2.2, p. 286, and (III.3.1.2.3), p. 36. For n distinct finite primes 𝔭_1, …, 𝔭_n of
-odd residue characteristic and I = 𝔭_1 ⋯ 𝔭_n, the automorphisms of F_{I,∅} induced by the
-Artin automorphisms of the sign idèles form a subgroup G of Gal(F_{I,∅}/F) of order at least
-2^{n − r_1 − r_2}.
-Deviation: the order bound is stated multiplicatively, 2^n ≤ |G| · 2^{r_1 + r_2}, which is the
-printed bound without a truncated subtraction in ℕ. -/
-theorem signIdele_artin_card [Algebra F Ω] [IsScalarTower F H Ω] [IsAlgClosure H Ω]
-    [IsAlgClosure F Ω] {g : Ground F H}
-    {ρ : ∀ I : (Ideal (𝓞 F))⁰,
-      Gal(Ω/H) →* SignedResidueClass I (∅ : Set {τ : InfinitePlace F // τ.IsReal})}
-    (hρ : ∀ I, IsSignedRealization I ∅ g (ρ I)) (P : Finset (HeightOneSpectrum (𝓞 F)))
-    (hP : ∀ p ∈ P, (2 : 𝓞 F) ∉ p.asIdeal) (I : (Ideal (𝓞 F))⁰)
-    (hI : I.val = ∏ p ∈ P, p.asIdeal) :
-    ∃ G : Subgroup ((realizationField (ρ I)).restrictScalars F ≃ₐ[F]
-        (realizationField (ρ I)).restrictScalars F),
-      (G : Set ((realizationField (ρ I)).restrictScalars F ≃ₐ[F]
-          (realizationField (ρ I)).restrictScalars F)) =
-        {φ | ∃ (δ : P → ℤˣ) (σ : Ω ≃ₐ[F] Ω), IsTowerArtinLift ρ (signIdele P δ) σ ∧
-          ∀ y : (realizationField (ρ I)).restrictScalars F, (φ y : Ω) = σ y} ∧
-      2 ^ P.card ≤
-        Nat.card G * 2 ^ (InfinitePlace.nrRealPlaces F + InfinitePlace.nrComplexPlaces F) := by
-  sorry
 
 /-- Paper: Complete Lemma III.3.1.2.2, proof, p. 286. The image E_I of A^× in (A/I)^×. -/
 @[expose] def unsignedUnitResidueImage (I : (Ideal (𝓞 F))⁰) : Subgroup (𝓞 F ⧸ I.val)ˣ :=
@@ -485,13 +649,267 @@ theorem card_units_quotient_squares :
   rw [Units.rank, ← h1]
   omega
 
+section JointSigns
+
+variable (P : Finset (HeightOneSpectrum (𝓞 F))) (I : (Ideal (𝓞 F))⁰)
+
+private theorem sec10_mem_of_dvd_product (hI : I.val = ∏ p ∈ P, p.asIdeal)
+    (v : HeightOneSpectrum (𝓞 F)) (hv : v.asIdeal ∣ I.val) : v ∈ P := by
+  rw [hI, v.prime.dvd_finsetProd_iff] at hv
+  obtain ⟨w, hw, hd⟩ := hv
+  have he : w = v := HeightOneSpectrum.ext
+    (w.isMaximal.eq_of_le v.isPrime.ne_top (Ideal.le_of_dvd hd))
+  exact he ▸ hw
+
+/-- CRT sign vectors, with the local congruence for any integral representative. -/
+private theorem sec10_sign_residues (hI : I.val = ∏ p ∈ P, p.asIdeal) :
+    ∃ r : (P → ℤˣ) →* (𝓞 F ⧸ I.val)ˣ, ∀ (δ : P → ℤˣ) (n : 𝓞 F),
+      Ideal.Quotient.mk I.val n = r δ → ∀ p : P,
+        n - ((δ p : ℤ) : 𝓞 F) ∈ p.val.asIdeal ^ multiplicity p.val.asIdeal I.val := by
+  obtain ⟨e, he⟩ := residueUnits_localProduct I
+  let f (v : {v : HeightOneSpectrum (𝓞 F) // v.asIdeal ∣ I.val}) :=
+    Units.map (Int.castRingHom (v.val.adicCompletionIntegers F ⧸ localLevelIdeal I v.val)).toMonoidHom
+  let r := e.symm.toMonoidHom.comp (MonoidHom.pi fun v ↦ (f v).comp
+    (Pi.evalMonoidHom (fun _ : P ↦ ℤˣ) ⟨v.val, sec10_mem_of_dvd_product P I hI v v.property⟩))
+  refine ⟨r, fun δ n hn p ↦ ?_⟩
+  have hd : p.val.asIdeal ∣ I.val := hI.symm ▸ Finset.dvd_prod_of_mem _ p.property
+  have h := he (r δ) n hn ⟨p.val, hd⟩
+  have hr : e (r δ) ⟨p.val, hd⟩ = f ⟨p.val, hd⟩ (δ p) :=
+    congrFun (e.apply_symm_apply _) _
+  rw [hr] at h
+  have hc : (localLevelIdeal I p.val).comap (algebraMap (𝓞 F) (p.val.adicCompletionIntegers F)) =
+      p.val.asIdeal ^ multiplicity p.val.asIdeal I.val := by
+    rw [localLevelIdeal, Ideal.map_pow, HeightOneSpectrum.map_asIdeal_adicCompletionIntegers,
+      ← Ideal.under_def, HeightOneSpectrum.under_maximalIdeal_pow_adicCompletionIntegers]
+  rw [← hc, Ideal.mem_comap, map_sub, ← Ideal.Quotient.eq, map_intCast, map_intCast]
+  exact h.symm
+
+private theorem sec10_sign_injective (hP : ∀ p ∈ P, (2 : 𝓞 F) ∉ p.asIdeal)
+    (hI : I.val = ∏ p ∈ P, p.asIdeal) (r : (P → ℤˣ) →* (𝓞 F ⧸ I.val)ˣ)
+    (hr : ∀ (δ : P → ℤˣ) (n : 𝓞 F), Ideal.Quotient.mk I.val n = r δ → ∀ p : P,
+      n - ((δ p : ℤ) : 𝓞 F) ∈ p.val.asIdeal ^ multiplicity p.val.asIdeal I.val) :
+    Function.Injective r := by
+  refine (injective_iff_map_eq_one r).mpr fun δ hδ ↦ funext fun p ↦ ?_
+  rcases Int.units_eq_one_or (δ p) with h | h
+  · exact h
+  have hd : p.val.asIdeal ∣ I.val := hI.symm ▸ Finset.dvd_prod_of_mem _ p.property
+  have hm := multiplicity_pos_of_dvd hd (FiniteMultiplicity.of_prime_left p.val.prime
+    (nonZeroDivisors.ne_zero I.property))
+  have ht := Ideal.pow_le_self hm.ne' (hr δ 1 (by rw [hδ, Units.val_one, map_one]) p)
+  rw [h, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one, sub_neg_eq_add,
+    one_add_one_eq_two] at ht
+  exact absurd ht (hP p p.property)
+
+/-- With all valuations zero, the ideal of x with denominator 1/z is (z). -/
+private theorem sec10_unit_ideal (x : IdeleGroup (𝓞 F) F) (z : Fˣ)
+    (ha : IsIdelicAdmissible I ∅ x z⁻¹) (hx : ∀ v, adicOrd v (x.val.2 v) = 0) :
+    idelicIdeal I x z⁻¹ = toPrincipalIdeal (𝓞 F) F z := by
+  rw [← (sec10_descend (J := 1) (S := ∅) (one_dvd I.val) ha le_rfl).2]
+  refine (idelicIdeal_existsUnique 1 x z⁻¹).unique (idelicIdeal_count 1 x z⁻¹)
+    ⟨fun v hv ↦ ?_, fun v _ ↦ ?_⟩
+  · have ht : (1 : Ideal (𝓞 F)) ≤ v.asIdeal := Ideal.le_of_dvd hv
+    rw [Ideal.one_eq_top, top_le_iff] at ht
+    exact absurd ht v.isPrime.ne_top
+  · rw [hx, adicOrd_algebraMap, map_inv, Units.val_inv_eq_inv_val, FractionalIdeal.count_inv,
+      zero_sub, neg_neg]
+
+/-- An integral representative n of a sign vector makes 1/n admissible.
+Thus the idelic ideal is the principal ideal (n). -/
+private theorem sec10_sign_principal (hI : I.val = ∏ p ∈ P, p.asIdeal)
+    (δ : P → ℤˣ) (b : (𝓞 F ⧸ I.val)ˣ)
+    (hb : ∀ n : 𝓞 F, Ideal.Quotient.mk I.val n = b → ∀ p : P,
+      n - ((δ p : ℤ) : 𝓞 F) ∈ p.val.asIdeal ^ multiplicity p.val.asIdeal I.val) :
+    ∃ z : Fˣ, HasSignedResidue I ∅ z b 1 ∧ IsIdelicAdmissible I ∅ (signIdele P δ) z⁻¹ ∧
+      idelicIdeal I (signIdele P δ) z⁻¹ = toPrincipalIdeal (𝓞 F) F z := by
+  obtain ⟨n, hn, hn0⟩ : ∃ n : 𝓞 F, Ideal.Quotient.mk I.val n = b ∧ n ≠ 0 := by
+    by_cases h : I.val = ⊤
+    · have := Ideal.Quotient.subsingleton_iff.mpr h
+      exact ⟨1, Subsingleton.elim _ _, one_ne_zero⟩
+    have := Ideal.Quotient.nontrivial_iff.mpr h
+    obtain ⟨n, hn⟩ := Ideal.Quotient.mk_surjective (b : 𝓞 F ⧸ I.val)
+    exact ⟨n, hn, fun h0 ↦ b.ne_zero (hn.symm.trans (h0 ▸ map_zero _))⟩
+  let z : Fˣ := Units.mk0 (n : F) (by exact_mod_cast hn0)
+  have ha : IsIdelicAdmissible I ∅ (signIdele P δ) z⁻¹ := by
+    refine ⟨fun v hv ↦ ?_, fun τ hτ ↦ absurd hτ (Set.notMem_empty τ)⟩
+    let p : P := ⟨v, sec10_mem_of_dvd_product P I hI v hv⟩
+    obtain ⟨ε, he, he'⟩ := sec10_signIdele_fin P δ v
+    rw [he, he' p.property, Units.val_inv_eq_inv_val, inv_inv]
+    let a : 𝓞 F := (δ p : ℤ)
+    have hs : a * a = 1 := by
+      rcases Int.units_eq_one_or (δ p) with h | h <;> simp [a, h]
+    refine ⟨algebraMap (𝓞 F) (v.adicCompletionIntegers F) (a * n), ?_, ?_⟩
+    · have hcoe (y : 𝓞 F) : ((algebraMap (𝓞 F) (v.adicCompletionIntegers F) y :
+          v.adicCompletionIntegers F) : v.adicCompletion F) = algebraMap F (v.adicCompletion F) y := by
+        rw [RingOfIntegers.coe_eq_algebraMap,
+          HeightOneSpectrum.algebraMap_adicCompletion_eq_algebraMap_adicCompletionIntegers,
+          ValuationSubring.algebraMap_apply]
+      rw [hcoe, RingOfIntegers.coe_eq_algebraMap, map_mul, map_mul]
+      have heq : algebraMap (𝓞 F) F a = ((δ p : ℤ) : F) := map_intCast _ _
+      rw [heq, map_intCast]
+      rfl
+    · rw [← map_one (algebraMap (𝓞 F) (v.adicCompletionIntegers F)), ← map_sub]
+      refine Ideal.mem_map_of_mem _ ?_
+      rw [← hs, ← mul_sub]
+      exact Ideal.mul_mem_left _ _ (hb n hn p)
+  refine ⟨z, ⟨⟨n, 1, one_ne_zero, by rw [map_one]; exact isUnit_one, by simp [z],
+    by rw [hn, map_one, mul_one]⟩, Subsingleton.elim _ _⟩, ha, ?_⟩
+  exact sec10_unit_ideal I (signIdele P δ) z ha fun v ↦ by
+    obtain ⟨ε, he, -⟩ := sec10_signIdele_fin P δ v
+    rw [he, sec10_adicOrd_sign]
+
+/-- The finite-level action and the unit obstruction to a trivial symbol. -/
+private theorem sec10_sign_symbols [Algebra F Ω] [IsScalarTower F H Ω] [IsAlgClosure H Ω]
+    [IsAlgClosure F Ω] {g : Ground F H}
+    {ρ : ∀ J : (Ideal (𝓞 F))⁰,
+      Gal(Ω/H) →* SignedResidueClass J (∅ : Set {τ : InfinitePlace F // τ.IsReal})}
+    (hρ : ∀ J, IsSignedRealization J ∅ g (ρ J)) (hI : I.val = ∏ p ∈ P, p.asIdeal)
+    (r : (P → ℤˣ) →* (𝓞 F ⧸ I.val)ˣ)
+    (hr : ∀ (δ : P → ℤˣ) (n : 𝓞 F), Ideal.Quotient.mk I.val n = r δ → ∀ p : P,
+      n - ((δ p : ℤ) : 𝓞 F) ∈ p.val.asIdeal ^ multiplicity p.val.asIdeal I.val) :
+    ∃ f : (P → ℤˣ) →* Gal(((realizationField (ρ I)).restrictScalars F)/F),
+      (∀ δ, f δ = 1 → r δ ∈ unsignedUnitResidueImage I) ∧
+      ∀ δ σ, IsTowerArtinLift ρ (signIdele P δ) σ →
+        ∀ y : (realizationField (ρ I)).restrictScalars F, (f δ y : Ω) = σ y := by
+  let K := (realizationField (ρ I)).restrictScalars F
+  obtain ⟨art, hart, hs, hk⟩ := exists_isRayArtinMap K (hρ I).isSignedRayField
+  let e : RayClassGroup I ∅ ≃* Gal(K/F) :=
+    (QuotientGroup.quotientMulEquivOfEq hk.symm).trans
+      (QuotientGroup.quotientKerEquivOfSurjective art hs)
+  let f := e.toMonoidHom.comp ((rayDelta I ∅).comp (r.prod 1))
+  have hf (δ) : f δ = e (rayDelta I ∅ (r δ, 1)) := rfl
+  refine ⟨f, fun δ h ↦ ?_, fun δ σ hσ y ↦ ?_⟩
+  · have hmem : (r δ, 1) ∈ (rayDelta I ∅).ker :=
+      MonoidHom.mem_ker.mpr (e.injective ((hf δ).symm.trans (h.trans (map_one e).symm)))
+    rw [rayDelta_ker] at hmem
+    obtain ⟨u, hu⟩ := hmem
+    exact ⟨u, congrArg Prod.fst hu⟩
+  · obtain ⟨z, hz, ha, hd⟩ := sec10_sign_principal P I hI δ (r δ) (hr δ)
+    have he (c : idealsPrimeToLevel I) : e (RayClassGroup.mk I ∅ c) = art c := rfl
+    rw [hf, rayDelta_apply I ∅ z _ _ hz, he, hσ I art hart _ ha]
+    have hd' : idelicIdealPrimeTo I (signIdele P δ) z⁻¹ =
+        (⟨_, hz.mem_idealsPrimeToLevel⟩ : idealsPrimeToLevel I) := Subtype.ext hd
+    rw [hd']
+
+private theorem sec10_sign_kernel {G : Type*} [Group G] (f : (P → ℤˣ) →* G)
+    (r : (P → ℤˣ) →* (𝓞 F ⧸ I.val)ˣ) (hinj : Function.Injective r)
+    (h : ∀ δ, f δ = 1 → r δ ∈ unsignedUnitResidueImage I) :
+    Nat.card f.ker ≤ 2 ^ (InfinitePlace.nrRealPlaces F + InfinitePlace.nrComplexPlaces F) := by
+  have : Finite (𝓞 F ⧸ I.val) := Ideal.finiteQuotientOfFreeOfNeBot I.val
+    (by simpa only [Ideal.zero_eq_bot] using nonZeroDivisors.coe_ne_zero I)
+  let k : f.ker → (powMonoidHom 2 : unsignedUnitResidueImage I →* unsignedUnitResidueImage I).ker :=
+    fun δ ↦ ⟨⟨r δ, h δ (MonoidHom.mem_ker.mp δ.property)⟩, by
+      apply Subtype.ext
+      have hd : δ.val ^ 2 = 1 := funext fun p ↦ Int.units_sq (δ.val p)
+      exact (map_pow r _ 2).symm.trans ((congrArg r hd).trans (map_one r))⟩
+  rw [← card_units_quotient_squares]
+  refine le_trans ?_ (card_unsignedUnitResidueImage_quotient_squares_le I)
+  rw [← card_unsignedUnitResidueImage_twoTorsion]
+  exact Nat.card_le_card_of_injective k fun a b hab ↦
+    Subtype.ext (hinj (congrArg (fun z ↦ z.val.val) hab))
+
+end JointSigns
+
+/-- Paper: Complete Lemma III.3.1.2.2, p. 286, and (III.3.1.2.3), p. 36. For n distinct finite primes 𝔭_1, …, 𝔭_n of
+odd residue characteristic and I = 𝔭_1 ⋯ 𝔭_n, the automorphisms of F_{I,∅} induced by the
+Artin automorphisms of the sign idèles form a subgroup G of Gal(F_{I,∅}/F) of order at least
+2^{n − r_1 − r_2}.
+Deviation: the order bound is stated multiplicatively, 2^n ≤ |G| · 2^{r_1 + r_2}, which is the
+printed bound without a truncated subtraction in ℕ. -/
+theorem signIdele_artin_card [Algebra F Ω] [IsScalarTower F H Ω] [IsAlgClosure H Ω]
+    [IsAlgClosure F Ω] {g : Ground F H}
+    {ρ : ∀ I : (Ideal (𝓞 F))⁰,
+      Gal(Ω/H) →* SignedResidueClass I (∅ : Set {τ : InfinitePlace F // τ.IsReal})}
+    (hρ : ∀ I, IsSignedRealization I ∅ g (ρ I)) (P : Finset (HeightOneSpectrum (𝓞 F)))
+    (hP : ∀ p ∈ P, (2 : 𝓞 F) ∉ p.asIdeal) (I : (Ideal (𝓞 F))⁰)
+    (hI : I.val = ∏ p ∈ P, p.asIdeal) :
+    ∃ G : Subgroup ((realizationField (ρ I)).restrictScalars F ≃ₐ[F]
+        (realizationField (ρ I)).restrictScalars F),
+      (G : Set ((realizationField (ρ I)).restrictScalars F ≃ₐ[F]
+          (realizationField (ρ I)).restrictScalars F)) =
+        {φ | ∃ (δ : P → ℤˣ) (σ : Ω ≃ₐ[F] Ω), IsTowerArtinLift ρ (signIdele P δ) σ ∧
+          ∀ y : (realizationField (ρ I)).restrictScalars F, (φ y : Ω) = σ y} ∧
+      2 ^ P.card ≤
+        Nat.card G * 2 ^ (InfinitePlace.nrRealPlaces F + InfinitePlace.nrComplexPlaces F) := by
+  obtain ⟨r, hr⟩ := sec10_sign_residues P I hI
+  obtain ⟨f, hk, hf⟩ := sec10_sign_symbols P I hρ hI r hr
+  refine ⟨f.range, Set.ext fun φ ↦ ?_, ?_⟩
+  · constructor
+    · rintro ⟨δ, rfl⟩
+      obtain ⟨σ, hσ⟩ := exists_isTowerArtinLift hρ (signIdele P δ)
+      exact ⟨δ, σ, hσ, hf δ σ hσ⟩
+    · rintro ⟨δ, σ, hσ, hφ⟩
+      exact ⟨δ, AlgEquiv.ext fun y ↦ Subtype.ext ((hf δ σ hσ y).trans (hφ y).symm)⟩
+  · have hc := Subgroup.card_ker_mul_card_range f
+    rw [Nat.card_fun, Nat.card_eq_fintype_card (α := ℤˣ), Fintype.card_units_int,
+      Nat.card_eq_fintype_card (α := P), Fintype.card_coe, mul_comm] at hc
+    rw [← hc]
+    exact Nat.mul_le_mul_left _ (sec10_sign_kernel P I f r (sec10_sign_injective P I hP hI r hr) hk)
+
+section IndexHelpers
+
+/-- Only finitely many finite primes contain 2. -/
+private theorem sec10_odd_primes (F : Type*) [Field F] [NumberField F] (n : ℕ) :
+    ∃ P : Finset (HeightOneSpectrum (𝓞 F)), P.card = n ∧
+      ∀ p ∈ P, (2 : 𝓞 F) ∉ p.asIdeal := by
+  have ht : (Ideal.span {(2 : 𝓞 F)} : Ideal (𝓞 F)) ≠ 0 := by
+    rw [Ideal.zero_eq_bot, Ne, Ideal.span_singleton_eq_bot]
+    exact two_ne_zero
+  have h : {p : HeightOneSpectrum (𝓞 F) | p.asIdeal ∣ Ideal.span {(2 : 𝓞 F)}}.Finite :=
+    Ideal.finite_factors ht
+  obtain ⟨P, hp, hcard⟩ := (Set.infinite_univ.sdiff h).exists_subset_card_eq n
+  exact ⟨P, hcard, fun p hP h2 ↦ (hp hP).2
+    (Ideal.dvd_iff_le.mpr ((Ideal.span_singleton_le_iff_mem _).mpr h2))⟩
+
+/-- Distinct actions on K coming from lifts fixing A give distinct A-embeddings of M. -/
+private theorem sec10_action_bound [Algebra F Ω] {A : Type*} [Field A] [Algebra A Ω]
+    (M : IntermediateField A Ω) [FiniteDimensional A M] (K : IntermediateField F Ω)
+    (hle : ∀ y : K, (y : Ω) ∈ M) (G : Subgroup Gal(K/F))
+    (hlift : ∀ φ : G, ∃ σ : Gal(Ω/F), (∀ a : A, σ (algebraMap A Ω a) = algebraMap A Ω a) ∧
+      ∀ y : K, (φ.val y : Ω) = σ y) :
+    Nat.card G ≤ Nat.card (M →ₐ[A] Ω) := by
+  choose σ hfix hσ using hlift
+  let f : G → (M →ₐ[A] Ω) := fun φ ↦
+    { toRingHom := (σ φ).toAlgHom.toRingHom.comp M.val.toRingHom
+      commutes' := hfix φ }
+  refine Nat.card_le_card_of_injective f fun φ ψ he ↦ Subtype.ext (AlgEquiv.ext fun y ↦
+    Subtype.ext ?_)
+  exact (hσ φ y).trans ((DFunLike.congr_fun he ⟨y, hle y⟩).trans (hσ ψ y).symm)
+
+end IndexHelpers
+
 /-- Paper: Complete Proposition III.3.1.2.3, p. 286. [M_∅ : P_∅] = ∞: the degree of M_∅ over P_∅ is infinite. -/
 theorem aleph0_le_relrank_primaryTower [IsAlgClosure H Ω] {g : Ground F H}
     {ρ : ∀ I : (Ideal (𝓞 F))⁰,
       Gal(Ω/H) →* SignedResidueClass I (∅ : Set {τ : InfinitePlace F // τ.IsReal})}
     (hρ : ∀ I, IsSignedRealization I ∅ g (ρ I)) :
     Cardinal.aleph0 ≤ IntermediateField.relrank (primaryTower ρ) (signedTower ρ) := by
-  sorry
+  let : Algebra F Ω := ((algebraMap H Ω).comp (algebraMap F H)).toAlgebra
+  have : IsScalarTower F H Ω := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
+  have : IsAlgClosure F Ω := IsAlgClosure.ofAlgebraic F H Ω
+  let A := primaryTower ρ
+  let M := IntermediateField.extendScalars (primaryTower_le_signedTower hρ)
+  rw [IntermediateField.relrank_eq_rank_of_le (primaryTower_le_signedTower hρ)]
+  apply le_of_not_gt
+  intro hfin
+  have : FiniteDimensional A M := Module.rank_lt_aleph0_iff.mp hfin
+  let n := Nat.card (M →ₐ[A] Ω) * 2 ^ (InfinitePlace.nrRealPlaces F +
+    InfinitePlace.nrComplexPlaces F)
+  obtain ⟨P, hc, hP⟩ := sec10_odd_primes F n
+  let I := ∏ p ∈ P, primeIdeal p
+  have hI : I.val = ∏ p ∈ P, p.asIdeal := map_prod (Submonoid.subtype _) primeIdeal P
+  obtain ⟨G, hG, hbound⟩ := signIdele_artin_card hρ P hP I hI
+  let K := (realizationField (ρ I)).restrictScalars F
+  have hle : realizationField (ρ I) ≤ signedTower ρ := by
+    rw [signedTower_eq_iSup hρ]
+    exact le_iSup (fun J ↦ realizationField (ρ J)) I
+  have hcard : Nat.card G ≤ Nat.card (M →ₐ[A] Ω) := by
+    refine sec10_action_bound M K (fun y ↦ hle y.property) G fun φ ↦ ?_
+    have hmem : φ.val ∈ (G : Set Gal(K/F)) := φ.property
+    rw [hG] at hmem
+    obtain ⟨δ, σ, hσ, he⟩ := hmem
+    exact ⟨σ, fun a ↦ hσ.signIdele_fixes_primaryTower hρ P hP δ a a.property, he⟩
+  rw [hc] at hbound
+  exact n.lt_two_pow_self.not_ge (hbound.trans (Nat.mul_le_mul_right _ hcard))
 
 end PrimaryTower
 
@@ -1001,6 +1419,71 @@ theorem rationalSignedTowerWitness :
   rw [Rat.cast_abs, ← Real.sqrt_sq_eq_abs, ← Rat.cast_pow, hq2]
   norm_num
 
+section RationalSigns
+
+private theorem sec10_rat_prime (p : ℕ) (hp : p.Prime) (h2 : ¬p ∣ 2) :
+    ∃ v : HeightOneSpectrum (𝓞 ℚ), v.asIdeal.absNorm = p ∧
+      v.asIdeal = Ideal.span {(p : 𝓞 ℚ)} ∧ (2 : 𝓞 ℚ) ∉ v.asIdeal := by
+  have hn (n : ℕ) : (Ideal.span {(n : 𝓞 ℚ)}).absNorm = n := by
+    rw [Ideal.absNorm_span_natCast, RingOfIntegers.rank, Module.finrank_self, pow_one]
+  have hpr : (Ideal.span {(p : 𝓞 ℚ)}).IsPrime :=
+    Ideal.isPrime_of_irreducible_absNorm (by rw [hn]; exact hp)
+  have hne : Ideal.span {(p : 𝓞 ℚ)} ≠ ⊥ :=
+    fun h ↦ hp.ne_zero ((hn p).symm.trans (by rw [h, Ideal.absNorm_bot]))
+  refine ⟨⟨_, hpr, hne⟩, hn p, rfl, fun hm ↦ h2 ?_⟩
+  have hl : Ideal.span {((2 : ℕ) : 𝓞 ℚ)} ≤ Ideal.span {(p : 𝓞 ℚ)} :=
+    (Ideal.span_singleton_le_iff_mem _).mpr (by rw [Nat.cast_ofNat]; exact hm)
+  simpa only [hn] using Ideal.absNorm_dvd_absNorm_of_le hl
+
+/-- A negative finite component distinguishes the idèle from 1. -/
+private theorem sec10_rat_sign_ne_one {P : Finset (HeightOneSpectrum (𝓞 ℚ))}
+    {δ : P → ℤˣ} (p : P) (hp : δ p = -1) : signIdele P δ ≠ 1 := by
+  intro h
+  obtain ⟨ε, he, hε⟩ := sec10_signIdele_fin P δ p.val
+  have hc : (signIdele P δ).val.2 p.val = 1 := by rw [h]; rfl
+  rw [hc, hε p.property, hp, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one] at he
+  have h2 : (2 : p.val.adicCompletion ℚ) ≠ 0 := by
+    rw [← map_ofNat (algebraMap ℚ (p.val.adicCompletion ℚ)) 2]
+    exact (map_ne_zero _).mpr two_ne_zero
+  exact h2 (by linear_combination he)
+
+/-- Over the rationals a single global unit cannot realize opposite signs at odd primes. -/
+private theorem sec10_rat_sign_moves {g : Ground ℚ ℚ}
+    {ρ : ∀ I : (Ideal (𝓞 ℚ))⁰, Gal(Qbar/ℚ) →* SignedResidueClass I (∅ : Set RealPlacesQ)}
+    (hρ : ∀ I, IsSignedRealization I ∅ g (ρ I))
+    (P : Finset (HeightOneSpectrum (𝓞 ℚ))) (hP : ∀ p ∈ P, (2 : 𝓞 ℚ) ∉ p.asIdeal)
+    (I : (Ideal (𝓞 ℚ))⁰) (hI : I.val = ∏ p ∈ P, p.asIdeal)
+    (δ : P → ℤˣ) (p q : P) (hp : δ p = -1) (hq : δ q = 1)
+    {σ : Gal(Qbar/ℚ)} (hσ : IsTowerArtinLift ρ (signIdele P δ) σ) :
+    ∃ y ∈ realizationField (ρ I), σ y ≠ y := by
+  obtain ⟨r, hr⟩ := sec10_sign_residues P I hI
+  obtain ⟨f, hk, hf⟩ := sec10_sign_symbols P I hρ hI r hr
+  by_contra! hfix
+  have he : f δ = 1 := AlgEquiv.ext fun y ↦
+    Subtype.ext ((hf δ σ hσ y).trans (hfix y y.property))
+  obtain ⟨u, hu⟩ := (mem_unsignedUnitResidueImage_iff I _).mp (hk δ he)
+  have hc (v : P) : (u : 𝓞 ℚ) - ((δ v : ℤ) : 𝓞 ℚ) ∈ v.val.asIdeal := by
+    have hd : v.val.asIdeal ∣ I.val := hI.symm ▸ Finset.dvd_prod_of_mem _ v.property
+    have hm := multiplicity_pos_of_dvd hd (FiniteMultiplicity.of_prime_left v.val.prime
+      (nonZeroDivisors.ne_zero I.property))
+    exact Ideal.pow_le_self hm.ne' (hr δ u (congrArg Units.val hu) v)
+  have hunits : u = 1 ∨ u = -1 := by
+    have hinj := (Units.mapEquiv Rat.ringOfIntegersEquiv.toMulEquiv).injective
+    rcases Int.units_eq_one_or (Units.mapEquiv Rat.ringOfIntegersEquiv.toMulEquiv u) with h | h
+    · exact Or.inl (hinj (h.trans (map_one _).symm))
+    · exact Or.inr (hinj (h.trans (Units.ext (by simp))))
+  rcases hunits with rfl | rfl
+  · have ht := hc p
+    rw [hp, Units.val_one, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one,
+      sub_neg_eq_add, one_add_one_eq_two] at ht
+    exact hP p p.property ht
+  · have ht := q.val.asIdeal.neg_mem (hc q)
+    rw [hq, Units.val_neg, Units.val_one, Units.val_one, Int.cast_one, neg_sub, sub_neg_eq_add,
+      one_add_one_eq_two] at ht
+    exact hP q q.property ht
+
+end RationalSigns
+
 /-- Paper: Complete Lemma III.3.1.2.2, p. 286. Joint non-vacuity and non-triviality of `signIdele` and
 `IsTowerArtinLift`: over ℚ, for two primes not containing 2 with δ = −1 exactly at (5) (so the
 primes are 5 and 13 and the signs are (−1, +1)), the sign idèle is nontrivial, and at the product
@@ -1017,7 +1500,41 @@ theorem rationalSignIdeleWitness :
         I.val = ∏ p ∈ P, p.asIdeal ∧ I.val = Ideal.span {(65 : 𝓞 ℚ)} ∧
         IsTowerArtinLift ρ (signIdele P δ) σ ∧
         ∃ y ∈ realizationField (ρ I), σ y ≠ y := by
-  sorry
+  classical
+  obtain ⟨g, -⟩ := rationalExample
+  choose ρ hρ using fun I : (Ideal (𝓞 ℚ))⁰ ↦
+    exists_isSignedRealization (Ω := Qbar) I (∅ : Set RealPlacesQ) g
+  obtain ⟨p, hpn, hp, hp2⟩ := sec10_rat_prime 5 Nat.prime_five (by decide)
+  obtain ⟨q, hqn, hq, hq2⟩ := sec10_rat_prime 13 (by decide) (by decide)
+  norm_num only [Nat.cast_ofNat] at hp hq
+  have hne : q.asIdeal ≠ p.asIdeal := fun h ↦ by rw [h, hpn] at hqn; contradiction
+  have hpq : p ≠ q := fun h ↦ hne (congrArg HeightOneSpectrum.asIdeal h.symm)
+  let P : Finset (HeightOneSpectrum (𝓞 ℚ)) := {p, q}
+  have hP : ∀ v ∈ P, (2 : 𝓞 ℚ) ∉ v.asIdeal := by
+    intro v hv
+    rcases Finset.mem_insert.mp hv with rfl | hv
+    · exact hp2
+    · exact Finset.mem_singleton.mp hv ▸ hq2
+  let δ : P → ℤˣ := fun v ↦ if v.val.asIdeal = p.asIdeal then -1 else 1
+  let p' : P := ⟨p, Finset.mem_insert_self _ _⟩
+  let q' : P := ⟨q, Finset.mem_insert_of_mem (Finset.mem_singleton_self _)⟩
+  have hp' : δ p' = -1 := ite_eq_left rfl
+  have hq' : δ q' = 1 := ite_eq_right hne
+  let I := primeIdeal p * primeIdeal q
+  have hI : I.val = ∏ v ∈ P, v.asIdeal := by
+    rw [Finset.prod_insert (by simpa only [Finset.mem_singleton] using hpq), Finset.prod_singleton]
+    rfl
+  obtain ⟨σ, hσ⟩ := exists_isTowerArtinLift hρ (signIdele P δ)
+  refine ⟨g, ρ, P, δ, hρ, Finset.card_pair hpq, hP, sec10_rat_sign_ne_one p' hp', ?_,
+    I, σ, hI, ?_, hσ, sec10_rat_sign_moves hρ P hP I hI δ p' q' hp' hq' hσ⟩
+  · intro v
+    rw [← hp]
+    by_cases h : v.val.asIdeal = p.asIdeal
+    · exact iff_of_true (ite_eq_left h) h
+    · exact iff_of_false (by rw [show δ v = 1 from ite_eq_right h]; decide) h
+  · have he : I.val = p.asIdeal * q.asIdeal := rfl
+    rw [he, hp, hq, Ideal.span_singleton_mul_span_singleton]
+    norm_num
 
 /-- Paper: Complete Lemma III.3.1.2.2, proof, p. 286. Non-triviality of `unsignedUnitResidueImage`: over ℚ at I = (5),
 E_I = {±1} has two elements. -/
